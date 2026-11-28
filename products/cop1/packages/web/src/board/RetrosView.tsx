@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
+import { FileRow, type OpenFile } from './FileView.js';
 import { Unavailable } from './PlanBits.js';
 import {
   type RetroAction,
@@ -43,11 +44,13 @@ export interface RetrosViewProps {
   /** Le fichier de la rétro ouverte, ou `null` pour la liste : l'état vit dans Board, qui dessine le fil d'Ariane. */
   openFile: string | null;
   onOpenChange: (focus: RetroFocus | null) => void;
+  /** Ouvre la page d'un fichier Markdown (la capture). Absent : le chemin s'écrit sans bouton. */
+  onOpenFile?: OpenFile;
 }
 
 const focusOf = (c: RetroCapture): RetroFocus => ({ file: c.file, title: c.theme });
 
-export function RetrosView({ project, openFile, onOpenChange }: RetrosViewProps): JSX.Element {
+export function RetrosView({ project, openFile, onOpenChange, onOpenFile }: RetrosViewProps): JSX.Element {
   const state = useDaemonContract<RetroCaptures>(project.name, RETROS_READING);
   if (state.kind !== 'ok') {
     return (
@@ -75,6 +78,7 @@ export function RetrosView({ project, openFile, onOpenChange }: RetrosViewProps)
         previous={retros[index + 1]}
         problems={state.contract.problems.filter((p) => p.file === open.file).map((p) => p.message)}
         onOpenChange={onOpenChange}
+        onOpenFile={onOpenFile}
       />
     );
   }
@@ -150,11 +154,13 @@ function RetroPage({
   previous,
   problems,
   onOpenChange,
+  onOpenFile,
 }: {
   capture: RetroCapture;
   previous: RetroCapture | undefined;
   problems: string[];
   onOpenChange: RetrosViewProps['onOpenChange'];
+  onOpenFile?: OpenFile;
 }): JSX.Element {
   const facts = [
     c.date,
@@ -197,11 +203,7 @@ function RetroPage({
       </div>
       <section className="card" aria-label="Capture">
         <h3>Capture</h3>
-        <div className="row">
-          <span className="meta">Fichier</span>
-          <code>{c.file}</code>
-          <span />
-        </div>
+        <FileRow path={c.file} onOpenFile={onOpenFile} />
         {previous && (
           <div className="row">
             <span className="meta">Précédente</span>

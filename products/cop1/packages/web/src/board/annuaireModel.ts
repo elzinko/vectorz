@@ -29,6 +29,8 @@ export interface HelpCommand {
 export interface HelpSkill {
   id: string;
   description: string;
+  /** Le SKILL.md, quand la méthode le publie. */
+  fichier?: string | null;
 }
 
 export interface HelpAgent {

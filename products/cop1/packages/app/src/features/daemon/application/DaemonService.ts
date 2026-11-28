@@ -28,6 +28,8 @@ import { DEFAULT_PORT } from '../domain/DaemonState.js';
 import { checkAuth } from '../infrastructure/AuthChecker.js';
 import { HttpServer, type SupervisionProjectDto } from '../infrastructure/HttpServer.js';
 import { PidFileManager } from '../infrastructure/PidFileManager.js';
+import { readMarkdownFile } from '../infrastructure/markdownFileReader.js';
+import { locateMethodRoot } from '../infrastructure/methodRoot.js';
 
 export interface DaemonOptions {
   port?: number;
@@ -207,6 +209,19 @@ export class DaemonService {
         if (snap.state === 'unavailable')
           return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
         return { status: 200, body: { state: 'loading' } };
+      },
+    });
+    // fiche 20261128093846710 — un fichier Markdown du projet ou de la méthode : lecture gardée.
+    this.httpServer.setFileHandler({
+      read: async (projet, path, base) => {
+        const root = this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
+        if (!root)
+          return {
+            status: 404,
+            body: { error: 'projet_inconnu', message: `projet inconnu : ${projet}` },
+          };
+        const methodRoot = locateMethodRoot(this.ezkCommand, process.env.PATH ?? '');
+        return readMarkdownFile({ projectRoot: root, methodRoot }, { path, base });
       },
     });
     // fiche 20261117114544792 — le graphe de la méthode, même motif que les étapes fines.

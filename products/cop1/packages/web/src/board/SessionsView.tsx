@@ -7,6 +7,7 @@
  * lancements et les sprints se rangent sous une session close par la période, et la page le dit.
  */
 import { useState } from 'react';
+import { FileRow, type OpenFile } from './FileView.js';
 import { inlineMarkdown } from './inlineMarkdown.js';
 import { FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
 import { sprintTitle } from './SprintsView.js';
@@ -132,6 +133,8 @@ export interface SessionsViewProps {
   onOpenSprint: (slug: string) => void;
   /** Ouvre le détail d'un lancement. */
   onViewRun: (runId: string) => void;
+  /** Ouvre la page d'un fichier Markdown (le récit). Absent : le chemin s'écrit sans bouton. */
+  onOpenFile?: OpenFile;
   /** La session close à rouvrir d'entrée, au retour du détail d'un lancement. */
   initialOpen?: number | null;
   /** Dit quelle session close est ouverte, pour la retrouver au retour. */
@@ -304,6 +307,7 @@ function SessionPage({
   onOpenFiche,
   onOpenSprint,
   onViewRun,
+  onOpenFile,
 }: SessionsViewProps & {
   session: PilotageSession;
   attached: { launches: Launch[]; sprints: SprintSummary[] };
@@ -428,6 +432,9 @@ function SessionPage({
         ))}
       </section>
       </div>
+      <section className="card" aria-label="Fichier du récit">
+        <FileRow path={s.file} onOpenFile={onOpenFile} />
+      </section>
     </>
   );
 }

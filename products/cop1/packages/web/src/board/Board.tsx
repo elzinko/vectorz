@@ -16,6 +16,7 @@ import type { BoardData, BoardProject, FicheDetail, PlanState } from './types.js
 import { AlertsBell } from './AlertsBell.js';
 import { FicheModal, type Pouce } from './FicheModal.js';
 import { FichesView } from './FichesView.js';
+import { FileView, type FileBase } from './FileView.js';
 import { FleetView } from './FleetView.js';
 import type { TileTarget } from './ProjectCard.js';
 import { OverviewView } from './OverviewView.js';
@@ -186,6 +187,8 @@ export function Board(): JSX.Element {
   // Les pages d'un objet de la loi : les objets ouverts de proche en proche, et la vue d'où l'on vient.
   const [objetStack, setObjetStack] = useState<ObjetRef[]>([]);
   const [objetRoot, setObjetRoot] = useState<ViewId>('annuaire');
+  // Le fichier Markdown ouvert par-dessus la page d'où l'on vient — null = aucun (fiche 20261128093846710).
+  const [fileOpen, setFileOpen] = useState<{ path: string; base: FileBase } | null>(null);
   // Fiche ouverte en modale par-dessus — null = aucune.
   const [ficheModalId, setFicheModalId] = useState<string | null>(null);
   // Dernier détail vu de la fiche ouverte : livrée entre deux relectures, elle quitte le plan,
@@ -284,6 +287,7 @@ export function Board(): JSX.Element {
     setSessionFocus(null);
     setRetroFocus(null);
     setObjetStack([]);
+    setFileOpen(null);
     setView(v);
   }
 
@@ -298,10 +302,16 @@ export function Board(): JSX.Element {
     setView('objet');
   }
 
+  /** Ouvre la page d'un fichier Markdown ; le projet est celui de la page courante. */
+  function showFile(path: string, base: FileBase = 'projet'): void {
+    setFileOpen({ path, base });
+  }
+
   function chooseProject(name: string): void {
     setProjectName(name);
     setRunDetailId(null);
     setFicheModalId(null);
+    setFileOpen(null);
     setView('overview');
     setProjModalOpen(false);
   }
@@ -323,7 +333,16 @@ export function Board(): JSX.Element {
 
   const pageLabel = PROJECT_NAV.find((n) => n.id === view)?.label;
   const objet = objetStack[objetStack.length - 1];
-  const crumbTrail: CrumbItem[] | null = view === 'objet' ? objetTrail() : pageLabel ? projectTrail() : methodTrail();
+  const pageTrail: CrumbItem[] | null = view === 'objet' ? objetTrail() : pageLabel ? projectTrail() : methodTrail();
+  // Un fichier ouvert : le fil garde la page d'où l'on vient, qui y ramène, puis nomme le fichier.
+  const crumbTrail: CrumbItem[] | null =
+    fileOpen && pageTrail
+      ? [
+          ...pageTrail.slice(0, -1),
+          { ...(pageTrail[pageTrail.length - 1] as CrumbItem), onClick: () => setFileOpen(null) },
+          { label: fileOpen.path.split('/').pop() ?? fileOpen.path },
+        ]
+      : pageTrail;
 
   /** Le fil d'Ariane d'une page d'objet : la vue d'où l'on vient, puis chaque objet ouvert, le dernier sans lien. */
   function objetTrail(): CrumbItem[] {
@@ -440,7 +459,9 @@ export function Board(): JSX.Element {
 
         <main className="main">
           {crumbTrail && <Crumb trail={crumbTrail} />}
-          {runDetail ? (
+          {fileOpen ? (
+            <FileView projet={project.name} path={fileOpen.path} base={fileOpen.base} />
+          ) : runDetail ? (
             <RunDetailView
               project={project}
               run={runDetail}
@@ -456,7 +477,7 @@ export function Board(): JSX.Element {
           ) : view === 'versions' ? (
             <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={setFicheModalId} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
           ) : view === 'sprints' ? (
-            <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={setFicheModalId} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={() => go('sessions')} />
+            <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={setFicheModalId} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={() => go('sessions')} onOpenFile={showFile} />
           ) : view === 'sessions' ? (
             <SessionsView
               key={sessionFocus ?? 'liste'}
@@ -469,9 +490,10 @@ export function Board(): JSX.Element {
                 setView('sprints');
               }}
               onViewRun={(runId) => setRunDetailId(runId)}
+              onOpenFile={showFile}
             />
           ) : view === 'retros' ? (
-            <RetrosView project={project} openFile={retroFocus?.file ?? null} onOpenChange={setRetroFocus} />
+            <RetrosView project={project} openFile={retroFocus?.file ?? null} onOpenChange={setRetroFocus} onOpenFile={showFile} />
           ) : view === 'fiches' ? (
             <FichesView project={project} onOpenFiche={setFicheModalId} query={query} />
           ) : view === 'config' ? (
@@ -495,7 +517,7 @@ export function Board(): JSX.Element {
           ) : view === 'law' ? (
             <LawView project={project} onOpenObjet={openObjet} />
           ) : view === 'objet' && objet ? (
-            <ObjetView project={project} objet={objet} onOpen={openObjet} />
+            <ObjetView project={project} objet={objet} onOpen={openObjet} onOpenFile={showFile} />
           ) : view === 'recipes' ? (
             <RecipesView project={project} />
           ) : view === 'tool' ? (
@@ -572,6 +594,7 @@ export function Board(): JSX.Element {
           onOpenPage={(fid) => {
             // « Voir la page » : la vue Fiches, la fiche ouverte (on ne jette pas l'id).
             setRunDetailId(null);
+            setFileOpen(null);
             setView('fiches');
             setFicheModalId(fid);
           }}

@@ -61,6 +61,15 @@ export interface ProjectReadHandler {
   read(projet: string): { status: number; body: unknown };
 }
 
+/** fiche 20261128093846710 — la lecture gardée d'un fichier Markdown d'un projet ou de la méthode. */
+export interface ProjectFileHandler {
+  read(
+    projet: string,
+    path: string | null,
+    base: string,
+  ): Promise<{ status: number; body: unknown }>;
+}
+
 /** fiche 20260826222044335 — la loi d'un projet. */
 export type LawHandler = ProjectReadHandler;
 
@@ -89,6 +98,7 @@ export class HttpServer {
   private retrosHandler: ProjectReadHandler | null = null;
   private helpHandler: ProjectReadHandler | null = null;
   private nowHandler: ProjectReadHandler | null = null;
+  private fileHandler: ProjectFileHandler | null = null;
   private eventBusWired = false;
   /** Le port réellement écouté, et celui de la page web : ce que la garde tient pour « local ». */
   private boundPort = 0;
@@ -174,6 +184,11 @@ export class HttpServer {
   /** fiche 20261126170000112 — GET /api/now/<projet> : les alertes de la cloche (`ezk now --json`). */
   setNowHandler(handler: ProjectReadHandler): void {
     this.nowHandler = handler;
+  }
+
+  /** fiche 20261128093846710 — GET /api/file/<projet>?path=…&base=… : un fichier Markdown, lecture gardée. */
+  setFileHandler(handler: ProjectFileHandler): void {
+    this.fileHandler = handler;
   }
 
   setEventBus(eventBus: EventBus): void {
@@ -352,6 +367,12 @@ export class HttpServer {
       return;
     }
 
+    // fiche 20261128093846710 — un fichier Markdown, lu à la demande par la lecture gardée
+    if (req.method === 'GET' && req.url?.startsWith('/api/file/')) {
+      void this.handleFileRead(req.url, res);
+      return;
+    }
+
     // fiche 20260826072532537 — les rétros capturées, servies depuis la mémoire du daemon
     if (req.method === 'GET' && req.url?.startsWith('/api/retros/')) {
       this.handleProjectRead('/api/retros/', 'retros_unavailable', this.retrosHandler, req.url, res);
@@ -421,6 +442,30 @@ export class HttpServer {
       projet && !projet.includes('/') ? handler.read(projet) : { status: 404, body: { error: 'not_found' } };
     res.writeHead(status, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(body));
+  }
+
+  private async handleFileRead(url: string, res: ServerResponse): Promise<void> {
+    const reply = (status: number, body: unknown): void => {
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(body));
+    };
+    if (!this.fileHandler) return reply(503, { error: 'file_unavailable' });
+    const [pathname = '', query = ''] = url.split('?');
+    const params = new URLSearchParams(query);
+    let projet = '';
+    try {
+      projet = decodeURIComponent(pathname.slice('/api/file/'.length));
+    } catch {
+      projet = '';
+    }
+    if (!projet || projet.includes('/')) return reply(404, { error: 'not_found' });
+    const { status, body } = await this.fileHandler
+      .read(projet, params.get('path'), params.get('base') ?? 'projet')
+      .catch(() => ({
+        status: 500,
+        body: { error: 'illisible', message: 'Ce fichier n’a pas pu être lu.' },
+      }));
+    reply(status, body);
   }
 
   private async handleAuthCheck(res: ServerResponse): Promise<void> {

@@ -7,6 +7,7 @@
 import type { ReactNode } from 'react';
 import { HELP_READING, type HelpData, LAW_READING, NON_PUBLIE, EFFET_LABEL, litSesReglesTexte } from './annuaireModel.js';
 import { InfoButton, PageHead } from './Chrome.js';
+import { FileRow, type OpenFile } from './FileView.js';
 import { TIERS, effortLabel, tierLabel } from './configModel.js';
 import { type LawData, type LawRule, titreClair } from './lawModel.js';
 import {
@@ -34,6 +35,8 @@ interface ObjetViewProps {
   project: BoardProject;
   objet: ObjetRef;
   onOpen: (ref: ObjetRef) => void;
+  /** Ouvre la page d'un fichier Markdown de la méthode. Absent : le chemin s'écrit sans bouton. */
+  onOpenFile?: OpenFile;
 }
 
 type Open = (ref: ObjetRef) => void;
@@ -133,7 +136,7 @@ function RulesCard({ title, info, rules, onOpen }: { title: string; info: string
 const PROCESS_INFO = 'La méthode ne publie pas encore le process par compétence ni par agent (à publier : process show).';
 const SOURCE_REGLES_ACTEUR = 'Source : ezk law show --json (objets[] : regles).';
 
-function SkillPage({ id, help, law, onOpen }: { id: string; help: HelpData | null; law: LawData | null; onOpen: Open }): JSX.Element {
+function SkillPage({ id, help, law, onOpen, onOpenFile }: { id: string; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile }): JSX.Element {
   const skill = skillDe(help, id);
   const objet = law?.objets.find((o) => o.id === `skill:${id}`);
   const aussiAgent = agentDe(help, id) !== undefined;
@@ -152,6 +155,7 @@ function SkillPage({ id, help, law, onOpen }: { id: string; help: HelpData | nul
             </Link>
           </Fact>
         )}
+        <FileRow path={skill?.fichier} base="methode" onOpenFile={onOpenFile} />
       </Card>
       <Card title="Sa rangée du process" info={PROCESS_INFO}>
         <NonPublie />
@@ -173,7 +177,7 @@ function modeleDansLeProjet(project: BoardProject, id: string): ReactNode {
   return `${resolved.model} · niveau ${niveau} · effort ${effortLabel(resolved.effort)}`;
 }
 
-function AgentPage({ id, project, help, law, onOpen }: { id: string; project: BoardProject; help: HelpData | null; law: LawData | null; onOpen: Open }): JSX.Element {
+function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string; project: BoardProject; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile }): JSX.Element {
   const agent = agentDe(help, id);
   const objet = law?.objets.find((o) => o.id === `agent:${id}`);
   const verifiees = reglesVerifiees(law, id);
@@ -188,7 +192,7 @@ function AgentPage({ id, project, help, law, onOpen }: { id: string; project: Bo
         <Fact lab="Lit ses règles au démarrage">
           {objet ? litSesReglesTexte(objet.litSesRegles, (reglesAppliquees(law, 'agent', id) ?? []).length) : <NonPublie />}
         </Fact>
-        <Fact lab="Fichier">{agent?.fichier ?? <NonPublie />}</Fact>
+        <FileRow path={agent?.fichier} base="methode" onOpenFile={onOpenFile} />
       </Card>
       <Card title="Où il intervient dans le process" info={PROCESS_INFO}>
         <NonPublie />
@@ -367,13 +371,13 @@ function DorPage({ project }: { project: BoardProject }): JSX.Element {
   );
 }
 
-export function ObjetView({ project, objet, onOpen }: ObjetViewProps): JSX.Element {
+export function ObjetView({ project, objet, onOpen, onOpenFile }: ObjetViewProps): JSX.Element {
   if (objet.kind === 'dor') return <DorPage project={project} />;
-  return <ObjetDeLaLoi project={project} objet={objet} onOpen={onOpen} />;
+  return <ObjetDeLaLoi project={project} objet={objet} onOpen={onOpen} onOpenFile={onOpenFile} />;
 }
 
 /** Les pages qui lisent l'aide et la loi de la méthode. */
-function ObjetDeLaLoi({ project, objet, onOpen }: ObjetViewProps): JSX.Element {
+function ObjetDeLaLoi({ project, objet, onOpen, onOpenFile }: ObjetViewProps): JSX.Element {
   const helpState = useDaemonContract<HelpData>(project.name, HELP_READING);
   const lawState = useDaemonContract<LawData>(project.name, LAW_READING);
   if (helpState.kind === 'loading' || lawState.kind === 'loading') {
@@ -392,8 +396,8 @@ function ObjetDeLaLoi({ project, objet, onOpen }: ObjetViewProps): JSX.Element {
   }
   const help = helpState.kind === 'ok' ? helpState.contract : null;
   const law = lawState.kind === 'ok' ? lawState.contract : null;
-  if (objet.kind === 'skill') return <SkillPage id={objet.id} help={help} law={law} onOpen={onOpen} />;
+  if (objet.kind === 'skill') return <SkillPage id={objet.id} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
   if (objet.kind === 'dod') return <DodPage project={project} law={law} onOpen={onOpen} />;
-  if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} />;
+  if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
   return <RulePage id={objet.id} law={law} onOpen={onOpen} />;
 }

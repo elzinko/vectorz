@@ -664,3 +664,16 @@ button.pname-btn:hover { color: var(--accent); }
 :where(.card) > .srow .val { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
 :where(.card) > .note { display: block; padding: 4px 16px 14px; font-size: 13px; color: var(--muted); }
 :where(.card) > .cardline { padding: 4px 16px 14px; font-size: 14px; }
+
+/* Un fichier Markdown rendu (fiche 20261128093846710). */
+.md-doc { padding: 14px 18px; }
+.md-doc h1 { font-size: 20px; margin: 4px 0 10px; }
+.md-doc h2 { font-size: 16px; margin: 16px 0 8px; }
+.md-doc h3, .md-doc h4 { font-size: 14px; margin: 12px 0 6px; }
+.md-doc p { margin: 0 0 9px; line-height: 1.5; }
+.md-doc ul, .md-doc ol { margin: 0 0 9px; padding-left: 22px; }
+.md-doc blockquote { margin: 0 0 9px; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.md-doc pre { overflow-x: auto; margin: 0 0 9px; padding: 10px 12px; background: var(--surface-2); border-radius: 6px; font-family: var(--font-data); font-size: 12px; }
+.md-doc .md-meta { color: var(--muted); }
+.md-doc table { margin-bottom: 9px; }
+.md-doc .md-error { color: var(--muted); margin: 0; }

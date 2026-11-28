@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
 import { fmtDuree } from './helpers.js';
+import { FileRow, type OpenFile } from './FileView.js';
 import { FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
 import type { BoardProject, SprintSummary } from './types.js';
 
@@ -87,12 +88,14 @@ export interface SprintsViewProps {
   initialOpen?: string | null;
   /** Ouvre la page de la session (sa branche). Absent : la session s'écrit sans lien. */
   onOpenSession?: (branche: string) => void;
+  /** Ouvre la page d'un fichier Markdown (le compte rendu). Absent : le chemin s'écrit sans bouton. */
+  onOpenFile?: OpenFile;
   /** Dit à la page parente quel sprint est ouvert (`null` = la liste), pour son fil d'Ariane. */
   onFocusChange?: (slug: string | null) => void;
   now?: Date;
 }
 
-export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSession, onFocusChange, now = new Date() }: SprintsViewProps): JSX.Element {
+export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSession, onOpenFile, onFocusChange, now = new Date() }: SprintsViewProps): JSX.Element {
   const [open, setOpen] = useState<string | null>(initialOpen);
   const [period, setPeriod] = useState<Period>('all');
   const [state, setState] = useState<State>('all');
@@ -118,6 +121,7 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
         project={project}
         onOpenFiche={onOpenFiche}
         onOpenSession={onOpenSession}
+        onOpenFile={onOpenFile}
       />
     );
   }
@@ -240,11 +244,13 @@ function SprintPage({
   project,
   onOpenFiche,
   onOpenSession,
+  onOpenFile,
 }: {
   sprint: SprintSummary;
   project: BoardProject;
   onOpenFiche: (id: string) => void;
   onOpenSession?: (branche: string) => void;
+  onOpenFile?: OpenFile;
 }): JSX.Element {
   const lot = s.livrees.length === 1 ? 'lot d’une fiche' : `lot de ${s.livrees.length} fiches`;
   const blocages = s.blocages === null ? 'blocages non mesurés' : plural(s.blocages, 'blocage', 'blocages');
@@ -317,11 +323,7 @@ function SprintPage({
             <span />
           </div>
         ))}
-        <div className="row">
-          <span className="meta">Fichier</span>
-          <code>{s.fichier}</code>
-          <span />
-        </div>
+        <FileRow path={s.fichier} onOpenFile={onOpenFile} />
       </Block>
       <Block title="Dans le journal" info="Les lignes horodatées du lancement : début, fin de sprint, reprise, fin du lancement.">
         <div className="row">

@@ -48,22 +48,25 @@ Hors périmètre : modifier un fichier depuis l'écran ; laisser un retour sur l
 
 ## Critères d'acceptation
 
-- [ ] Depuis un sprint, « Afficher » ouvre le compte rendu rendu en Markdown ; de même pour la capture
+- [x] Depuis un sprint, « Afficher » ouvre le compte rendu rendu en Markdown ; de même pour la capture
   d'une rétro et le récit d'une session.
-- [ ] Le fil d'Ariane ramène à la page d'où l'on vient.
-- [ ] La route refuse un chemin hors du projet et de la méthode, un fichier qui n'est pas en `.md` et un
+- [x] Le fil d'Ariane ramène à la page d'où l'on vient.
+- [x] La route refuse un chemin hors du projet et de la méthode, un fichier qui n'est pas en `.md` et un
   fichier absent ; un test couvre chaque refus, dont la remontée par `..` et par lien symbolique.
-- [ ] Un fichier illisible affiche une phrase claire, jamais une page vide.
-- [ ] Capture avant / après jointe.
+- [x] Un fichier illisible affiche une phrase claire, jamais une page vide.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Fichier : http://localhost:5274 → Sprints → un sprint → Compte rendu → Afficher
 - `pnpm --dir products/cop1/packages/app exec vitest run`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuve avant / après (page Sprints → compte rendu d'un sprint rendu) : [avant](../docs/pr-evidence/20261128093846710/sprints-before.jpg) → [après](../docs/pr-evidence/20261128093846710/fichier-after.jpg)
 
 ## Notes / décisions
 
 - 2026-11-28 — La lecture est gardée parce qu'une route qui lit un chemin reçu de l'écran est une frontière
   de confinement : elle est testée à sa frontière réelle (règle du paquet `dod`).
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. Un bouton « Afficher » n'apparaît que si la méthode publie le chemin du fichier ; sinon la ligne dit « non publié ».
+- 2026-11-28 — Revue adverse (ezk-reviewer) : GO. La garde a tenu contre les remontées par « .. », les chemins absolus, les liens symboliques, l'octet nul et une origine étrangère ; aucune page tierce ne peut lire la réponse. Corrigé après revue : un fichier fait de « [ » figeait le rendu 30 secondes, il s'affiche maintenant tel quel, vite.
+- 2026-11-28 — Deux limites connues, non bloquantes. (1) La lecture « méthode » couvre tout le dépôt qui porte la méthode, pas seulement son dossier : une fiche de suite la borne. (2) Un lien dur posé dans le projet vers un fichier extérieur est lu : il faut déjà un accès en écriture au disque pour le poser.
