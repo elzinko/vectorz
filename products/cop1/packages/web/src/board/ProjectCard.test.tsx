@@ -5,11 +5,37 @@
  */
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectCard } from './ProjectCard.js';
 import type { BoardProject, Objectif, SprintSummary, VersionsPage } from './types.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+/** Le daemon répond aux captures de rétro : `null` = ne les publie pas. */
+const serveRetros = (captures: unknown[] | null): void => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      captures === null
+        ? { status: 200, json: async () => ({ state: 'unavailable', reason: 'ezk trop ancien' }) }
+        : { status: 200, json: async () => ({ state: 'ok', retros: { captures, problems: [] } }) },
+    ),
+  );
+};
+
+const capture = (file: string, date: string, theme: string, statuses: string[]) => ({
+  file,
+  date,
+  theme,
+  scope: 'light',
+  participants: [],
+  actions: statuses.map((status) => ({ proposition: 'p', kind: 'rule', by: [], status, decision: '' })),
+});
+
+beforeEach(() => serveRetros(null));
 
 const objectif = (slug: string, over: Partial<Objectif> = {}): Objectif => ({
   slug,
@@ -222,5 +248,49 @@ describe('ProjectCard — pas de session, pas de commande', () => {
     const { container } = render(<ProjectCard project={project()} />);
     expect(container.textContent).not.toMatch(/session/i);
     expect(container.textContent).not.toMatch(/ezk /);
+  });
+});
+
+describe('ProjectCard — la tuile « Dernière rétro » lit les captures', () => {
+  it('montre le thème, la date et le nombre de propositions de la capture la plus récente, avec la puce des décisions PO', async () => {
+    serveRetros([
+      capture('a.md', '2026-11-04', 'Rétro des sprints 29-30', ['✅', '⏳', '⏳']),
+      capture('b.md', '2026-10-01', 'Une rétro plus ancienne', ['✅']),
+    ]);
+    render(<ProjectCard project={project()} />);
+    const v = within(vignette('Dernière rétro'));
+    expect(await v.findByText('Rétro des sprints 29-30')).toBeTruthy();
+    expect(v.getByText('2026-11-04 · 3 propositions')).toBeTruthy();
+    expect(v.getByText('2 décisions PO')).toBeTruthy();
+  });
+
+  it('aucune proposition en attente : pas de puce « décisions PO »', async () => {
+    serveRetros([capture('a.md', '2026-11-04', 'Rétro soldée', ['✅', '❌'])]);
+    render(<ProjectCard project={project()} />);
+    const v = within(vignette('Dernière rétro'));
+    expect(await v.findByText('Rétro soldée')).toBeTruthy();
+    expect(v.queryByText(/décision/)).toBeNull();
+  });
+
+  it('sans capture publiée, la tuile garde « non publié » et le compte', async () => {
+    serveRetros([]);
+    render(<ProjectCard project={project()} />);
+    const v = within(vignette('Dernière rétro'));
+    expect(v.getByText('41 rétros')).toBeTruthy();
+    expect(v.getByText('non publié')).toBeTruthy();
+  });
+
+  it('un clic sur chaque tuile ouvre la page de son objet', async () => {
+    serveRetros([capture('a.md', '2026-11-04', 'Rétro des sprints 29-30', ['⏳'])]);
+    const onOpenTile = vi.fn();
+    render(<ProjectCard project={project({ lastSprints: [sprint({ slug: 'le-sprint', numero: 32, but: 'Un but' })] })} onOpenTile={onOpenTile} />);
+    await userEvent.click(within(vignette('Dernier objectif')).getByRole('button'));
+    await userEvent.click(within(vignette('Dernier sprint')).getByRole('button'));
+    await userEvent.click(await within(vignette('Dernière rétro')).findByRole('button', { name: 'Rétro des sprints 29-30' }));
+    expect(onOpenTile.mock.calls.map((c) => c[0])).toEqual([
+      { kind: 'objectif', slug: 'recettes' },
+      { kind: 'sprint', slug: 'le-sprint' },
+      { kind: 'retro', file: 'a.md', title: 'Rétro des sprints 29-30' },
+    ]);
   });
 });

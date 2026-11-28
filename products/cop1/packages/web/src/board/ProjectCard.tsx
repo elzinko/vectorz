@@ -8,8 +8,11 @@ import type { BoardProject, Objectif } from './types.js';
 import { sprintTitle } from './SprintsView.js';
 import { fmtDuree } from './helpers.js';
 import { InfoButton, latestTaggedVersion } from './Chrome.js';
+import { type RetroCaptures, RETROS_READING, newestFirst } from './retroCaptures.js';
+import { useDaemonContract } from './useDaemonContract.js';
 
 const NOT_PUBLISHED = 'non publié';
+const RETRO_LABEL = 'Dernière rétro';
 const UNKNOWN = '—';
 
 const SOURCE_INFO =
@@ -28,12 +31,20 @@ function lastReachedObjectif(objectifs: Objectif[]): Objectif | undefined {
 
 type Tone = 'ok' | 'warn' | 'idea' | 'done';
 
+/** Ce qu'un clic sur une tuile ouvre : la page de son objet. */
+export type TileTarget =
+  | { kind: 'objectif'; slug: string }
+  | { kind: 'sprint'; slug: string }
+  | { kind: 'retro'; file: string; title: string };
+
 interface Vignette {
   label: string;
   hint?: string;
   title: string;
   meta: string;
   chip?: { text: string; tone: Tone };
+  /** La page de l'objet de la tuile ; absent : la tuile n'est pas cliquable. */
+  target?: TileTarget;
 }
 
 const NOT_PUBLISHED_CHIP = { text: NOT_PUBLISHED, tone: 'idea' } as const;
@@ -44,7 +55,14 @@ function objectifVignette(p: BoardProject): Vignette {
   if (!p.objectifs) return { label, hint, title: 'Objectifs non publiés', meta: 'plan non lu', chip: NOT_PUBLISHED_CHIP };
   const o = lastReachedObjectif(p.objectifs);
   if (!o) return { label, hint, title: 'Aucun objectif atteint', meta: plural(p.objectifs.length, 'objectif', 'objectifs') };
-  return { label, hint, title: o.nom ? `${o.slug} — ${o.nom}` : o.slug, meta: plural(o.total, 'fiche', 'fiches'), chip: { text: 'atteint', tone: 'done' } };
+  return {
+    label,
+    hint,
+    title: o.nom ? `${o.slug} — ${o.nom}` : o.slug,
+    meta: plural(o.total, 'fiche', 'fiches'),
+    chip: { text: 'atteint', tone: 'done' },
+    target: { kind: 'objectif', slug: o.slug },
+  };
 }
 
 function sprintVignette(p: BoardProject): Vignette {
@@ -55,6 +73,7 @@ function sprintVignette(p: BoardProject): Vignette {
   return {
     label,
     title: sprintTitle(last),
+    target: { kind: 'sprint', slug: last.slug },
     meta: `${last.jour} · ${fmtDuree(last.dureeMs)} · ${plural(last.livrees.length, 'fiche', 'fiches')}`,
     chip:
       blocages === null
@@ -65,8 +84,24 @@ function sprintVignette(p: BoardProject): Vignette {
   };
 }
 
-function retroVignette(p: BoardProject): Vignette {
-  const label = 'Dernière rétro';
+/** Les captures sont lues : le thème de la plus récente, sa date, ses propositions, et les décisions que le PO doit encore prendre. */
+function retroFromCapture(captures: RetroCaptures): Vignette | undefined {
+  const last = newestFirst(captures.captures)[0];
+  if (!last) return undefined;
+  const waiting = last.actions.filter((a) => a.status === '⏳').length;
+  return {
+    label: RETRO_LABEL,
+    title: last.theme,
+    meta: `${last.date} · ${last.actions.length === 0 ? 'propositions non publiées' : plural(last.actions.length, 'proposition', 'propositions')}`,
+    chip: waiting > 0 ? { text: plural(waiting, 'décision PO', 'décisions PO'), tone: 'warn' } : undefined,
+    target: { kind: 'retro', file: last.file, title: last.theme },
+  };
+}
+
+function retroVignette(p: BoardProject, captures: RetroCaptures | undefined): Vignette {
+  const label = RETRO_LABEL;
+  const fromCapture = captures && retroFromCapture(captures);
+  if (fromCapture) return fromCapture;
   const n = p.metrics.retros;
   if (n === UNKNOWN) return { label, title: 'Rétros non publiées', meta: 'compteur non publié', chip: NOT_PUBLISHED_CHIP };
   return { label, title: plural(n, 'rétro', 'rétros'), meta: 'dates non publiées', chip: NOT_PUBLISHED_CHIP };
@@ -81,15 +116,21 @@ function Tile({ value, label, hint }: { value: string | number; label: string; h
   );
 }
 
-function VignetteBlock({ v }: { v: Vignette }): JSX.Element {
+function VignetteBlock({ v, onOpen }: { v: Vignette; onOpen?: (t: TileTarget) => void }): JSX.Element {
   return (
     <div className="t3" role="group" aria-label={v.label}>
       <span className="lab" title={v.hint}>
         {v.label}
       </span>
-      <span className="ttl" title={v.title}>
-        {v.title}
-      </span>
+      {v.target && onOpen ? (
+        <button type="button" className="doclink linkbtn ttl" title={v.title} onClick={() => v.target && onOpen(v.target)}>
+          {v.title}
+        </button>
+      ) : (
+        <span className="ttl" title={v.title}>
+          {v.title}
+        </span>
+      )}
       <span className="mt">
         <span>{v.meta}</span>
         {v.chip && <span className={`tag ${v.chip.tone}`}>{v.chip.text}</span>}
@@ -102,6 +143,8 @@ interface ProjectCardProps {
   project: BoardProject;
   /** Absent : le nom n'est pas un bouton (la page est déjà celle du projet). */
   onOpen?: () => void;
+  /** Ouvre la page de l'objet d'une tuile. Absent : les tuiles ne sont pas cliquables. */
+  onOpenTile?: (target: TileTarget) => void;
 }
 
 /** Aucun compte rendu ni capture publiés : « — », jamais un « 0 » qui passerait pour une mesure. */
@@ -109,7 +152,8 @@ function noneAsUnknown(n: string | number): string | number {
   return n === 0 ? UNKNOWN : n;
 }
 
-export function ProjectCard({ project, onOpen }: ProjectCardProps): JSX.Element {
+export function ProjectCard({ project, onOpen, onOpenTile }: ProjectCardProps): JSX.Element {
+  const retros = useDaemonContract<RetroCaptures>(project.name, RETROS_READING);
   const known = planKnown(project);
   const m = project.metrics;
   const coupe = project.versionsPage?.prochaineCoupe;
@@ -155,8 +199,8 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps): JSX.Element 
           />
         </div>
         <div className="grid3">
-          {[objectifVignette(project), sprintVignette(project), retroVignette(project)].map((v) => (
-            <VignetteBlock key={v.label} v={v} />
+          {[objectifVignette(project), sprintVignette(project), retroVignette(project, retros.kind === 'ok' ? retros.contract : undefined)].map((v) => (
+            <VignetteBlock key={v.label} v={v} onOpen={onOpenTile} />
           ))}
         </div>
       </div>

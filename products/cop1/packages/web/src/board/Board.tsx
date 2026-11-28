@@ -17,6 +17,7 @@ import { AlertsBell } from './AlertsBell.js';
 import { FicheModal, type Pouce } from './FicheModal.js';
 import { FichesView } from './FichesView.js';
 import { FleetView } from './FleetView.js';
+import type { TileTarget } from './ProjectCard.js';
 import { OverviewView } from './OverviewView.js';
 import { ObjectifsView } from './ObjectifsView.js';
 import { VersionsView } from './VersionsView.js';
@@ -288,6 +289,15 @@ export function Board(): JSX.Element {
     setProjModalOpen(false);
   }
 
+  /** Ouvre la page de l'objet d'une tuile de carte, dans le projet nommé. */
+  function openTile(name: string, target: TileTarget): void {
+    chooseProject(name);
+    if (target.kind === 'sprint') setSprintFocus(target.slug);
+    if (target.kind === 'objectif') setObjectifFocus(target.slug);
+    if (target.kind === 'retro') setRetroFocus({ file: target.file, title: target.title });
+    setView(target.kind === 'sprint' ? 'sprints' : target.kind === 'objectif' ? 'objectifs' : 'retros');
+  }
+
   const runDetail = runDetailId ? project.runs[runDetailId] : undefined;
   const liveFiche = ficheModalId ? project.fiches?.[ficheModalId] : undefined;
   if (liveFiche) lastFicheSeen.current = liveFiche;
@@ -406,9 +416,9 @@ export function Board(): JSX.Element {
               onOpenFiche={setFicheModalId}
             />
           ) : view === 'fleet' ? (
-            <FleetView projects={allProjects} onOpenProject={chooseProject} />
+            <FleetView projects={allProjects} onOpenProject={chooseProject} onOpenTile={openTile} />
           ) : view === 'overview' ? (
-            <OverviewView project={project} onOpenObjectifs={() => go('objectifs')} />
+            <OverviewView project={project} onOpenObjectifs={() => go('objectifs')} onOpenTile={(t) => openTile(projectName, t)} />
           ) : view === 'objectifs' ? (
             <ObjectifsView key={objectifFocus ?? 'liste'} project={project} onOpenFiche={setFicheModalId} initialOpen={objectifFocus} onFocusChange={setObjectifFocus} />
           ) : view === 'versions' ? (

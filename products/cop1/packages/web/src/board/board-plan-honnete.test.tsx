@@ -14,7 +14,7 @@ import type { BoardData, BoardProject, FicheDetail } from './types.js';
 
 /** Les lectures du board seul : la cloche (`/api/now/…`) fait les siennes, qu'on ne compte pas ici. */
 const boardCalls = (fetchMock: ReturnType<typeof vi.fn>): number =>
-  fetchMock.mock.calls.filter(([url]) => !String(url).startsWith('/api/now/')).length;
+  fetchMock.mock.calls.filter(([url]) => !String(url).startsWith('/api/now/') && !String(url).startsWith('/api/retros/')).length;
 
 afterEach(() => {
   cleanup();

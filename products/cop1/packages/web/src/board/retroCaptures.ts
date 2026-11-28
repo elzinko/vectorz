@@ -54,3 +54,13 @@ export function proposalsPhrase(actions: RetroAction[]): string {
   if (count('⏳') > 0) parts.push(`${count('⏳')} en attente`);
   return parts.join(' · ');
 }
+
+const isRetroCaptures = (value: unknown): boolean => Array.isArray((value as Partial<RetroCaptures> | null | undefined)?.captures);
+
+/** Comment lire les captures auprès du daemon : partagé par la page Rétros et la tuile « Dernière rétro ». */
+export const RETROS_READING = {
+  path: 'retros',
+  field: 'retros',
+  isUsable: isRetroCaptures,
+  incompleteReason: 'contrat des rétros incomplet (captures absentes)',
+};

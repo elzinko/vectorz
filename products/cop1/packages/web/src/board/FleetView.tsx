@@ -6,19 +6,21 @@
  */
 import type { BoardData } from './types.js';
 import { PageHead } from './Chrome.js';
-import { ProjectCard } from './ProjectCard.js';
+import { ProjectCard, type TileTarget } from './ProjectCard.js';
 
 interface FleetViewProps {
   projects: BoardData;
   onOpenProject: (name: string) => void;
+  /** Ouvre la page de l'objet d'une tuile du projet nommé. */
+  onOpenTile?: (name: string, target: TileTarget) => void;
 }
 
-export function FleetView({ projects, onOpenProject }: FleetViewProps): JSX.Element {
+export function FleetView({ projects, onOpenProject, onOpenTile }: FleetViewProps): JSX.Element {
   return (
     <>
       <PageHead title="Projets" info="Tous les projets suivis : un clic sur un nom ouvre sa vue d'ensemble." />
       {Object.values(projects).map((p) => (
-        <ProjectCard key={p.name} project={p} onOpen={() => onOpenProject(p.name)} />
+        <ProjectCard key={p.name} project={p} onOpen={() => onOpenProject(p.name)} onOpenTile={onOpenTile && ((t) => onOpenTile(p.name, t))} />
       ))}
     </>
   );

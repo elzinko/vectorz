@@ -205,3 +205,12 @@ describe('Board — la coque', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Objectifs' })).toBeTruthy();
   });
 });
+
+describe('Board — les tuiles de la carte ouvrent la page de leur objet (fiche 20261128094701615)', () => {
+  it('le dernier sprint de la Vue d’ensemble ouvre la page de ce sprint', async () => {
+    const sprint = { slug: 'le-dernier', fichier: 'docs/sprints/x.md', jour: '2026-11-24', fin: null, dureeMs: null, tokens: null, livrees: [], blocages: null, numero: 7, but: 'Un but publié' };
+    await renderBoardOn({ ...BOARD_DATA, vectorz: { ...vectorz, plan: { state: 'ok' }, lastSprints: [sprint] } });
+    await userEvent.click(screen.getByRole('button', { name: 'Sprint 7 — Un but publié' }));
+    expect(screen.getByRole('heading', { name: 'Sprint 7 — Un but publié' })).toBeTruthy();
+  });
+});

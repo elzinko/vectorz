@@ -14,6 +14,7 @@ import {
   type RetroCapture,
   type RetroCaptures,
   type RetroStatus,
+  RETROS_READING,
   decidedCount,
   newestFirst,
   proposalsPhrase,
@@ -24,15 +25,6 @@ import { useDaemonContract } from './useDaemonContract.js';
 const NOT_PUBLISHED = 'non publié';
 const NO_SPRINTS = 'sprints non tracés';
 const PAGE = 20;
-
-const isRetroCaptures = (value: unknown): boolean => Array.isArray((value as Partial<RetroCaptures> | null | undefined)?.captures);
-
-const RETROS_READING = {
-  path: 'retros',
-  field: 'retros',
-  isUsable: isRetroCaptures,
-  incompleteReason: 'contrat des rétros incomplet (captures absentes)',
-};
 
 const STATE: Record<RetroStatus, { word: string; tag: string }> = {
   '✅': { word: 'adoptée', tag: 'ok' },

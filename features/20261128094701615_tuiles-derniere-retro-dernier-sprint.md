@@ -43,19 +43,21 @@ arrivent avec la fiche « Le sprint se publie avec son numéro continu, son but 
 
 ## Critères d'acceptation
 
-- [ ] La tuile « Dernière rétro » montre le thème, la date et le nombre de propositions de la capture la
+- [x] La tuile « Dernière rétro » montre le thème, la date et le nombre de propositions de la capture la
   plus récente ; la puce des décisions en attente n'apparaît que s'il y en a.
-- [ ] La tuile « Dernier sprint » montre « Sprint N — but » dès que la méthode les publie.
-- [ ] Chaque tuile ouvre la page de son objet.
-- [ ] Un projet sans capture ni compte rendu garde « non publié », jamais une valeur inventée.
-- [ ] Capture avant / après jointe.
+- [x] La tuile « Dernier sprint » montre « Sprint N — but » dès que la méthode les publie.
+- [x] Chaque tuile ouvre la page de son objet.
+- [x] Un projet sans capture ni compte rendu garde « non publié », jamais une valeur inventée.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Vue d'ensemble : http://localhost:5274 → Vue d'ensemble
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuve avant / après (vue d'ensemble) : [avant](../docs/pr-evidence/20261128094701615/tuiles-before.jpg) → [après](../docs/pr-evidence/20261128094701615/tuiles-after.png)
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née de la comparaison maquette ↔ app demandée par le PO.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. À tirer après la fiche du sprint numéroté.
+- 2026-11-28 — Revue adverse (ezk-reviewer) : GO. Chaque tuile ouvre la page de son objet, y compris depuis la carte d'un autre projet (test ajouté). « N décisions PO » compte les propositions encore en attente dans la capture. La date s'affiche comme la capture la publie.

@@ -1,7 +1,7 @@
 /**
  * Page « Projets » (fiche 20261126170000102) : une carte par projet, rien d'autre.
  */
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FleetView } from './FleetView.js';
@@ -34,6 +34,16 @@ describe('FleetView', () => {
     render(<FleetView projects={DATA} onOpenProject={onOpenProject} />);
     await userEvent.click(screen.getByRole('button', { name: 'muti' }));
     expect(onOpenProject).toHaveBeenCalledWith('muti');
+  });
+
+  it('la tuile d’un projet ouvre SON objet : le nom du projet de la carte cliquée suit', async () => {
+    const onOpenTile = vi.fn();
+    const sprint = { slug: 'le-sprint', fichier: 'docs/sprints/x.md', jour: '2026-11-28', fin: null, dureeMs: null, tokens: null, livrees: [], blocages: null };
+    const data: BoardData = { vectorz: project('vectorz'), muti: { ...project('muti'), lastSprints: [sprint] } };
+    render(<FleetView projects={data} onOpenProject={() => {}} onOpenTile={onOpenTile} />);
+    const muti = within(screen.getByLabelText('Projet muti'));
+    await userEvent.click(within(muti.getByRole('group', { name: 'Dernier sprint' })).getByRole('button'));
+    expect(onOpenTile).toHaveBeenCalledWith('muti', { kind: 'sprint', slug: 'le-sprint' });
   });
 
   it('ne montre ni session ni ligne « aucune session »', () => {

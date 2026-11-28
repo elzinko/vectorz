@@ -5,12 +5,14 @@
  */
 import type { BoardProject } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
-import { ProjectCard } from './ProjectCard.js';
+import { ProjectCard, type TileTarget } from './ProjectCard.js';
 
 interface OverviewViewProps {
   project: BoardProject;
   /** Ouvre la page Objectifs. */
   onOpenObjectifs: () => void;
+  /** Ouvre la page de l'objet d'une tuile de la carte. */
+  onOpenTile?: (target: TileTarget) => void;
 }
 
 const NO_NAME = 'nom non publié';
@@ -66,7 +68,7 @@ export function OverviewView(props: OverviewViewProps): JSX.Element {
   return (
     <>
       <PageHead title={`Vue d'ensemble — ${project.name}`} info={project.desc} />
-      <ProjectCard project={project} />
+      <ProjectCard project={project} onOpenTile={props.onOpenTile} />
       <ObjectifsEnCours {...props} />
     </>
   );

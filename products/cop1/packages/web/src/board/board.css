@@ -652,3 +652,7 @@ button.pname-btn:hover { color: var(--accent); }
 
 /* Un texte long tient en deux lignes ; le survol le donne en entier. */
 .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Le titre d'une tuile est un lien vers sa page : il garde l'allure du titre (gras, à gauche, coupé par « … »), souligné au survol. */
+.t3 button.ttl { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t3 button.ttl:hover, .t3 button.ttl:focus-visible { text-decoration: underline; color: var(--accent); }
