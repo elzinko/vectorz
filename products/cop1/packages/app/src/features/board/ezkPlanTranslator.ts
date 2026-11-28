@@ -54,6 +54,8 @@ interface BoardShow {
   sessions?: unknown;
   /** Ajouté au contrat v1 (fiche 20261104090517904) : absent d'une méthode plus ancienne. */
   derniersSprints?: unknown;
+  /** Ajouté au contrat v1 : la liste COMPLÈTE des sprints, la plus récente d'abord ; absent d'une méthode plus ancienne. */
+  sprints?: unknown;
 }
 
 interface BacklogFiche {
@@ -437,7 +439,8 @@ export function translatePlan(boardJson: unknown, backlogJson: unknown): Transla
   const history = readHistory(board.historique);
   const verdicts = readVerdicts(board.verdicts);
   const pilotage = readPilotage(board.milestones, board.sessions);
-  const lastSprints = readLastSprints(board.derniersSprints);
+  // La liste complète quand la méthode la publie et qu'elle est bien formée ; sinon les derniers sprints.
+  const lastSprints = readLastSprints(board.sprints) ?? readLastSprints(board.derniersSprints);
   const objectifs = readObjectifs(board.milestones);
   const versionsPage = readVersionsPage(board.versions.lots, board.versions.prochaineCoupe);
 

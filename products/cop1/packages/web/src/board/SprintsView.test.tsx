@@ -75,6 +75,21 @@ describe('SprintsView — la liste', () => {
     expect(onOpenSession).toHaveBeenCalledWith('main');
   });
 
+  it('un ancien sprint sans but garde son nom : « Sprint N — nom », jamais un numéro seul', () => {
+    const p = { ...project, lastSprints: [sprint('menu-par-portee', '2026-10-01', { numero: 92 })] };
+    renderView(p);
+    expect(titles()).toEqual(['Sprint 92 — menu-par-portee']);
+  });
+
+  it('la liste complète : plus de phrase « ne publie que », la recherche porte sur tous les sprints', async () => {
+    const all = Array.from({ length: 60 }, (_, i) => sprint(`s${i}`, '2026-11-24', { numero: 60 - i, but: i === 59 ? 'Le tout premier' : undefined }));
+    renderView({ ...project, metrics: { ...project.metrics, sprints: 60 }, lastSprints: all });
+    expect(screen.queryByRole('note')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('10 sur 60 sprints');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher un sprint' }), 'tout premier');
+    expect(titles()).toEqual(['Sprint 1 — Le tout premier']);
+  });
+
   it('le filtre d’état réduit la liste', async () => {
     renderView();
     await userEvent.click(screen.getByRole('button', { name: 'attention' }));

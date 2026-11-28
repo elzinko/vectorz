@@ -43,21 +43,23 @@ liste complète, avec numéro, but, début, fin, branche, fichier et fiches livr
 
 ## Critères d'acceptation
 
-- [ ] Avec `sprints[]` publié, la page liste tous les sprints, le plus récent d'abord, et le compteur dit
+- [x] Avec `sprints[]` publié, la page liste tous les sprints, le plus récent d'abord, et le compteur dit
   le vrai total.
-- [ ] Une ligne affiche « Sprint N — but » et « session ‹branche› » quand ces champs sont publiés ; un
+- [x] Une ligne affiche « Sprint N — but » et « session ‹branche› » quand ces champs sont publiés ; un
   ancien sprint sans ces champs garde son nom et « session non publiée ».
-- [ ] La recherche et les filtres portent sur la liste complète.
-- [ ] Sans `sprints[]` (méthode plus ancienne), l'affichage d'avant est conservé.
-- [ ] Capture avant / après jointe.
+- [x] La recherche et les filtres portent sur la liste complète.
+- [x] Sans `sprints[]` (méthode plus ancienne), l'affichage d'avant est conservé.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Sprints : http://localhost:5274 → Sprints
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - `pnpm --dir products/cop1/packages/app exec vitest run`
+- Preuve avant / après (sprints) : [avant](../docs/pr-evidence/20261128094701629/sprints-before.jpg) → [après](../docs/pr-evidence/20261128094701629/sprints-after.jpg)
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née de la comparaison maquette ↔ app demandée par le PO.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. Repli sur les 5 derniers sprints quand la liste complète n'est pas publiée.
+- 2026-11-28 — Revue adverse (ezk-reviewer) : GO. Sur vectorz, la page liste 93 sprints. Un ancien sprint sans but garde son nom : « Sprint 92 — nom ». La puce de rétro d'un sprint reste « rétro : non publié » : les captures ne nomment pas encore leurs sprints.

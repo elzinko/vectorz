@@ -234,9 +234,11 @@ describe('translatePlan — les derniers sprints publiés (fiche 202611040905179
 
   it('une méthode plus ancienne, ou une entrée mal formée : pas de sprints, jamais une liste inventée', () => {
     const ancien = board();
-    delete ancien.derniersSprints;
+    ancien.derniersSprints = undefined;
+    ancien.sprints = undefined;
     expect(translatePlan(ancien, backlog()).plan.lastSprints).toBeUndefined();
     const casse = board();
+    casse.sprints = undefined;
     casse.derniersSprints = [{ ...board().derniersSprints[0], tokens: -3 }];
     expect(translatePlan(casse, backlog()).plan.lastSprints).toBeUndefined();
   });
@@ -478,6 +480,7 @@ describe('translatePlan — les versions et la prochaine coupe (fiche 2026112411
 describe('translatePlan — numéro, but et branche d’un sprint, quand la méthode les publie (fiche 20261124111115955)', () => {
   it('les relaie s’ils sont publiés, et les omet sinon', () => {
     const b = board();
+    b.sprints = undefined;
     Object.assign(b.derniersSprints[0], { numero: 61, but: 'Pages Sprints', branche: 'feat/x' });
     // L'exemple de `board show` publie désormais ces champs pour chaque sprint (fiche 20261114131612204) :
     // le second sprint doit les perdre explicitement pour éprouver « omis quand non publiés ».
@@ -487,5 +490,33 @@ describe('translatePlan — numéro, but et branche d’un sprint, quand la mét
     expect(plan.lastSprints?.[1]?.numero).toBeUndefined();
     expect(plan.lastSprints?.[1]?.but).toBeUndefined();
     expect(plan.lastSprints?.[1]?.branche).toBeUndefined();
+  });
+});
+
+describe('translatePlan — la liste complète des sprints (fiche 20261128094701629)', () => {
+  it('lit sprints[] de l’exemple du contrat : la liste complète, et non les derniers seuls', () => {
+    const b = board();
+    b.sprints.push({ ...b.sprints[1], slug: 'zero', numero: 0 });
+    b.derniersSprints = b.derniersSprints.slice(0, 1);
+    const { plan } = translatePlan(b, backlog());
+    expect(plan.lastSprints?.map((s) => s.slug)).toEqual(['second', 'premier', 'zero']);
+  });
+
+  it('un ancien sprint : numéro publié, but et branche absents, son nom (slug) reste', () => {
+    const { plan } = translatePlan(board(), backlog());
+    expect(plan.lastSprints?.[1]).toMatchObject({ slug: 'premier', numero: 1 });
+    expect(plan.lastSprints?.[1]?.but).toBeUndefined();
+  });
+
+  it('sans sprints[] (méthode plus ancienne), retombe sur derniersSprints', () => {
+    const b = board();
+    b.sprints = undefined;
+    expect(translatePlan(b, backlog()).plan.lastSprints?.map((s) => s.slug)).toEqual(['second', 'premier']);
+  });
+
+  it('un sprints[] mal formé retombe sur derniersSprints, jamais une liste inventée', () => {
+    const b = board();
+    b.sprints = [{ ...b.sprints[0], tokens: -3 }];
+    expect(translatePlan(b, backlog()).plan.lastSprints?.map((s) => s.slug)).toEqual(['second', 'premier']);
   });
 });

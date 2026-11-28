@@ -41,11 +41,10 @@ export function inPeriod(jour: string, period: Period, now: Date): boolean {
   return now.getTime() - t <= Number(period) * DAY_MS;
 }
 
-/** Le titre d'un sprint : son numéro et son but quand ils sont publiés, sinon son slug. */
+/** Le titre d'un sprint : « Sprint N — but » ; sans but publié, son nom (slug) reste, jamais un numéro seul. */
 export function sprintTitle(s: SprintSummary): string {
-  const num = s.numero !== undefined ? `Sprint ${s.numero}` : null;
-  if (num && s.but) return `${num} — ${s.but}`;
-  return num ?? s.but ?? s.slug;
+  const name = s.but ?? s.slug;
+  return s.numero !== undefined ? `Sprint ${s.numero} — ${name}` : name;
 }
 
 /** Le titre du sprint de ce slug dans le projet ; le slug si la méthode ne le publie plus. */

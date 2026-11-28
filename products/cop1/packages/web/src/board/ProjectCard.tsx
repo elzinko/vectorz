@@ -4,7 +4,8 @@
  * trois tuiles, trois vignettes. Mission control n'invente rien (ADR-086) : une donnée que la méthode
  * ne publie pas se dit « non publié » ou « — », jamais « 0 ».
  */
-import type { BoardProject, Objectif, SprintSummary } from './types.js';
+import type { BoardProject, Objectif } from './types.js';
+import { sprintTitle } from './SprintsView.js';
 import { fmtDuree } from './helpers.js';
 import { InfoButton, latestTaggedVersion } from './Chrome.js';
 
@@ -19,12 +20,6 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ?
 
 /** Le plan est reçu (ou sans état) : sinon aucun compte n'est connu. */
 const planKnown = (p: BoardProject): boolean => !p.plan || p.plan.state === 'ok';
-
-/** Le but d'un sprint : « Sprint N — but » si la méthode le publie, sinon le nom de son compte rendu. */
-function sprintTitle(s: SprintSummary): string {
-  const but = s.but ?? s.slug.replace(/-/g, ' ');
-  return s.numero !== undefined && s.but !== undefined ? `Sprint ${s.numero} — ${but}` : but;
-}
 
 /** Le dernier objectif dont toutes les fiches sont livrées. */
 function lastReachedObjectif(objectifs: Objectif[]): Objectif | undefined {
