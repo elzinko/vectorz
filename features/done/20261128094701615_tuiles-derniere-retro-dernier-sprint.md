@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, projets]
-status: ready
+status: shipped
 blocked:
 depends: ["20261114131612204"]
-pr:
+pr: "local (c5c2640f)"
 evidence: before-after
 created: 2026-11-28
 ---
@@ -54,7 +54,7 @@ arrivent avec la fiche « Le sprint se publie avec son numéro continu, son but 
 
 - vue Vue d'ensemble : http://localhost:5274 → Vue d'ensemble
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuve avant / après (vue d'ensemble) : [avant](../docs/pr-evidence/20261128094701615/tuiles-before.jpg) → [après](../docs/pr-evidence/20261128094701615/tuiles-after.png)
+- Preuve avant / après (vue d'ensemble) : [avant](../../docs/pr-evidence/20261128094701615/tuiles-before.jpg) → [après](../../docs/pr-evidence/20261128094701615/tuiles-after.png)
 
 ## Notes / décisions
 
