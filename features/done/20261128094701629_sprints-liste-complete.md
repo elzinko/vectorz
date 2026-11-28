@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, sprints]
-status: ready
+status: shipped
 blocked:
 depends: ["20261114131612204"]
-pr:
+pr: "local (79e96b45)"
 evidence: before-after
 created: 2026-11-28
 ---
@@ -56,7 +56,7 @@ liste complète, avec numéro, but, début, fin, branche, fichier et fiches livr
 - vue Sprints : http://localhost:5274 → Sprints
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - `pnpm --dir products/cop1/packages/app exec vitest run`
-- Preuve avant / après (sprints) : [avant](../docs/pr-evidence/20261128094701629/sprints-before.jpg) → [après](../docs/pr-evidence/20261128094701629/sprints-after.jpg)
+- Preuve avant / après (sprints) : [avant](../../docs/pr-evidence/20261128094701629/sprints-before.jpg) → [après](../../docs/pr-evidence/20261128094701629/sprints-after.jpg)
 
 ## Notes / décisions
 

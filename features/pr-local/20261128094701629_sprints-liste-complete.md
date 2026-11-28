@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128094701629_sprints-liste-complete.md](../20261128094701629_sprints-liste-complete.md)
+> 🗎 Rendu de la fiche [features/20261128094701629_sprints-liste-complete.md](../done/20261128094701629_sprints-liste-complete.md)
 
 # 20261128094701629 — La page Sprints liste tous les sprints, avec leur numéro, leur but, leur session et leur rétro
 
