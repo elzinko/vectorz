@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, fichiers]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (ec7c0c12)"
 evidence: before-after
 created: 2026-11-28
 ---
@@ -61,7 +61,7 @@ Hors périmètre : modifier un fichier depuis l'écran ; laisser un retour sur l
 - vue Fichier : http://localhost:5274 → Sprints → un sprint → Compte rendu → Afficher
 - `pnpm --dir products/cop1/packages/app exec vitest run`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuve avant / après (page Sprints → compte rendu d'un sprint rendu) : [avant](../docs/pr-evidence/20261128093846710/sprints-before.jpg) → [après](../docs/pr-evidence/20261128093846710/fichier-after.jpg)
+- Preuve avant / après (page Sprints → compte rendu d'un sprint rendu) : [avant](../../docs/pr-evidence/20261128093846710/sprints-before.jpg) → [après](../../docs/pr-evidence/20261128093846710/fichier-after.jpg)
 
 ## Notes / décisions
 

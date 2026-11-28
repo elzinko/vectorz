@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128093846710_lire-un-fichier-markdown.md](../20261128093846710_lire-un-fichier-markdown.md)
+> 🗎 Rendu de la fiche [features/20261128093846710_lire-un-fichier-markdown.md](../done/20261128093846710_lire-un-fichier-markdown.md)
 
 # 20261128093846710 — Un fichier Markdown du projet ou de la méthode se lit dans mission control
 
