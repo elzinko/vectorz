@@ -28,6 +28,8 @@ import { GraphMap } from './GraphMap.js';
 import { ProcessView } from './ProcessView.js';
 import { RunDetailView } from './RunDetailView.js';
 import { RetrosView, type RetroFocus } from './RetrosView.js';
+import { ObjetView } from './ObjetView.js';
+import type { ObjetRef } from './objetModel.js';
 import { SessionsView } from './SessionsView.js';
 import { SprintsView, sprintLabel } from './SprintsView.js';
 import type { ViewId } from './viewIds.js';
@@ -181,6 +183,9 @@ export function Board(): JSX.Element {
   // La session close ouverte, retrouvée au retour du détail d'un lancement.
   const [sessionFocus, setSessionFocus] = useState<number | null>(null);
   const [retroFocus, setRetroFocus] = useState<RetroFocus | null>(null);
+  // Les pages d'un objet de la loi : les objets ouverts de proche en proche, et la vue d'où l'on vient.
+  const [objetStack, setObjetStack] = useState<ObjetRef[]>([]);
+  const [objetRoot, setObjetRoot] = useState<ViewId>('annuaire');
   // Fiche ouverte en modale par-dessus — null = aucune.
   const [ficheModalId, setFicheModalId] = useState<string | null>(null);
   // Dernier détail vu de la fiche ouverte : livrée entre deux relectures, elle quitte le plan,
@@ -278,7 +283,19 @@ export function Board(): JSX.Element {
     setObjectifFocus(null);
     setSessionFocus(null);
     setRetroFocus(null);
+    setObjetStack([]);
     setView(v);
+  }
+
+  /** Ouvre la page d'un objet de la loi : depuis une vue, c'est la première page ; depuis une page d'objet, la suivante. */
+  function openObjet(ref: ObjetRef): void {
+    if (view === 'objet') {
+      setObjetStack([...objetStack, ref]);
+      return;
+    }
+    setObjetRoot(view);
+    setObjetStack([ref]);
+    setView('objet');
   }
 
   function chooseProject(name: string): void {
@@ -305,7 +322,22 @@ export function Board(): JSX.Element {
     liveFiche ?? (ficheModalId && lastFicheSeen.current?.id === ficheModalId ? lastFicheSeen.current : undefined);
 
   const pageLabel = PROJECT_NAV.find((n) => n.id === view)?.label;
-  const crumbTrail: CrumbItem[] | null = pageLabel ? projectTrail() : methodTrail();
+  const objet = objetStack[objetStack.length - 1];
+  const crumbTrail: CrumbItem[] | null = view === 'objet' ? objetTrail() : pageLabel ? projectTrail() : methodTrail();
+
+  /** Le fil d'Ariane d'une page d'objet : la vue d'où l'on vient, puis chaque objet ouvert, le dernier sans lien. */
+  function objetTrail(): CrumbItem[] {
+    const home: CrumbItem = { label: 'Projets', onClick: () => go('fleet') };
+    const fromAnnuaire = objetRoot === 'annuaire';
+    const root: CrumbItem = {
+      label: fromAnnuaire ? 'Annuaire de la méthode' : (PROJECT_NAV.find((n) => n.id === objetRoot)?.label ?? ''),
+      onClick: () => go(objetRoot),
+    };
+    const steps: CrumbItem[] = objetStack.map((s, i) =>
+      i === objetStack.length - 1 ? { label: s.label } : { label: s.label, onClick: () => setObjetStack(objetStack.slice(0, i + 1)) },
+    );
+    return fromAnnuaire ? [home, root, ...steps] : [home, { label: project.name, onClick: () => go('overview') }, root, ...steps];
+  }
 
   /** Le fil d'Ariane des pages de la méthode : la carte se range sous l'Annuaire (fiche 20261128093846641). */
   function methodTrail(): CrumbItem[] | null {
@@ -456,11 +488,13 @@ export function Board(): JSX.Element {
               onGotoTool={() => go('tool')}
             />
           ) : view === 'annuaire' ? (
-            <AnnuaireView project={project} onOpenGraph={() => go('graph')} onOpenLaw={() => go('law')} />
+            <AnnuaireView project={project} onOpenGraph={() => go('graph')} onOpenLaw={() => go('law')} onOpenObjet={openObjet} />
           ) : view === 'graph' ? (
             <GraphMap project={project} />
           ) : view === 'law' ? (
-            <LawView project={project} />
+            <LawView project={project} onOpenObjet={openObjet} />
+          ) : view === 'objet' && objet ? (
+            <ObjetView project={project} objet={objet} onOpen={openObjet} />
           ) : view === 'recipes' ? (
             <RecipesView project={project} />
           ) : view === 'tool' ? (

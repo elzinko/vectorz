@@ -8,9 +8,11 @@
  */
 import { useEffect, useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
+import { type ObjetRef, regleRef } from './objetModel.js';
 import {
   type EnVigueurRow,
   type LawData,
+  type LawRule,
   type Origine,
   ORIGINE_LABEL,
   appliqueurs,
@@ -56,7 +58,16 @@ function Cell({ value, label, title }: { value: number | null; label: string; ti
   );
 }
 
-export function LawView({ project }: { project: BoardProject }): JSX.Element {
+/** Le nom d'une règle : un lien vers sa page. */
+function RuleLink({ rule, onOpen }: { rule: LawRule; onOpen: (ref: ObjetRef) => void }): JSX.Element {
+  return (
+    <button type="button" className="doclink linkbtn" onClick={() => onOpen(regleRef(rule))}>
+      {titreClair(rule)}
+    </button>
+  );
+}
+
+export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpenObjet: (ref: ObjetRef) => void }): JSX.Element {
   const [state, setState] = useState<LawState>({ kind: 'loading' });
   const [origine, setOrigine] = useState<Origine | null>(null);
   const [paquet, setPaquet] = useState('');
@@ -200,7 +211,9 @@ export function LawView({ project }: { project: BoardProject }): JSX.Element {
             <tbody>
               {shown.map((row) => (
                 <tr key={row.rule.id}>
-                  <td title={row.rule.id}>{titreClair(row.rule)}</td>
+                  <td title={row.rule.id}>
+                    <RuleLink rule={row.rule} onOpen={onOpenObjet} />
+                  </td>
                   <td>
                     <span className={row.rule.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{row.rule.niveau}</span>
                   </td>
@@ -271,7 +284,9 @@ export function LawView({ project }: { project: BoardProject }): JSX.Element {
                         <tbody>
                           {p.regles.map((r) => (
                             <tr key={r.id}>
-                              <td title={r.id}>{titreClair(r)}</td>
+                              <td title={r.id}>
+                                <RuleLink rule={r} onOpen={onOpenObjet} />
+                              </td>
                               <td>{r.niveau}</td>
                               <td className="faint">{enVigueur({ ...law, regles: [r] }).length ? 'en vigueur' : 'sans effet ici'}</td>
                             </tr>

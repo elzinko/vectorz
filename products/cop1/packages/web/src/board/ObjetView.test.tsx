@@ -1,0 +1,258 @@
+/**
+ * Les pages d'une compétence, d'un agent et d'une règle (fiche 20261128093846655) : ce que la méthode
+ * publie, « non publié » pour le reste, et des liens d'une page à l'autre.
+ */
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { HelpData } from './annuaireModel.js';
+import type { LawData, LawRule } from './lawModel.js';
+import { ObjetView } from './ObjetView.js';
+import { type ObjetRef, agentRef, skillRef } from './objetModel.js';
+import { BOARD_DATA } from './testing/sampleBoard.js';
+import type { BoardProject } from './types.js';
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const baseProject = BOARD_DATA.vectorz as BoardProject;
+const project: BoardProject = {
+  ...baseProject,
+  config: {
+    ...(baseProject.config as NonNullable<BoardProject['config']>),
+    agents: [
+      { agent: 'ezk-reviewer', tier: 'high', model: 'claude-opus-4-8', effort: 'high', source: 'defaut' },
+      { agent: 'ezk-dev', error: 'niveau inconnu' },
+    ],
+  },
+};
+
+const rule = (id: string, over: Partial<LawRule> = {}): LawRule => ({
+  id,
+  titre: id,
+  niveau: 'SHOULD',
+  categorie: id.split('/')[0] ?? '',
+  fichier: `rules/${id}.md`,
+  bundles: [],
+  profils: [],
+  appliqueePar: [],
+  verifieePar: [],
+  portee: 'demarrage',
+  ...over,
+});
+const noDeadCode = rule('clean-code/no-dead-code', {
+  niveau: 'MUST',
+  titre: 'Pas de code mort',
+  portee: 'partout',
+  bundles: ['base', 'dod'],
+  profils: ['base', 'cop1-target'],
+  appliqueePar: ['skill:ezk-sprint', 'agent:ezk-reviewer', 'agent:ezk-reviewer'],
+  verifieePar: ['ezk-reviewer'],
+});
+const philosophy = rule('testing/philosophy', { titre: 'Testing Philosophy', niveau: 'MUST', bundles: ['dod'], appliqueePar: ['agent:ezk-dev'] });
+const orpheline = rule('docs/orpheline', { titre: 'Une règle orpheline', portee: 'orpheline' });
+
+const law: LawData = {
+  lois: { projet: { chemin: '.iamthelaw/ENTRY.md', installee: true } },
+  comptes: { total: 3, partout: 1, projet: 0, demarrage: 1, citee: 0, rangee: 0, orpheline: 1 },
+  regles: [noDeadCode, philosophy, orpheline],
+  objets: [
+    { id: 'skill:ezk-sprint', type: 'skill', litSesRegles: true, regles: ['clean-code/no-dead-code', 'testing/philosophy'] },
+    { id: 'skill:ezk-bug', type: 'skill', litSesRegles: false, regles: [] },
+    { id: 'agent:ezk-reviewer', type: 'agent', litSesRegles: true, regles: ['clean-code/no-dead-code'] },
+    { id: 'agent:ezk-dev', type: 'agent', litSesRegles: true, regles: ['testing/philosophy'] },
+  ],
+};
+const help: HelpData = {
+  skills: [
+    { id: 'ezk-sprint', description: 'Chef d’atelier d’un sprint.' },
+    { id: 'ezk-chef', description: 'Hub des recettes.' },
+  ],
+  agents: [
+    { id: 'ezk-reviewer', description: 'Relecteur adverse.', fichier: 'agents/ezk-reviewer.md' },
+    { id: 'ezk-dev', description: 'Implémente en TDD.' },
+    { id: 'ezk-chef', description: 'Gardien des recettes.' },
+  ],
+  commandes: [],
+};
+
+interface Served {
+  help?: unknown;
+  law?: unknown;
+}
+function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law } }: Served = {}): void {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : {};
+      return { ok: true, status: 200, json: async () => body } as Response;
+    }),
+  );
+}
+async function renderObjet(objet: ObjetRef, served: Served = {}): Promise<(ref: ObjetRef) => void> {
+  serve(served);
+  const onOpen = vi.fn();
+  render(<ObjetView project={project} objet={objet} onOpen={onOpen} />);
+  await screen.findByRole('heading', { level: 2 });
+  await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+  return onOpen;
+}
+const card = (name: string): HTMLElement => screen.getByRole('region', { name });
+
+describe('page d’une règle', () => {
+  const ouvrir = (served?: Served) => renderObjet({ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }, served);
+
+  it('en-tête : niveau, titre, identifiant', async () => {
+    await ouvrir();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Pas de code mort');
+    expect(screen.getByText('MUST')).toBeTruthy();
+    expect(screen.getByText('clean-code/no-dead-code')).toBeTruthy();
+  });
+
+  it('montre portée, paquets, profils et fichier tels que publiés', async () => {
+    await ouvrir();
+    const en = card('En-tête');
+    expect(en.textContent).toContain('lue partout');
+    expect(within(en).getByText('dod')).toBeTruthy();
+    expect(within(en).getByText('base')).toBeTruthy();
+    expect(en.textContent).toContain('base, cop1-target');
+    expect(en.textContent).toContain('rules/clean-code/no-dead-code.md');
+  });
+
+  it('dit « non publié » pour le texte, les lois de la règle et son rôle dans le process', async () => {
+    await ouvrir();
+    expect(card('Le texte').textContent).toBe('Le texte i' + 'non publié');
+    expect(card('Où elle joue dans le process').textContent).toContain('non publié');
+    expect(card('En-tête').textContent).toContain('Lois qui la portentnon publié');
+  });
+
+  it('appliquée par : un lien vers chaque compétence et agent, sans doublon', async () => {
+    const onOpen = await ouvrir();
+    const applique = card('Appliquée par');
+    expect(within(applique).getAllByRole('button').map((b) => b.textContent)).toEqual(['i', '/ezk-sprint', 'ezk-reviewer']);
+    await userEvent.click(within(applique).getByRole('button', { name: '/ezk-sprint' }));
+    expect(onOpen).toHaveBeenCalledWith(skillRef('ezk-sprint'));
+  });
+
+  it('vérifiée par : un lien vers l’agent', async () => {
+    const onOpen = await ouvrir();
+    await userEvent.click(within(card('Vérifiée par')).getByRole('button', { name: 'ezk-reviewer' }));
+    expect(onOpen).toHaveBeenCalledWith(agentRef('ezk-reviewer'));
+  });
+
+  it('une règle que personne n’applique dit « — »', async () => {
+    await renderObjet({ kind: 'regle', id: orpheline.id, label: 'Une règle orpheline' });
+    expect(card('Appliquée par').textContent).toContain('—');
+    expect(card('Vérifiée par').textContent).toContain('—');
+  });
+
+  it('sans la loi, la page dit « non publié » au lieu d’inventer', async () => {
+    await ouvrir({ law: { state: 'unavailable', reason: 'ezk introuvable' } });
+    expect(card('En-tête').textContent).toContain('non publié');
+  });
+});
+
+describe('page d’un agent', () => {
+  const ouvrir = (id = 'ezk-reviewer', served?: Served) => renderObjet(agentRef(id), served);
+
+  it('en-tête : nom et puce « agent »', async () => {
+    await ouvrir();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('ezk-reviewer');
+    expect(screen.getByText('agent')).toBeTruthy();
+  });
+
+  it('carte d’identité : rôle, modèle et effort dans ce projet, règles lues, fichier', async () => {
+    await ouvrir();
+    const identite = card("Carte d'identité");
+    expect(identite.textContent).toContain('Relecteur adverse.');
+    expect(identite.textContent).toContain(`Sur ${project.name}claude-opus-4-8 · niveau performant · effort élevé`);
+    expect(identite.textContent).toContain('oui · 1 règle');
+    expect(identite.textContent).toContain('agents/ezk-reviewer.md');
+  });
+
+  it('une config d’agent invalide est dite, un agent absent de la config dit « non publié »', async () => {
+    await ouvrir('ezk-dev');
+    expect(card("Carte d'identité").textContent).toContain('config invalide : niveau inconnu');
+    cleanup();
+    await ouvrir('ezk-chef');
+    expect(card("Carte d'identité").textContent).toContain(`Sur ${project.name}non publié`);
+  });
+
+  it('règles qu’il applique : un lien par règle, avec portée et niveau', async () => {
+    const onOpen = await ouvrir();
+    const applique = within(card("Règles qu'il applique"));
+    expect(applique.getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual(['Pas de code mortlue partoutMUST']);
+    await userEvent.click(applique.getByRole('button', { name: 'Pas de code mort' }));
+    expect(onOpen).toHaveBeenCalledWith({ kind: 'regle', id: 'clean-code/no-dead-code', label: 'Pas de code mort' });
+  });
+
+  it('règles qu’il vérifie : le compte et les règles qui le nomment', async () => {
+    await ouvrir();
+    const verifie = card("Règles qu'il vérifie");
+    expect(verifie.textContent).toContain('1 règle le nomme « vérifiée par »');
+    expect(within(verifie).getByRole('button', { name: 'Pas de code mort' })).toBeTruthy();
+  });
+
+  it('« où il intervient dans le process » dit « non publié »', async () => {
+    await ouvrir();
+    expect(card('Où il intervient dans le process').textContent).toContain('non publié');
+  });
+
+  it('sans la loi : règles « non publié », jamais 0', async () => {
+    await ouvrir('ezk-reviewer', { law: { state: 'unavailable', reason: 'ezk introuvable' } });
+    expect(card("Règles qu'il applique").textContent).toContain('non publié');
+    expect(card("Règles qu'il vérifie").textContent).toContain('non publié');
+  });
+});
+
+describe('page d’une compétence', () => {
+  const ouvrir = (id = 'ezk-sprint', served?: Served) => renderObjet(skillRef(id), served);
+
+  it('en-tête : /commande et puce « compétence · commande de chat »', async () => {
+    await ouvrir();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('/ezk-sprint');
+    expect(screen.getByText('compétence · commande de chat')).toBeTruthy();
+  });
+
+  it('carte d’identité : ce qu’elle fait, et si elle lit ses règles au démarrage', async () => {
+    await ouvrir();
+    expect(card("Carte d'identité").textContent).toContain('Chef d’atelier d’un sprint.');
+    expect(card("Carte d'identité").textContent).toContain('Lit ses règles au démarrageoui');
+  });
+
+  it('rangée du process et « convoque · compose · lance » disent « non publié »', async () => {
+    await ouvrir();
+    expect(card('Sa rangée du process').textContent).toContain('non publié');
+    expect(card('Convoque · compose · lance').textContent).toContain('non publié');
+  });
+
+  it('règles appliquées : un lien vers chacune', async () => {
+    const onOpen = await ouvrir();
+    const regles = within(card('Règles appliquées'));
+    expect(regles.getAllByRole('row').slice(1)).toHaveLength(2);
+    await userEvent.click(regles.getByRole('button', { name: 'Testing Philosophy' }));
+    expect(onOpen).toHaveBeenCalledWith({ kind: 'regle', id: 'testing/philosophy', label: 'Testing Philosophy' });
+  });
+
+  it('une compétence qui est aussi un agent mène à la page de l’agent', async () => {
+    const onOpen = await ouvrir('ezk-chef');
+    await userEvent.click(within(card("Carte d'identité")).getByRole('button', { name: 'ezk-chef' }));
+    expect(onOpen).toHaveBeenCalledWith(agentRef('ezk-chef'));
+  });
+
+  it('une compétence que la loi ne porte pas dit « non publié », jamais 0 règle', async () => {
+    await ouvrir('ezk-chef');
+    expect(card('Règles appliquées').textContent).toContain('non publié');
+    expect(card("Carte d'identité").textContent).toContain('Lit ses règles au démarragenon publié');
+  });
+});
+
+describe('lecture', () => {
+  it('dit que la page se lit tant que le daemon répond « en cours »', async () => {
+    serve({ help: { state: 'loading' }, law: { state: 'loading' } });
+    render(<ObjetView project={project} objet={skillRef('ezk-sprint')} onOpen={() => {}} />);
+    expect((await screen.findByRole('status')).textContent).toBe('/ezk-sprint : en cours de lecture');
+  });
+});

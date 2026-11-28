@@ -56,22 +56,24 @@ Hors périmètre : la publication par la méthode de la carte d'identité compl�
 
 ## Critères d'acceptation
 
-- [ ] Depuis l'Annuaire et depuis la Loi, un clic sur une règle ouvre la page de cette règle.
-- [ ] Depuis l'Annuaire, un clic sur une compétence ou un agent ouvre sa page.
-- [ ] La page d'une règle montre son niveau, sa portée, ses paquets, ses profils, qui l'applique et qui la
+- [x] Depuis l'Annuaire et depuis la Loi, un clic sur une règle ouvre la page de cette règle.
+- [x] Depuis l'Annuaire, un clic sur une compétence ou un agent ouvre sa page.
+- [x] La page d'une règle montre son niveau, sa portée, ses paquets, ses profils, qui l'applique et qui la
   vérifie, tels que publiés.
-- [ ] La page d'un agent montre son rôle, son modèle, les règles qu'il applique et celles qu'il vérifie.
-- [ ] La page d'une compétence montre ce qu'elle fait et les règles qu'elle applique.
-- [ ] Les pages se lient entre elles : une règle mène à ses compétences et agents, et inversement.
-- [ ] Une donnée non publiée s'affiche « non publié ».
-- [ ] Capture avant / après jointe.
+- [x] La page d'un agent montre son rôle, son modèle, les règles qu'il applique et celles qu'il vérifie.
+- [x] La page d'une compétence montre ce qu'elle fait et les règles qu'elle applique.
+- [x] Les pages se lient entre elles : une règle mène à ses compétences et agents, et inversement.
+- [x] Une donnée non publiée s'affiche « non publié ».
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Annuaire : http://localhost:5274 → Annuaire de la méthode → un clic sur un nom
 - vue Loi : http://localhost:5274 → Loi → un clic sur une règle
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuve avant / après (loi → page d'une règle, page d'un agent) : [avant](../docs/pr-evidence/20261128093846655/loi-before.jpg) → [règle](../docs/pr-evidence/20261128093846655/regle-after.jpg) · [agent](../docs/pr-evidence/20261128093846655/agent-after.jpg)
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née de la comparaison maquette ↔ app demandée par le PO.
+- 2026-11-28 — Revue adverse (ezk-reviewer) : GO. Restent « non publié », faute de publication par la méthode : le texte d'une règle, la rangée du process, « convoque · compose · lance », le fichier d'une compétence. Corrigé après revue : deux champs d'agent déclarés mais jamais lus sont retirés ; le compte de règles d'un agent suit la liste affichée.

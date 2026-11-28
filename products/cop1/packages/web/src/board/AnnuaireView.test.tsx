@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnnuaireView } from './AnnuaireView.js';
 import type { HelpCommand, HelpData } from './annuaireModel.js';
 import type { LawData, LawRule } from './lawModel.js';
+import type { ObjetRef } from './objetModel.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardProject } from './types.js';
 
@@ -89,9 +90,9 @@ function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law } 
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
-const renderAnnuaire = async (served: Served = {}, props: { onOpenGraph?: () => void; onOpenLaw?: () => void } = {}) => {
+const renderAnnuaire = async (served: Served = {}, props: { onOpenGraph?: () => void; onOpenLaw?: () => void; onOpenObjet?: (ref: ObjetRef) => void } = {}) => {
   const fetchMock = serve(served);
-  render(<AnnuaireView project={project} onOpenGraph={props.onOpenGraph ?? (() => {})} onOpenLaw={props.onOpenLaw ?? (() => {})} />);
+  render(<AnnuaireView project={project} onOpenGraph={props.onOpenGraph ?? (() => {})} onOpenLaw={props.onOpenLaw ?? (() => {})} onOpenObjet={props.onOpenObjet ?? (() => {})} />);
   await screen.findByRole('tab', { name: /^Compétences/ });
   return fetchMock;
 };
@@ -361,6 +362,22 @@ describe('AnnuaireView — santé de la méthode', () => {
   it('sans la loi, rien n’est inventé : pas de pastille', async () => {
     await renderAnnuaire({ law: { state: 'unavailable', reason: 'x' } });
     expect(screen.queryByRole('button', { name: /avertissement/ })).toBeNull();
+  });
+});
+
+describe('AnnuaireView — chaque nom ouvre sa page (fiche 20261128093846655)', () => {
+  it('une compétence, un agent et une règle ouvrent leur page', async () => {
+    const onOpenObjet = vi.fn();
+    await renderAnnuaire({}, { onOpenObjet });
+    await userEvent.click(screen.getByRole('button', { name: '/ezk-sprint' }));
+    expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'skill', id: 'ezk-sprint', label: '/ezk-sprint' });
+    await openTab(/^Agents/);
+    await userEvent.click(screen.getByRole('button', { name: 'ezk-dev' }));
+    expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'agent', id: 'ezk-dev', label: 'ezk-dev' });
+    await screen.findByRole('tab', { name: 'Règles · 4' });
+    await openTab(/^Règles/);
+    await userEvent.click(screen.getByRole('button', { name: 'Pas de code mort' }));
+    expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'regle', id: 'clean-code/no-dead-code', label: 'Pas de code mort' });
   });
 });
 

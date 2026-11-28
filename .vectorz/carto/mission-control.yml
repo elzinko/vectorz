@@ -119,3 +119,10 @@ screens:
         title: Changer le niveau par défaut
       - id: choisir-ide
         title: Choisir l'éditeur
+  - id: objet
+    title: Page d'un objet de la loi — compétence, agent, règle
+    actions:
+      - id: ouvrir-depuis-annuaire-ou-loi
+        title: Ouvrir la page d'une compétence, d'un agent ou d'une règle depuis l'Annuaire ou la Loi
+      - id: suivre-un-lien
+        title: Passer d'une règle à ses compétences et agents, et revenir par le fil d'Ariane

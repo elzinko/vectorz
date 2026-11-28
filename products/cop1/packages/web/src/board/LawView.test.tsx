@@ -61,7 +61,7 @@ function serve(body: unknown) {
 }
 const renderLaw = async (data: LawData = law) => {
   const fetchMock = serve({ state: 'ok', law: data });
-  render(<LawView project={project} />);
+  render(<LawView project={project} onOpenObjet={() => {}} />);
   await screen.findByRole('table', { name: 'Règles en vigueur' });
   return fetchMock;
 };
@@ -84,7 +84,7 @@ describe('LawView — ce qui s’applique ici', () => {
 
   it('une loi sans aucune règle publiée affiche « — », jamais 0', async () => {
     serve({ state: 'ok', law: { ...law, regles: [], objets: [] } });
-    render(<LawView project={project} />);
+    render(<LawView project={project} onOpenObjet={() => {}} />);
     const box = await screen.findByLabelText("Ce qui s'applique ici");
     expect(within(box).getByLabelText('règles en vigueur : —')).toBeTruthy();
     expect(within(box).getByLabelText('installées : —')).toBeTruthy();
@@ -161,14 +161,25 @@ describe('LawView — les paquets', () => {
     const table = screen.getByRole('table', { name: 'Paquets' });
     expect(within(table).queryByText('docs/une-regle-rangee')).toBeNull();
     await userEvent.click(within(table).getAllByRole('button', { name: 'Ouvrir' })[0] as HTMLElement);
-    expect(within(table).getByText('no dead code', { selector: 'td' })).toBeTruthy();
+    expect(within(table).getByRole('button', { name: 'no dead code' })).toBeTruthy();
+  });
+
+  it('le nom d’une règle ouvre sa page, dans la liste comme dans le détail d’un paquet', async () => {
+    const onOpenObjet = vi.fn();
+    serve({ state: 'ok', law });
+    render(<LawView project={project} onOpenObjet={onOpenObjet} />);
+    await userEvent.click(await within(await screen.findByRole('table', { name: 'Règles en vigueur' })).findByRole('button', { name: 'Testing Philosophy' }));
+    expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'regle', id: 'testing/philosophy', label: 'Testing Philosophy' });
+    await userEvent.click(within(screen.getByRole('table', { name: 'Paquets' })).getAllByRole('button', { name: 'Ouvrir' })[0] as HTMLElement);
+    await userEvent.click(within(screen.getByRole('table', { name: 'Paquets' })).getByRole('button', { name: 'no dead code' }));
+    expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'regle', id: 'clean-code/no-dead-code', label: 'no dead code' });
   });
 });
 
 describe('LawView — jamais de faux chiffre', () => {
   it('la méthode ne répond pas : la raison, et aucun compteur', async () => {
     serve({ state: 'unavailable', reason: 'ezk a échoué (code 127)' });
-    render(<LawView project={project} />);
+    render(<LawView project={project} onOpenObjet={() => {}} />);
     await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('loi indisponible : ezk a échoué (code 127)'));
     expect(screen.queryByLabelText(/règles en vigueur/)).toBeNull();
   });

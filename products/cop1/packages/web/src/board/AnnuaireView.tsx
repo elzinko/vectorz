@@ -6,9 +6,10 @@
  */
 import { type ReactNode, useEffect, useState } from 'react';
 import { AgentsTab, CommandsTab, GlossaryTab, ProfilesTab, RulesTab, SkillsTab } from './AnnuaireTabs.js';
-import { type HelpCommand, type HelpData, NON_PUBLIE, commandName, ecritTexte, warnings } from './annuaireModel.js';
+import { HELP_READING, type HelpCommand, type HelpData, LAW_READING, NON_PUBLIE, commandName, ecritTexte, warnings } from './annuaireModel.js';
 import { PageHead } from './Chrome.js';
 import type { LawData } from './lawModel.js';
+import type { ObjetRef } from './objetModel.js';
 import type { BoardProject } from './types.js';
 import { type ContractState, useDaemonContract } from './useDaemonContract.js';
 
@@ -26,12 +27,6 @@ const TAB_LABEL: Record<TabId, string> = {
 const ANNUAIRE_INFO =
   "Les définitions de la méthode mega-city : ce qu'est chaque compétence, agent, règle, profil, commande, terme. Rien ne se règle ici : ce qui s'applique à un projet se lit sur la page Loi du projet.";
 const SANTE_INFO = 'Santé de la méthode, pour qui entretient la méthode. Un clic ouvre la liste.';
-
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
-const isHelp = (v: unknown): boolean => isRecord(v) && Array.isArray(v.commandes) && Array.isArray(v.skills) && Array.isArray(v.agents);
-const isLaw = (v: unknown): boolean => isRecord(v) && Array.isArray(v.regles) && Array.isArray(v.objets) && isRecord(v.comptes);
-const HELP_READING = { path: 'help', field: 'help', isUsable: isHelp, incompleteReason: 'annuaire incomplet' };
-const LAW_READING = { path: 'law', field: 'law', isUsable: isLaw, incompleteReason: 'loi incomplète' };
 
 /** Une fenêtre : fermée par Échap, par « Fermer » ou par un clic sur le fond. */
 function Dialog({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }): JSX.Element {
@@ -127,9 +122,10 @@ interface AnnuaireViewProps {
   project: BoardProject;
   onOpenGraph: () => void;
   onOpenLaw: () => void;
+  onOpenObjet: (ref: ObjetRef) => void;
 }
 
-export function AnnuaireView({ project, onOpenGraph, onOpenLaw }: AnnuaireViewProps): JSX.Element {
+export function AnnuaireView({ project, onOpenGraph, onOpenLaw, onOpenObjet }: AnnuaireViewProps): JSX.Element {
   const helpState = useDaemonContract<HelpData>(project.name, HELP_READING);
   const lawState = useDaemonContract<LawData>(project.name, LAW_READING);
   const [tab, setTab] = useState<TabId>('skills');
@@ -152,11 +148,11 @@ export function AnnuaireView({ project, onOpenGraph, onOpenLaw }: AnnuaireViewPr
     if (tab === 'glossaire') return <GlossaryTab />;
     if (tab === 'regles' || tab === 'profils') {
       if (!law) return waiting(lawState, TAB_LABEL[tab]);
-      return tab === 'regles' ? <RulesTab law={law} projectName={project.name} onOpenLaw={onOpenLaw} /> : <ProfilesTab law={law} />;
+      return tab === 'regles' ? <RulesTab law={law} projectName={project.name} onOpenLaw={onOpenLaw} onOpenObjet={onOpenObjet} /> : <ProfilesTab law={law} />;
     }
     if (!help) return waiting(helpState, TAB_LABEL[tab]);
-    if (tab === 'skills') return <SkillsTab help={help} law={law} />;
-    if (tab === 'agents') return <AgentsTab help={help} law={law} />;
+    if (tab === 'skills') return <SkillsTab help={help} law={law} onOpenObjet={onOpenObjet} />;
+    if (tab === 'agents') return <AgentsTab help={help} law={law} onOpenObjet={onOpenObjet} />;
     return <CommandsTab help={help} onOpen={setCommand} />;
   };
 

@@ -28,6 +28,7 @@ import {
   verifieePar,
 } from './annuaireModel.js';
 import { type LawData, titreClair } from './lawModel.js';
+import { type ObjetRef, agentRef, regleRef, skillRef } from './objetModel.js';
 
 const RULES_PAGE = 20;
 const COMMANDS_PAGE = 15;
@@ -62,7 +63,9 @@ function MoreFoot({ shown, total, onMore, noun }: { shown: number; total: number
   );
 }
 
-export function SkillsTab({ help, law }: { help: HelpData; law: LawData | null }): JSX.Element {
+type OpenObjet = (ref: ObjetRef) => void;
+
+export function SkillsTab({ help, law, onOpenObjet }: { help: HelpData; law: LawData | null; onOpenObjet: OpenObjet }): JSX.Element {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const rows = skillRows(help, law).filter((r) => q === '' || r.id.toLowerCase().includes(q) || r.description.toLowerCase().includes(q));
@@ -94,7 +97,10 @@ export function SkillsTab({ help, law }: { help: HelpData; law: LawData | null }
             {rows.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <span className="cmd">/{r.id}</span> {r.aussiAgent && <Tag>aussi un agent</Tag>}
+                  <button type="button" className="doclink linkbtn cmd" title="Ouvre la page de la compétence" onClick={() => onOpenObjet(skillRef(r.id))}>
+                    /{r.id}
+                  </button>{' '}
+                  {r.aussiAgent && <Tag>aussi un agent</Tag>}
                 </td>
                 <td><span className="clamp2" title={r.description}>{r.description}</span></td>
                 <td>{r.litSesRegles === null ? NON_PUBLIE : r.litSesRegles ? 'oui' : 'non'}</td>
@@ -108,7 +114,7 @@ export function SkillsTab({ help, law }: { help: HelpData; law: LawData | null }
   );
 }
 
-export function AgentsTab({ help, law }: { help: HelpData; law: LawData | null }): JSX.Element {
+export function AgentsTab({ help, law, onOpenObjet }: { help: HelpData; law: LawData | null; onOpenObjet: OpenObjet }): JSX.Element {
   const rows = agentRows(help, law);
   return (
     <section className="card" aria-label="Agents">
@@ -130,7 +136,10 @@ export function AgentsTab({ help, law }: { help: HelpData; law: LawData | null }
             {rows.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <span className="cmd">{r.id}</span> {r.aussiSkill && <Tag>aussi un skill</Tag>}
+                  <button type="button" className="doclink linkbtn cmd" title="Ouvre la page de l'agent" onClick={() => onOpenObjet(agentRef(r.id))}>
+                    {r.id}
+                  </button>{' '}
+                  {r.aussiSkill && <Tag>aussi un skill</Tag>}
                 </td>
                 <td><span className="clamp2" title={r.description}>{r.description}</span></td>
                 <td>{litSesReglesTexte(r.litSesRegles, r.nbRegles)}</td>
@@ -144,7 +153,7 @@ export function AgentsTab({ help, law }: { help: HelpData; law: LawData | null }
   );
 }
 
-export function RulesTab({ law, projectName, onOpenLaw }: { law: LawData; projectName: string; onOpenLaw: () => void }): JSX.Element {
+export function RulesTab({ law, projectName, onOpenLaw, onOpenObjet }: { law: LawData; projectName: string; onOpenLaw: () => void; onOpenObjet: OpenObjet }): JSX.Element {
   const [effet, setEffet] = useState<EffetFilterId | null>(null);
   const [paquet, setPaquet] = useState('');
   const [categorie, setCategorie] = useState('');
@@ -229,7 +238,11 @@ export function RulesTab({ law, projectName, onOpenLaw }: { law: LawData; projec
               const par = appliqueePar(r);
               return (
                 <tr key={r.id}>
-                  <td title={r.id}>{titreClair(r)}</td>
+                  <td title={r.id}>
+                    <button type="button" className="doclink linkbtn" onClick={() => onOpenObjet(regleRef(r))}>
+                      {titreClair(r)}
+                    </button>
+                  </td>
                   <td>
                     <span className={r.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{r.niveau}</span>
                   </td>

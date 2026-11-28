@@ -1,0 +1,292 @@
+/**
+ * Les pages d'un objet de la loi (fiche 20261128093846655) : « Un skill », « Un agent », « Une règle ».
+ * La page LIT ce que la méthode publie (`ezk help --json`, `ezk law show --json`, la config du
+ * projet) : une carte dont la donnée manque dit « non publié », jamais une valeur inventée. Les objets
+ * se lient entre eux : une règle mène à ses compétences et agents, et inversement.
+ */
+import type { ReactNode } from 'react';
+import { HELP_READING, type HelpData, LAW_READING, NON_PUBLIE, EFFET_LABEL, litSesReglesTexte } from './annuaireModel.js';
+import { InfoButton, PageHead } from './Chrome.js';
+import { TIERS, effortLabel, tierLabel } from './configModel.js';
+import { type LawData, type LawRule, titreClair } from './lawModel.js';
+import {
+  type ObjetRef,
+  acteurRef,
+  agentDe,
+  agentRef,
+  appliqueursDe,
+  regleDe,
+  regleRef,
+  reglesAppliquees,
+  reglesVerifiees,
+  skillDe,
+  verificateursDe,
+} from './objetModel.js';
+import type { BoardProject } from './types.js';
+import { useDaemonContract } from './useDaemonContract.js';
+
+interface ObjetViewProps {
+  project: BoardProject;
+  objet: ObjetRef;
+  onOpen: (ref: ObjetRef) => void;
+}
+
+type Open = (ref: ObjetRef) => void;
+
+function Card({ title, info, children }: { title: string; info: string; children: ReactNode }): JSX.Element {
+  return (
+    <section className="card" aria-label={title}>
+      <h3>
+        {title} <InfoButton text={info} />
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+function Fact({ lab, children }: { lab: string; children: ReactNode }): JSX.Element {
+  return (
+    <div className="srow">
+      <span className="lab">{lab}</span>
+      <span className="val">{children}</span>
+    </div>
+  );
+}
+
+const NonPublie = (): JSX.Element => <span className="note">{NON_PUBLIE}</span>;
+
+function Link({ to, onOpen, children }: { to: ObjetRef; onOpen: Open; children: ReactNode }): JSX.Element {
+  return (
+    <button type="button" className="doclink linkbtn" onClick={() => onOpen(to)}>
+      {children}
+    </button>
+  );
+}
+
+/** Une liste de liens séparés par des virgules ; « — » quand la liste est vide. */
+function LinkList({ items }: { items: { key: string; node: ReactNode }[] }): JSX.Element {
+  if (items.length === 0) return <>—</>;
+  return (
+    <>
+      {items.map((it, i) => (
+        <span key={it.key}>
+          {i > 0 && ', '}
+          {it.node}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Un skill ou un agent cité par `skill:<id>` / `agent:<id>` : un lien, ou son nom nu sans préfixe connu. */
+function acteurLink(objet: string, onOpen: Open): { key: string; node: ReactNode } {
+  const ref = acteurRef(objet);
+  return { key: objet, node: ref ? <Link to={ref} onOpen={onOpen}>{ref.label}</Link> : objet };
+}
+
+function RulesTable({ rules, label, onOpen }: { rules: LawRule[]; label: string; onOpen: Open }): JSX.Element {
+  if (rules.length === 0) return <p className="faint">Aucune règle.</p>;
+  return (
+    <div className="tblwrap">
+      <table className="tbl" aria-label={label}>
+        <thead>
+          <tr>
+            <th>Règle</th>
+            <th>Portée</th>
+            <th>Niveau</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rules.map((r) => (
+            <tr key={r.id}>
+              <td>
+                <Link to={regleRef(r)} onOpen={onOpen}>
+                  {titreClair(r)}
+                </Link>
+              </td>
+              <td>{EFFET_LABEL[r.portee]}</td>
+              <td>
+                <span className={r.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{r.niveau}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Les règles d'un skill ou d'un agent : un tableau, ou « non publié » quand la loi ne les donne pas. */
+function RulesCard({ title, info, rules, onOpen }: { title: string; info: string; rules: LawRule[] | null; onOpen: Open }): JSX.Element {
+  return (
+    <Card title={title} info={info}>
+      {rules === null ? <NonPublie /> : <RulesTable rules={rules} label={title} onOpen={onOpen} />}
+    </Card>
+  );
+}
+
+const PROCESS_INFO = 'La méthode ne publie pas encore le process par compétence ni par agent (à publier : process show).';
+const SOURCE_REGLES_ACTEUR = 'Source : ezk law show --json (objets[] : regles).';
+
+function SkillPage({ id, help, law, onOpen }: { id: string; help: HelpData | null; law: LawData | null; onOpen: Open }): JSX.Element {
+  const skill = skillDe(help, id);
+  const objet = law?.objets.find((o) => o.id === `skill:${id}`);
+  const aussiAgent = agentDe(help, id) !== undefined;
+  return (
+    <>
+      <PageHead title={`/${id}`}>
+        <span className="tag idea">compétence · commande de chat</span>
+      </PageHead>
+      <Card title="Carte d'identité" info="Source : ezk help --json (skills[].description) et ezk law show --json (objets[] : litSesRegles).">
+        <Fact lab="Ce qu'elle fait">{skill ? skill.description : <NonPublie />}</Fact>
+        <Fact lab="Lit ses règles au démarrage">{objet ? (objet.litSesRegles ? 'oui' : 'non') : <NonPublie />}</Fact>
+        {aussiAgent && (
+          <Fact lab="Aussi un agent">
+            <Link to={agentRef(id)} onOpen={onOpen}>
+              {id}
+            </Link>
+          </Fact>
+        )}
+      </Card>
+      <Card title="Sa rangée du process" info={PROCESS_INFO}>
+        <NonPublie />
+      </Card>
+      <Card title="Convoque · compose · lance" info="La méthode ne publie pas encore ces liens (à publier : le graphe de la méthode).">
+        <NonPublie />
+      </Card>
+      <RulesCard title="Règles appliquées" info={SOURCE_REGLES_ACTEUR} rules={reglesAppliquees(law, 'skill', id)} onOpen={onOpen} />
+    </>
+  );
+}
+
+/** Le modèle d'un agent dans ce projet, tel que la méthode le résout (`ezk config show --json`). */
+function modeleDansLeProjet(project: BoardProject, id: string): ReactNode {
+  const resolved = project.config?.agents?.find((a) => a.agent === id);
+  if (!resolved) return <NonPublie />;
+  if ('error' in resolved) return `config invalide : ${resolved.error}`;
+  const niveau = (TIERS as readonly string[]).includes(resolved.tier) ? tierLabel(resolved.tier as (typeof TIERS)[number]) : resolved.tier;
+  return `${resolved.model} · niveau ${niveau} · effort ${effortLabel(resolved.effort)}`;
+}
+
+function AgentPage({ id, project, help, law, onOpen }: { id: string; project: BoardProject; help: HelpData | null; law: LawData | null; onOpen: Open }): JSX.Element {
+  const agent = agentDe(help, id);
+  const objet = law?.objets.find((o) => o.id === `agent:${id}`);
+  const verifiees = reglesVerifiees(law, id);
+  return (
+    <>
+      <PageHead title={id}>
+        <span className="tag idea">agent</span>
+      </PageHead>
+      <Card title="Carte d'identité" info="Source : ezk help --json (agents[]), ezk config show --json (agents[]) et ezk law show --json (objets[] : litSesRegles).">
+        <Fact lab="Rôle">{agent ? agent.description : <NonPublie />}</Fact>
+        <Fact lab={`Sur ${project.name}`}>{modeleDansLeProjet(project, id)}</Fact>
+        <Fact lab="Lit ses règles au démarrage">
+          {objet ? litSesReglesTexte(objet.litSesRegles, (reglesAppliquees(law, 'agent', id) ?? []).length) : <NonPublie />}
+        </Fact>
+        <Fact lab="Fichier">{agent?.fichier ?? <NonPublie />}</Fact>
+      </Card>
+      <Card title="Où il intervient dans le process" info={PROCESS_INFO}>
+        <NonPublie />
+      </Card>
+      <RulesCard title="Règles qu'il applique" info={SOURCE_REGLES_ACTEUR} rules={reglesAppliquees(law, 'agent', id)} onOpen={onOpen} />
+      <Card title="Règles qu'il vérifie" info="Source : ezk law show --json (regles[].verifieePar).">
+        {verifiees === null ? (
+          <NonPublie />
+        ) : (
+          <>
+            <p className="faint">
+              {verifiees.length} règle{verifiees.length > 1 ? 's' : ''} le nomm{verifiees.length > 1 ? 'ent' : 'e'} « vérifiée par »
+            </p>
+            <RulesTable rules={verifiees} label="Règles qu'il vérifie" onOpen={onOpen} />
+          </>
+        )}
+      </Card>
+    </>
+  );
+}
+
+const lawFile = (law: LawData | null, key: string): string | null => law?.lois?.[key]?.chemin ?? null;
+
+function RulePage({ id, law, onOpen }: { id: string; law: LawData | null; onOpen: Open }): JSX.Element {
+  const rule = regleDe(law, id);
+  if (!rule) {
+    return (
+      <>
+        <PageHead title={id} />
+        <Card title="En-tête" info="Source : ezk law show --json (regles[]).">
+          <NonPublie />
+        </Card>
+      </>
+    );
+  }
+  const loiProjet = lawFile(law, 'projet');
+  return (
+    <>
+      <PageHead title={titreClair(rule)}>
+        <span className={rule.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{rule.niveau}</span>
+        <span className="cmd">{rule.id}</span>
+      </PageHead>
+      <Card title="En-tête" info="Source : ezk law show --json (regles[] : id, titre, niveau, categorie, portee, fichier, bundles, profils ; lois).">
+        <Fact lab="Portée">{EFFET_LABEL[rule.portee]}</Fact>
+        <Fact lab="Lois qui la portent">
+          <NonPublie />
+          {loiProjet && <span className="note"> · loi du projet : {loiProjet}</span>}
+        </Fact>
+        <Fact lab="Paquets">
+          {rule.bundles.length === 0
+            ? '—'
+            : rule.bundles.map((b) => (
+                <span key={b} className="tag obj">
+                  {b}
+                </span>
+              ))}
+        </Fact>
+        <Fact lab="Profils">{rule.profils.join(', ') || '—'}</Fact>
+        <Fact lab="Catégorie">{rule.categorie}</Fact>
+        <Fact lab="Fichier">
+          <span className="cmd">{rule.fichier}</span>
+        </Fact>
+      </Card>
+      <Card title="Le texte" info="La méthode ne publie pas encore le texte d'une règle (à publier : ezk law show, un objet de la loi).">
+        <NonPublie />
+      </Card>
+      <Card title="Appliquée par" info="Source : ezk law show --json (regles[].appliqueePar).">
+        <div className="cardline">
+          <LinkList items={appliqueursDe(rule).map((o) => acteurLink(o, onOpen))} />
+        </div>
+      </Card>
+      <Card title="Vérifiée par" info="Source : ezk law show --json (regles[].verifieePar).">
+        <div className="cardline">
+          <LinkList items={verificateursDe(rule).map((a) => acteurLink(`agent:${a}`, onOpen))} />
+        </div>
+      </Card>
+      <Card title="Où elle joue dans le process" info={PROCESS_INFO}>
+        <NonPublie />
+      </Card>
+    </>
+  );
+}
+
+export function ObjetView({ project, objet, onOpen }: ObjetViewProps): JSX.Element {
+  const helpState = useDaemonContract<HelpData>(project.name, HELP_READING);
+  const lawState = useDaemonContract<LawData>(project.name, LAW_READING);
+  if (helpState.kind === 'loading' || lawState.kind === 'loading') {
+    return (
+      <>
+        <PageHead title={objet.label} />
+        <section className="card">
+          <div className="row">
+            <span className="meta" role="status">
+              {objet.label} : en cours de lecture
+            </span>
+          </div>
+        </section>
+      </>
+    );
+  }
+  const help = helpState.kind === 'ok' ? helpState.contract : null;
+  const law = lawState.kind === 'ok' ? lawState.contract : null;
+  if (objet.kind === 'skill') return <SkillPage id={objet.id} help={help} law={law} onOpen={onOpen} />;
+  if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} />;
+  return <RulePage id={objet.id} law={law} onOpen={onOpen} />;
+}

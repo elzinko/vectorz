@@ -656,3 +656,11 @@ button.pname-btn:hover { color: var(--accent); }
 /* Le titre d'une tuile est un lien vers sa page : il garde l'allure du titre (gras, à gauche, coupé par « … »), souligné au survol. */
 .t3 button.ttl { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t3 button.ttl:hover, .t3 button.ttl:focus-visible { text-decoration: underline; color: var(--accent); }
+
+/* Pages d'objet (compétence, agent, règle, DoD, DoR) : les lignes « libellé · valeur » d'une carte, comme
+   dans Configuration. `:where` garde ces règles plus faibles que celles de `.cfgcol`. */
+:where(.card) > .srow { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; }
+:where(.card) > .srow .lab { color: var(--muted); }
+:where(.card) > .srow .val { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
+:where(.card) > .note { display: block; padding: 4px 16px 14px; font-size: 13px; color: var(--muted); }
+:where(.card) > .cardline { padding: 4px 16px 14px; font-size: 14px; }

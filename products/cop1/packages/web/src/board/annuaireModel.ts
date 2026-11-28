@@ -8,6 +8,14 @@ import { type LawData, type LawRule, type Portee, appliqueurs, shortName, titreC
 
 export const NON_PUBLIE = 'non publié';
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+const isHelp = (v: unknown): boolean => isRecord(v) && Array.isArray(v.commandes) && Array.isArray(v.skills) && Array.isArray(v.agents);
+const isLaw = (v: unknown): boolean => isRecord(v) && Array.isArray(v.regles) && Array.isArray(v.objets) && isRecord(v.comptes);
+
+/** Comment lire les deux contrats que relaie le daemon : l'aide de la méthode, et sa loi. */
+export const HELP_READING = { path: 'help', field: 'help', isUsable: isHelp, incompleteReason: 'annuaire incomplet' };
+export const LAW_READING = { path: 'law', field: 'law', isUsable: isLaw, incompleteReason: 'loi incomplète' };
+
 export interface HelpCommand {
   domaine: string;
   verbe: string | null;
@@ -26,6 +34,8 @@ export interface HelpSkill {
 export interface HelpAgent {
   id: string;
   description: string;
+  /** Le fichier de l'agent, quand la méthode le publie. */
+  fichier?: string;
 }
 
 export interface HelpData {

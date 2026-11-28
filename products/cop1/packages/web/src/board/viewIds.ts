@@ -19,6 +19,7 @@ export const VIEW_IDS = [
   'law',
   'recipes',
   'tool',
+  'objet',
 ] as const;
 
 export type ViewId = (typeof VIEW_IDS)[number];
