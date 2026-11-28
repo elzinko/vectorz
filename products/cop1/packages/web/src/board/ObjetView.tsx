@@ -15,12 +15,17 @@ import {
   agentDe,
   agentRef,
   appliqueursDe,
+  appliqueursDeToutes,
+  comptesDod,
   regleDe,
   regleRef,
   reglesAppliquees,
+  reglesDod,
   reglesVerifiees,
+  revueAdverseTexte,
   skillDe,
   verificateursDe,
+  verificateursDeToutes,
 } from './objetModel.js';
 import type { BoardProject } from './types.js';
 import { useDaemonContract } from './useDaemonContract.js';
@@ -267,7 +272,108 @@ function RulePage({ id, law, onOpen }: { id: string; law: LawData | null; onOpen
   );
 }
 
+function DodPage({ project, law, onOpen }: { project: BoardProject; law: LawData | null; onOpen: Open }): JSX.Element {
+  const regles = law ? reglesDod(law) : null;
+  const revue = revueAdverseTexte(project.config?.adverseReview);
+  return (
+    <>
+      <PageHead title="DoD — ce que « fini » veut dire">{regles && <span className="law-count">{comptesDod(regles)}</span>}</PageHead>
+      <Card title="Les règles" info="Source : ezk law show --json (regles[] dont bundles contient dod : niveau, portée, verifieePar).">
+        {regles === null ? (
+          <NonPublie />
+        ) : regles.length === 0 ? (
+          <p className="faint">La méthode ne publie aucune règle dans le paquet dod.</p>
+        ) : (
+          <div className="tblwrap">
+            <table className="tbl" aria-label="Règles du paquet dod">
+              <thead>
+                <tr>
+                  <th>Règle</th>
+                  <th>Niveau</th>
+                  <th>Portée</th>
+                  <th>Vérifiée par</th>
+                </tr>
+              </thead>
+              <tbody>
+                {regles.map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <Link to={regleRef(r)} onOpen={onOpen}>
+                        {titreClair(r)}
+                      </Link>
+                    </td>
+                    <td>
+                      <span className={r.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{r.niveau}</span>
+                    </td>
+                    <td>{EFFET_LABEL[r.portee]}</td>
+                    <td>
+                      <LinkList items={verificateursDe(r).map((a) => acteurLink(`agent:${a}`, onOpen))} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+      <Card title="Qui l'applique, qui la contrôle" info="Source : ezk law show --json (regles[] : appliqueePar, verifieePar). L'étape du process n'est pas publiée.">
+        <Fact lab="Appliquée par">{regles ? <LinkList items={appliqueursDeToutes(regles).map((o) => acteurLink(o, onOpen))} /> : <NonPublie />}</Fact>
+        <Fact lab="Contrôlée par">{regles ? <LinkList items={verificateursDeToutes(regles).map((a) => acteurLink(`agent:${a}`, onOpen))} /> : <NonPublie />}</Fact>
+        <Fact lab="Étape du process">
+          <NonPublie />
+        </Fact>
+      </Card>
+      <Card title="Dans ce projet" info="Source : ezk config show --json (revue adverse). Le dernier verdict de revue n'est pas publié.">
+        <Fact lab="Revue adverse">{revue ?? <NonPublie />}</Fact>
+        <Fact lab="Dernier verdict">
+          <NonPublie />
+        </Fact>
+        <Fact lab="Modifiable ici">non : cette page lit, une règle change par une rétro</Fact>
+      </Card>
+    </>
+  );
+}
+
+/** Les fiches du plan : « non publié » tant que la méthode n'a pas rendu le plan du projet. */
+const planPublie = (project: BoardProject): boolean => !project.plan || project.plan.state === 'ok';
+
+function DorPage({ project }: { project: BoardProject }): JSX.Element {
+  const compte = (n: number): ReactNode => (planPublie(project) ? n : <NonPublie />);
+  return (
+    <>
+      <PageHead title="DoR — ce qu'une fiche doit avoir pour être tirée" />
+      <Card title="Le socle de la méthode" info="La méthode ne publie pas encore le socle de la DoR en JSON (ezk dor show n'a pas de sortie JSON).">
+        <NonPublie />
+      </Card>
+      <Card title="Ajouts de ce projet" info="La méthode ne publie pas encore les critères ajoutés par le projet, ni son seuil de lot.">
+        <Fact lab="Critères ajoutés">
+          <NonPublie />
+        </Fact>
+        <Fact lab="Seuil de lot">
+          <NonPublie />
+        </Fact>
+      </Card>
+      <Card title="Dans ce projet" info="Source : le plan du projet publié par la méthode (ezk backlog --json). Qui remplit la DoR et son étape du process ne sont pas publiés.">
+        <Fact lab="Fiches prêtes">{compte(project.funnel.ready)}</Fact>
+        <Fact lab="Idées à groomer">{compte(project.funnel.idea)}</Fact>
+        <Fact lab="Qui la remplit">
+          <NonPublie />
+        </Fact>
+        <Fact lab="Étape du process">
+          <NonPublie />
+        </Fact>
+      </Card>
+    </>
+  );
+}
+
 export function ObjetView({ project, objet, onOpen }: ObjetViewProps): JSX.Element {
+  if (objet.kind === 'dor') return <DorPage project={project} />;
+  return <ObjetDeLaLoi project={project} objet={objet} onOpen={onOpen} />;
+}
+
+/** Les pages qui lisent l'aide et la loi de la méthode. */
+function ObjetDeLaLoi({ project, objet, onOpen }: ObjetViewProps): JSX.Element {
   const helpState = useDaemonContract<HelpData>(project.name, HELP_READING);
   const lawState = useDaemonContract<LawData>(project.name, LAW_READING);
   if (helpState.kind === 'loading' || lawState.kind === 'loading') {
@@ -287,6 +393,7 @@ export function ObjetView({ project, objet, onOpen }: ObjetViewProps): JSX.Eleme
   const help = helpState.kind === 'ok' ? helpState.contract : null;
   const law = lawState.kind === 'ok' ? lawState.contract : null;
   if (objet.kind === 'skill') return <SkillPage id={objet.id} help={help} law={law} onOpen={onOpen} />;
+  if (objet.kind === 'dod') return <DodPage project={project} law={law} onOpen={onOpen} />;
   if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} />;
   return <RulePage id={objet.id} law={law} onOpen={onOpen} />;
 }

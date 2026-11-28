@@ -23,7 +23,7 @@ const law = {
       niveau: 'MUST',
       categorie: 'a',
       fichier: 'x.md',
-      bundles: ['base'],
+      bundles: ['base', 'dod'],
       profils: [],
       appliqueePar: ['skill:ezk-sprint'],
       verifieePar: ['ezk-reviewer'],
@@ -33,6 +33,7 @@ const law = {
   objets: [
     { id: 'skill:ezk-sprint', type: 'skill', litSesRegles: true, regles: ['a/x'] },
     { id: 'agent:ezk-reviewer', type: 'agent', litSesRegles: true, regles: [] },
+    { id: 'bundle:dod', type: 'bundle', litSesRegles: false, regles: ['a/x'] },
   ],
 };
 const help = {
@@ -89,6 +90,28 @@ describe('Board — les pages d’objet', () => {
     await userEvent.click(screen.getByRole('button', { name: 'ezk-reviewer' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'ezk-reviewer' })).toBeTruthy();
     expect(screen.getByText('agent')).toBeTruthy();
+  });
+
+  it('Loi › paquet dod › page DoD : le fil d’Ariane suit la maquette (fiche 20261128093846669)', async () => {
+    await openBoard();
+    await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
+    const paquets = await screen.findByRole('table', { name: 'Paquets' });
+    await userEvent.click(within(paquets).getByRole('button', { name: 'Ouvrir' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'DoD — ce que « fini » veut dire' })).toBeTruthy();
+    expect(crumb()).toBe('Projets › vectorz › Loi › DoD');
+    expect(await screen.findByText('1 règle · 1 MUST, 0 SHOULD')).toBeTruthy();
+  });
+
+  it('Configuration › DoD et DoR : les deux pages, fil d’Ariane Configuration › …', async () => {
+    await openBoard();
+    await userEvent.click(screen.getByRole('button', { name: 'Configuration' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir la page DoD' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'DoD — ce que « fini » veut dire' })).toBeTruthy();
+    expect(crumb()).toBe('Projets › vectorz › Configuration › DoD');
+    await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Configuration' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir la page DoR' }));
+    expect(screen.getByRole('heading', { level: 2, name: "DoR — ce qu'une fiche doit avoir pour être tirée" })).toBeTruthy();
+    expect(crumb()).toBe('Projets › vectorz › Configuration › DoR');
   });
 
   it('Loi › une règle : le fil d’Ariane passe par le projet et la Loi', async () => {

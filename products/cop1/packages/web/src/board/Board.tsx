@@ -486,6 +486,7 @@ export function Board(): JSX.Element {
                 }))
               }
               onGotoTool={() => go('tool')}
+              onOpenObjet={openObjet}
             />
           ) : view === 'annuaire' ? (
             <AnnuaireView project={project} onOpenGraph={() => go('graph')} onOpenLaw={() => go('law')} onOpenObjet={openObjet} />

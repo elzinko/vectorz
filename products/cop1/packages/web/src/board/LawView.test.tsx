@@ -164,6 +164,17 @@ describe('LawView — les paquets', () => {
     expect(within(table).getByRole('button', { name: 'no dead code' })).toBeTruthy();
   });
 
+  it('le paquet dod : « Ouvrir » ouvre la page DoD au lieu de déplier', async () => {
+    const onOpenObjet = vi.fn();
+    serve({ state: 'ok', law });
+    render(<LawView project={project} onOpenObjet={onOpenObjet} />);
+    const table = await screen.findByRole('table', { name: 'Paquets' });
+    const dodRow = within(table).getAllByRole('row').find((r) => r.querySelector('.tag.obj')?.textContent === 'dod') as HTMLElement;
+    await userEvent.click(within(dodRow).getByRole('button', { name: 'Ouvrir' }));
+    expect(onOpenObjet).toHaveBeenCalledWith({ kind: 'dod', id: 'dod', label: 'DoD' });
+    expect(within(table).queryByRole('table', { name: 'Règles du paquet dod' })).toBeNull();
+  });
+
   it('le nom d’une règle ouvre sa page, dans la liste comme dans le détail d’un paquet', async () => {
     const onOpenObjet = vi.fn();
     serve({ state: 'ok', law });

@@ -1,7 +1,9 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigView } from './ConfigView.js';
 import { defaultToolConfig, effortLabel, projectFolder, tierLabel } from './configModel.js';
+import { DOD_REF, DOR_REF, type ObjetRef } from './objetModel.js';
 import type { BoardProject } from './types.js';
 
 afterEach(cleanup);
@@ -43,9 +45,9 @@ function withConfig(patch: Partial<Config>): BoardProject {
   return { ...base, config: { ...base.config!, ...patch } };
 }
 
-function renderProject(project: BoardProject) {
+function renderProject(project: BoardProject, onOpenObjet: (ref: ObjetRef) => void = () => {}) {
   return render(
-    <ConfigView project={project} tool={defaultToolConfig()} roles={{}} onSetRole={() => {}} onGotoTool={() => {}} />,
+    <ConfigView project={project} tool={defaultToolConfig()} roles={{}} onSetRole={() => {}} onGotoTool={() => {}} onOpenObjet={onOpenObjet} />,
   );
 }
 
@@ -124,6 +126,15 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
     for (const lab of ['Cohérence du lot', 'Chasse aux bugs', 'Tests', 'Autres contrôles']) {
       expect(val(lab)).toBe('non publié');
     }
+  });
+
+  it('Process : les lignes DoD et DoR ouvrent leur page (fiche 20261128093846669)', async () => {
+    const onOpenObjet = vi.fn();
+    renderProject(liveProject(), onOpenObjet);
+    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir la page DoD' }));
+    expect(onOpenObjet).toHaveBeenLastCalledWith(DOD_REF);
+    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir la page DoR' }));
+    expect(onOpenObjet).toHaveBeenLastCalledWith(DOR_REF);
   });
 
   it('Process : revue adverse coupée et gate coupée se lisent « non »', () => {

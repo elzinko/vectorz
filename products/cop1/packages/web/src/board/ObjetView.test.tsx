@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HelpData } from './annuaireModel.js';
 import type { LawData, LawRule } from './lawModel.js';
 import { ObjetView } from './ObjetView.js';
-import { type ObjetRef, agentRef, skillRef } from './objetModel.js';
+import { DOD_REF, DOR_REF, type ObjetRef, agentRef, skillRef } from './objetModel.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardProject } from './types.js';
 
@@ -246,6 +246,111 @@ describe('page d’une compétence', () => {
     await ouvrir('ezk-chef');
     expect(card('Règles appliquées').textContent).toContain('non publié');
     expect(card("Carte d'identité").textContent).toContain('Lit ses règles au démarragenon publié');
+  });
+});
+
+describe('page DoD (fiche 20261128093846669)', () => {
+  const avecRevue = (adverseReview: 'run' | 'skip' | undefined): BoardProject => ({
+    ...project,
+    config: { ...(project.config as NonNullable<BoardProject['config']>), adverseReview },
+  });
+  const ouvrirDod = async (served?: Served, p: BoardProject = avecRevue('run')) => {
+    serve(served);
+    const onOpen = vi.fn();
+    render(<ObjetView project={p} objet={DOD_REF} onOpen={onOpen} />);
+    await screen.findByRole('heading', { level: 2 });
+    await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    return onOpen;
+  };
+
+  it('titre et compte MUST / SHOULD calculés depuis les règles du paquet dod publiées', async () => {
+    await ouvrirDod();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('DoD — ce que « fini » veut dire');
+    expect(screen.getByText('2 règles · 2 MUST, 0 SHOULD')).toBeTruthy();
+  });
+
+  it('la carte « Les règles » liste règle, niveau, portée, vérificateur — et une règle hors paquet n’y est pas', async () => {
+    await ouvrirDod();
+    const table = within(card('Les règles')).getByRole('table', { name: 'Règles du paquet dod' });
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Règle', 'Niveau', 'Portée', 'Vérifiée par']);
+    expect(within(table).getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual([
+      'Pas de code mortMUSTlue partoutezk-reviewer',
+      'Testing PhilosophyMUSTau démarrage—',
+    ]);
+  });
+
+  it('chaque règle et chaque agent mène à sa page', async () => {
+    const onOpen = await ouvrirDod();
+    const table = within(card('Les règles'));
+    await userEvent.click(table.getByRole('button', { name: 'Testing Philosophy' }));
+    expect(onOpen).toHaveBeenLastCalledWith({ kind: 'regle', id: 'testing/philosophy', label: 'Testing Philosophy' });
+    await userEvent.click(table.getByRole('button', { name: 'ezk-reviewer' }));
+    expect(onOpen).toHaveBeenLastCalledWith(agentRef('ezk-reviewer'));
+  });
+
+  it('« Qui l’applique, qui la contrôle » : appliquée par, contrôlée par, étape non publiée', async () => {
+    await ouvrirDod();
+    const qui = card("Qui l'applique, qui la contrôle");
+    expect(qui.textContent).toContain('Appliquée par/ezk-sprint, ezk-reviewer, ezk-dev');
+    expect(qui.textContent).toContain('Contrôlée parezk-reviewer');
+    expect(qui.textContent).toContain('Étape du processnon publié');
+  });
+
+  it('la revue adverse dit active ou sautée d’après la config publiée, le verdict reste non publié', async () => {
+    await ouvrirDod();
+    expect(card('Dans ce projet').textContent).toContain('Revue adverseactive');
+    expect(card('Dans ce projet').textContent).toContain('Dernier verdictnon publié');
+    expect(card('Dans ce projet').textContent).toContain('Modifiable icinon');
+    cleanup();
+    await ouvrirDod(undefined, avecRevue('skip'));
+    expect(card('Dans ce projet').textContent).toContain('Revue adverse' + 'sautée');
+    cleanup();
+    await ouvrirDod(undefined, avecRevue(undefined));
+    expect(card('Dans ce projet').textContent).toContain('Revue adversenon publié');
+  });
+
+  it('sans la loi : les règles sont « non publié », pas un compte à 0', async () => {
+    await ouvrirDod({ law: { state: 'unavailable', reason: 'ezk introuvable' } });
+    expect(card('Les règles').textContent).toContain('non publié');
+    expect(screen.queryByText(/0 MUST/)).toBeNull();
+  });
+});
+
+describe('page DoR (fiche 20261128093846669)', () => {
+  const ouvrirDor = (p: BoardProject = project) => {
+    render(<ObjetView project={p} objet={DOR_REF} onOpen={() => {}} />);
+  };
+
+  it('titre et cartes de la maquette', () => {
+    ouvrirDor();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe("DoR — ce qu'une fiche doit avoir pour être tirée");
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.replace(/\s*i$/, ''))).toEqual([
+      'Le socle de la méthode',
+      'Ajouts de ce projet',
+      'Dans ce projet',
+    ]);
+  });
+
+  it('le socle et les ajouts du projet, non publiés en JSON, disent « non publié » : aucun critère en dur', () => {
+    ouvrirDor();
+    expect(card('Le socle de la méthode').textContent).toContain('non publié');
+    expect(card('Ajouts de ce projet').textContent).toContain('Critères ajoutésnon publié');
+    expect(card('Ajouts de ce projet').textContent).toContain('Seuil de lotnon publié');
+  });
+
+  it('fiches prêtes et idées viennent du plan publié', () => {
+    ouvrirDor({ ...project, funnel: { ...project.funnel, ready: 7, idea: 12 } });
+    const ici = card('Dans ce projet').textContent ?? '';
+    expect(ici).toContain('Fiches prêtes7');
+    expect(ici).toContain('Idées à groomer12');
+    expect(ici).toContain('Qui la remplitnon publié');
+  });
+
+  it('un plan non publié ne montre pas de faux zéros', () => {
+    ouvrirDor({ ...project, plan: { state: 'unavailable', reason: 'ezk a échoué' } });
+    const ici = card('Dans ce projet').textContent ?? '';
+    expect(ici).toContain('Fiches prêtesnon publié');
+    expect(ici).toContain('Idées à groomernon publié');
   });
 });
 

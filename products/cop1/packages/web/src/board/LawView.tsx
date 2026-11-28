@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
-import { type ObjetRef, regleRef } from './objetModel.js';
+import { DOD_REF, type ObjetRef, PAQUET_DOD, regleRef } from './objetModel.js';
 import {
   type EnVigueurRow,
   type LawData,
@@ -256,7 +256,8 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
             </thead>
             <tbody>
               {packs.flatMap((p) => {
-                const isOpen = opened === p.nom;
+                const isDod = p.nom === PAQUET_DOD;
+                const isOpen = !isDod && opened === p.nom;
                 const row = (
                   <tr key={p.nom}>
                     <td>
@@ -269,7 +270,13 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
                     </td>
                     <td className="law-act">
                       {p.total > 0 && (
-                        <button type="button" className="btn ghost sm" aria-expanded={isOpen} onClick={() => setOpened(isOpen ? null : p.nom)}>
+                        <button
+                          type="button"
+                          className="btn ghost sm"
+                          aria-expanded={isDod ? undefined : isOpen}
+                          title={isDod ? 'Ouvre la page DoD' : undefined}
+                          onClick={() => (isDod ? onOpenObjet(DOD_REF) : setOpened(isOpen ? null : p.nom))}
+                        >
                           {isOpen ? 'Fermer' : 'Ouvrir'}
                         </button>
                       )}

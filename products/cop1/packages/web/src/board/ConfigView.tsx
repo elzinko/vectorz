@@ -27,6 +27,7 @@ import {
   type Tier,
   type ToolConfig,
 } from './configModel.js';
+import { DOD_REF, DOR_REF, type ObjetRef } from './objetModel.js';
 import type { BoardProject, PlanState } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
 
@@ -37,6 +38,8 @@ interface ConfigViewProps {
   roles: Partial<Record<Role, Tier>>;
   onSetRole: (role: Role, tier: Tier) => void;
   onGotoTool: () => void;
+  /** Ouvre la page DoD ou DoR depuis les lignes du process. */
+  onOpenObjet: (ref: ObjetRef) => void;
 }
 
 const NOT_PUBLISHED = 'non publié';
@@ -94,12 +97,17 @@ function YesNo({ value }: { value: boolean | undefined }): JSX.Element {
 }
 
 /** Une ligne de réglage : le nom, la valeur, et un seul « i » à droite. */
-function SettingRow({ lab, info, children }: { lab: string; info: string; children: ReactNode }): JSX.Element {
+function SettingRow({ lab, info, onOpen, children }: { lab: string; info: string; onOpen?: () => void; children: ReactNode }): JSX.Element {
   return (
     <div className="srow">
       <span className="lab">{lab}</span>
       <span className="val">{children}</span>
       <span className="act">
+        {onOpen && (
+          <button type="button" className="doclink linkbtn" aria-label={`Ouvrir la page ${lab}`} onClick={onOpen}>
+            Ouvrir →
+          </button>
+        )}
         <InfoButton text={info} />
       </span>
     </div>
@@ -122,7 +130,7 @@ function ProjectBlock({ config, name }: { config: ProjectConfig; name: string })
   );
 }
 
-function ProcessBlock({ config }: { config: ProjectConfig }): JSX.Element {
+function ProcessBlock({ config, onOpenObjet }: { config: ProjectConfig; onOpenObjet: (ref: ObjetRef) => void }): JSX.Element {
   return (
     <section className="card">
       <h3>
@@ -132,12 +140,12 @@ function ProcessBlock({ config }: { config: ProjectConfig }): JSX.Element {
       <SettingRow lab="Grooming" info="Les techniques que l'agent applique quand il groome une fiche, telles que la config les pré-règle.">
         {groomingText(config.groomingTechniques)}
       </SettingRow>
-      <SettingRow lab="DoR" info="Ce que « prête » veut dire pour une fiche : un socle de la méthode, sans champ ajouté par le projet.">
+      <SettingRow lab="DoR" onOpen={() => onOpenObjet(DOR_REF)} info="Ce que « prête » veut dire pour une fiche : un socle de la méthode, sans champ ajouté par le projet.">
         <span className="tag ok">oui</span>
         <span className="note"> · socle de la méthode</span>
       </SettingRow>
       <div className="psub">Construire un sprint</div>
-      <SettingRow lab="DoD" info="Ce que « fini » veut dire pour une fiche. Le nombre de règles n'est pas publié par la méthode.">
+      <SettingRow lab="DoD" onOpen={() => onOpenObjet(DOD_REF)} info="Ce que « fini » veut dire pour une fiche. Le nombre de règles n'est pas publié par la méthode.">
         <span className="tag ok">oui</span>
         <span className="note"> · règles : {NOT_PUBLISHED}</span>
       </SettingRow>
@@ -289,7 +297,7 @@ function RolesCard({ roles, tool, onSetRole }: Pick<ConfigViewProps, 'roles' | '
   );
 }
 
-export function ConfigView({ project, tool, roles, onSetRole, onGotoTool }: ConfigViewProps): JSX.Element {
+export function ConfigView({ project, tool, roles, onSetRole, onGotoTool, onOpenObjet }: ConfigViewProps): JSX.Element {
   const c = project.config;
 
   if (!c) {
@@ -316,7 +324,7 @@ export function ConfigView({ project, tool, roles, onSetRole, onGotoTool }: Conf
       />
       <div className="cfgcol">
         <ProjectBlock config={c} name={project.name} />
-        <ProcessBlock config={c} />
+        <ProcessBlock config={c} onOpenObjet={onOpenObjet} />
         <LevelsBlock rows={levels} errors={agentErrors} onGotoTool={c.agents ? undefined : onGotoTool} />
         {!c.agents && <RolesCard roles={roles} tool={tool} onSetRole={onSetRole} />}
         <PluginsBlock github={c.github} />

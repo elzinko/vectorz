@@ -120,8 +120,10 @@ screens:
       - id: choisir-ide
         title: Choisir l'éditeur
   - id: objet
-    title: Page d'un objet de la loi — compétence, agent, règle
+    title: Page d'un objet de la loi — compétence, agent, règle, DoD, DoR
     actions:
+      - id: ouvrir-dod-dor
+        title: Ouvrir les pages DoD et DoR depuis Configuration, et la page DoD depuis le paquet dod de la Loi
       - id: ouvrir-depuis-annuaire-ou-loi
         title: Ouvrir la page d'une compétence, d'un agent ou d'une règle depuis l'Annuaire ou la Loi
       - id: suivre-un-lien
