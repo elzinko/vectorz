@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128093846655_pages-competence-agent-regle.md](../20261128093846655_pages-competence-agent-regle.md)
+> 🗎 Rendu de la fiche [features/20261128093846655_pages-competence-agent-regle.md](../done/20261128093846655_pages-competence-agent-regle.md)
 
 # 20261128093846655 — Chaque compétence, agent et règle a sa page dans mission control
 

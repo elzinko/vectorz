@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, annuaire]
-status: ready
+status: shipped
 blocked:
 depends: ["20261128093846629"]
-pr:
+pr: "local (21effe87)"
 evidence: before-after
 created: 2026-11-28
 ---
@@ -71,7 +71,7 @@ Hors périmètre : la publication par la méthode de la carte d'identité compl�
 - vue Annuaire : http://localhost:5274 → Annuaire de la méthode → un clic sur un nom
 - vue Loi : http://localhost:5274 → Loi → un clic sur une règle
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuve avant / après (loi → page d'une règle, page d'un agent) : [avant](../docs/pr-evidence/20261128093846655/loi-before.jpg) → [règle](../docs/pr-evidence/20261128093846655/regle-after.jpg) · [agent](../docs/pr-evidence/20261128093846655/agent-after.jpg)
+- Preuve avant / après (loi → page d'une règle, page d'un agent) : [avant](../../docs/pr-evidence/20261128093846655/loi-before.jpg) → [règle](../../docs/pr-evidence/20261128093846655/regle-after.jpg) · [agent](../../docs/pr-evidence/20261128093846655/agent-after.jpg)
 
 ## Notes / décisions
 
