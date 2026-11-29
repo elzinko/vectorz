@@ -59,19 +59,20 @@ donc « non publié » partout. Ce n'est pas un défaut de l'écran : la page do
 
 ## Critères d'acceptation
 
-- [ ] Depuis une fiche livrée qui annonce une revue, le lien « Revue adverse » ouvre une page qui montre le
+- [x] Depuis une fiche livrée qui annonce une revue, le lien « Revue adverse » ouvre une page qui montre le
   même chemin de fichier que la fiche. Un test au niveau du board le prouve, avec une fiche livrée dont la
   liste ne porte que l'en-tête.
-- [ ] La page rend le document de revue en Markdown : titres, listes, tableaux.
-- [ ] Sans verdict publié, la page affiche « verdict : non publié » et le statut du pack ; aucun GO n'est deviné.
-- [ ] Une fiche sans revue affiche « aucune revue publiée pour cette fiche ».
-- [ ] Méthode muette ou en échec : « non publié » avec la raison, jamais « aucune revue ».
-- [ ] Capture avant / après jointe, sur la fiche « Schéma Process zoomable ».
+- [x] La page rend le document de revue en Markdown : titres, listes, tableaux.
+- [x] Sans verdict publié, la page affiche « verdict : non publié » et le statut du pack ; aucun GO n'est deviné.
+- [x] Une fiche sans revue affiche « aucune revue publiée pour cette fiche ».
+- [x] Méthode muette ou en échec : « non publié » avec la raison, jamais « aucune revue ».
+- [x] Capture avant / après jointe, sur la fiche « Schéma Process zoomable ».
 
 ## Comment vérifier
 
 - vue Revue : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → Étape « livrée » → « Schéma Process zoomable » → « Revue adverse »
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : revue avec verdict [avant](../docs/pr-evidence/20261129175141257/revue-go-avant.png) / [après](../docs/pr-evidence/20261129175141257/revue-go-apres.png) · revue sans verdict [avant](../docs/pr-evidence/20261129175141257/revue-ancienne-avant.png) / [après](../docs/pr-evidence/20261129175141257/revue-ancienne-apres.png)
 
 ## Notes / décisions
 
@@ -82,3 +83,4 @@ donc « non publié » partout. Ce n'est pas un défaut de l'écran : la page do
 - 2026-11-29 — Hors de cette fiche : faire écrire le verdict, le relecteur et la date dans l'en-tête des
   revues. C'est un sujet de méthode (contrat `method-review@0.2`, aucun fichier ne l'emploie encore).
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE. Vague 1, voie « Board.tsx » : elle passe avant la fiche « Ajouter un projet » (même fichier). Le développeur rejoue le défaut sur un build frais AVANT de corriger (le contrôle final l'exigeait) et note le résultat ici.
+2026-11-29 — Livrée. La page Revue lisait la fiche de la liste, qui ne porte pas la revue ; elle lit maintenant la fiche complète, par le même crochet que la page Fiche. Les captures portent sur deux fiches : « Mission control embarque les polices IBM Plex de la maquette » (verdict GO) et « La carte de la méthode, zoomable » (revue ancienne, sans verdict). Retouche du pilote après la capture : l'en-tête YAML du fichier de revue n'est plus affiché sur cette page, puisque la page en montre déjà le verdict, le relecteur et la date. Limites notées par la revue, antérieures à la fiche : un verdict autre que GO ou NO-GO fait dire « aucune revue publiée » (refus prudent, jamais un faux GO) ; les 95 revues anciennes restent « verdict : non publié ».

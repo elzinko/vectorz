@@ -37,6 +37,8 @@ export interface MarkdownOptions {
    * dit (une fiche cite souvent ses captures par un lien). Sans `image`, elle ne sert à rien.
    */
   imageLink?: (target: string) => boolean;
+  /** L'en-tête YAML du fichier n'est pas rendu : la page qui l'affiche en montre déjà les champs utiles. */
+  hideMeta?: boolean;
 }
 
 /** Le texte d'un paragraphe : images et liens d'abord, le reste par le rendu en ligne. */
@@ -105,7 +107,7 @@ export function markdownDocument(text: string, options: MarkdownOptions = {}): R
   const { meta, body } = splitFrontMatter(text.replace(/\r\n?/g, '\n').split('\n'));
   const blocks: ReactNode[] = [];
   const push = (node: ReactNode): number => blocks.push(node);
-  if (meta !== null) push(<pre key="meta" className="md-meta">{meta}</pre>);
+  if (meta !== null && !options.hideMeta) push(<pre key="meta" className="md-meta">{meta}</pre>);
 
   let i = 0;
   while (i < body.length) {

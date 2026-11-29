@@ -95,6 +95,14 @@ describe('markdownDocument', () => {
     expect(doc.querySelector('pre.md-meta')?.textContent).toBe('id: "1"\ntitle: Un titre');
   });
 
+  it('avec `hideMeta`, le front-matter n’est pas rendu et le corps reste entier (page de revue)', () => {
+    const { container } = render(<div>{markdownDocument('---\nverdict: GO\n---\n\n# Corps\n\nUn paragraphe.', { hideMeta: true })}</div>);
+    expect(container.querySelector('pre.md-meta')).toBeNull();
+    expect(container.textContent).not.toContain('verdict: GO');
+    expect(container.querySelector('h1')?.textContent).toBe('Corps');
+    expect(container.querySelector('p')?.textContent).toBe('Un paragraphe.');
+  });
+
   it('un fichier piégé ne fige pas le rendu : 300 000 « [ » d’affilée s’affichent tels quels, vite', () => {
     const hostile = '['.repeat(300_000);
     const start = performance.now();

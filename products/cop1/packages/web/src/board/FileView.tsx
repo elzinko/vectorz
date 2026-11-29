@@ -62,7 +62,7 @@ export function useFile(projet: string, path: string, base: FileBase): FileState
 }
 
 /** Le fichier lu et rendu dans sa carte ; un fichier qui ne se lit pas donne une phrase, jamais une carte vide. */
-export function FileCard({ state }: { state: FileState }): JSX.Element {
+export function FileCard({ state, hideMeta = false }: { state: FileState; hideMeta?: boolean }): JSX.Element {
   return (
     <section className="card md-doc" aria-label="Contenu du fichier">
       {state.kind === 'loading' && (
@@ -81,7 +81,7 @@ export function FileCard({ state }: { state: FileState }): JSX.Element {
             Ce fichier est vide.
           </span>
         ) : (
-          markdownDocument(state.text)
+          markdownDocument(state.text, { hideMeta })
         ))}
     </section>
   );

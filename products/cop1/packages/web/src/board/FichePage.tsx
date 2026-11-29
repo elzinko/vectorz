@@ -16,7 +16,7 @@ import { NON_PUBLIE } from './annuaireModel.js';
 import { inlineMarkdown } from './inlineMarkdown.js';
 import { markdownDocument } from './markdownDocument.js';
 import { Card, NonPublie, NonPublieParce } from './ObjetView.js';
-import { avecCorps, corpsAChercher, isFicheCorps } from './onDemandModel.js';
+import { type FicheCorps, avecCorps, corpsAChercher, isFicheCorps } from './onDemandModel.js';
 import { sprintTitle } from './SprintsView.js';
 import type { BoardProject, FicheDetail, RevueData, SprintSummary } from './types.js';
 import { type OnDemandState, ficheUrl, useOnDemand } from './useOnDemand.js';
@@ -259,10 +259,17 @@ function Lecture({ state, children }: { state: OnDemandState<unknown>; children:
   return state.kind === 'unavailable' ? <NonPublieParce reason={state.reason} /> : <>{children}</>;
 }
 
-export function FichePage({ project, fiche: listed, onOpenSprint, onOpenObjectif, onOpenRevue, onOpenFile, onVerdict }: FichePageProps): JSX.Element {
-  // Une fiche livrée n'est qu'un en-tête dans la liste : son corps se demande à la méthode, une seule fois.
+/**
+ * La fiche complète : une fiche livrée n'est qu'un en-tête dans la liste, son corps (et sa revue adverse) se
+ * demande à la méthode. La page Fiche et la page Revue passent par là : même adresse, même lecture.
+ */
+function useFicheComplete(project: BoardProject, listed: FicheDetail): { fiche: FicheDetail; lecture: OnDemandState<FicheCorps> } {
   const lecture = useOnDemand(corpsAChercher(listed) ? ficheUrl(project.name, listed.id) : null, 'fiche', isFicheCorps);
-  const fiche = lecture.kind === 'ok' ? avecCorps(listed, lecture.value) : listed;
+  return { fiche: lecture.kind === 'ok' ? avecCorps(listed, lecture.value) : listed, lecture };
+}
+
+export function FichePage({ project, fiche: listed, onOpenSprint, onOpenObjectif, onOpenRevue, onOpenFile, onVerdict }: FichePageProps): JSX.Element {
+  const { fiche, lecture } = useFicheComplete(project, listed);
   const sprint = sprintLivrant(project, fiche.id);
   const cochees = fiche.cochees?.filter(Boolean).length;
   return (
@@ -407,15 +414,22 @@ export function FichePage({ project, fiche: listed, onOpenSprint, onOpenObjectif
 
 /** Le corps de la page de revue : le fichier de revue que la méthode publie, rendu en sections. */
 function RevueDocument({ projet, path }: { projet: string; path: string }): JSX.Element {
-  return <FileCard state={useFile(projet, path, 'projet')} />;
+  // Verdict, relecteur et date sont déjà dans l'en-tête de la page : l'en-tête YAML du fichier ne se répète pas.
+  return <FileCard state={useFile(projet, path, 'projet')} hideMeta />;
 }
 
-export function RevuePage({ project, fiche }: { project: BoardProject; fiche: FicheDetail }): JSX.Element {
+export function RevuePage({ project, fiche: listed }: { project: BoardProject; fiche: FicheDetail }): JSX.Element {
+  const { fiche, lecture } = useFicheComplete(project, listed);
   const { revue } = fiche;
+  const enLecture = lecture.kind === 'loading';
   return (
     <>
       <PageHead title="Revue adverse" info="La revue adverse est écrite par un agent relecteur dans un fichier Markdown versionné, un par fiche ; cette page en fait le rendu. Le verdict, le relecteur et la date viennent de l'en-tête que la méthode publie (ezk backlog show --json, revue).">
-        {revue ? (
+        {enLecture ? (
+          <span className="meta" role="status">
+            lecture…
+          </span>
+        ) : revue ? (
           <>
             <VerdictChip revue={revue} />
             <StatutDuPack revue={revue} />
@@ -427,19 +441,29 @@ export function RevuePage({ project, fiche }: { project: BoardProject; fiche: Fi
           <span className="chip nt">verdict : {NON_PUBLIE}</span>
         )}
       </PageHead>
-      <div className="inl">
-        {!revue?.relecteur && <span className="chip nt">relecteur : {NON_PUBLIE}</span>}
-        {revue && !revue.date && <span className="note">date : {NON_PUBLIE}</span>}
-        <span className="note">
-          fichier : {revue ? <code>{revue.fichier}</code> : NON_PUBLIE}
-        </span>
-      </div>
+      {!enLecture && (
+        <div className="inl">
+          {!revue?.relecteur && <span className="chip nt">relecteur : {NON_PUBLIE}</span>}
+          {revue && !revue.date && <span className="note">date : {NON_PUBLIE}</span>}
+          <span className="note">
+            fichier : {revue ? <code>{revue.fichier}</code> : NON_PUBLIE}
+          </span>
+        </div>
+      )}
       {revue ? (
         <RevueDocument projet={project.name} path={revue.fichier} />
       ) : (
         <Card title="Revue adverse" info="Le fichier de revue d'une fiche n'est publié que si la méthode en donne le chemin.">
           <div className="bd">
-            <p className="note">aucune revue publiée pour cette fiche</p>
+            {lecture.kind === 'unavailable' ? (
+              <NonPublieParce reason={lecture.reason} />
+            ) : enLecture ? (
+              <span className="meta" role="status">
+                lecture…
+              </span>
+            ) : (
+              <p className="note">aucune revue publiée pour cette fiche</p>
+            )}
           </div>
         </Card>
       )}

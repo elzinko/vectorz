@@ -340,6 +340,94 @@ describe('RevuePage', () => {
   });
 });
 
+// La liste ne porte que l'en-tête d'une fiche livrée : la revue vient du complément que la méthode rend à la demande.
+describe('RevuePage — la revue que la fiche annonce (fiche 20261129175141257)', () => {
+  const enTete: FicheDetail = { ...fiche, enclair: '', ctx: '', crit: [], cochees: undefined, verif: '' };
+  const corps = (revue?: RevueData) => ({
+    state: 'ok',
+    fiche: { file: 'features/done/x.md', enClair: 'Le résumé', contexte: 'Le contexte', commentVerifier: 'pnpm test', criteres: [], ...(revue ? { revue } : {}) },
+  });
+  function repond(ficheReponse: () => unknown, fichier = '## Périmètre\n\nCe que j’ai lu.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n- une liste') {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        calls.push(url);
+        if (url.startsWith('/api/fiche/')) return { status: 200, json: async () => ficheReponse() };
+        return { status: 200, json: async () => ({ name: 'REVIEW.md', text: fichier }) };
+      }),
+    );
+    return calls;
+  }
+
+  it('lecture en cours : « lecture… », jamais « aucune revue publiée »', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    render(<RevuePage project={project} fiche={enTete} />);
+    expect(screen.getAllByText('lecture…').length).toBeGreaterThan(0);
+    expect(screen.queryByText('aucune revue publiée pour cette fiche')).toBeNull();
+    expect(screen.queryByText(/verdict : non publié/)).toBeNull();
+  });
+
+  it('revue avec verdict : la pastille, le relecteur, et le document rendu (titres, tableau, liste)', async () => {
+    repond(() => corps(GO));
+    render(<RevuePage project={project} fiche={enTete} />);
+    expect(await screen.findByRole('heading', { name: 'Périmètre' })).toBeTruthy();
+    expect(screen.getByText('GO').className).toContain('ok');
+    expect(screen.getByText('ezk-reviewer')).toBeTruthy();
+    expect(screen.getByRole('table')).toBeTruthy();
+    expect(screen.getByRole('listitem')).toBeTruthy();
+    expect(screen.queryByText('aucune revue publiée pour cette fiche')).toBeNull();
+  });
+
+  it('revue sans verdict : le fichier et le statut du pack, « verdict : non publié », aucun GO', async () => {
+    repond(() => corps(SANS_VERDICT));
+    render(<RevuePage project={project} fiche={enTete} />);
+    expect(await screen.findByRole('heading', { name: 'Périmètre' })).toBeTruthy();
+    expect(screen.getByText('verdict : non publié')).toBeTruthy();
+    expect(screen.getByText('statut du pack : approved')).toBeTruthy();
+    expect(screen.getByText('features/reviews/old/REVIEW.md')).toBeTruthy();
+    expect(screen.queryByText('GO')).toBeNull();
+  });
+
+  it('la méthode ne publie aucune revue : le vrai « aucune revue publiée pour cette fiche »', async () => {
+    repond(() => corps());
+    render(<RevuePage project={project} fiche={enTete} />);
+    expect(await screen.findByText('aucune revue publiée pour cette fiche')).toBeTruthy();
+  });
+
+  it('la méthode en échec : « non publié » avec la raison, jamais « aucune revue »', async () => {
+    repond(() => ({ state: 'error', reason: 'ezk a refusé la lecture' }));
+    render(<RevuePage project={project} fiche={enTete} />);
+    expect(await screen.findByText(/ezk a refusé la lecture/)).toBeTruthy();
+    expect(screen.queryByText('aucune revue publiée pour cette fiche')).toBeNull();
+  });
+
+  it('depuis le board : la fiche livrée à en-tête seul, son lien « Revue adverse » ouvre le même fichier que la fiche', async () => {
+    const t = Object.values(baseProject.fiches ?? {})[0] as FicheDetail;
+    const livre: SprintSummary = { ...sprint, livrees: [{ id: t.id, title: t.title }] };
+    const entete: FicheDetail = { ...t, status: 'done', enclair: '', ctx: '', crit: [], cochees: undefined, verif: '' };
+    const donnees: BoardData = { vectorz: { ...baseProject, plan: { state: 'ok' }, lastSprints: [livre], fiches: { [t.id]: entete } } };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.startsWith('/api/fiche/')) return { ok: true, status: 200, json: async () => corps(GO) } as Response;
+        if (url.startsWith('/api/file')) return { ok: true, status: 200, json: async () => ({ name: 'REVIEW.md', text: '## Conclusion\n\nGO.' }) } as Response;
+        return { ok: true, status: 200, json: async () => donnees } as Response;
+      }),
+    );
+    render(<Board />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Fiches' }));
+    await userEvent.click(screen.getByText(t.title));
+    const carte = await screen.findByRole('region', { name: 'Livrée par' });
+    expect(await within(carte).findByText('features/reviews/x/REVIEW.md')).toBeTruthy();
+    await userEvent.click(within(carte).getByRole('button', { name: /Revue adverse/ }));
+    expect(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByText('Revue adverse')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Conclusion' })).toBeTruthy();
+    expect(screen.getAllByText('features/reviews/x/REVIEW.md').length).toBeGreaterThan(0);
+    expect(screen.queryByText('aucune revue publiée pour cette fiche')).toBeNull();
+  });
+});
+
 describe('Board — la page d’une fiche', () => {
   function boardAnswering(data: BoardData, calls: Array<{ url: string; init?: RequestInit }> = []) {
     vi.stubGlobal(
