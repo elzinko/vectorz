@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128094701670_objectifs-recherche-et-gestes.md](../20261128094701670_objectifs-recherche-et-gestes.md)
+> 🗎 Rendu de la fiche [features/20261128094701670_objectifs-recherche-et-gestes.md](../done/20261128094701670_objectifs-recherche-et-gestes.md)
 
 # 20261128094701670 — Objectifs : une recherche, et des gestes en mots sur chaque objectif et chaque fiche à faire
 

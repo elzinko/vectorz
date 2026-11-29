@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, objectifs]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (88f29cdc)"
 evidence: before-after
 created: 2026-11-28
 ---
