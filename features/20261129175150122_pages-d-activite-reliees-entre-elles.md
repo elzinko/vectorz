@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, navigation]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
