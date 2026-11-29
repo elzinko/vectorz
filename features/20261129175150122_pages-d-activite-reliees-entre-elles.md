@@ -1,0 +1,93 @@
+---
+id: "20261129175150122"
+title: "Les pages d'activité se relient entre elles"
+type: feature
+priority: P2
+product: cop1
+milestone: board
+version:
+labels: [theme:mission-control, navigation]
+status: idea
+blocked:
+depends: []
+pr:
+evidence: before-after
+created: 2026-11-29
+---
+
+# 20261129175150122 — Les pages d'activité se relient entre elles
+
+**En clair.** Les pages Sprints, Sessions et Rétros nomment leurs voisins sans y mener. « rétro : faite » ne
+s'ouvre pas. Le lien de session d'un sprint ramène à la liste de toutes les sessions. On pose cinq liens qui
+manquent, chacun vers le bon objet.
+
+**Si tu arrives frais.** Mission control est l'écran qui montre l'état des projets. Il n'invente rien
+(ADR-086) : il lit ce que la méthode publie par ses commandes. Une session est une séance de travail. Elle
+enchaîne des sprints. Une rétro relit un ou plusieurs sprints. La maquette du PO relie ces trois objets dans
+les deux sens.
+
+## Contexte / Problème
+
+Relevé du contrôle final du 29 novembre, vérifié dans le code :
+
+- **« rétro : faite ».** Dans la liste Sprints, c'est une pastille de texte (`SprintsView.tsx`, `RetroChip`).
+  La méthode publie pourtant le fichier de la rétro (`ezk board show --json`, `sprints[].retro`). La page sait
+  déjà ouvrir une rétro (`onOpenRetro`).
+- **« N fiches citées ».** Sur la page d'une session, ce lien fait défiler la page jusqu'au bloc du bas
+  (`SessionsView.tsx`, `scrollToFiches`). La maquette ouvre la page Fiches, filtrée sur ces fiches. La page
+  Fiches sait déjà recevoir une liste imposée (`initialScope`).
+- **La session d'un sprint.** Dans la liste Sprints et sur la page d'un sprint, le lien « session … » ouvre la
+  liste des sessions, pas la session (`Board.tsx`, `onOpenSession={() => go('sessions')}`). La carte
+  « Session » de la page Sprint ne s'ouvre pas hors de ce lien.
+- **Le panneau de la cloche.** La touche Échap annule une confirmation en cours, mais ne ferme pas le panneau
+  (`AlertsBell.tsx`).
+
+Le rattachement d'un sprint à sa session existe déjà dans l'autre sens : la page d'une session trouve ses
+sprints par la branche quand elle est publiée, sinon par la période (`sessionsModel.ts`).
+
+## Proposition
+
+1. **« rétro : faite » ouvre la rétro** du sprint, dans la liste Sprints et sur la page d'un sprint.
+2. **« N fiches citées » ouvre la page Fiches**, filtrée sur les fiches de la session, avec une puce qui nomme
+   la session. Le compte de la page ouverte égale le compte du lien.
+3. **La carte « Session » de la page Sprint ouvre la session**, d'un clic n'importe où sur la carte.
+4. **Le lien de session de la liste Sprints ouvre CETTE session.** L'écran retrouve la session avec la même
+   règle que la page Session : la branche, sinon la période. Si aucune session publiée ne réclame le sprint, le
+   nom reste du texte, sans lien.
+5. **Échap ferme le panneau de la cloche.** Avec une confirmation ouverte, un premier Échap l'annule, le second
+   ferme le panneau.
+
+Rappel de forme : dans une ligne déjà cliquable, on n'ajoute pas un titre-lien vers le même objet. Un lien vers
+un AUTRE objet est permis : la rétro ou la session, dans une ligne de sprint. La règle est livrée, voir
+[Dans une ligne ou une tuile cliquable, le titre n'est plus un lien en plus](done/20261129160038195_ligne-cliquable-sans-texte-lien.md).
+
+## Critères d'acceptation
+
+- [ ] Dans la liste Sprints, cliquer « rétro : faite » ouvre la page de la rétro publiée pour ce sprint, et
+  n'ouvre pas le sprint. Un test le vérifie.
+- [ ] Sur la page d'une session, « N fiches citées » ouvre Fiches avec N résultats et la puce de la session.
+- [ ] La carte « Session » d'un sprint et le lien de session de la liste ouvrent la même session, celle qui
+  liste ce sprint sur sa propre page. Un test fait l'aller-retour.
+- [ ] Un sprint qu'aucune session publiée ne réclame affiche sa session en texte, sans lien mort.
+- [ ] Échap ferme le panneau de la cloche ; avec une confirmation ouverte, il l'annule d'abord.
+- [ ] Capture avant / après jointe de la liste Sprints.
+
+## Comment vérifier
+
+- vue Sprints : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Sprints → le sprint 51, « rétro : faite » ; puis Sessions → une session → « fiches citées »
+- `pnpm --dir products/cop1/packages/web exec vitest run`
+
+## Notes / décisions
+
+- 2026-11-29 — Fiche née du contrôle final des 18 pages.
+- 2026-11-29 — Pas de doublon avec
+  [Les liens de la maquette qui manquent entre les pages](20261129163317024_liens-manquants-entre-les-pages.md) :
+  elle traite Version, Loi, DoD, DoR, Vue d'ensemble, Fichier et Agent. Celle-ci traite Sprints, Sessions,
+  Rétros et la cloche.
+- 2026-11-29 — Limite de la donnée, vue dans `ezk board show --json` : aucune des 28 sessions publiées ne
+  porte sa branche ni la liste de ses sprints, et 92 sprints sur 97 n'ont pas de branche. Le rattachement se
+  fait donc par la période. Les cinq derniers sprints appartiennent à une session encore ouverte, que le
+  journal ne publie pas : leur session restera du texte. La fiche
+  [`ezk board session <branche> --json`](20261114131614424_ezk-board-session-json.md) comblerait ce trou.
+- 2026-11-29 — Seuls 2 sprints sur 97 ont « rétro : faite » aujourd'hui (sprints 50 et 51) : c'est là que le
+  lien se teste.

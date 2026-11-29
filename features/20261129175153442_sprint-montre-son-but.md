@@ -1,0 +1,88 @@
+---
+id: "20261129175153442"
+title: "Un sprint montre son but ou ses fiches, pas son nom de fichier"
+type: feature
+priority: P3
+product: cop1
+milestone: board
+version:
+labels: [theme:mission-control, sprints]
+status: idea
+blocked:
+depends: []
+pr:
+evidence: before-after
+created: 2026-11-29
+---
+
+# 20261129175153442 — Un sprint montre son but ou ses fiches, pas son nom de fichier
+
+**En clair.** Beaucoup de sprints s'affichent sous un nom de fichier coupé, comme
+« recettes-et-la-cloche-d-alertes-suivent-la-maque ». Ce n'est pas un titre. Quand le but du sprint est publié,
+on le montre ; sinon on montre ce que le sprint a livré, et on le dit.
+
+**Si tu arrives frais.** Mission control est l'écran qui montre l'état des projets. Il n'invente rien
+(ADR-086) : il lit ce que la méthode publie par ses commandes. Un sprint est un lot de fiches livré d'un bloc.
+À sa clôture, la méthode écrit un compte rendu dans `docs/sprints/`. Le but du sprint est la phrase qui dit ce
+que le lot devait apporter.
+
+## Contexte / Problème
+
+Relevé du contrôle final du 29 novembre, sur la liste Sprints et sur la page d'une session. Faits vérifiés :
+
+- **La méthode publie déjà le but.** `ezk board show --json` rend `sprints[].but`. Le compte rendu le porte
+  depuis le sprint 93 : il est écrit à la clôture (`ezk sprint report --objective`). 5 sprints sur 97 l'ont.
+- **Les 92 autres ne l'ont jamais écrit.** Leur `but` vaut `null`. Leur seul nom est celui du fichier, coupé à
+  48 caractères. Aucune commande ne permet de l'ajouter après coup.
+- **L'écran prend le nom de fichier comme titre** quand le but manque (`SprintsView.tsx`, `sprintTitle`) :
+  « Sprint 92 — recettes-et-la-cloche-d-alertes-suivent-la-maque ».
+- **Les fiches livrées sont publiées avec leur titre** (`sprints[].livrees[].title`), pour tous les sprints.
+- **Sur la page d'une session**, une carte de sprint dit « 2026-11-04 · 1 fiche », sans le titre de la fiche
+  (`SessionsView.tsx`). La maquette montre le but et les titres des fiches.
+
+Il n'y a donc pas de volet méthode à écrire : la donnée qui existe est publiée. Le défaut est dans l'écran,
+qui présente un nom de fichier comme un but.
+
+## Proposition
+
+1. **Avec un but publié** : rien ne change. « Sprint 95 — Mission control prend l'habillage de la maquette… ».
+2. **Sans but publié** : le titre est « Sprint 92 », suivi des titres de ses fiches livrées. Une fiche : son
+   titre. Plusieurs : le premier titre, puis « et 2 autres ». La ligne dit « but non publié » dans une
+   infobulle, avec le nom du compte rendu.
+3. **Un sprint sans but ni fiche livrée** garde son nom de fichier, écrit comme un nom de fichier : en
+   caractères de code, pas comme un titre.
+4. **Sur la page d'une session**, chaque carte de sprint montre les titres de ses fiches : deux au plus, puis
+   « et N autres ». Le compte « N fiches » reste, tiré de la même liste.
+5. Une seule fonction donne le titre d'un sprint. La liste Sprints, la page d'un sprint, la page d'une
+   session, la page d'une rétro, le fil d'Ariane et la fenêtre « Lancer une rétro » l'emploient toutes.
+
+## Critères d'acceptation
+
+- [ ] Un sprint avec un but publié affiche « Sprint N — but ». Un test le vérifie.
+- [ ] Un sprint sans but affiche « Sprint N » et le titre de sa première fiche livrée, avec « et N autres » au
+  besoin. Aucun nom de fichier coupé ne sert de titre. Un test le vérifie.
+- [ ] L'infobulle d'un sprint sans but dit « but non publié » et nomme le compte rendu.
+- [ ] Sur la page d'une session, une carte de sprint montre les titres de ses fiches ; le compte affiché
+  égale la longueur de la liste publiée.
+- [ ] La recherche de la liste Sprints trouve un sprint par le titre d'une de ses fiches, et toujours par son
+  nom de fichier.
+- [ ] Capture avant / après jointe de la liste Sprints, sur les sprints 87 à 92.
+
+## Comment vérifier
+
+- vue Sprints : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Sprints → « Afficher plus » jusqu'au sprint 92, puis Sessions → une session du 4 novembre
+- `ezk board show --json` : `sprints[].but` et `sprints[].livrees`
+- `pnpm --dir products/cop1/packages/web exec vitest run`
+
+## Notes / décisions
+
+- 2026-11-29 — Fiche née du contrôle final des 18 pages.
+- 2026-11-29 — Le tri demandait un volet méthode, « publier le but du sprint ». La vérification montre qu'il
+  est déjà livré, depuis le sprint 93. La fiche est donc d'écran seul. Écrire un but dans les 92 anciens
+  comptes rendus serait réécrire des archives : non demandé.
+- 2026-11-29 — Incertitude : le titre publié d'une fiche livrée porte sa référence d'intégration à la fin,
+  par exemple « … (local 0010afbe) ». L'écran l'affichera tel quel. Séparer le titre et la référence est un
+  volet méthode léger (`board show` publie deux champs), qui servirait aussi la mention « intégrée en local »
+  de la maquette. Au pilote de dire s'il l'ajoute à cette story ou s'il en fait une fiche.
+- 2026-11-29 — Hors de cette fiche, réservé au PO : les deux numérotations de sprints visibles dans les
+  titres de sessions et de rétros.

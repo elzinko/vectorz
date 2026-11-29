@@ -1,0 +1,93 @@
+---
+id: "20261129175147914"
+title: "La page d'une recette dit qui en répond"
+type: feature
+priority: P2
+product: cop1
+milestone: board
+version:
+labels: [theme:mission-control, recettes]
+status: idea
+blocked:
+depends: []
+pr:
+evidence: before-after
+created: 2026-11-29
+---
+
+# 20261129175147914 — La page d'une recette dit qui en répond
+
+**En clair.** Sur la maquette, la page d'une recette a un bloc « Qui en répond » : l'agent qui la garde et les
+règles qu'elle doit suivre. Ce bloc manque dans l'app. La méthode publie déjà ces deux informations. On pose
+le bloc, et on met ingrédients et ustensiles côte à côte.
+
+**Si tu arrives frais.** Mission control est l'écran qui montre l'état des projets. Il n'invente rien
+(ADR-086) : il lit ce que la méthode publie par ses commandes. Une recette est une fiche de savoir-faire
+réutilisable, rangée dans `recipes/`. Un agent, `ezk-chef`, vérifie qu'une recette est bien formée.
+
+## Contexte / Problème
+
+Relevé du contrôle final du 29 novembre. La page d'une recette montre « En-tête », « Le corps » et « Où elle
+est implémentée » (`RecipePage.tsx`). Le bloc « Qui en répond » de la maquette est absent.
+
+Ce que la méthode publie, vérifié par commande :
+
+- `ezk law show --json` rend 7 règles de catégorie `recipe`. Chacune dit qui la vérifie :
+  `verifieePar: ["ezk-chef"]`. Le gardien et les règles sont donc publiés. Le serveur local relaie déjà cette
+  lecture (`/api/law/<projet>`).
+- `ezk recipes show <id> --json` ne dit rien du gardien ni du point d'entrée.
+- Le point d'entrée de la maquette est la compétence `/ezk-chef`. Aucune sortie de la méthode ne relie une
+  recette à cette compétence : le lien n'existe que dans le texte de sa description.
+
+Côté forme : le corps est rendu section par section, sur une colonne. La maquette met « Ingrédients » et
+« Ustensiles » côte à côte. Dans `recipes/`, 8 recettes ont une section « Ingrédients » et 7 une section
+« Ustensiles ».
+
+La maquette pose aussi un bouton « Vérifier la recette ». Vérifier une recette est le travail de l'agent
+`ezk-chef` dans une session. Aucune commande `ezk` ne le lance : le bouton n'est pas demandé.
+
+## Proposition
+
+1. **Le bloc « Qui en répond »**, entre « En-tête » et « Le corps », avec trois lignes :
+   - **Gardien** : l'agent que la méthode nomme comme vérificateur des règles de la catégorie recette. Son nom
+     ouvre la page de l'agent.
+   - **Règles** : « 7 règles de la catégorie recette », compté sur la liste publiée. Le lien ouvre l'Annuaire,
+     onglet Règles, filtré sur cette catégorie.
+   - **Point d'entrée** : « non publié », avec une infobulle qui dit pourquoi.
+2. Si la lecture de la loi échoue, le bloc dit « non publié » avec la raison. Le reste de la page s'affiche.
+3. **Ingrédients et ustensiles côte à côte**, quand la recette porte les deux sections. Sinon le corps reste
+   sur une colonne, dans l'ordre publié. Sur un écran étroit, les deux colonnes s'empilent.
+4. Pas de bouton « Vérifier la recette ».
+
+## Critères d'acceptation
+
+- [ ] La page d'une recette affiche « Qui en répond » avec le gardien lu dans la loi publiée ; un clic ouvre
+  la page de l'agent. Un test le vérifie.
+- [ ] Le compte des règles égale le nombre de règles de catégorie `recipe` publiées ; le lien ouvre l'Annuaire
+  filtré, qui en liste autant.
+- [ ] « Point d'entrée » affiche « non publié » : aucun nom de compétence n'est écrit en dur dans l'écran.
+- [ ] Loi illisible ou méthode plus ancienne : le bloc dit « non publié » avec la raison, la page reste lisible.
+- [ ] Une recette avec « Ingrédients » et « Ustensiles » les montre côte à côte ; une recette sans ces
+  sections garde une colonne. Un test couvre les deux cas.
+- [ ] Capture avant / après jointe, sur une recette complète.
+
+## Comment vérifier
+
+- vue Recette : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Recettes → une recette « prête »
+- `ezk law show --json` : les règles de catégorie `recipe` et leur `verifieePar`
+- `pnpm --dir products/cop1/packages/web exec vitest run`
+
+## Notes / décisions
+
+- 2026-11-29 — Fiche née du contrôle final des 18 pages.
+- 2026-11-29 — Le gardien est déduit de `verifieePar`. Si un jour deux agents vérifient ces règles, le bloc les
+  nomme tous les deux. Il n'en choisit pas un.
+- 2026-11-29 — Incertitude : la ligne « Point d'entrée » restera « non publié » tant que la méthode ne relie
+  pas la famille recette à sa compétence. La fiche
+  [Le graphe de la méthode en un contrat compilé](20261114131614982_graphe-de-la-methode-en-contrat-compile.md)
+  note déjà que la recette n'est pas un nœud du graphe. Au pilote de dire si une ligne « non publié » vaut
+  mieux qu'une ligne absente.
+- 2026-11-29 — Les sept règles sont classées « orphelines » par la méthode : dans aucun paquet. Le bloc les
+  compte quand même, c'est la vérité publiée.
+- 2026-11-29 — Hors de cette fiche, réservé au PO : le schéma « Le concept » en cartes, le chemin du dossier
+  de travail montré comme source.
