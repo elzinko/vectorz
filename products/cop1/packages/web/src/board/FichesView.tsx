@@ -28,6 +28,8 @@ interface FichesViewProps {
   onOpenFiche: (fid: string) => void;
   /** Recherche globale (barre du haut). */
   query?: string;
+  /** L'objectif sur lequel la liste s'ouvre déjà filtrée (« Voir ses fiches » de la page Objectifs). */
+  initialObjectif?: string | null;
 }
 
 const FILTER_LABEL: Record<FilterKey, string> = {
@@ -129,9 +131,9 @@ function Avis({ r }: { r: ListRow }): JSX.Element | null {
   );
 }
 
-function FichesList({ project, onOpenFiche, query, switcher }: FichesViewProps & { switcher: ReactNode }): JSX.Element {
+function FichesList({ project, onOpenFiche, query, initialObjectif, switcher }: FichesViewProps & { switcher: ReactNode }): JSX.Element {
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<Filters>({ ...EMPTY_FILTERS, objectif: initialObjectif ? [initialObjectif] : [] });
   const [hideParked, setHideParked] = useState(true);
 
   const all = buildRows(project);
@@ -259,7 +261,7 @@ function FichesList({ project, onOpenFiche, query, switcher }: FichesViewProps &
   );
 }
 
-export function FichesView({ project, onOpenFiche, query }: FichesViewProps): JSX.Element {
+export function FichesView({ project, onOpenFiche, query, initialObjectif }: FichesViewProps): JSX.Element {
   const [mode, setMode] = useState<'liste' | 'colonnes'>('liste');
   const switcher = (
     <span className="vsw" role="group" aria-label="Affichage des fiches">
@@ -276,7 +278,7 @@ export function FichesView({ project, onOpenFiche, query }: FichesViewProps): JS
     </span>
   );
   return mode === 'liste' ? (
-    <FichesList project={project} onOpenFiche={onOpenFiche} query={query} switcher={switcher} />
+    <FichesList project={project} onOpenFiche={onOpenFiche} query={query} initialObjectif={initialObjectif} switcher={switcher} />
   ) : (
     <FichesKanban project={project} onOpenFiche={onOpenFiche} query={query} switcher={switcher} />
   );

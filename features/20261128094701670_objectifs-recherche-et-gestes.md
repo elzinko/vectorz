@@ -43,20 +43,22 @@ objectif, les fiches à faire n'ont pas de geste, alors que la maquette propose 
 
 ## Critères d'acceptation
 
-- [ ] La recherche réduit la liste des objectifs sur l'identifiant et le nom.
-- [ ] Chaque ligne porte les trois gestes en mots ; « Voir ses fiches » ouvre Fiches filtrée sur cet
+- [x] La recherche réduit la liste des objectifs sur l'identifiant et le nom.
+- [x] Chaque ligne porte les trois gestes en mots ; « Voir ses fiches » ouvre Fiches filtrée sur cet
   objectif.
-- [ ] Sur la page d'un objectif, une idée propose « Groomer » et une fiche bloquée « Parker » ; le clic
+- [x] Sur la page d'un objectif, une idée propose « Groomer » et une fiche bloquée « Parker » ; le clic
   montre la commande.
-- [ ] Un test vérifie que chaque commande montrée existe côté méthode.
-- [ ] Capture avant / après jointe.
+- [x] Un test vérifie que chaque commande montrée existe côté méthode.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Objectifs : http://localhost:5274 → Objectifs
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuves d'écran : `docs/pr-evidence/20261128094701670/` (liste avant → après, page d'un objectif)
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née de la comparaison maquette ↔ app demandée par le PO.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. Un geste sans commande publiée par la méthode est masqué.
+- 2026-11-29 — Livrée. Décision du pilote : le menu « ⋯ » reste sur chaque ligne, comme dans la maquette ; il porte les trois gestes en mots. Les fiches à faire d'un objectif lisent la même règle de gestes que la vue Fiches (« Parker » seulement sur une fiche bloquée). « Voir ses fiches » ouvre Fiches déjà filtrée, avec une puce à retirer. Dette notée par la revue : l'extrait des commandes publiées reste écrit à la main ; en vue Colonnes, le filtre d'ouverture ne s'applique pas.

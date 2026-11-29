@@ -192,6 +192,8 @@ export function Board(): JSX.Element {
   const [sprintFocus, setSprintFocus] = useState<string | null>(null);
   const [versionFocus, setVersionFocus] = useState<string | null>(null);
   const [objectifFocus, setObjectifFocus] = useState<string | null>(null);
+  // L'objectif dont on veut voir les fiches : la liste Fiches s'ouvre déjà filtrée dessus.
+  const [fichesObjectif, setFichesObjectif] = useState<string | null>(null);
   // La session close ouverte, retrouvée au retour du détail d'un lancement.
   const [sessionFocus, setSessionFocus] = useState<number | null>(null);
   const [retroFocus, setRetroFocus] = useState<RetroFocus | null>(null);
@@ -308,6 +310,7 @@ export function Board(): JSX.Element {
     setSprintFocus(null);
     setVersionFocus(null);
     setObjectifFocus(null);
+    setFichesObjectif(null);
     setSessionFocus(null);
     setRetroFocus(null);
     setRecipeFocus(null);
@@ -315,6 +318,12 @@ export function Board(): JSX.Element {
     setObjetStack([]);
     setFileOpen(null);
     setView(v);
+  }
+
+  /** Ouvre la liste des fiches, déjà filtrée sur un objectif. */
+  function seeFichesOf(slug: string): void {
+    go('fiches');
+    setFichesObjectif(slug);
   }
 
   /** Ouvre la page d'un objet de la loi : depuis une vue, c'est la première page ; depuis une page d'objet, la suivante. */
@@ -544,7 +553,7 @@ export function Board(): JSX.Element {
           ) : view === 'overview' ? (
             <OverviewView project={project} onOpenObjectifs={() => go('objectifs')} onOpenTile={(t) => openTile(projectName, t)} />
           ) : view === 'objectifs' ? (
-            <ObjectifsView key={objectifFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={objectifFocus} onFocusChange={setObjectifFocus} />
+            <ObjectifsView key={objectifFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeFiches={seeFichesOf} initialOpen={objectifFocus} onFocusChange={setObjectifFocus} />
           ) : view === 'versions' ? (
             <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
           ) : view === 'sprints' ? (
@@ -575,7 +584,7 @@ export function Board(): JSX.Element {
               }}
             />
           ) : view === 'fiches' ? (
-            <FichesView project={project} onOpenFiche={openFiche} query={query} />
+            <FichesView key={fichesObjectif ?? 'liste'} project={project} onOpenFiche={openFiche} query={query} initialObjectif={fichesObjectif} />
           ) : view === 'config' && pluginOpen && project.config ? (
             <PluginView config={project.config} />
           ) : view === 'config' ? (

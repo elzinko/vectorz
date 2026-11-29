@@ -3,22 +3,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { gestesOf } from './ficheGestes.js';
-import method from './ficheGestes.method.json';
+import { isPublished } from './testing/methodPublished.js';
 import type { FicheStatus } from './types.js';
 
 const fiche = (status: FicheStatus, blocked?: string) => ({ id: 'f1', status, blocked });
 const labels = (status: FicheStatus, blocked?: string) => gestesOf(fiche(status, blocked)).map((g) => g.label);
-
-/** La commande est publiée : `ezk <domaine> <verbe> …` est une commande, `/<skill> <sous-commande> …` une sous-commande d'un skill. */
-function isPublished(command: string): boolean {
-  const [head = '', second = '', third] = command.split(' ');
-  if (head === 'ezk') {
-    const [domaine, verbe] = [second, third];
-    return method.commandes.some((c) => c.domaine === domaine && c.verbe === verbe);
-  }
-  const skill = method.skills.find((s) => `/${s.id}` === head);
-  return skill !== undefined && skill.sousCommandes.includes(second);
-}
 
 describe('gestesOf', () => {
   it('une idée libre : Groomer, Marquer prête', () => {

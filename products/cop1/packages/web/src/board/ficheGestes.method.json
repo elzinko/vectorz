@@ -1,5 +1,9 @@
 {
   "source": "extrait de `ezk help --json` (commandes[] : domaine, verbe) et de la description du skill ezk-backlog (« Pilotable par sous-commandes : … ») ; à rafraîchir quand la méthode renomme un verbe",
-  "commandes": [{ "domaine": "backlog", "verbe": "park" }],
+  "commandes": [
+    { "domaine": "backlog", "verbe": "park" },
+    { "domaine": "backlog", "verbe": "groom-milestone" },
+    { "domaine": "backlog", "verbe": "version" }
+  ],
   "skills": [{ "id": "ezk-backlog", "sousCommandes": ["help", "init", "list", "add", "groom", "ready", "next", "plan", "review", "reconcile", "ship", "regen", "aggregate", "version"] }]
 }

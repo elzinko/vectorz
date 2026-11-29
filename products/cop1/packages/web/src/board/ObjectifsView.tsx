@@ -3,12 +3,14 @@
  *
  * Un objectif (une milestone) regroupe des fiches qui servent un même but. La page liste les
  * objectifs dans l'ordre publié par la méthode ; un clic ouvre la page d'un objectif. Rien n'est
- * recalculé : les chiffres viennent de `ezk board show --json`. Aucun geste n'écrit.
+ * recalculé : les chiffres viennent de `ezk board show --json`. Aucun geste n'écrit : chacun MONTRE la
+ * commande de la méthode (fiche 20261128094701670 : une recherche et des gestes en mots, comme la maquette).
  */
 import { useMemo, useState } from 'react';
 import { blockedLabel } from './Blocked.js';
 import { openable } from './clickable.js';
-import { CommandHint, FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
+import { CommandHint, FicheGeste, FicheRow, Unavailable, planUnavailable } from './PlanBits.js';
+import { PickMenu } from './PickMenu.js';
 import type { BoardProject, Objectif } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
 
@@ -31,6 +33,9 @@ const STATUS_WORDS: Record<string, string> = {
 const STATUS_TAG: Record<string, string> = { idea: 'idea', ready: 'idea', 'in-progress': 'wip', shipped: 'ok' };
 const statusTag = (s: string): string => STATUS_TAG[s] ?? 'idea';
 const statusWords = (s: string): string => STATUS_WORDS[s] ?? s;
+
+/** La commande de la méthode qui prépare une milestone en une passe (`ezk help` : backlog groom-milestone). */
+const groomObjectif = (slug: string): string => `ezk backlog groom-milestone ${slug}`;
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ? many : one}`;
 
@@ -65,13 +70,15 @@ export function activesInWords(o: Objectif, project: BoardProject): string {
 export interface ObjectifsViewProps {
   project: BoardProject;
   onOpenFiche: (id: string) => void;
+  /** Ouvre la liste des fiches filtrée sur cet objectif. */
+  onSeeFiches: (slug: string) => void;
   /** L'objectif à ouvrir d'entrée, quand la page parente le porte (son fil d'Ariane). */
   initialOpen?: string | null;
   /** Dit à la page parente quel objectif est ouvert, pour son fil d'Ariane. */
   onFocusChange: (slug: string | null) => void;
 }
 
-export function ObjectifsView({ project, onOpenFiche, initialOpen = null, onFocusChange }: ObjectifsViewProps): JSX.Element {
+export function ObjectifsView({ project, onOpenFiche, onSeeFiches, initialOpen = null, onFocusChange }: ObjectifsViewProps): JSX.Element {
   const [open, setOpen] = useState<string | null>(initialOpen);
   const reason =
     planUnavailable(project) ??
@@ -93,7 +100,7 @@ export function ObjectifsView({ project, onOpenFiche, initialOpen = null, onFocu
     const plan = project.objectifs.filter((o) => o.slug !== PARKED);
     return <ObjectifPage objectif={objectif} plan={plan} project={project} onOpenFiche={onOpenFiche} />;
   }
-  return <ObjectifsTable objectifs={project.objectifs} project={project} onOpen={openObjectif} />;
+  return <ObjectifsTable objectifs={project.objectifs} project={project} onOpen={openObjectif} onSeeFiches={onSeeFiches} />;
 }
 
 /** La barre livrées / total ; sans total publié, « — » plutôt qu'une barre à zéro. */
@@ -113,35 +120,43 @@ function Progress({ slug, shipped, total }: { slug: string; shipped: number; tot
   );
 }
 
-/** Le menu « ⋯ » d'une ligne : seulement des gestes qui existent côté méthode. */
-function RowMenu({ o, onOpen }: { o: Objectif; onOpen: (slug: string) => void }): JSX.Element {
+/** Le menu « ⋯ » d'une ligne, comme la maquette : trois gestes en mots, qui montrent leur commande ou ouvrent une page. */
+function RowMenu({
+  o,
+  onOpen,
+  onSeeFiches,
+}: {
+  o: Objectif;
+  onOpen: (slug: string) => void;
+  onSeeFiches: (slug: string) => void;
+}): JSX.Element {
   const [menu, setMenu] = useState(false);
-  const [hint, setHint] = useState(false);
-  const first = o.aFaire[0];
   return (
-    <span className="obj-menu">
+    <span className="fmenu">
       <button
         type="button"
-        className="obj-dots"
+        className="rmore"
         aria-label={`Actions de l’objectif ${o.slug}`}
         aria-haspopup="menu"
         aria-expanded={menu}
         onClick={() => setMenu((m) => !m)}
       >
-        ⋯
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="3" cy="8" r="1.5" fill="currentColor" />
+          <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+          <circle cx="13" cy="8" r="1.5" fill="currentColor" />
+        </svg>
       </button>
       {menu && (
-        <span className="obj-popup" role="menu">
-          {first && (
-            <button type="button" role="menuitem" title={`/ezk-backlog groom ${first}`} onClick={() => setHint(true)}>
-              Groomer ses fiches
-            </button>
-          )}
-          {hint && first && <code>/ezk-backlog groom {first}</code>}
+        <div className="fpop right" role="menu">
+          {o.aFaire.length > 0 && <CommandHint tone="menu" label="Groomer ses fiches" command={groomObjectif(o.slug)} />}
+          <button type="button" role="menuitem" onClick={() => onSeeFiches(o.slug)}>
+            Voir ses fiches
+          </button>
           <button type="button" role="menuitem" onClick={() => onOpen(o.slug)}>
             Ouvrir l’objectif
           </button>
-        </span>
+        </div>
       )}
     </span>
   );
@@ -149,22 +164,38 @@ function RowMenu({ o, onOpen }: { o: Objectif; onOpen: (slug: string) => void })
 
 type BlockedFilter = '' | 'avec' | 'sans';
 
-function FilterChip({ name, value, onRemove }: { name: string; value: string; onRemove: () => void }): JSX.Element {
+const BLOCKED_OPTIONS = [
+  { value: 'avec', label: 'avec fiches bloquées' },
+  { value: 'sans', label: 'sans fiche bloquée' },
+];
+
+function ActiveChip({ name, value, onRemove }: { name: string; value: string; onRemove: () => void }): JSX.Element {
   return (
-    <button type="button" className="fchip" aria-label={`Retirer le filtre ${name}`} onClick={onRemove}>
-      <b>{name}</b> {value} <span aria-hidden="true">×</span>
-    </button>
+    <span className="achip">
+      <b>{name}</b> <span>{value}</span>
+      <button type="button" className="x" aria-label={`Retirer le filtre ${name}`} onClick={onRemove}>
+        ×
+      </button>
+    </span>
   );
+}
+
+/** « 5 résultats » ; quand la page n'en montre qu'une partie, « 10 sur 13 résultats ». */
+function resultsNote(shown: number, total: number): string {
+  const results = `${total} ${total > 1 ? 'résultats' : 'résultat'}`;
+  return shown < total ? `${shown} sur ${results}` : results;
 }
 
 function ObjectifsTable({
   objectifs,
   project,
   onOpen,
+  onSeeFiches,
 }: {
   objectifs: Objectif[];
   project: BoardProject;
   onOpen: (slug: string) => void;
+  onSeeFiches: (slug: string) => void;
 }): JSX.Element {
   const [status, setStatus] = useState<string>(DEFAULT_STATUS);
   const [version, setVersion] = useState<string>('');
@@ -200,47 +231,38 @@ function ObjectifsTable({
           <span className="obj-count">{rows.length} · dans l’ordre du plan</span>
           <InfoButton text={LIST_INFO} />
         </h3>
-        <div className="obj-body">
-          <div className="obj-filters">
+        <div className="bd obj-bd">
+          <div className="fbar">
             <input
               type="search"
-              className="obj-search"
+              className="fsearch"
               placeholder="Rechercher un objectif…"
               aria-label="Rechercher un objectif"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filtrer par état">
-              <option value="">État : tous</option>
-              {statuses.map((s) => (
-                <option key={s} value={s}>
-                  {statusWords(s)}
-                </option>
-              ))}
-            </select>
-            <select value={version} onChange={(e) => setVersion(e.target.value)} aria-label="Filtrer par version">
-              <option value="">Version : toutes</option>
-              <option value="-">{NO_VERSION}</option>
-              {versions.map((v) => (
-                <option key={v} value={v}>
-                  {v}
-                </option>
-              ))}
-            </select>
-            <select value={blocked} onChange={(e) => setBlocked(e.target.value as BlockedFilter)} aria-label="Filtrer par blocage">
-              <option value="">Bloquées : toutes</option>
-              <option value="avec">avec une fiche bloquée</option>
-              <option value="sans">sans fiche bloquée</option>
-            </select>
+            <PickMenu label="État" options={statuses.map((s) => ({ value: s, label: statusWords(s) }))} picked={status} onPick={setStatus} />
+            <PickMenu
+              label="Version"
+              options={[{ value: '-', label: NO_VERSION }, ...versions.map((v) => ({ value: v, label: v }))]}
+              picked={version}
+              onPick={setVersion}
+            />
+            <PickMenu label="Bloquées" options={BLOCKED_OPTIONS} picked={blocked} onPick={(v) => setBlocked(v as BlockedFilter)} />
+            <span className="fres" role="status">
+              {resultsNote(shown.length, filtered.length)}
+            </span>
           </div>
           {anyChip && (
-            <div className="obj-chips">
-              {status !== '' && <FilterChip name="État" value={statusWords(status)} onRemove={() => setStatus('')} />}
+            <div className="fbar">
+              {status !== '' && <ActiveChip name="État" value={statusWords(status)} onRemove={() => setStatus('')} />}
               {version !== '' && (
-                <FilterChip name="Version" value={version === '-' ? NO_VERSION : version} onRemove={() => setVersion('')} />
+                <ActiveChip name="Version" value={version === '-' ? NO_VERSION : version} onRemove={() => setVersion('')} />
               )}
-              {blocked !== '' && <FilterChip name="Bloquées" value={blocked} onRemove={() => setBlocked('')} />}
-              <button type="button" className="linkbtn obj-clear" onClick={clearAll}>
+              {blocked !== '' && (
+                <ActiveChip name="Bloquées" value={BLOCKED_OPTIONS.find((b) => b.value === blocked)?.label ?? blocked} onRemove={() => setBlocked('')} />
+              )}
+              <button type="button" className="lnkb" onClick={clearAll}>
                 Tout effacer
               </button>
             </div>
@@ -255,7 +277,9 @@ function ObjectifsTable({
               <th>Livrées / total</th>
               <th>Actives</th>
               <th>Versions portées</th>
-              <th />
+              <th>
+                <span className="sr">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -284,27 +308,21 @@ function ObjectifsTable({
                     <span className="meta">{NO_VERSION}</span>
                   )}
                 </td>
-                <td>
-                  <RowMenu o={o} onOpen={onOpen} />
+                <td className="rowact">
+                  <RowMenu o={o} onOpen={onOpen} onSeeFiches={onSeeFiches} />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
         {shown.length === 0 && <p className="obj-empty meta">Aucun objectif ne correspond aux filtres.</p>}
-        <div className="obj-foot">
-          <span />
-          {shown.length < filtered.length ? (
-            <button type="button" className="btn ghost sm more-btn" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+        {shown.length < filtered.length && (
+          <div className="more-row">
+            <button type="button" className="btn ghost sm" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
               Afficher plus
             </button>
-          ) : (
-            <span />
-          )}
-          <span className="meta" role="status">
-            {shown.length} sur {rows.length} objectifs
-          </span>
-        </div>
+          </div>
+        )}
       </section>
       {parked && (
         <section className="card">
@@ -343,7 +361,6 @@ function ObjectifPage({
     return { v, n: lot ? lot.livrees.filter((id) => o.livrees.includes(id)).length : null };
   });
   const sansVersion = o.livrees.filter((id) => project.fiches?.[id] && !project.fiches[id]?.ver).length;
-  const first = o.aFaire[0];
   const place = plan.findIndex((x) => x.slug === o.slug) + 1;
   const summary = [plural(o.total, 'fiche', 'fiches'), ...(place > 0 ? [`place ${place} sur ${plan.length}`] : [])];
   const livrees = o.livrees.slice(0, limit);
@@ -354,7 +371,11 @@ function ObjectifPage({
           <span className="chip ms">{o.slug}</span> <span className={o.nom ? undefined : 'meta'}>{o.nom ?? NO_NAME}</span>
         </h2>
         <span className={`chip ${statusTag(o.status)}`}>{statusWords(o.status)}</span>
-        {first && <CommandHint label="Groomer ses fiches" command={`/ezk-backlog groom ${first}`} />}
+        {o.aFaire.length > 0 && (
+          <div className="sp">
+            <CommandHint tone="solid" label={`Groomer l’objectif ${o.slug}`} command={groomObjectif(o.slug)} />
+          </div>
+        )}
       </div>
       <p className="obj-summary meta" aria-label="Résumé de l’objectif">
         {summary.join(' · ')}
@@ -407,7 +428,9 @@ function ObjectifPage({
             <span className="meta">rien à faire</span>
           </div>
         ) : (
-          o.aFaire.map((id) => <FicheLine key={id} id={id} project={project} onOpenFiche={onOpenFiche} />)
+          o.aFaire.map((id) => (
+            <FicheRow key={id} id={id} project={project} onOpenFiche={onOpenFiche} aside={<FicheGeste project={project} id={id} />} />
+          ))
         )}
       </section>
       <section className="card">
@@ -416,15 +439,26 @@ function ObjectifPage({
           <span className="obj-count">{o.livrees.length}</span>
           <InfoButton text="Les fiches livrées de l’objectif, avec leur version ; « à étiqueter » = livrée sans numéro de version." />
         </h3>
-        {livrees.map((id) => (
-          <FicheLine
-            key={id}
-            id={id}
-            project={project}
-            onOpenFiche={onOpenFiche}
-            extra={project.fiches?.[id]?.ver || 'à étiqueter'}
-          />
-        ))}
+        {livrees.map((id) => {
+          const ver = project.fiches?.[id]?.ver;
+          return (
+            <FicheRow
+              key={id}
+              id={id}
+              project={project}
+              onOpenFiche={onOpenFiche}
+              aside={
+                ver ? (
+                  <span className="chip ver">{ver}</span>
+                ) : (
+                  <span className="chip warn" title="Livrée sans numéro de version : pas encore étiquetée">
+                    à étiqueter
+                  </span>
+                )
+              }
+            />
+          );
+        })}
         <div className="obj-foot">
           <span />
           {livrees.length < o.livrees.length ? (

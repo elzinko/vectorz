@@ -3,9 +3,10 @@
  * 20261124111115783) : le fil d'Ariane, le geste qui montre sa commande sans rien écrire, l'âge
  * d'une étiquette, et la ligne d'une fiche cliquable.
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { BlockedChip } from './Blocked.js';
 import { openable } from './clickable.js';
+import { gestesOf } from './ficheGestes.js';
 import type { BoardProject } from './types.js';
 
 export interface Crumb {
@@ -141,6 +142,54 @@ export function FicheLine({
       </span>
     </div>
   );
+}
+
+/**
+ * Une fiche en ligne de la maquette (`frow`) : le titre cliquable, dessous sa priorité, son étape et son blocage,
+ * et à droite ce que la page y pose (`aside`). Une fiche que mission control ne connaît pas garde son id.
+ */
+export function FicheRow({
+  id,
+  project,
+  onOpenFiche,
+  aside,
+}: {
+  id: string;
+  project: BoardProject;
+  onOpenFiche: (id: string) => void;
+  aside?: ReactNode;
+}): JSX.Element {
+  const f = project.fiches?.[id];
+  return (
+    <div className="row frow" {...(f ? openable(() => onOpenFiche(id)) : {})}>
+      <div>
+        <div className="ttl">
+          {f ? (
+            <button type="button" className="doclink linkbtn ttl" onClick={() => onOpenFiche(id)}>
+              {f.title}
+            </button>
+          ) : (
+            `${id} (titre indisponible)`
+          )}
+        </div>
+        {f && (
+          <div className="meta">
+            {f.prio ? <span className={`chip prio ${f.prio}`}>{f.prio}</span> : null}
+            <span className={`chip ${f.status}`}>{FICHE_STATUS[f.status] ?? f.status}</span>
+            {f.blocked ? <BlockedChip reason={f.blocked} /> : null}
+          </div>
+        )}
+      </div>
+      <div className="r">{aside}</div>
+    </div>
+  );
+}
+
+/** Le premier geste que la méthode accepte pour la fiche, en bouton qui montre sa commande ; rien si elle n'en accepte aucun. */
+export function FicheGeste({ project, id }: { project: BoardProject; id: string }): JSX.Element | null {
+  const f = project.fiches?.[id];
+  const geste = f ? gestesOf(f)[0] : undefined;
+  return geste ? <CommandHint label={geste.label} command={geste.command} /> : null;
 }
 
 /** La raison pour laquelle le plan n'est pas affichable ; `null` s'il l'est. */
