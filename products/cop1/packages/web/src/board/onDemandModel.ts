@@ -25,8 +25,33 @@ export interface FicheCorps {
   revue?: RevueData;
 }
 
+/** La « prête » du projet (fiche 20261129163317180) : le socle de la méthode, les ajouts du projet, le seuil de lot. */
+export interface DorData {
+  socle: { id: string; critere: string; doitContenir: string; condition: string | null; verifiePar: string[] }[];
+  /** Le manifeste du projet, relatif à sa racine ; `null` quand le projet n'en a pas : le socle seul. */
+  fichier: string | null;
+  /** Où un projet déclare ses ajouts (`.vectorz/dor.yml`), qu'il ait ce fichier ou non. */
+  emplacement: string;
+  ajouts: { id: string; section: string; question: string; items: string[] }[];
+  seuilDeLot: number | null;
+}
+
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s) => typeof s === 'string');
+
+const isNullableString = (v: unknown): boolean => v === null || typeof v === 'string';
+
+export const isDorData = (v: unknown): v is DorData =>
+  isRecord(v) &&
+  isNullableString(v.fichier) &&
+  typeof v.emplacement === 'string' &&
+  (v.seuilDeLot === null || typeof v.seuilDeLot === 'number') &&
+  Array.isArray(v.socle) &&
+  v.socle.every(
+    (c) => isRecord(c) && typeof c.id === 'string' && typeof c.critere === 'string' && typeof c.doitContenir === 'string' && isNullableString(c.condition) && isStrings(c.verifiePar),
+  ) &&
+  Array.isArray(v.ajouts) &&
+  v.ajouts.every((a) => isRecord(a) && typeof a.id === 'string' && typeof a.section === 'string' && typeof a.question === 'string' && isStrings(a.items));
 
 export const isRegleObjet = (v: unknown): v is RegleObjet => isRecord(v) && typeof v.texte === 'string';
 

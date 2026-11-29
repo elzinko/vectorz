@@ -1040,3 +1040,6 @@ button.plnode { cursor: pointer; }
 .plgrid > .card { min-width: 0; margin: 0; }
 @media (max-width: 1100px) { .plgrid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) { .plschema { grid-template-columns: minmax(0, 1fr) 20px auto 20px minmax(0, 1fr); } }
+/* Fiche 20261129163317180 : la page DoR, les critères ajoutés par le projet (une ligne chacun). */
+.dor-ajouts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dor-socle th:last-child, .dor-socle td:last-child { white-space: nowrap; }

@@ -45,22 +45,24 @@ compte les critères.
 
 ## Critères d'acceptation
 
-- [ ] `ezk dor show --json` publie le socle, les ajouts et le seuil de lot ; schéma et exemple rangés et rejoués
+- [x] `ezk dor show --json` publie le socle, les ajouts et le seuil de lot ; schéma et exemple rangés et rejoués
   (`pnpm --dir products/mega-city board:contract` code 0).
-- [ ] La page DoR montre le socle publié par la méthode.
-- [ ] Les critères ajoutés par le projet s'affichent ; sans ajout, la page le dit.
-- [ ] La ligne d'en-tête compte les mêmes listes que celles affichées.
-- [ ] Méthode plus ancienne ou commande en échec : « non publié » avec la raison.
-- [ ] Capture avant / après jointe.
+- [x] La page DoR montre le socle publié par la méthode.
+- [x] Les critères ajoutés par le projet s'affichent ; sans ajout, la page le dit.
+- [x] La ligne d'en-tête compte les mêmes listes que celles affichées.
+- [x] Méthode plus ancienne ou commande en échec : « non publié » avec la raison.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue DoR : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Configuration → DoR
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : [avant](../docs/pr-evidence/20261129163317180/dor-avant.png) · [après](../docs/pr-evidence/20261129163317180/dor-apres.png) · [après, avec un ajout](../docs/pr-evidence/20261129163317180/dor-apres-avec-ajouts.png)
 
 ## Notes / décisions
 
 - 2026-11-29 — Contrôle « prête » (ezk-pm) : GO après correction. Deux volets (méthode, puis serveur local et écran) dans une story, comme `config-show` v2 ; si le volet méthode déborde, le livrer seul d'abord. Prise en charge ici de la ligne d'en-tête des critères, retirée de la fiche des liens manquants.
 
 - 2026-11-29 — Fiche née du contrôle final.
+2026-11-29 — Livrée. Le socle n'existait qu'en prose dans la compétence de grooming : il est posé une fois, dans `core/dor-show.ts`, et la sortie texte comme le JSON le lisent. Aucun bouton « Modifier » : aucune commande n'écrit `.vectorz/dor.yml`, la page nomme le fichier. QUESTION POUR LE PO, relevée par la revue : la page montre quatre critères de socle, comme la maquette et l'ADR-0016, mais le texte de grooming en cite un cinquième, la preuve d'écran ; il faut choisir lequel dit vrai, puis poser un test qui garde les deux alignés. Dettes notées : « Vérifié par : script » pour les critères d'acceptation dit un peu plus que ce que `dor check` fait (il compte, il ne refuse pas) ; la ligne DoR de la page Configuration dit encore en dur « sans champ ajouté par le projet » ; « Qui la remplit » et « Étape du process » restent « non publié ». La capture « avec un ajout » rejoue la réponse du vrai serveur, modifiée pour porter un ajout et un seuil.

@@ -22,6 +22,17 @@ export type LawObjectView =
   | { genre: 'bundle'; id: string; extends: string[]; regles: string[]; skills: string[]; agents: string[]; profils: string[] }
   | { genre: 'profile'; id: string; extends: string[]; bundles: string[]; agents: string[]; skills: string[]; regles: string[] };
 
+/** Ce que la méthode publie de la « prête » (`ezk dor show --json`, contrat `dor-show/v1`, fiche 20261129163317180). */
+export interface DorView {
+  socle: { id: string; critere: string; doitContenir: string; condition: string | null; verifiePar: string[] }[];
+  /** Le manifeste du projet, relatif à sa racine ; `null` quand le projet n'en a pas : le socle seul. */
+  fichier: string | null;
+  /** Où un projet déclare ses ajouts (`.vectorz/dor.yml`), qu'il ait ce fichier ou non. */
+  emplacement: string;
+  ajouts: { id: string; section: string; question: string; items: string[] }[];
+  seuilDeLot: number | null;
+}
+
 export interface FicheBodyView {
   id: string;
   file: string;
@@ -52,7 +63,7 @@ function failureReason(code: number, stderr: string): string {
 }
 
 /** Lance la commande, parse le JSON, puis laisse `read` le vérifier ; une chaîne rendue = la raison du refus. */
-async function relay<T extends object>(run: EzkExecRunner, args: string[], read: (json: unknown) => T | string, kind: 'objet' | 'fiche'): Promise<RelayReply> {
+async function relay<T extends object>(run: EzkExecRunner, args: string[], read: (json: unknown) => T | string, kind: 'objet' | 'fiche' | 'dor'): Promise<RelayReply> {
   const result = await run(args);
   if (result.code !== 0) return unavailable(failureReason(result.code, result.stderr));
   let json: unknown;
@@ -114,4 +125,33 @@ export async function readFiche(run: EzkExecRunner, root: string, id: string, ca
   if (!check.ok) return refused(check.message);
   const read = (): Promise<RelayReply> => relay(run, ['--root', root, 'backlog', 'show', check.id, '--json'], (json) => readFicheBody(check.id, json), 'fiche');
   return cache ? cache.get(JSON.stringify([root, 'backlog show', 'fiche', check.id]), read) : read();
+}
+
+const DOR_SCHEMA_VERSION = 1;
+const isNullableString = (v: unknown): v is string | null => v === null || typeof v === 'string';
+
+function readDorView(json: unknown): DorView | string {
+  if (!isRecord(json)) return MALFORMED;
+  if (json.schema_version !== DOR_SCHEMA_VERSION) return `schema_version ${String(json.schema_version)} inconnu (attendu ${DOR_SCHEMA_VERSION})`;
+  const { socle, fichier, emplacement, ajouts, seuil_de_lot: seuil } = json;
+  if (!Array.isArray(socle) || !Array.isArray(ajouts) || !isNullableString(fichier) || typeof emplacement !== 'string') return MALFORMED;
+  if (seuil !== null && typeof seuil !== 'number') return MALFORMED;
+  const base = socle.map((c) =>
+    isRecord(c) && typeof c.id === 'string' && typeof c.critere === 'string' && typeof c.doit_contenir === 'string' && isNullableString(c.condition) && isStrings(c.verifie_par)
+      ? { id: c.id, critere: c.critere, doitContenir: c.doit_contenir, condition: c.condition, verifiePar: c.verifie_par }
+      : null,
+  );
+  const added = ajouts.map((a) =>
+    isRecord(a) && typeof a.id === 'string' && typeof a.section === 'string' && typeof a.question === 'string' && isStrings(a.items)
+      ? { id: a.id, section: a.section, question: a.question, items: a.items }
+      : null,
+  );
+  if (base.includes(null) || added.includes(null)) return MALFORMED;
+  return { socle: base as DorView['socle'], fichier, emplacement, ajouts: added as DorView['ajouts'], seuilDeLot: seuil };
+}
+
+/** `GET` de la « prête » du projet : le socle, les ajouts du projet, le seuil de lot. Aucun identifiant : le projet suffit. */
+export async function readDor(run: EzkExecRunner, root: string, cache?: RelayCache): Promise<RelayReply> {
+  const read = (): Promise<RelayReply> => relay(run, ['--root', root, 'dor', 'show', '--json'], readDorView, 'dor');
+  return cache ? cache.get(JSON.stringify([root, 'dor show']), read) : read();
 }

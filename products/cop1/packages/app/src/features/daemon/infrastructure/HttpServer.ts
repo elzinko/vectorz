@@ -89,6 +89,8 @@ export interface RecipeShowHandler {
 export interface ProjectObjectHandler {
   lawObject(projet: string, genre: string | null, id: string | null): Promise<{ status: number; body: unknown }>;
   fiche(projet: string, id: string | null): Promise<{ status: number; body: unknown }>;
+  /** fiche 20261129163317180 — la « prête » du projet (`ezk dor show --json`) : aucun identifiant. */
+  dor(projet: string): Promise<{ status: number; body: unknown }>;
 }
 
 /** fiche 20260826222044335 — la loi d'un projet. */
@@ -237,7 +239,7 @@ export class HttpServer {
     this.fileHandler = handler;
   }
 
-  /** fiches 20261129134050107 et 20261129134050138 — GET /api/law-object/<projet>?genre=&id= et GET /api/fiche/<projet>?id=. */
+  /** fiches 20261129134050107 et 20261129134050138 — GET /api/law-object/<projet>?genre=&id= et GET /api/fiche/<projet>?id=, puis (20261129163317180) GET /api/dor/<projet>. */
   setObjectHandler(handler: ProjectObjectHandler): void {
     this.objectHandler = handler;
   }
@@ -447,7 +449,7 @@ export class HttpServer {
     }
 
     // fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande
-    if (req.method === 'GET' && (req.url?.startsWith('/api/law-object/') || req.url?.startsWith('/api/fiche/'))) {
+    if (req.method === 'GET' && (req.url?.startsWith('/api/law-object/') || req.url?.startsWith('/api/fiche/') || req.url?.startsWith('/api/dor/'))) {
       void this.handleObjectRead(req.url, res);
       return;
     }
@@ -573,20 +575,23 @@ export class HttpServer {
       res.end(JSON.stringify(body));
     };
     if (!this.objectHandler) return reply(503, { error: 'object_unavailable' });
-    const isLaw = url.startsWith('/api/law-object/');
+    const prefix = ['/api/law-object/', '/api/dor/', '/api/fiche/'].find((p) => url.startsWith(p)) ?? '/api/fiche/';
     const [pathname = '', query = ''] = url.split('?');
     const params = new URLSearchParams(query);
     let projet = '';
     try {
-      projet = decodeURIComponent(pathname.slice(isLaw ? '/api/law-object/'.length : '/api/fiche/'.length));
+      projet = decodeURIComponent(pathname.slice(prefix.length));
     } catch {
       projet = '';
     }
     if (!projet || projet.includes('/')) return reply(404, { error: 'not_found' });
-    const { status, body } = await (isLaw
-      ? this.objectHandler.lawObject(projet, params.get('genre'), params.get('id'))
-      : this.objectHandler.fiche(projet, params.get('id'))
-    ).catch(() => ({
+    const read =
+      prefix === '/api/law-object/'
+        ? this.objectHandler.lawObject(projet, params.get('genre'), params.get('id'))
+        : prefix === '/api/dor/'
+          ? this.objectHandler.dor(projet)
+          : this.objectHandler.fiche(projet, params.get('id'));
+    const { status, body } = await read.catch(() => ({
       status: 500,
       body: { error: 'illisible', message: 'Cet objet n’a pas pu être lu.' },
     }));

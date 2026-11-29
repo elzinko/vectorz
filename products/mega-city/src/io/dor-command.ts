@@ -9,7 +9,7 @@
  * fiches comptées). Elle ne juge jamais le fond d'une réponse : c'est le travail de `groom` et `ready`.
  */
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import {
   type DorManifest,
   MAX_ACCEPTANCE_CRITERIA,
@@ -19,7 +19,9 @@ import {
   parseDorManifest,
   reservationInProse,
 } from '../core/dor-manifest.js';
-import { loadDor } from '../loaders/dor.js';
+import { DOR_BASE, type DorShow, buildDorShow } from '../core/dor-show.js';
+import { DOR_FILE_NAMES, loadDor } from '../loaders/dor.js';
+import { PROJECT_CONFIG_DIR } from '../loaders/project-config.js';
 import { loadFiches } from '../loaders/fiches.js';
 import { collectInProgressIds } from './sessions-collect.js';
 
@@ -60,7 +62,31 @@ function manifestOf(root: string): { manifest: DorManifest; file?: string } | { 
   return loaded ? { manifest: parsed.manifest, file: loaded.file } : { manifest: parsed.manifest };
 }
 
+/** Le manifeste, relatif à la racine du projet ; `null` quand le projet n'en a pas. */
+const relativeFile = (root: string, file?: string): string | null => (file ? relative(root, file).split(sep).join('/') : null);
+
+/** Où un projet déclare ses ajouts : le premier nom accepté, dans le dossier de config du projet. */
+const DOR_FILE = `${PROJECT_CONFIG_DIR}/${DOR_FILE_NAMES[0]}`;
+
+/** Le socle de la méthode, en une ligne par critère : la même liste que le contrat JSON. */
+function printBase(run: DorRun): void {
+  run.out(`Socle de la méthode : ${DOR_BASE.length} critères\n`);
+  for (const c of DOR_BASE) {
+    run.out(`  - ${c.critere} : ${c.doit_contenir}${c.condition ? ` (${c.condition})` : ''}\n`);
+  }
+}
+
 function show(run: DorRun, manifest: DorManifest, file?: string): number {
+  const options = run.args.filter((a) => a !== '--json');
+  if (options.length > 0) {
+    run.err(`option inconnue : ${options[0]} — usage : ezk dor show [--json] [--root <projet>]\n`);
+    return 2;
+  }
+  if (run.args.includes('--json')) {
+    run.out(`${JSON.stringify(buildDorShow(manifest, relativeFile(run.root, file), DOR_FILE), null, 1)}\n`);
+    return 0;
+  }
+  printBase(run);
   if (!file) {
     run.out(`${NO_MANIFEST}\n`);
     return 0;
@@ -170,4 +196,11 @@ export function runDor(run: DorRun): number {
   if (run.verb === 'show') return show(run, loaded.manifest, loaded.file);
   if (run.verb === 'check') return check(run, loaded.manifest);
   return health(run, loaded.manifest);
+}
+
+/** Le contrat de `ezk dor show --json` d'un projet ; un manifeste inutilisable lève l'erreur qui le situe. */
+export function dorShowData(root: string): DorShow {
+  const loaded = manifestOf(root);
+  if ('problem' in loaded) throw new Error(loaded.problem);
+  return buildDorShow(loaded.manifest, relativeFile(root, loaded.file), DOR_FILE);
 }

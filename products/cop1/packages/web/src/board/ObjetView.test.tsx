@@ -365,13 +365,39 @@ describe('page DoD (fiche 20261128093846669)', () => {
   });
 });
 
-describe('page DoR (fiche 20261128093846669)', () => {
-  const ouvrirDor = (p: BoardProject = project) => {
+describe('page DoR (fiches 20261128093846669 et 20261129163317180)', () => {
+  const socle = [
+    { id: 'probleme', critere: 'problème', doitContenir: 'le contexte réel', condition: null, verifiePar: ['agent'] },
+    { id: 'valeur', critere: 'valeur', doitContenir: 'pourquoi ça compte', condition: null, verifiePar: ['agent'] },
+    { id: 'criteres', critere: 'critères d’acceptation', doitContenir: 'des cases vérifiables', condition: null, verifiePar: ['script', 'agent'] },
+    { id: 'dependances', critere: 'dépendances', doitContenir: 'chacune nommée', condition: 'quand la fiche en référence', verifiePar: ['agent'] },
+  ];
+  const publiee = {
+    socle,
+    fichier: '.vectorz/dor.yml',
+    emplacement: '.vectorz/dor.yml',
+    ajouts: [
+      { id: 'surfaces', section: 'Surfaces impactées', question: 'Laquelle ?', items: ['doc', 'site'] },
+      { id: 'securite', section: 'Sécurité', question: 'Un risque ?', items: [] },
+    ],
+    seuilDeLot: 3,
+  };
+  const sansAjout = { ...publiee, fichier: null, ajouts: [], seuilDeLot: null };
+
+  const serveDor = (answer: unknown) => {
+    const fetchMock = vi.fn(async (_url: string) => ({ ok: true, status: 200, json: async () => answer }) as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+  const ouvrirDor = async (answer: unknown, p: BoardProject = project) => {
+    const fetchMock = serveDor(answer);
     render(<ObjetView project={p} objet={DOR_REF} onOpen={() => {}} />);
+    await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    return fetchMock;
   };
 
-  it('titre et cartes de la maquette', () => {
-    ouvrirDor();
+  it('titre et cartes de la maquette', async () => {
+    await ouvrirDor({ state: 'ok', dor: publiee });
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe("DoR — ce qu'une fiche doit avoir pour être tirée");
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.replace(/\s*i$/, ''))).toEqual([
       'Le socle de la méthode',
@@ -380,23 +406,70 @@ describe('page DoR (fiche 20261128093846669)', () => {
     ]);
   });
 
-  it('le socle et les ajouts du projet, non publiés en JSON, disent « non publié » : aucun critère en dur', () => {
-    ouvrirDor();
-    expect(card('Le socle de la méthode').textContent).toContain('non publié');
-    expect(card('Ajouts de ce projet').textContent).toContain('Critères ajoutésnon publié');
-    expect(card('Ajouts de ce projet').textContent).toContain('Seuil de lotnon publié');
+  it('demande la DoR du projet au serveur local, une seule fois', async () => {
+    const fetchMock = await ouvrirDor({ state: 'ok', dor: publiee });
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([`/api/dor/${project.name}`]);
   });
 
-  it('fiches prêtes et idées viennent du plan publié', () => {
-    ouvrirDor({ ...project, funnel: { ...project.funnel, ready: 7, idea: 12 } });
+  it('le socle publié s’affiche : un critère par ligne, ce qu’il faut, qui le vérifie, sa condition', async () => {
+    await ouvrirDor({ state: 'ok', dor: publiee });
+    const lignes = within(screen.getByRole('table', { name: 'Critères du socle' })).getAllByRole('row').slice(1);
+    expect(lignes.map((l) => l.textContent)).toEqual([
+      'problèmele contexte réelagent',
+      'valeurpourquoi ça compteagent',
+      'critères d’acceptationdes cases vérifiablesscript · agent',
+      'dépendanceschacune nommée · quand la fiche en référenceagent',
+    ]);
+  });
+
+  it('la ligne d’en-tête compte les deux listes affichées, pas le plan du projet', async () => {
+    await ouvrirDor({ state: 'ok', dor: publiee }, { ...project, funnel: { ...project.funnel, ready: 7, idea: 12 } });
+    expect(screen.getByText(`3 critères du socle + dépendances · 2 ajoutés par ${project.name}`)).toBeTruthy();
+    expect(within(card('Ajouts de ce projet')).getAllByText(/Surfaces impactées|Sécurité/)).toHaveLength(2);
+  });
+
+  it('les critères ajoutés, leur question, leur liste à balayer et le seuil de lot', async () => {
+    await ouvrirDor({ state: 'ok', dor: publiee });
+    const ajouts = card('Ajouts de ce projet').textContent ?? '';
+    expect(ajouts).toContain('Surfaces impactées Laquelle ? · à balayer : doc, site');
+    expect(ajouts).toContain('Sécurité Un risque ?');
+    expect(ajouts).not.toContain('Un risque ? · à balayer');
+    expect(ajouts).toContain('Seuil de lot3');
+  });
+
+  it('sans ajout, la page le dit ; le fichier est nommé, sans bouton « Modifier »', async () => {
+    await ouvrirDor({ state: 'ok', dor: sansAjout });
+    const ajouts = card('Ajouts de ce projet');
+    expect(ajouts.textContent).toContain('Critères ajoutésaucun');
+    expect(ajouts.textContent).toContain('Seuil de lotaucun');
+    expect(ajouts.textContent).toContain('dans le fichier .vectorz/dor.yml (absent : le socle seul) : aucune commande ne l’écrit');
+    expect(screen.getByText(`3 critères du socle + dépendances · 0 ajouté par ${project.name}`)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /modifier|ajouter/i })).toBeNull();
+  });
+
+  it('méthode plus ancienne ou commande en échec : « non publié » avec la raison, aucun critère en dur', async () => {
+    await ouvrirDor({ state: 'unavailable', reason: 'Manifeste DoR invalide (.vectorz/dor.yml)' });
+    expect(card('Le socle de la méthode').textContent).toContain('non publié · Manifeste DoR invalide (.vectorz/dor.yml)');
+    expect(card('Ajouts de ce projet').textContent).toContain('non publié · Manifeste DoR invalide');
+    expect(screen.queryByRole('table', { name: 'Critères du socle' })).toBeNull();
+    expect(screen.queryByText(/critères? du socle/)).toBeNull();
+  });
+
+  it('une réponse incomplète : non publié, jamais un socle deviné', async () => {
+    await ouvrirDor({ state: 'ok', dor: { socle: 'oups' } });
+    expect(card('Le socle de la méthode').textContent).toContain('non publié · réponse incomplète de la méthode');
+  });
+
+  it('fiches prêtes et idées viennent du plan publié', async () => {
+    await ouvrirDor({ state: 'ok', dor: publiee }, { ...project, funnel: { ...project.funnel, ready: 7, idea: 12 } });
     const ici = card('Dans ce projet').textContent ?? '';
     expect(ici).toContain('Fiches prêtes7');
     expect(ici).toContain('Idées à groomer12');
     expect(ici).toContain('Qui la remplitnon publié');
   });
 
-  it('un plan non publié ne montre pas de faux zéros', () => {
-    ouvrirDor({ ...project, plan: { state: 'unavailable', reason: 'ezk a échoué' } });
+  it('un plan non publié ne montre pas de faux zéros', async () => {
+    await ouvrirDor({ state: 'ok', dor: publiee }, { ...project, plan: { state: 'unavailable', reason: 'ezk a échoué' } });
     const ici = card('Dans ce projet').textContent ?? '';
     expect(ici).toContain('Fiches prêtesnon publié');
     expect(ici).toContain('Idées à groomernon publié');

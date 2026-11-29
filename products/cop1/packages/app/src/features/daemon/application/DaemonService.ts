@@ -9,7 +9,7 @@ import { EzkGlossaireSource } from '../../board/ezkGlossaireSource.js';
 import { EzkHelpSource } from '../../board/ezkHelpSource.js';
 import { EzkLawSource } from '../../board/ezkLawSource.js';
 import { EzkRecipeShowSource } from '../../board/ezkRecipeShowSource.js';
-import { readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
+import { readDor, readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
 import { RelayCache } from '../../board/ezkRelayCache.js';
 import { EzkRecipesSource } from '../../board/ezkRecipesSource.js';
 import { recipeShowReply } from '../../board/recipeImplementations.js';
@@ -291,6 +291,10 @@ export class DaemonService {
       fiche: async (projet, id) => {
         const root = rootOf(projet);
         return root ? readFiche(execEzkRunner(this.ezkCommand), root, id ?? '', this.relayCache) : inconnu(projet);
+      },
+      dor: async (projet) => {
+        const root = rootOf(projet);
+        return root ? readDor(execEzkRunner(this.ezkCommand), root, this.relayCache) : inconnu(projet);
       },
     });
     // fiche 20261117114544792 — le graphe de la méthode, même motif que les étapes fines.

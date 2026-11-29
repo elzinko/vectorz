@@ -14,6 +14,7 @@
  *   contracts/graph-check/v1/schema.json, example.json             ← le graphe de la méthode, briques et liens
  *   contracts/now-show/v1/schema.json, example.json                ← les alertes de la cloche (`ezk now --json`)
  *   contracts/glossaire/v1/schema.json, example.json               ← le glossaire de la méthode (`ezk glossaire show --json`)
+ *   contracts/dor-show/v1/schema.json, example.json                ← la « prête » : socle, ajouts du projet, seuil (`ezk dor show --json`)
  *   contracts/sprint-show/v1/schema.json, example.json             ← un compte rendu de sprint en champs (`ezk sprint show <slug> --json`)
  * Chaque schéma est tiré du schéma zod ; chaque exemple est la sortie de la commande sur la fixture.
  * L'exemple de `ezk process show --json` porte les VRAIES étapes de `method/etapes.yml` (la fixture ne
@@ -35,6 +36,7 @@ import { MAPS_SCHEMA_VERSION, MapsContractSchema } from '../core/maps-contract.j
 import { PROCESS_SCHEMA_VERSION, ProcessContractSchema } from '../core/process-contract.js';
 import { PROCESS_SHOW_SCHEMA_VERSION, ProcessShowSchema } from '../core/process-show.js';
 import { GRAPH_CHECK_SCHEMA_VERSION, GraphCheckSchema } from '../core/graph-check.js';
+import { DOR_SHOW_SCHEMA_VERSION, DorShowSchema } from '../core/dor-show.js';
 import { GLOSSAIRE_SCHEMA_VERSION, GlossaireShowSchema, buildGlossaireShow, validateGlossaire } from '../core/glossaire.js';
 import { NOW_SCHEMA_VERSION, NowShowSchema } from '../core/now-contract.js';
 import { SPRINT_SHOW_SCHEMA_VERSION, SprintShowSchema } from '../core/sprint-show-contract.js';
@@ -48,6 +50,7 @@ import { backlogShowFiche, backlogShowListe } from './backlog-show.js';
 import { boardProcessData } from './board-process.js';
 import { boardShowData } from './board-show.js';
 import { configShowData } from './config-show.js';
+import { dorShowData } from './dor-command.js';
 import { graphCheckExample } from './graph-check.js';
 import { methodMapsData } from './method-maps.js';
 import { nowShowData } from './now-show.js';
@@ -89,6 +92,9 @@ export const NOW_EXAMPLE_FILE = `${NOW_DIR}/example.json`;
 const GLOSSAIRE_DIR = `contracts/glossaire/v${GLOSSAIRE_SCHEMA_VERSION}`;
 export const GLOSSAIRE_SCHEMA_FILE = `${GLOSSAIRE_DIR}/schema.json`;
 export const GLOSSAIRE_EXAMPLE_FILE = `${GLOSSAIRE_DIR}/example.json`;
+const DOR_SHOW_DIR = `contracts/dor-show/v${DOR_SHOW_SCHEMA_VERSION}`;
+export const DOR_SHOW_SCHEMA_FILE = `${DOR_SHOW_DIR}/schema.json`;
+export const DOR_SHOW_EXAMPLE_FILE = `${DOR_SHOW_DIR}/example.json`;
 const SPRINT_SHOW_DIR =`contracts/sprint-show/v${SPRINT_SHOW_SCHEMA_VERSION}`;
 export const SPRINT_SHOW_SCHEMA_FILE = `${SPRINT_SHOW_DIR}/schema.json`;
 export const SPRINT_SHOW_EXAMPLE_FILE = `${SPRINT_SHOW_DIR}/example.json`;
@@ -222,6 +228,18 @@ const FIXTURE_RELEASE_PASSES = [
   '  - id: audit-dependances',
   '    title: Audit des dépendances — aucune faille connue',
   '    command: pnpm audit --prod',
+  '',
+].join('\n');
+
+/** Le manifeste de « prête » de la fixture : un critère ajouté, avec sa liste à balayer, et un seuil de lot. */
+const FIXTURE_DOR = [
+  'slots:',
+  '  - id: surfaces',
+  '    heading: Surfaces impactées',
+  '    ask: "Pour chaque surface : cette fiche la touche-t-elle ? oui, non, ou comment."',
+  '    items: [doc, site, README]',
+  'health:',
+  '  min-ready: 2',
   '',
 ].join('\n');
 
@@ -359,6 +377,7 @@ export function makeContractFixture(): string {
   write('features/reviews/verdicts/20990101000000003.json', '{ illisible\n');
   write('.vectorz/config.yml', FIXTURE_CONFIG);
   write('.vectorz/release-passes.yml', FIXTURE_RELEASE_PASSES);
+  write('.vectorz/dor.yml', FIXTURE_DOR);
   // La revue adverse (fiche 20261114131615719) : un NO-GO au contrat 0.2 pour la fiche au corps complet,
   // un pack 0.1 (sans verdict) pour la fiche « en cours » ; les autres fiches n'ont pas de revue.
   write(`${REVIEWS_DIR}/${FIXTURE_DETAIL}-deux-points/REVIEW.md`, render(FIXTURE_REVIEW_PACK));
@@ -563,6 +582,8 @@ export function renderContractFiles(fixtureRoot?: string): Record<string, string
       [NOW_EXAMPLE_FILE]: exampleText(nowShowData(root)),
       [GLOSSAIRE_SCHEMA_FILE]: schemaText(GlossaireShowSchema),
       [GLOSSAIRE_EXAMPLE_FILE]: exampleText(buildGlossaireShow(validateGlossaire(GLOSSAIRE_FIXTURE))),
+      [DOR_SHOW_SCHEMA_FILE]: schemaText(DorShowSchema),
+      [DOR_SHOW_EXAMPLE_FILE]: exampleText(dorShowData(root)),
       [SPRINT_SHOW_SCHEMA_FILE]: schemaText(SprintShowSchema),
       [SPRINT_SHOW_EXAMPLE_FILE]: exampleText(sprintShowData(root, FIXTURE_SPRINT)),
     };

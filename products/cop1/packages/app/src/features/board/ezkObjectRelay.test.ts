@@ -6,7 +6,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { EzkExecRunner } from './ezkExec.js';
-import { readFiche, readLawObject } from './ezkObjectRelay.js';
+import { readDor, readFiche, readLawObject } from './ezkObjectRelay.js';
 import { RelayCache } from './ezkRelayCache.js';
 
 const ROOT = '/projets/vectorz';
@@ -205,5 +205,72 @@ describe('readFiche', () => {
     await readFiche(failed, ROOT, '9', cache);
     await readFiche(failed, ROOT, '9', cache);
     expect(failed).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('readDor', () => {
+  const published = {
+    schema_version: 1,
+    socle: [
+      { id: 'probleme', critere: 'problème', doit_contenir: 'le contexte réel', condition: null, verifie_par: ['agent'] },
+      { id: 'dependances', critere: 'dépendances', doit_contenir: 'chacune nommée', condition: 'quand la fiche en référence', verifie_par: ['agent'] },
+    ],
+    fichier: '.vectorz/dor.yml',
+    emplacement: '.vectorz/dor.yml',
+    ajouts: [{ id: 'surfaces', section: 'Surfaces impactées', question: 'Laquelle ?', items: ['doc', 'site'] }],
+    seuil_de_lot: 2,
+  };
+  const view = {
+    socle: [
+      { id: 'probleme', critere: 'problème', doitContenir: 'le contexte réel', condition: null, verifiePar: ['agent'] },
+      { id: 'dependances', critere: 'dépendances', doitContenir: 'chacune nommée', condition: 'quand la fiche en référence', verifiePar: ['agent'] },
+    ],
+    fichier: '.vectorz/dor.yml',
+    emplacement: '.vectorz/dor.yml',
+    ajouts: [{ id: 'surfaces', section: 'Surfaces impactées', question: 'Laquelle ?', items: ['doc', 'site'] }],
+    seuilDeLot: 2,
+  };
+
+  it('rend le socle, les ajouts et le seuil, la commande étant lancée sans shell', async () => {
+    const run = ok(published);
+    const reply = await readDor(run, ROOT);
+    expect(run).toHaveBeenCalledWith(['--root', ROOT, 'dor', 'show', '--json']);
+    expect(reply).toEqual({ status: 200, body: { state: 'ok', dor: view } });
+  });
+
+  it('sans manifeste : aucun ajout, aucun seuil, ce n’est pas une erreur', async () => {
+    const reply = await readDor(ok({ ...published, fichier: null, ajouts: [], seuil_de_lot: null }), ROOT);
+    expect(reply.body).toEqual({ state: 'ok', dor: { ...view, fichier: null, ajouts: [], seuilDeLot: null } });
+  });
+
+  it('une méthode plus ancienne (sortie sans JSON) : non publié, avec la raison', async () => {
+    const old = vi.fn(async () => ({ code: 0, stdout: 'Aucun manifeste DoR\n', stderr: '' }));
+    const reply = await readDor(old, ROOT);
+    expect(reply.body).toEqual({ state: 'unavailable', reason: expect.stringMatching(/JSON invalide/) });
+  });
+
+  it('un format inconnu : refusé net, jamais deviné', async () => {
+    const reply = await readDor(ok({ ...published, schema_version: 2 }), ROOT);
+    expect(reply.body).toEqual({ state: 'unavailable', reason: expect.stringMatching(/schema_version 2/) });
+  });
+
+  it('une réponse mal formée : non publié', async () => {
+    const reply = await readDor(ok({ ...published, socle: 'oups' }), ROOT);
+    expect(reply.body).toEqual({ state: 'unavailable', reason: expect.stringMatching(/mal formée/) });
+  });
+
+  it('un manifeste invalide (la commande échoue) : non publié avec la raison de la commande', async () => {
+    const reply = await readDor(failing(1, 'Manifeste DoR invalide (.vectorz/dor.yml) :'), ROOT);
+    expect(reply.body).toEqual({ state: 'unavailable', reason: 'Manifeste DoR invalide (.vectorz/dor.yml) :' });
+  });
+
+  it('avec un cache : la deuxième lecture ne relance pas la commande, et deux projets restent distincts', async () => {
+    const run = ok(published);
+    const cache = new RelayCache();
+    await readDor(run, ROOT, cache);
+    await readDor(run, ROOT, cache);
+    expect(run).toHaveBeenCalledTimes(1);
+    await readDor(run, '/projets/autre', cache);
+    expect(run).toHaveBeenCalledTimes(2);
   });
 });

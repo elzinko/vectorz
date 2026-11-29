@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "socle": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifiant stable du critère, en kebab-case."
+          },
+          "critere": {
+            "type": "string",
+            "description": "Le nom du critère, tel qu’il s’écrit à l’écran."
+          },
+          "doit_contenir": {
+            "type": "string",
+            "description": "Ce que la fiche doit contenir pour tenir ce critère."
+          },
+          "condition": {
+            "description": "Quand le critère s’applique ; `null` quand il vaut pour toute fiche.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verifie_par": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "script",
+                "agent"
+              ]
+            },
+            "description": "Qui le vérifie : `script` pour le mécanique que `ezk dor check` range, `agent` pour le fond que `groom` et `ready` jugent."
+          }
+        },
+        "required": [
+          "id",
+          "critere",
+          "doit_contenir",
+          "condition",
+          "verifie_par"
+        ]
+      },
+      "description": "Les critères du socle de la méthode : les mêmes pour tous les projets."
+    },
+    "fichier": {
+      "description": "Le manifeste du projet, relatif à sa racine (`.vectorz/dor.yml`) ; `null` quand le projet n’en a pas : le socle seul.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "emplacement": {
+      "type": "string",
+      "description": "Où un projet déclare ses ajouts : `.vectorz/dor.yml`, relatif à sa racine. Aucune commande n’écrit ce fichier : on l’édite à la main."
+    },
+    "ajouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifiant du critère ajouté par le projet, en kebab-case."
+          },
+          "section": {
+            "type": "string",
+            "description": "Le titre de la section attendue dans la fiche."
+          },
+          "question": {
+            "type": "string",
+            "description": "La question que la section doit trancher."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "La liste à balayer : la section doit mentionner chacun, comme mot entier. Vide s’il n’y en a pas."
+          }
+        },
+        "required": [
+          "id",
+          "section",
+          "question",
+          "items"
+        ]
+      },
+      "description": "Les critères que le projet ajoute au socle ; vide sans manifeste."
+    },
+    "seuil_de_lot": {
+      "description": "Le nombre minimal de fiches prêtes avant d’ouvrir un sprint (`health.min-ready`) ; `null` quand le projet n’en déclare pas.",
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "socle",
+    "fichier",
+    "emplacement",
+    "ajouts",
+    "seuil_de_lot"
+  ]
+}

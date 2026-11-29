@@ -19,6 +19,9 @@ const UNREACHABLE = 'serveur de mission control injoignable';
 export const lawObjectUrl = (projet: string, genre: 'regle' | 'bundle' | 'profile', id: string): string =>
   `/api/law-object/${encodeURIComponent(projet)}?genre=${genre}&id=${encodeURIComponent(id)}`;
 
+/** L'adresse de la « prête » d'un projet : le socle, les ajouts, le seuil de lot (fiche 20261129163317180). */
+export const dorUrl = (projet: string): string => `/api/dor/${encodeURIComponent(projet)}`;
+
 /** L'adresse du corps d'une fiche. */
 export const ficheUrl = (projet: string, id: string): string => `/api/fiche/${encodeURIComponent(projet)}?id=${encodeURIComponent(id)}`;
 

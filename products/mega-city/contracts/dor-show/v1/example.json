@@ -1,0 +1,57 @@
+{
+ "schema_version": 1,
+ "socle": [
+  {
+   "id": "probleme",
+   "critere": "problème",
+   "doit_contenir": "le contexte réel, la reproduction si c’est un bug",
+   "condition": null,
+   "verifie_par": [
+    "agent"
+   ]
+  },
+  {
+   "id": "valeur",
+   "critere": "valeur",
+   "doit_contenir": "pourquoi ça compte, pour qui",
+   "condition": null,
+   "verifie_par": [
+    "agent"
+   ]
+  },
+  {
+   "id": "criteres-d-acceptation",
+   "critere": "critères d’acceptation",
+   "doit_contenir": "des cases vérifiables ; tout ajout de comportement en reçoit au moins une avant le ship",
+   "condition": null,
+   "verifie_par": [
+    "script",
+    "agent"
+   ]
+  },
+  {
+   "id": "dependances",
+   "critere": "dépendances",
+   "doit_contenir": "chacune nommée, avec une ligne datée « accès constaté le AAAA-MM-JJ »",
+   "condition": "quand la fiche référence un repo, un service ou un secret hors du monorepo",
+   "verifie_par": [
+    "agent"
+   ]
+  }
+ ],
+ "fichier": ".vectorz/dor.yml",
+ "emplacement": ".vectorz/dor.yml",
+ "ajouts": [
+  {
+   "id": "surfaces",
+   "section": "Surfaces impactées",
+   "question": "Pour chaque surface : cette fiche la touche-t-elle ? oui, non, ou comment.",
+   "items": [
+    "doc",
+    "site",
+    "README"
+   ]
+  }
+ ],
+ "seuil_de_lot": 2
+}

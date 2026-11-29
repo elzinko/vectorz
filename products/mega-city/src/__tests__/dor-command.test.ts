@@ -100,10 +100,57 @@ describe('ezk dor show', () => {
     expect(r.out).toContain('Seuil de lot (health.min-ready) : 2');
   });
 
-  it('sans manifeste : le socle 3+1 seul, code 0', () => {
+  it('sans manifeste : le socle 3+1 seul, code 0, et le socle est listé', () => {
     const r = run('show', B);
     expect(r.code).toBe(0);
     expect(r.out).toContain('socle 3+1 seul');
+    expect(r.out).toContain('Socle de la méthode : 4 critères');
+    expect(r.out).toContain('problème : le contexte réel');
+  });
+});
+
+describe('ezk dor show --json', () => {
+  const json = (root: string) => {
+    const r = run('show', root, ['--json']);
+    return { ...r, data: r.code === 0 ? JSON.parse(r.out) : undefined };
+  };
+
+  it('avec manifeste : le socle, les ajouts (section, question, items) et le seuil', () => {
+    const { code, data } = json(A);
+    expect(code).toBe(0);
+    expect(Object.keys(data)[0]).toBe('schema_version');
+    expect(data.socle.map((c: { id: string }) => c.id)).toEqual(['probleme', 'valeur', 'criteres-d-acceptation', 'dependances']);
+    expect(data.fichier).toBe('.vectorz/dor.yml');
+    expect(data.emplacement).toBe('.vectorz/dor.yml');
+    expect(data.ajouts).toEqual([
+      { id: 'surfaces', section: 'Surfaces impactées', question: 'Pour chaque surface : oui, non, ou comment ?', items: ['doc', 'site', 'README'] },
+    ]);
+    expect(data.seuil_de_lot).toBe(2);
+  });
+
+  it('sans manifeste : le socle seul, « aucun ajout » n’est pas une erreur', () => {
+    const { code, data } = json(B);
+    expect(code).toBe(0);
+    expect(data.socle).toHaveLength(4);
+    expect(data).toMatchObject({ fichier: null, emplacement: '.vectorz/dor.yml', ajouts: [], seuil_de_lot: null });
+  });
+
+  it('le socle du JSON est celui du texte : une seule liste', () => {
+    const texte = run('show', B).out;
+    for (const c of json(B).data.socle) expect(texte).toContain(`${c.critere} : ${c.doit_contenir}`);
+  });
+
+  it('manifeste cassé : code 1 et la raison, rien sur stdout', () => {
+    const r = run('show', C, ['--json']);
+    expect(r.code).toBe(1);
+    expect(r.out).toBe('');
+    expect(r.err).toContain('Manifeste DoR invalide');
+  });
+
+  it('option inconnue : code 2', () => {
+    const r = run('show', A, ['--xml']);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain('option inconnue : --xml');
   });
 });
 

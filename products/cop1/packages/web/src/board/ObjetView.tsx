@@ -13,8 +13,8 @@ import { GRAPH_READING, type GraphCheck } from './graphCheck.js';
 import { FileRow, type OpenFile } from './FileView.js';
 import { markdownDocument } from './markdownDocument.js';
 import { ConvoqueComposeLance, ConvoquePar, PlaceDansLaMethode } from './PlaceInMethod.js';
-import { isRegleObjet } from './onDemandModel.js';
-import { lawObjectUrl, useOnDemand } from './useOnDemand.js';
+import { type DorData, isDorData, isRegleObjet } from './onDemandModel.js';
+import { type OnDemandState, dorUrl, lawObjectUrl, useOnDemand } from './useOnDemand.js';
 import { type LawData, type LawRule, titreClair } from './lawModel.js';
 import {
   type ObjetRef,
@@ -409,22 +409,107 @@ function DodPage({ project, law, onOpen }: { project: BoardProject; law: LawData
 /** Les fiches du plan : « non publié » tant que la méthode n'a pas rendu le plan du projet. */
 const planPublie = (project: BoardProject): boolean => !project.plan || project.plan.state === 'ok';
 
+const DOR_INFO =
+  'Definition of Ready : la porte « prête ». Le grooming remplit ces cases ; le gate « ready » refuse tant qu’il en manque une. Le script vérifie le mécanique, l’agent juge le fond. Source : ezk dor show --json.';
+
+/** « 3 critères du socle + dépendances · 0 ajouté par vectorz » : comptée sur les deux listes que la page affiche. */
+export function comptesDor(dor: DorData, projet: string): string {
+  const toutes = dor.socle.filter((c) => !c.condition);
+  const sousCondition = dor.socle.filter((c) => c.condition).map((c) => c.critere);
+  const socle = `${toutes.length} critère${toutes.length > 1 ? 's' : ''} du socle${sousCondition.length > 0 ? ` + ${sousCondition.join(', ')}` : ''}`;
+  return `${socle} · ${dor.ajouts.length} ajouté${dor.ajouts.length > 1 ? 's' : ''} par ${projet}`;
+}
+
+/** Le contenu d'une carte de la « prête » : lecture en cours, « non publié » avec la raison, ou la donnée. */
+function DorLue({ state, children }: { state: OnDemandState<DorData>; children: (dor: DorData) => ReactNode }): JSX.Element {
+  if (state.kind === 'ok') return <>{children(state.value)}</>;
+  if (state.kind === 'unavailable') return <NonPublieParce reason={state.reason} />;
+  return (
+    <span className="note" role="status">
+      lecture de la DoR…
+    </span>
+  );
+}
+
+function DorSocle({ dor }: { dor: DorData }): JSX.Element {
+  return (
+    <div className="tblwrap">
+      <table className="tbl dor-socle" aria-label="Critères du socle">
+        <thead>
+          <tr>
+            <th>Critère</th>
+            <th>Ce que la fiche doit contenir</th>
+            <th>Vérifié par</th>
+          </tr>
+        </thead>
+        <tbody>
+          {dor.socle.map((c) => (
+            <tr key={c.id}>
+              <td>
+                <span className="chip nt">{c.critere}</span>
+              </td>
+              <td>
+                {c.doitContenir}
+                {c.condition && <span className="note"> · {c.condition}</span>}
+              </td>
+              <td className="note">{c.verifiePar.join(' · ')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function DorAjouts({ dor }: { dor: DorData }): JSX.Element {
+  return (
+    <>
+      <Fact lab="Critères ajoutés">
+        {dor.ajouts.length === 0 ? (
+          'aucun'
+        ) : (
+          <ul className="dor-ajouts">
+            {dor.ajouts.map((a) => (
+              <li key={a.id}>
+                <span className="chip nt">{a.section}</span> {a.question}
+                {a.items.length > 0 && <span className="note"> · à balayer : {a.items.join(', ')}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fact>
+      <Fact lab="Seuil de lot">{dor.seuilDeLot ?? 'aucun'}</Fact>
+      <Fact lab="Se modifie">
+        <span className="note">
+          dans le fichier <code>{dor.emplacement}</code>
+          {dor.fichier ? '' : ' (absent : le socle seul)'} : aucune commande ne l’écrit
+        </span>
+      </Fact>
+    </>
+  );
+}
+
 function DorPage({ project }: { project: BoardProject }): JSX.Element {
+  const state = useOnDemand(dorUrl(project.name), 'dor', isDorData);
   const compte = (n: number): ReactNode => (planPublie(project) ? n : <NonPublie />);
   return (
     <>
-      <PageHead title="DoR — ce qu'une fiche doit avoir pour être tirée" />
-      <Card title="Le socle de la méthode" info="La méthode ne publie pas encore le socle de la DoR en JSON (ezk dor show n'a pas de sortie JSON).">
-        <NonPublie />
+      <PageHead title="DoR — ce qu'une fiche doit avoir pour être tirée" info={DOR_INFO}>
+        {state.kind === 'ok' && (
+          <span className="sp">
+            <span className="note">{comptesDor(state.value, project.name)}</span>
+          </span>
+        )}
+      </PageHead>
+      <Card title="Le socle de la méthode" info="Source : ezk dor show --json (socle[]). Script : le mécanique que ezk dor check range. Agent : le fond, jugé au grooming et au gate « ready ».">
+        <DorLue state={state}>{(dor) => <DorSocle dor={dor} />}</DorLue>
       </Card>
       <div className="grid2">
-      <Card title="Ajouts de ce projet" info="La méthode ne publie pas encore les critères ajoutés par le projet, ni son seuil de lot.">
-        <Fact lab="Critères ajoutés">
-          <NonPublie />
-        </Fact>
-        <Fact lab="Seuil de lot">
-          <NonPublie />
-        </Fact>
+      <Card
+        title="Ajouts de ce projet"
+        info="Source : ezk dor show --json (ajouts[], seuil_de_lot). Un projet ajoute ses critères dans son fichier .vectorz/dor.yml : un titre de section attendu dans la fiche, une question, une liste à balayer. En dessous du seuil de lot, l’ouverture d’un sprint dit « groomez d’abord »."
+      >
+        <DorLue state={state}>{(dor) => <DorAjouts dor={dor} />}</DorLue>
       </Card>
       <Card title="Dans ce projet" info="Source : le plan du projet publié par la méthode (ezk backlog --json). Qui remplit la DoR et son étape du process ne sont pas publiés.">
         <Fact lab="Fiches prêtes">{compte(project.funnel.ready)}</Fact>

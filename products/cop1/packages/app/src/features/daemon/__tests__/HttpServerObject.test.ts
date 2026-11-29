@@ -7,7 +7,7 @@
 import { request } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EzkExecRunner } from '../../board/ezkExec.js';
-import { readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
+import { readDor, readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
 import { HttpServer } from '../infrastructure/HttpServer.js';
 
 const PORT = 14280; // un port à lui : 14280 à 14289 pour cette fiche
@@ -38,7 +38,9 @@ describe('routes à la demande', () => {
     run = vi.fn<EzkExecRunner>(async (args) => ({
       code: 0,
       stdout: JSON.stringify(
-        args.includes('backlog')
+        args.includes('dor')
+          ? { schema_version: 1, socle: [], fichier: null, emplacement: '.vectorz/dor.yml', ajouts: [], seuil_de_lot: null }
+          : args.includes('backlog')
           ? { id: '42', file: 'features/done/42.md', enClair: 'E', contexte: 'C', criteres: [], commentVerifier: 'V' }
           : { type: 'regle', objet: 'regle:a/b', id: 'a/b', texte: 'Le texte' },
       ),
@@ -51,6 +53,8 @@ describe('routes à la demande', () => {
           : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
       fiche: (projet, id) =>
         projet === 'vectorz' ? readFiche(run, '/racine', id ?? '') : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
+      dor: (projet) =>
+        projet === 'vectorz' ? readDor(run, '/racine') : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
     });
     await server.start(PORT);
   });
@@ -69,6 +73,20 @@ describe('routes à la demande', () => {
     const res = await get('/api/fiche/vectorz?id=42');
     expect(res.status).toBe(200);
     expect(JSON.parse(res.body).fiche).toMatchObject({ id: '42', enClair: 'E', file: 'features/done/42.md' });
+  });
+
+  it('rend la « prête » du projet : le serveur lance la lecture de la méthode sur SA racine', async () => {
+    const res = await get('/api/dor/vectorz');
+    expect(res.status).toBe(200);
+    expect(JSON.parse(res.body)).toEqual({ state: 'ok', dor: { socle: [], fichier: null, emplacement: '.vectorz/dor.yml', ajouts: [], seuilDeLot: null } });
+    expect(run).toHaveBeenCalledWith(['--root', '/racine', 'dor', 'show', '--json']);
+  });
+
+  it('la « prête » d’un projet inconnu ou d’un chemin d’une autre forme : 404, aucune commande', async () => {
+    expect((await get('/api/dor/autre')).status).toBe(404);
+    expect((await get('/api/dor/')).status).toBe(404);
+    expect((await get('/api/dor/vectorz%2Fx')).status).toBe(404);
+    expect(run).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -98,12 +116,17 @@ describe('routes à la demande', () => {
     await server.start(PORT);
     expect((await get('/api/fiche/vectorz?id=42')).status).toBe(503);
     expect((await get('/api/law-object/vectorz?genre=regle&id=a')).status).toBe(503);
+    expect((await get('/api/dor/vectorz')).status).toBe(503);
   });
 
   it('un gestionnaire qui échoue : 500 avec une phrase, jamais une réponse vide', async () => {
     await server.stop();
     server = new HttpServer();
-    server.setObjectHandler({ lawObject: () => Promise.reject(new Error('boum')), fiche: () => Promise.reject(new Error('boum')) });
+    server.setObjectHandler({
+      lawObject: () => Promise.reject(new Error('boum')),
+      fiche: () => Promise.reject(new Error('boum')),
+      dor: () => Promise.reject(new Error('boum')),
+    });
     await server.start(PORT);
     const res = await get('/api/fiche/vectorz?id=42');
     expect(res.status).toBe(500);

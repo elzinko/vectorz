@@ -201,7 +201,7 @@ commands:
   - domain: dor
     verb: show
     run: bin/ezk-dor.ts show
-    summary: Montre les critères de « prête » que le projet ajoute au socle (.vectorz/dor.yml).
+    summary: Montre le socle de « prête » et les ajouts du projet (--json = contrat).
     root: none
     project: true
   - domain: dor
