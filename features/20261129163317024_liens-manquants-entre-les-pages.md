@@ -35,8 +35,10 @@ Relevé page par page (rapport du contrôle final, 29 novembre) :
 - **DoD** : pas de lien « Le paquet dod dans la Loi → ».
 - **DoR** : pas de lien « voir → » après « Fiches prêtes » (la ligne d'en-tête qui compte les critères relève de
   [La page DoR montre le socle de la méthode et les ajouts du projet](20261129163317180_dor-son-socle-et-ses-ajouts.md)).
-- **Vue d'ensemble** : le pied « Documentation » n'est pas un lien ; la carte « Dernière rétro » n'a pas sa
-  pastille « N décisions PO ».
+- **Vue d'ensemble** : le pied « Documentation » n'est pas un lien. La pastille « N décisions PO » de la carte
+  « Dernière rétro » relève de
+  [La pastille « décisions PO » dit la même chose partout](20261129175143477_pastille-decisions-po-une-seule-regle.md) :
+  pas de doublon.
 - **Un fichier Markdown** : pas de bouton retour vers la page d'où l'on vient.
 - **Un agent** : pas de lien « Réglé dans Configuration » à côté de son niveau.
 - **Une fiche** : la pastille de l'objectif n'est pas cliquable (traitée dans
