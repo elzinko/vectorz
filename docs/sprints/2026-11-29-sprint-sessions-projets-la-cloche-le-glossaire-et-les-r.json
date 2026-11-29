@@ -1,0 +1,101 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "sessions-projets-la-cloche-le-glossaire-et-les-r",
+    "product": "mega-city",
+    "numero": 97,
+    "but": "Sessions, Projets, la cloche, le glossaire et les rétros demandées : les dernières pages de la maquette sont branchées",
+    "branche": "claude/run-carte-methode-1117"
+  },
+  "generatedAt": "2026-11-29T17:16:10.580Z",
+  "window": {
+    "startTs": "2026-11-29T14:59:01.893Z",
+    "endTs": "2026-11-29T17:15:59.950Z"
+  },
+  "duration": {
+    "ms": 8218057,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "note": "fenêtrage sprint vide (aucun message.usage dans la fenêtre) — repli au grain session (total du run).",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 8,
+      "ids": [
+        "20261114131613503",
+        "20261114131614801",
+        "20261114131615719",
+        "20261114131617010",
+        "20261126170000113",
+        "20261128094701601",
+        "20261128094701695",
+        "20261129144920465"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261128094701695",
+        "result": "shipped",
+        "title": "La page d'une session montre ses lancements, son fil, ses sprints et son récit (local 4512477a)"
+      },
+      {
+        "id": "20261128094701601",
+        "result": "shipped",
+        "title": "La page Projets porte « Ajouter un projet », les totaux depuis le début et la pastille d'alertes (local 5dd33b76)"
+      },
+      {
+        "id": "20261126170000113",
+        "result": "shipped",
+        "title": "La cloche se souvient des alertes fermées (local 9525009e)"
+      },
+      {
+        "id": "20261129144920465",
+        "result": "shipped",
+        "title": "L'onglet Glossaire de l'Annuaire montre le glossaire publié par la méthode (local d092632a)"
+      },
+      {
+        "id": "20261114131614801",
+        "result": "shipped",
+        "title": "Une rétro relit une liste de sprints nommés et refuse un sprint déjà relu (local 2e5738a8)"
+      },
+      {
+        "id": "20261114131617010",
+        "result": "shipped",
+        "title": "Demander une rétro sur des sprints cochés depuis mission control (local 97f096ea)"
+      },
+      {
+        "id": "20261114131613503",
+        "result": "shipped",
+        "title": "Contrat `config-show` v2 : passes de la gate, commande de tests, niveaux en français (local 99185006)"
+      },
+      {
+        "id": "20261114131615719",
+        "result": "shipped",
+        "title": "Le verdict de revue adverse par fiche, structuré et publié (local 54d307f3)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
