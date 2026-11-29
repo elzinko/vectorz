@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128094956152_fiches-gestes-en-mots.md](../20261128094956152_fiches-gestes-en-mots.md)
+> 🗎 Rendu de la fiche [features/20261128094956152_fiches-gestes-en-mots.md](../done/20261128094956152_fiches-gestes-en-mots.md)
 
 # 20261128094956152 — Fiches : le menu d'une fiche propose ses gestes en mots — Groomer, Marquer prête, Parker
 
