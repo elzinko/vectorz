@@ -7,9 +7,9 @@ product: mega-city
 milestone: board
 version:
 labels: [contrat]
-status: ready
+status: shipped
 blocked:
-pr:
+pr: "local (54d307f3)"
 evidence: none # un en-tête de REVIEW.md et un contrat
 created: 2026-11-14
 ---
@@ -58,7 +58,7 @@ Ce que le code fait aujourd'hui (lecture et mesures du 14 novembre) :
   `products/mega-city/ezk-manifest.yml:262-275`.
 - Le format cible est déjà écrit, pas construit : `method-review@0.2`, en-tête YAML (verdict, coût,
   durée, constats), une entrée par relecteur et par lancement, sans écrasement, index généré.
-  [Mesurer si la revue locale peut remplacer Codex](done/20260905134937885_revue-locale-vs-codex-mesure.md),
+  [Mesurer si la revue locale peut remplacer Codex](20260905134937885_revue-locale-vs-codex-mesure.md),
   § Suite ; ADR-0059 D4.
 
 ## Proposition
@@ -138,24 +138,24 @@ Aucun écran ne change : pas de preuve avant / après.
 
 ## Notes / décisions
 
-- Origine : la [carte des écarts du 14 novembre](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
-  écart D4. La maquette cite [ADR-084](../docs/adr/ADR-084-surface-emission-declaree-et-moments.md)
+- Origine : la [carte des écarts du 14 novembre](../../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
+  écart D4. La maquette cite [ADR-084](../../docs/adr/ADR-084-surface-emission-declaree-et-moments.md)
   G4 par erreur ; la suite explicite est
-  [ADR-0059](../products/mega-city/docs/adr/0059-revue-locale-plancher-codex-filet-pr-optionnelle-par-config.md)
-  D4, sur le pack de l'[ADR-038](../docs/adr/ADR-038-pack-review-markdown-first-reporting-vs-monitoring.md).
+  [ADR-0059](../../products/mega-city/docs/adr/0059-revue-locale-plancher-codex-filet-pr-optionnelle-par-config.md)
+  D4, sur le pack de l'[ADR-038](../../docs/adr/ADR-038-pack-review-markdown-first-reporting-vs-monitoring.md).
 - Décision de méthode préalable : l'étape 7 d'ezk-sprint émet le pack dans les deux modes (point 6).
 - Choix de rédaction, à confirmer au grooming : publier par `backlog-show` plutôt que par un nouveau
   `ezk review show` ; un seul canal pour une donnée.
 - Fiches livrées en amont :
-  [Pack de review markdown-first](done/0183-pack-review-markdown-first.md) (le contrat 0.1, la source unique) ;
-  [Le relecteur coche les critères d'acceptation, pas le constructeur](done/20261003075821760_relecteur-coche-les-criteres.md) ;
-  [Le pouce de revue se pose par une commande ezk](done/20261102123552181_pouce-de-revue-par-une-commande-ezk.md) et
-  [Mission control montre le pouce de revue](done/20261102151630248_mission-control-pose-le-pouce-de-revue.md)
-  (le pouce, distinct, [ADR-0057](../products/mega-city/docs/adr/0057-le-tableau-de-bord-ecrit-un-seul-dossier.md)) ;
-  [Montrer sur la carte ce qui est revu, en cours, ou jamais vérifié](done/20260821163346498_carte-etat-de-revue-visible.md) :
+  [Pack de review markdown-first](0183-pack-review-markdown-first.md) (le contrat 0.1, la source unique) ;
+  [Le relecteur coche les critères d'acceptation, pas le constructeur](20261003075821760_relecteur-coche-les-criteres.md) ;
+  [Le pouce de revue se pose par une commande ezk](20261102123552181_pouce-de-revue-par-une-commande-ezk.md) et
+  [Mission control montre le pouce de revue](20261102151630248_mission-control-pose-le-pouce-de-revue.md)
+  (le pouce, distinct, [ADR-0057](../../products/mega-city/docs/adr/0057-le-tableau-de-bord-ecrit-un-seul-dossier.md)) ;
+  [Montrer sur la carte ce qui est revu, en cours, ou jamais vérifié](20260821163346498_carte-etat-de-revue-visible.md) :
   ce besoin d'écran a déjà été fiché, puis remplacé par le pouce ; à rappeler au PO avant de rouvrir.
-- Idée parkée voisine : [Rapport qualité de PR](0058-rapport-qualite-pr.md).
-- Contrainte : [ADR-086](../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
+- Idée parkée voisine : [Rapport qualité de PR](../0058-rapport-qualite-pr.md).
+- Contrainte : [ADR-086](../../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
   mission control n'a pas le droit de lire `REVIEW.md` ; il lit le contrat.
 - Risque : le pouce du PO n'a jamais servi (0 posé) ; deux verdicts côte à côte peuvent se confondre.
   Les noms distincts et le « i » de l'écran y répondent.

@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261114131615719_verdict-de-revue-adverse-structure-et-publie.md](../20261114131615719_verdict-de-revue-adverse-structure-et-publie.md)
+> 🗎 Rendu de la fiche [features/20261114131615719_verdict-de-revue-adverse-structure-et-publie.md](../done/20261114131615719_verdict-de-revue-adverse-structure-et-publie.md)
 
 # 20261114131615719 — Le verdict de revue adverse par fiche, structuré et publié
 

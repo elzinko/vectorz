@@ -136,7 +136,7 @@ aucun agent ne le décide à sa place, et la gate locale ne se saute jamais.
 **En clair.** La « suite » que D4 annonçait existe. Chaque revue laisse un pack dont l'en-tête dit GO ou
 NO-GO, par qui, quand, et critère par critère. Mission control le lit dans `ezk backlog show --json`.
 
-- **Le pack.** `method-review@0.2` ([fiche 20261114131615719](../../../../features/20261114131615719_verdict-de-revue-adverse-structure-et-publie.md)) :
+- **Le pack.** `method-review@0.2` ([fiche 20261114131615719](../../../../features/done/20261114131615719_verdict-de-revue-adverse-structure-et-publie.md)) :
   l'en-tête YAML gagne `verdict` (GO | NO-GO), `relecteur`, `date` et `criteres` ({n, prouve, preuve}).
   `approved` va avec GO, `changes-requested` avec NO-GO ; `ezk review emit` refuse l'incohérence et n'écrit rien.
 - **Sans écrasement.** Chaque lancement écrit `REVIEW-<relecteur>-<AAAAMMJJ-HHMMSS>.md` dans le dossier de
