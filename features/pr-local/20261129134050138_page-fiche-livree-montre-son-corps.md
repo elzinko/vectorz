@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129134050138_page-fiche-livree-montre-son-corps.md](../20261129134050138_page-fiche-livree-montre-son-corps.md)
+> 🗎 Rendu de la fiche [features/20261129134050138_page-fiche-livree-montre-son-corps.md](../done/20261129134050138_page-fiche-livree-montre-son-corps.md)
 
 # 20261129134050138 — La page d'une fiche livrée montre son corps et ouvre son fichier
 
