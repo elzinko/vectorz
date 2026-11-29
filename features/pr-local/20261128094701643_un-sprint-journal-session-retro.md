@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128094701643_un-sprint-journal-session-retro.md](../20261128094701643_un-sprint-journal-session-retro.md)
+> 🗎 Rendu de la fiche [features/20261128094701643_un-sprint-journal-session-retro.md](../done/20261128094701643_un-sprint-journal-session-retro.md)
 
 # 20261128094701643 — La page d'un sprint montre son journal, sa session et sa rétro
 
