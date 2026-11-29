@@ -1075,3 +1075,6 @@ button.chip.ms:hover { border-color: currentColor; }
 .bpgrp { margin: 0; padding: 8px 14px 4px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); background: var(--surface-2); }
 .bpscroll > section:first-child .bpgrp { border-top: 0; }
 .bpgrp + .bplist > .bprow:first-child { border-top: 0; }
+/* Fiche 20261129175150122 : « rétro : faite » de la liste Sprints est une pastille cliquable vers la rétro. */
+button.chip.sprint-retro-link { font: inherit; font-size: 12px; cursor: pointer; border-style: solid; color: var(--accent); }
+button.chip.sprint-retro-link:hover { border-color: currentColor; }

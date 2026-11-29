@@ -314,6 +314,12 @@ export function Board(): JSX.Element {
     setView('objet');
   }
 
+  /** Ouvre la page d'une session close, depuis la page ou la liste d'un sprint. */
+  function openSession(index: number): void {
+    setSessionFocus(index);
+    setView('sessions');
+  }
+
   /** Ouvre la page d'une rétro depuis la page d'un sprint. */
   function openRetro(focus: RetroFocus): void {
     setRetroFocus(focus);
@@ -542,7 +548,7 @@ export function Board(): JSX.Element {
           ) : view === 'versions' ? (
             <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeLivrees={(scope) => seeFiches({ scope })} onOpenObjectif={openObjectif} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
           ) : view === 'sprints' ? (
-            <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={() => go('sessions')} onOpenFile={showFile} onOpenRetro={openRetro} />
+            <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={openSession} onOpenFile={showFile} onOpenRetro={openRetro} />
           ) : view === 'sessions' ? (
             <SessionsView
               key={sessionFocus ?? 'liste'}
@@ -556,6 +562,7 @@ export function Board(): JSX.Element {
               }}
               onViewRun={(runId) => setRunDetailId(runId)}
               onOpenFile={showFile}
+              onSeeFiches={(scope) => seeFiches({ scope })}
             />
           ) : view === 'retros' ? (
             <RetrosView

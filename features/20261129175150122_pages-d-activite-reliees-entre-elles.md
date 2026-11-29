@@ -59,18 +59,19 @@ un AUTRE objet est permis : la rétro ou la session, dans une ligne de sprint. L
 
 ## Critères d'acceptation
 
-- [ ] Dans la liste Sprints, cliquer « rétro : faite » ouvre la page de la rétro publiée pour ce sprint, et
+- [x] Dans la liste Sprints, cliquer « rétro : faite » ouvre la page de la rétro publiée pour ce sprint, et
   n'ouvre pas le sprint. Un test le vérifie.
-- [ ] Sur la page d'une session, « N fiches citées » ouvre Fiches avec N résultats et la puce de la session.
-- [ ] La carte « Session » d'un sprint et le lien de session de la liste ouvrent la même session, celle qui
+- [x] Sur la page d'une session, « N fiches citées » ouvre Fiches avec N résultats et la puce de la session.
+- [x] La carte « Session » d'un sprint et le lien de session de la liste ouvrent la même session, celle qui
   liste ce sprint sur sa propre page. Un test fait l'aller-retour.
-- [ ] Un sprint qu'aucune session publiée ne réclame affiche sa session en texte, sans lien mort.
-- [ ] Capture avant / après jointe de la liste Sprints.
+- [x] Un sprint qu'aucune session publiée ne réclame affiche sa session en texte, sans lien mort.
+- [x] Capture avant / après jointe de la liste Sprints.
 
 ## Comment vérifier
 
 - vue Sprints : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Sprints → le sprint 51, « rétro : faite » ; puis Sessions → une session → « fiches citées »
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : liste Sprints [avant](../docs/pr-evidence/20261129175150122/sprints-avant.png) / [après](../docs/pr-evidence/20261129175150122/sprints-apres.png) · au clic : [la rétro](../docs/pr-evidence/20261129175150122/arrivee-retro.png) · [la session](../docs/pr-evidence/20261129175150122/arrivee-session.png) · [les fiches citées](../docs/pr-evidence/20261129175150122/arrivee-fiches.png)
 
 ## Notes / décisions
 
@@ -87,4 +88,13 @@ un AUTRE objet est permis : la rétro ou la session, dans une ligne de sprint. L
 - 2026-11-29 — Seuls 2 sprints sur 97 ont « rétro : faite » aujourd'hui (sprints 50 et 51) : c'est là que le
   lien se teste.
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE, après retrait de « Échap ferme la cloche » (point 5 et son critère), passé à la fiche « La cloche range ses alertes par type et nomme le projet » : même fichier (`AlertsBell.tsx`), évite un conflit. Reste quatre liens.
+- 2026-11-29 — [dev O, sprint 35] Décision sur « N fiches citées » : le nombre du lien est celui que la page Fiches
+  montre à l'ouverture (titre publié, parkées masquées par défaut), lu par la même fonction que sa liste
+  (`citedInFiches`). Ce que Fiches ne montre pas est dit à côté : « 55 fiches citées (sur 59 : 1 parkée masquée,
+  3 sans titre publié) ». Aucune fiche montrable : un texte, pas de lien. Retirer la puce « parkée : masquée » fait
+  apparaître les parkées. Limite : une recherche posée dans la barre du haut avant le clic filtre en plus la liste.
+- 2026-11-29 — [dev O, sprint 35] Le lien de session d'un sprint se nomme d'après sa branche, sinon d'après le jour de
+  la session qui le range (« session du 2026-11-04 »). La session se retrouve par la même règle que la page Session
+  (`holdsSprint`, partagée avec `attach`) : l'aller-retour tombe juste.
 - 2026-11-29 — [ezk-pm] Voie « Board.tsx » : vague 3, après la fiche « Ajouter un projet » (`onOpenSession` vit dans `Board.tsx`). Elle passe avant « Un sprint montre son but » (mêmes fichiers `SprintsView.tsx` et `SessionsView.tsx`). Pas de fusion avec elle : onze critères feraient une story trop lourde.
+2026-11-29 — Livrée, les quatre liens ; chacun a un test au niveau de l'écran complet, qui clique et lit la page d'arrivée. Sur l'instance du pilote : « 55 fiches citées (sur 59 : 1 parkée masquée, 3 sans titre publié) » ouvre une liste de 55 résultats. Une session se retrouve par son rang dans la liste publiée, parce qu'aucune des 28 sessions ne porte de branche ; la même règle sert à l'aller et au retour. Limites notées par la revue : si une recherche est déjà posée dans la barre du haut, la liste des Fiches peut montrer moins que le nombre annoncé — c'est le comportement de tous les liens vers les Fiches, à trancher par le PO ; si un jour deux sessions publiaient le même numéro de sprint, il apparaîtrait sur deux pages. Seuls les sprints 50 et 51 ont une rétro « faite » : les captures anciennes ne nomment pas leurs sprints.

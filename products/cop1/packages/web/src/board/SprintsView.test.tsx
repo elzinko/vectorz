@@ -10,7 +10,7 @@ import type { RetroCapture } from './retroCaptures.js';
 import { SprintsView, type SprintsViewProps } from './SprintsView.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
-import type { BoardProject, FicheDetail, SprintSummary } from './types.js';
+import type { BoardProject, FicheDetail, PilotageSession, SprintSummary } from './types.js';
 
 afterEach(() => {
   cleanup();
@@ -60,6 +60,17 @@ const project: BoardProject = {
 };
 const now = new Date('2026-11-24T21:00:00Z');
 
+/** Une session close publiée (la plus récente d'abord dans `withSessions`). */
+const sess = (date: string, title: string, extra: Partial<PilotageSession> = {}): PilotageSession => ({
+  date,
+  title,
+  file: `docs/sessions/${date}.md`,
+  fiches: [],
+  prs: [],
+  ...extra,
+});
+const withSessions = (p: BoardProject, ...sessions: PilotageSession[]): BoardProject => ({ ...p, pilotage: { milestones: [], sessions } });
+
 const renderView = (p: BoardProject = project, extra: Partial<SprintsViewProps> = {}) =>
   render(<SprintsView project={p} onOpenFiche={() => {}} now={now} {...extra} />);
 
@@ -75,6 +86,32 @@ describe('SprintsView — la rétro dans la liste (fiche 20261114131614801)', ()
     renderView(p);
     const chips = rows().map((r) => r.querySelector('.sprint-retro')?.textContent);
     expect(chips).toEqual(['rétro : faite', 'rétro : aucune capture', 'rétro : non publié']);
+  });
+
+  const withRetros = (retroFile: string): BoardProject => ({
+    ...project,
+    lastSprints: [sprint('a', '2026-11-24', { retro: retroFile }), sprint('b', '2026-11-23', { retro: null })],
+  });
+
+  it('« rétro : faite » ouvre la rétro publiée pour ce sprint, sans ouvrir le sprint', async () => {
+    serveRetros([retro({ file: 'docs/captures/autre.md', theme: 'Une autre' }), retro({ file: 'docs/captures/r.md', theme: 'Rétro du sprint a' })]);
+    const onOpenRetro = vi.fn();
+    const onFocusChange = vi.fn();
+    renderView(withRetros('docs/captures/r.md'), { onOpenRetro, onFocusChange });
+    await userEvent.click(await screen.findByRole('button', { name: 'rétro : faite' }));
+    expect(onOpenRetro).toHaveBeenCalledWith({ file: 'docs/captures/r.md', title: 'Rétro du sprint a' });
+    expect(onFocusChange).not.toHaveBeenCalled();
+    // Les autres pastilles restent du texte : « aucune capture » n'a pas de page à ouvrir.
+    expect(within(rows()[1] as HTMLElement).queryByRole('button')).toBeNull();
+  });
+
+  it('pas de lien tant que les rétros se lisent, ni quand la capture publiée n’est pas dans la liste : la pastille reste du texte', async () => {
+    serveRetros([retro({ file: 'docs/captures/autre.md' })]);
+    renderView(withRetros('docs/captures/absente.md'), { onOpenRetro: () => {} });
+    expect(within(rows()[0] as HTMLElement).queryByRole('button', { name: 'rétro : faite' })).toBeNull();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(within(rows()[0] as HTMLElement).queryByRole('button', { name: 'rétro : faite' })).toBeNull();
+    expect(within(rows()[0] as HTMLElement).getByText('rétro : faite')).toBeTruthy();
   });
 });
 
@@ -112,11 +149,34 @@ describe('SprintsView — la liste', () => {
 
   it('affiche « Sprint N — but » quand le but est publié, et la session en lien', async () => {
     const onOpenSession = vi.fn();
-    const p = { ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] };
+    const p = withSessions({ ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] }, sess('2026-11-24', 'Session du 24', { branche: 'main' }));
     renderView(p, { onOpenSession });
     expect(titles()).toEqual(['Sprint 61 — Pages Sprints']);
     await userEvent.click(screen.getByRole('button', { name: 'session main' }));
-    expect(onOpenSession).toHaveBeenCalledWith('main');
+    expect(onOpenSession).toHaveBeenCalledWith(0);
+  });
+
+  it('le lien de session ouvre la session qui range CE sprint, pas la première ni la liste : par ses numéros, sinon par la période', async () => {
+    const onOpenSession = vi.fn();
+    const p = withSessions(
+      { ...project, lastSprints: [sprint('a', '2026-11-24', { numero: 9 }), sprint('b', '2026-11-10', { numero: 3 })] },
+      sess('2026-11-24', 'Session récente'),
+      sess('2026-11-12', 'Session du 12', { sprints: [3] }),
+      sess('2026-11-02', 'Session ancienne'),
+    );
+    renderView(p, { onOpenSession });
+    // Sans branche publiée, le lien se nomme d'après le jour de la session.
+    await userEvent.click(within(rows()[0] as HTMLElement).getByRole('button', { name: 'session du 2026-11-24' }));
+    await userEvent.click(within(rows()[1] as HTMLElement).getByRole('button', { name: 'session du 2026-11-12' }));
+    expect(onOpenSession.mock.calls).toEqual([[0], [1]]);
+  });
+
+  it('aucune session publiée ne range le sprint : sa session reste du texte, sans lien mort', () => {
+    const p = withSessions({ ...project, lastSprints: [sprint('a', '2026-11-24', { branche: 'claude/ouverte' }), sprint('b', '2026-11-24')] }, sess('2026-10-01', 'Une vieille session', { branche: 'feat/vieux' }));
+    renderView(p, { onOpenSession: () => {} });
+    expect(within(rows()[0] as HTMLElement).queryByRole('button')).toBeNull();
+    expect(within(rows()[0] as HTMLElement).getByText('session claude/ouverte')).toBeTruthy();
+    expect(within(rows()[1] as HTMLElement).getByText('session non publiée')).toBeTruthy();
   });
 
   it('un ancien sprint sans but garde son nom : « Sprint N — nom », jamais un numéro seul', () => {
@@ -261,15 +321,26 @@ describe('SprintsView — la page d’un sprint', () => {
     expect(journal.textContent).toContain('non publié');
   });
 
-  it('un sprint avec session : lien vers la page de la session et « récit pas encore écrit »', async () => {
+  it('un sprint avec session : la carte entière ouvre la session, titre en texte, et le lien de l’en-tête ouvre la même', async () => {
     const onOpenSession = vi.fn();
-    const p = { ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] };
+    const p = withSessions({ ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] }, sess('2026-11-30', 'Autre'), sess('2026-11-24', 'Session du 24', { branche: 'main' }));
     await open('Sprint 61 — Pages Sprints', p, { onOpenSession });
     const bloc = screen.getByRole('heading', { name: /^Session/ }).closest('section') as HTMLElement;
-    expect(bloc.textContent).toContain('récit pas encore écrit');
-    await userEvent.click(within(bloc).getByRole('button', { name: 'main' }));
-    expect(onOpenSession).toHaveBeenCalledWith('main');
+    const card = within(bloc).getByLabelText('Ouvrir Session du 24');
+    expectRowIsTheOnlyTarget(card, 'Session du 24');
+    await userEvent.click(within(card).getByText('main'));
+    await userEvent.click(screen.getByRole('button', { name: 'session main' }));
+    expect(onOpenSession.mock.calls).toEqual([[1], [1]]);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toContain('Sprint 61 — Pages Sprints');
+  });
+
+  it('un sprint sans session publiée : la carte dit pourquoi, sans lien', async () => {
+    const p = withSessions({ ...project, lastSprints: [sprint('s61', '2026-11-24', { branche: 'claude/ouverte' })] });
+    await open('s61', p, { onOpenSession: () => {} });
+    const bloc = screen.getByRole('heading', { name: /^Session/ }).closest('section') as HTMLElement;
+    expect(bloc.textContent).toContain('claude/ouverte');
+    expect(bloc.textContent).toContain('aucune session publiée ne range ce sprint');
+    expect(bloc.querySelector('.vig button, .vig a, [data-openable]')).toBeNull();
   });
 
   it('durée non publiée : « non mesurée », jamais 0', async () => {
@@ -304,7 +375,7 @@ describe('SprintsView — la ligne entière ouvre le sprint (fiche 2026112812492
   it('le lien de session posé dans la ligne garde son action, sans ouvrir le sprint', async () => {
     const onFocusChange = vi.fn();
     const onOpenSession = vi.fn();
-    const p = { ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] };
+    const p = withSessions({ ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] }, sess('2026-11-24', 'Session du 24', { branche: 'main' }));
     renderView(p, { onFocusChange, onOpenSession });
     await userEvent.click(screen.getByRole('button', { name: 'session main' }));
     expect(onOpenSession).toHaveBeenCalledTimes(1);
@@ -313,7 +384,7 @@ describe('SprintsView — la ligne entière ouvre le sprint (fiche 2026112812492
 
   it('le titre d’un sprint est du texte : une seule cible par ligne, ni bouton ni lien de titre (fiche 20261129160038195)', async () => {
     const onOpenSession = vi.fn();
-    const p = { ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] };
+    const p = withSessions({ ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] }, sess('2026-11-24', 'Session du 24', { branche: 'main' }));
     renderView(p, { onOpenSession });
     const row = screen.getByRole('listitem', { name: 'Ouvrir Sprint 61 — Pages Sprints' });
     expectRowIsTheOnlyTarget(row, 'Sprint 61 — Pages Sprints');
@@ -378,12 +449,12 @@ describe('SprintsView — « Dans le journal », « Session » et « Rétro » (
     expect(bloc(/^Dans le journal/).textContent).toContain('non publié');
   });
 
-  it('la carte « Session » nomme la branche publiée et mène à la page de la session', async () => {
+  it('la carte « Session » nomme la session publiée et l’ouvre d’un clic sur toute la carte', async () => {
     serveRetros([]);
     const onOpenSession = vi.fn();
-    await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { branche: 'feat/x' })] }, { onOpenSession });
-    await userEvent.click(within(bloc(/^Session/)).getByRole('button', { name: 'feat/x' }));
-    expect(onOpenSession).toHaveBeenCalledWith('feat/x');
+    await open(withSessions({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { branche: 'feat/x' })] }, sess('2026-11-24', 'Session du 24', { branche: 'feat/x' })), { onOpenSession });
+    await userEvent.click(within(bloc(/^Session/)).getByLabelText('Ouvrir Session du 24'));
+    expect(onOpenSession).toHaveBeenCalledWith(0);
   });
 
   it('la carte « Rétro » dit « faite » et mène à la capture que la méthode dit avoir relu le sprint', async () => {

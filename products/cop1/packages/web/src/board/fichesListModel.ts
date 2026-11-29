@@ -66,6 +66,9 @@ export function buildRows(project: BoardProject): ListRow[] {
     .sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage) || (PRIO_N[a.fiche.prio] ?? 9) - (PRIO_N[b.fiche.prio] ?? 9) || a.fiche.title.localeCompare(b.fiche.title));
 }
 
+/** La page Fiches s'ouvre avec les parkées masquées ; un lien qui annonce un compte le lit avec ce défaut. */
+export const HIDE_PARKED_AT_OPEN = true;
+
 export interface ListCriteria {
   /** Les recherches (champ de la page, barre du haut) : une fiche doit les contenir toutes. */
   searches: string[];

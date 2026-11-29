@@ -12,13 +12,14 @@ import { openable } from './clickable.js';
 import { fmtDuree } from './helpers.js';
 import type { OpenFile } from './FileView.js';
 import { FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
-import { type RetroCaptures, RETROS_READING } from './retroCaptures.js';
+import { type RetroCapture, type RetroCaptures, RETROS_READING } from './retroCaptures.js';
 import { RetroRequestDialog, usePendingRetroSprints } from './RetroDemande.js';
 import { sprintChoices } from './demandeRetro.js';
 import type { RetroFocus } from './RetrosView.js';
+import { sessionOfSprint } from './sessionsModel.js';
 import { type SprintJournal, journalOf, retroOf } from './sprintJournal.js';
 import type { BoardProject, SprintSummary } from './types.js';
-import { useDaemonContract } from './useDaemonContract.js';
+import { type ContractState, useDaemonContract } from './useDaemonContract.js';
 
 const NOT_PUBLISHED = 'non publié';
 const NOT_MEASURED = 'non mesuré';
@@ -61,11 +62,21 @@ export function sprintLabel(project: BoardProject, slug: string): string {
   return s ? sprintTitle(s) : slug;
 }
 
-/** La rétro d'un sprint dans la liste : celle que la méthode publie (`retro`), « non publié » sinon. */
-function RetroChip({ s }: { s: SprintSummary }): JSX.Element {
+/**
+ * La rétro d'un sprint dans la liste : celle que la méthode publie (`retro`), « non publié » sinon. « faite »
+ * ouvre la page de la rétro, mais seulement quand cette page existe : la capture est dans celles que la
+ * méthode publie. Pendant la lecture, ou si la capture manque, la pastille reste du texte.
+ */
+function RetroChip({ s, captures, onOpenRetro }: { s: SprintSummary; captures: RetroCapture[] | null; onOpenRetro?: (focus: RetroFocus) => void }): JSX.Element {
   if (s.retro === undefined) return <span className="chip spr off sprint-retro">rétro : {NOT_PUBLISHED}</span>;
   if (s.retro === null) return <span className="chip spr off sprint-retro">rétro : aucune capture</span>;
-  return <span className="chip spr sprint-retro">rétro : faite</span>;
+  const capture = captures?.find((c) => c.file === s.retro);
+  if (!capture || !onOpenRetro) return <span className="chip spr sprint-retro">rétro : faite</span>;
+  return (
+    <button type="button" className="chip spr sprint-retro sprint-retro-link" title={capture.theme} onClick={() => onOpenRetro({ file: capture.file, title: capture.theme })}>
+      rétro : faite
+    </button>
+  );
 }
 
 /** L'état d'un sprint d'après ses blocages ; `null` = blocages non mesurés, ni ok ni attention. */
@@ -100,12 +111,18 @@ function Dotted({ parts }: { parts: React.ReactNode[] }): JSX.Element {
   );
 }
 
-function SessionLink({ branche, onOpenSession }: { branche?: string; onOpenSession?: (branche: string) => void }): JSX.Element {
-  if (branche === undefined) return <span>session non publiée</span>;
-  if (!onOpenSession) return <span>session {branche}</span>;
+/**
+ * La session d'un sprint : son nom (la branche, sinon le jour de la session) ouvre CETTE session, celle dont la
+ * page liste ce sprint. Aucune session publiée ne le réclame : le nom reste du texte, sans lien mort.
+ */
+function SessionLink({ sprint, project, onOpenSession }: { sprint: SprintSummary; project: BoardProject; onOpenSession?: (index: number) => void }): JSX.Element {
+  const session = sessionOfSprint(project.pilotage?.sessions, sprint);
+  const name = sprint.branche ?? (session ? `du ${session.date}` : null);
+  if (name === null) return <span>session non publiée</span>;
+  if (!session || !onOpenSession) return <span>session {name}</span>;
   return (
-    <button type="button" className="doclink linkbtn sprint-link" onClick={() => onOpenSession(branche)}>
-      session {branche}
+    <button type="button" className="doclink linkbtn sprint-link" onClick={() => onOpenSession(session.index)}>
+      session {name}
     </button>
   );
 }
@@ -115,8 +132,8 @@ export interface SprintsViewProps {
   onOpenFiche: (id: string) => void;
   /** Le sprint à ouvrir d'entrée, quand une autre page y mène (page d'une session). */
   initialOpen?: string | null;
-  /** Ouvre la page de la session (sa branche). Absent : la session s'écrit sans lien. */
-  onOpenSession?: (branche: string) => void;
+  /** Ouvre la page d'une session close (son rang dans les sessions publiées). Absent : la session s'écrit sans lien. */
+  onOpenSession?: (index: number) => void;
   /** Ouvre la page d'un fichier Markdown (le compte rendu). Absent : le chemin s'écrit sans bouton. */
   onOpenFile?: OpenFile;
   /** Ouvre la page d'une rétro (sa capture). Absent : la rétro s'écrit sans lien. */
@@ -136,6 +153,8 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
   const [state, setState] = useState<State>('all');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE_SIZE);
+  // Une seule lecture des rétros pour la liste et pour la page d'un sprint.
+  const retros = useDaemonContract<RetroCaptures>(project.name, RETROS_READING);
   const sprints = project.lastSprints;
   const reason =
     planUnavailable(project) ??
@@ -155,12 +174,14 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
         sprint={sprint}
         project={project}
         onOpenFiche={onOpenFiche}
+        retros={retros}
         onOpenSession={onOpenSession}
         onOpenFile={onOpenFile}
         onOpenRetro={onOpenRetro}
       />
     );
   }
+  const captures = retros.kind === 'ok' ? retros.contract.captures : null;
   const total = project.metrics.sprints;
   const needle = query.trim().toLowerCase();
   const filtered = sprints.filter(
@@ -227,13 +248,13 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
                       `${s.jour} ${heure(s.fin)}`,
                       fmtDuree(s.dureeMs),
                       <span key="fiches">{nbFiches(s.livrees.length)}</span>,
-                      <SessionLink key="session" branche={s.branche} onOpenSession={onOpenSession} />,
+                      <SessionLink key="session" sprint={s} project={project} onOpenSession={onOpenSession} />,
                     ]}
                   />
                 </div>
               </div>
               <div className="sprint-tags">
-                <RetroChip s={s} />
+                <RetroChip s={s} captures={captures} onOpenRetro={onOpenRetro} />
                 <StateTag s={s} />
               </div>
             </li>
@@ -307,10 +328,33 @@ function FileLine({ path, onOpenFile }: { path: string | null | undefined; onOpe
   );
 }
 
+/** La carte « Session » : toute la carte ouvre la session que le sprint a mené, la même que le lien de la liste. */
+function SessionCard({ sprint, project, onOpenSession }: { sprint: SprintSummary; project: BoardProject; onOpenSession?: (index: number) => void }): JSX.Element {
+  const session = sessionOfSprint(project.pilotage?.sessions, sprint);
+  if (!session) {
+    return sprint.branche === undefined ? (
+      <span className="meta">{NOT_PUBLISHED}</span>
+    ) : (
+      <div className="vig">
+        <div className="t">{sprint.branche}</div>
+        <div className="m">aucune session publiée ne range ce sprint</div>
+      </div>
+    );
+  }
+  const open = onOpenSession ? openable(() => onOpenSession(session.index), session.title) : {};
+  return (
+    <div className="vig" {...open}>
+      <div className="t">{session.title}</div>
+      <div className="m">{sprint.branche ?? `session close le ${session.date}`}</div>
+    </div>
+  );
+}
+
 function SprintPage({
   sprint: s,
   project,
   onOpenFiche,
+  retros,
   onOpenSession,
   onOpenFile,
   onOpenRetro,
@@ -318,7 +362,8 @@ function SprintPage({
   sprint: SprintSummary;
   project: BoardProject;
   onOpenFiche: (id: string) => void;
-  onOpenSession?: (branche: string) => void;
+  retros: ContractState<RetroCaptures>;
+  onOpenSession?: (index: number) => void;
   onOpenFile?: OpenFile;
   onOpenRetro?: (focus: RetroFocus) => void;
 }): JSX.Element {
@@ -343,7 +388,7 @@ function SprintPage({
             fmtDuree(s.dureeMs),
             lot,
             `incrément : ${NOT_PUBLISHED}`,
-            <SessionLink key="session" branche={s.branche} onOpenSession={onOpenSession} />,
+            <SessionLink key="session" sprint={s} project={project} onOpenSession={onOpenSession} />,
             blocages,
             `jetons : ${tokens(s.tokens)}`,
             `objectif : ${NOT_PUBLISHED}`,
@@ -364,22 +409,7 @@ function SprintPage({
           )}
         </Block>
         <Block title="Session" info="La session qui a mené ce sprint.">
-          {s.branche === undefined ? (
-            <span className="meta">{NOT_PUBLISHED}</span>
-          ) : (
-            <div className="vig">
-              <div className="t">
-                {onOpenSession ? (
-                  <button type="button" className="doclink linkbtn" onClick={() => onOpenSession(s.branche as string)}>
-                    {s.branche}
-                  </button>
-                ) : (
-                  s.branche
-                )}
-              </div>
-              <div className="m">récit pas encore écrit</div>
-            </div>
-          )}
+          <SessionCard sprint={s} project={project} onOpenSession={onOpenSession} />
         </Block>
         <Block wide flush title="Compte rendu" info="Ce que le compte rendu du sprint dit, tel que la méthode le publie.">
           {compteRendu.map(([k, v]) => (
@@ -390,7 +420,7 @@ function SprintPage({
           <FileLine path={s.fichier} onOpenFile={onOpenFile} />
         </Block>
         <JournalBlock journal={journalOf(s, project.chantiers ?? [])} />
-        <RetroBlock sprint={s} project={project} onOpenRetro={onOpenRetro} />
+        <RetroBlock sprint={s} project={project} state={retros} onOpenRetro={onOpenRetro} />
       </div>
     </>
   );
@@ -424,9 +454,8 @@ function JournalBlock({ journal }: { journal: SprintJournal }): JSX.Element {
 }
 
 /** « Rétro » : la capture que la méthode dit avoir relu ce sprint, la rétro d'avant, et la demande d'une rétro. */
-function RetroBlock({ sprint, project, onOpenRetro }: { sprint: SprintSummary; project: BoardProject; onOpenRetro?: (focus: RetroFocus) => void }): JSX.Element {
+function RetroBlock({ sprint, project, state, onOpenRetro }: { sprint: SprintSummary; project: BoardProject; state: ContractState<RetroCaptures>; onOpenRetro?: (focus: RetroFocus) => void }): JSX.Element {
   const info = 'La rétro de ce sprint, d’après le lien que la méthode publie (ezk board show --json, champ retro). Une capture d’avant le champ sprints: ne nomme pas ses sprints : un vieux sprint peut avoir été relu sans que la méthode le sache. « Lancer une rétro » dépose une demande : mission control ne joue pas la rétro, une session la jouera.';
-  const state = useDaemonContract<RetroCaptures>(project.name, RETROS_READING);
   const pending = usePendingRetroSprints(project.name);
   const [requested, setRequested] = useState(false);
   const [asking, setAsking] = useState(false);

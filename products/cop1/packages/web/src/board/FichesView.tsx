@@ -15,6 +15,7 @@ import {
   buildRows,
   EMPTY_FILTERS,
   filterOptions,
+  HIDE_PARKED_AT_OPEN,
   STAGE_CHIP,
   STAGE_LABEL,
   type FilterKey,
@@ -148,7 +149,7 @@ function FichesList({ project, onOpenFiche, query, initialFilters, initialScope,
   const [scope, setScope] = useState<FichesScope | null>(initialScope ?? null);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<Filters>({ ...EMPTY_FILTERS, ...initialFilters });
-  const [hideParked, setHideParked] = useState(true);
+  const [hideParked, setHideParked] = useState(HIDE_PARKED_AT_OPEN);
 
   const all = buildRows(project);
   const objName = new Map((project.objectifs ?? []).map((o) => [o.slug, o.nom] as const).filter((e): e is readonly [string, string] => e[1] !== null));

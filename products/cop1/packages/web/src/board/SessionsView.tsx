@@ -14,7 +14,8 @@ import { FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
 import { InfoButton, PageHead } from './Chrome.js';
 import { fmtDuree } from './helpers.js';
 import { momentPhrase } from './momentPhrase.js';
-import { type Launch, attach, branchGroup, branchOfLabel, recitExcerpt, sprintRange, stageCounts } from './sessionsModel.js';
+import type { FichesScope } from './FichesView.js';
+import { type Launch, attach, branchGroup, branchOfLabel, citedInFiches, recitExcerpt, sprintRange, stageCounts } from './sessionsModel.js';
 import { heure, sprintTitle } from './SprintsView.js';
 import type { BoardChantier, BoardProject, PilotageSession, SessionState, SprintSummary } from './types.js';
 
@@ -81,6 +82,8 @@ export interface SessionsViewProps {
   onViewRun: (runId: string) => void;
   /** Ouvre la page d'un fichier Markdown (le récit). Absent : le chemin s'écrit sans bouton. */
   onOpenFile?: OpenFile;
+  /** Ouvre la page Fiches sur les fiches que la session cite. Absent : le compte s'écrit sans lien. */
+  onSeeFiches?: (scope: FichesScope) => void;
   /** La session close à rouvrir d'entrée, au retour du détail d'un lancement. */
   initialOpen?: number | null;
   /** Dit quelle session close est ouverte, pour la retrouver au retour. */
@@ -300,6 +303,29 @@ function Recit({ project, file, onOpenFile }: { project: BoardProject; file: str
   );
 }
 
+/**
+ * « N fiches citées » : le compte est celui que la page Fiches montre à l'ouverture (titre publié, parkées
+ * masquées), lu par la même fonction que sa liste. Les fiches qu'elle ne montre pas sont dites à côté.
+ */
+function CitedFiches({ project, session, onSeeFiches }: { project: BoardProject; session: PilotageSession; onSeeFiches?: (scope: FichesScope) => void }): JSX.Element {
+  const { shown, parked, noTitle } = citedInFiches(project, session.fiches);
+  const total = new Set(session.fiches).size;
+  const noun = (n: number): string => `fiche${n > 1 ? 's' : ''} citée${n > 1 ? 's' : ''}`;
+  const hidden = [parked > 0 ? `${parked} parkée${parked > 1 ? 's' : ''} masquée${parked > 1 ? 's' : ''}` : null, noTitle > 0 ? `${noTitle} sans titre publié` : null].filter(Boolean).join(', ');
+  if (total === 0) return <span>0 fiche citée</span>;
+  if (shown === 0) return <span>{`${total} ${noun(total)}, aucune montrée par Fiches (${hidden})`}</span>;
+  const aside = hidden === '' ? '' : ` (sur ${total} : ${hidden})`;
+  if (!onSeeFiches) return <span>{`${shown} ${noun(shown)}${aside}`}</span>;
+  return (
+    <>
+      <button type="button" className="doclink linkbtn" onClick={() => onSeeFiches({ label: `citées par ${session.title}`, ids: session.fiches })}>
+        {`${shown} ${noun(shown)}`}
+      </button>
+      {aside}
+    </>
+  );
+}
+
 function SessionPage({
   session: s,
   attached,
@@ -309,6 +335,7 @@ function SessionPage({
   onOpenSprint,
   onViewRun,
   onOpenFile,
+  onSeeFiches,
 }: SessionsViewProps & {
   session: PilotageSession;
   attached: { launches: Launch[]; sprints: SprintSummary[] };
@@ -325,15 +352,12 @@ function SessionPage({
   const cited = [...s.fiches.filter((id) => project.fiches?.[id]), ...s.fiches.filter((id) => !project.fiches?.[id])];
   const citedShown = cited.slice(0, ficheLimit);
   const citedCounts = stageCounts(cited.map((id) => project.fiches?.[id]?.status ?? null));
-  const scrollToFiches = (): void => document.getElementById('sess-fiches')?.scrollIntoView?.({ behavior: 'smooth' });
   const facts: React.ReactNode[] = [
     s.debut ? `ouverte le ${dayAndHour(s.debut)}` : null,
     s.fin ? `close le ${dayAndHour(s.fin)}` : `close le ${s.date}`,
     `durée : ${duree ?? 'non publiée'}`,
     `branche : ${s.branche ?? 'non publiée'}`,
-    <button key="fiches" type="button" className="doclink linkbtn" onClick={scrollToFiches}>
-      {`${s.fiches.length} fiche${s.fiches.length > 1 ? 's' : ''} citée${s.fiches.length > 1 ? 's' : ''}`}
-    </button>,
+    <CitedFiches key="fiches" project={project} session={s} onSeeFiches={onSeeFiches} />,
     `PR : ${s.prs.length > 0 ? s.prs.map((n) => `#${n}`).join(' ') : 'aucune (flux local)'}`,
   ].filter((f) => f !== null);
   const launchCount = counted(attached.launches.length, s.date, cover.launchFrom, 'lancement');

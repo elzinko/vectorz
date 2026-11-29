@@ -4,7 +4,8 @@
  * sprint se range par la BRANCHE quand le journal la porte, sinon par la PÉRIODE ; si deux sessions
  * peuvent le réclamer, il n'est à aucune des deux.
  */
-import type { BoardChantier, ChantierSession, FicheStatus, PilotageSession, SprintSummary } from './types.js';
+import { applyCriteria, buildRows, EMPTY_FILTERS, HIDE_PARKED_AT_OPEN } from './fichesListModel.js';
+import type { BoardChantier, BoardProject, ChantierSession, FicheStatus, PilotageSession, SprintSummary } from './types.js';
 
 const DAY_MS = 86_400_000;
 /** La marge autour d'une période publiée : la clôture suit le dernier moment de quelques secondes. */
@@ -74,12 +75,38 @@ export function attach(
     .flatMap((chantier) => chantier.sessions.map((session) => ({ chantier, session })))
     .filter((l) => ownedBy(sessions, index, startOf(l), branchOfLabel(l.session.label, published)))
     .sort((a, b) => startOf(a) - startOf(b));
-  const numbered = s.sprints ?? [];
-  const own =
-    numbered.length > 0
-      ? sprints.filter((sp) => sp.numero !== undefined && numbered.includes(sp.numero))
-      : sprints.filter((sp) => ownedBy(sessions, index, Date.parse(sp.fin ?? `${sp.jour}T12:00:00Z`), sp.branche ?? null));
-  return { launches, sprints: own };
+  return { launches, sprints: sprints.filter((sp) => holdsSprint(sessions, index, sp)) };
+}
+
+/** La session `index` range-t-elle ce sprint sur sa page : par ses numéros publiés, sinon par la branche et la période. */
+function holdsSprint(sessions: PilotageSession[], index: number, sp: SprintSummary): boolean {
+  const numbered = sessions[index]?.sprints ?? [];
+  if (numbered.length > 0) return sp.numero !== undefined && numbered.includes(sp.numero);
+  return ownedBy(sessions, index, Date.parse(sp.fin ?? `${sp.jour}T12:00:00Z`), sp.branche ?? null);
+}
+
+/**
+ * La session close dont la page liste ce sprint (même règle que `attach`, donc l'aller-retour tombe juste) :
+ * son rang dans `sessions`, sa date et son titre. `null` quand aucune session publiée ne le réclame.
+ */
+export function sessionOfSprint(sessions: PilotageSession[] | undefined, sp: SprintSummary): { index: number; date: string; title: string } | null {
+  const list = sessions ?? [];
+  const index = list.findIndex((_, k) => holdsSprint(list, k, sp));
+  const found = list[index];
+  return found ? { index, date: found.date, title: found.title } : null;
+}
+
+/**
+ * Les fiches qu'une session cite, vues par la page Fiches : celles qu'elle montre à l'ouverture (titre publié,
+ * parkées masquées) et celles qu'elle ne montre pas. Le compte du lien « N fiches citées » sort d'ici, de la
+ * même fonction que la liste de la page ouverte : il ne peut pas la contredire.
+ */
+export function citedInFiches(project: BoardProject, cited: string[]): { shown: number; parked: number; noTitle: number } {
+  const ids = [...new Set(cited)];
+  const rows = buildRows(project);
+  const shown = applyCriteria(rows, { searches: [], filters: EMPTY_FILTERS, hideParked: HIDE_PARKED_AT_OPEN, ids }).length;
+  const withTitle = applyCriteria(rows, { searches: [], filters: EMPTY_FILTERS, hideParked: false, ids }).length;
+  return { shown, parked: withTitle - shown, noTitle: ids.length - withTitle };
 }
 
 /** « sprints 7 à 26 », « sprint 7 » ; `null` quand la session ne publie pas ses sprints. */

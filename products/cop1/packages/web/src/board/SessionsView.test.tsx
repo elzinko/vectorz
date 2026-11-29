@@ -270,7 +270,7 @@ describe('SessionsView — la page d’une session', () => {
 
 describe('SessionsView — tuiles, récit et en-tête (retouches du pilote)', () => {
   const ids = Array.from({ length: 8 }, (_, i) => `f${i}`);
-  const detail = (id: string, status: 'done' | 'idea'): FicheDetail => ({
+  const detail = (id: string, status: 'done' | 'idea' | 'parked'): FicheDetail => ({
     id,
     title: `Fiche ${id}`,
     prio: 'P2',
@@ -328,14 +328,32 @@ describe('SessionsView — tuiles, récit et en-tête (retouches du pilote)', ()
     expect(block.querySelector('h1')).toBeNull();
   });
 
-  it('l’en-tête dit ce qu’est une session, et « N fiches citées » fait défiler jusqu’à la carte', async () => {
-    await open();
+  const openWith = async (p: BoardProject, onSeeFiches?: () => void): Promise<HTMLElement> => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'r.md', text: '# T\n\n## En clair\n\nBref.\n' }) })));
+    render(<SessionsView project={p} {...handlers} onSeeFiches={onSeeFiches} now={now} />);
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session pleine' }));
+    return screen.getByTestId('session-summary');
+  };
+
+  it('l’en-tête dit ce qu’est une session, et « N fiches citées » ouvre Fiches avec le compte que Fiches montrera', async () => {
+    const onSeeFiches = vi.fn();
+    const summary = await openWith(many, onSeeFiches);
     expect(screen.getByText('ce qu’est une session')).toBeTruthy();
-    const card = document.getElementById('sess-fiches') as HTMLElement;
-    const scroll = vi.fn();
-    card.scrollIntoView = scroll;
-    await userEvent.click(screen.getByRole('button', { name: '8 fiches citées' }));
-    expect(scroll).toHaveBeenCalled();
+    // 8 citées : f0 à f5 ont un titre publié, f6 et f7 non. Le lien annonce 6, et dit les 2 autres.
+    expect(summary.textContent).toContain('6 fiches citées (sur 8 : 2 sans titre publié)');
+    await userEvent.click(within(summary).getByRole('button', { name: '6 fiches citées' }));
+    expect(onSeeFiches).toHaveBeenCalledWith({ label: 'citées par Session pleine', ids: ['f7', 'f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6'] });
+  });
+
+  it('une fiche citée parkée est masquée par Fiches à l’ouverture : le lien ne la compte pas, et le dit', async () => {
+    const summary = await openWith({ ...many, fiches: { ...many.fiches, f5: detail('f5', 'parked') } }, () => {});
+    expect(summary.textContent).toContain('5 fiches citées (sur 8 : 1 parkée masquée, 2 sans titre publié)');
+  });
+
+  it('aucune fiche citée n’a de titre publié : un texte, pas de lien qui ouvrirait une liste vide', async () => {
+    const summary = await openWith({ ...many, fiches: {} }, () => {});
+    expect(summary.textContent).toContain('8 fiches citées, aucune montrée par Fiches (8 sans titre publié)');
+    expect(within(summary).queryByRole('button', { name: /fiches citées/ })).toBeNull();
   });
 });
 
