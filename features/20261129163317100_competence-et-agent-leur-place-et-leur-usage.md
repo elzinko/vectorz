@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, annuaire]
-status: idea
+status: ready
 blocked:
 depends: ["20261128093846655", "20261128124923463"]
 pr:

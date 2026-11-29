@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, recettes]
-status: idea
+status: ready
 blocked:
 depends: ["20261114131616451", "20261126170000115"]
 pr:
