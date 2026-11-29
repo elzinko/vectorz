@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128124923448_pages-projets-fiches-sprints-recettes-a-l-image-de-la-maquette.md](../20261128124923448_pages-projets-fiches-sprints-recettes-a-l-image-de-la-maquette.md)
+> 🗎 Rendu de la fiche [features/20261128124923448_pages-projets-fiches-sprints-recettes-a-l-image-de-la-maquette.md](../done/20261128124923448_pages-projets-fiches-sprints-recettes-a-l-image-de-la-maquette.md)
 
 # 20261128124923448 — Projets, Fiches, Sprints et Recettes sont mis en page comme dans la maquette
 
