@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
+import { openable } from './clickable.js';
 import { CommandHint, FicheLine, Unavailable, ageLabel, planUnavailable } from './PlanBits.js';
 import type { BoardProject, ProchaineCoupe, VersionLot } from './types.js';
 
@@ -98,13 +99,13 @@ export function VersionsView({ project, onOpenFiche, initialOpen = null, onFocus
       <section className="card">
         <h3>En construction — {building.length}</h3>
         {building.map((l) => (
-            <div key={l.version} className="row">
-              <button type="button" className="doclink linkbtn" onClick={() => openVersion(l.version)}>
+            <div key={l.version} className="row" {...openable(() => openVersion(l.version))}>
+              <button type="button" className="chip ver" onClick={() => openVersion(l.version)}>
                 {l.version}
               </button>
               <span>
                 <span className="ttl">{l.nom ?? NOT_PUBLISHED}</span>{' '}
-                <span className="pill">{etatWords(l.etat)}</span>
+                <span className="chip nt">{etatWords(l.etat)}</span>
               </span>
               <span className="meta">{contentWords(l)}</span>
             </div>
@@ -125,9 +126,9 @@ export function VersionsView({ project, onOpenFiche, initialOpen = null, onFocus
           </thead>
           <tbody>
             {tagged.map((l) => (
-              <tr key={l.version}>
+              <tr key={l.version} {...openable(() => openVersion(l.version))}>
                 <td>
-                  <button type="button" className="doclink linkbtn" onClick={() => openVersion(l.version)}>
+                  <button type="button" className="chip ver" onClick={() => openVersion(l.version)}>
                     {l.version}
                   </button>
                 </td>
@@ -136,7 +137,7 @@ export function VersionsView({ project, onOpenFiche, initialOpen = null, onFocus
                 <td>
                   <div className="ver-pills">
                     {l.milestones.map((slug) => (
-                      <span key={slug} className="tag obj" title={project.objectifs?.find((o) => o.slug === slug)?.nom ?? 'nom non publié'}>
+                      <span key={slug} className="chip ms" title={project.objectifs?.find((o) => o.slug === slug)?.nom ?? 'nom non publié'}>
                         {slug}
                       </span>
                     ))}
@@ -182,7 +183,7 @@ function ToVersion({
             'aucun verdict publié'
           ) : (
             <>
-              <span className={`pill ${coupe.gate.verdict === 'GO' ? 'rc-used' : 'rc-missing'}`}>
+              <span className={`chip ${coupe.gate.verdict === 'GO' ? 'ok' : 'warn wrap'}`}>
                 {coupe.gate.verdict}
               </span>{' '}
               <span className="meta">
@@ -223,7 +224,7 @@ function VersionPage({
   return (
     <>
       <PageHead title={l.version} info="Une version est une coupe : une étiquette git posée sur ce qui est livré.">
-        <span className="pill">{etatWords(l.etat)}</span>
+        <span className="chip nt">{etatWords(l.etat)}</span>
         {l.etiquette === null && <CommandHint label={`Versionner ${l.version}`} command={`ezk backlog version tag ${l.version}`} />}
       </PageHead>
       <section className="card">
@@ -272,7 +273,7 @@ function VersionPage({
               const o = project.objectifs?.find((x) => x.slug === slug);
               return (
                 <div key={slug} className="ver-obj">
-                  <span className="tag obj" title={o?.nom ?? 'nom non publié'}>
+                  <span className="chip ms" title={o?.nom ?? 'nom non publié'}>
                     {slug}
                   </span>
                   <span className="ttl">{o?.nom ?? 'nom non publié'}</span>
@@ -305,7 +306,7 @@ function VersionPage({
         ))}
         <div className="ver-foot">
           {visible.length < l.livrees.length ? (
-            <button type="button" className="linkbtn ver-more" onClick={() => setShown((n) => n + FICHES_PAGE)}>
+            <button type="button" className="btn ghost sm more-btn" onClick={() => setShown((n) => n + FICHES_PAGE)}>
               Afficher plus
             </button>
           ) : (

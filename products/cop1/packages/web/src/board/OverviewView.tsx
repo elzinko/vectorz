@@ -5,6 +5,7 @@
  */
 import type { BoardProject } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
+import { openable } from './clickable.js';
 import { ProjectCard, type TileTarget } from './ProjectCard.js';
 
 interface OverviewViewProps {
@@ -17,7 +18,7 @@ interface OverviewViewProps {
 
 const NO_NAME = 'nom non publié';
 
-function ObjectifsEnCours({ project, onOpenObjectifs }: OverviewViewProps): JSX.Element {
+function ObjectifsEnCours({ project, onOpenObjectifs, onOpenTile }: OverviewViewProps): JSX.Element {
   const all = project.objectifs;
   const running = (all ?? []).filter((o) => o.status === 'in-progress');
   return (
@@ -39,8 +40,8 @@ function ObjectifsEnCours({ project, onOpenObjectifs }: OverviewViewProps): JSX.
         ) : (
           <div className="grid3">
             {running.map((o) => (
-              <div className="t3" key={o.slug}>
-                <span className="tag obj" title={o.nom ?? NO_NAME}>
+              <div className="t3" key={o.slug} {...(onOpenTile ? openable(() => onOpenTile({ kind: 'objectif', slug: o.slug })) : {})}>
+                <span className="chip ms" title={o.nom ?? NO_NAME}>
                   {o.slug}
                 </span>
                 <span className="mt">
@@ -52,7 +53,7 @@ function ObjectifsEnCours({ project, onOpenObjectifs }: OverviewViewProps): JSX.
                       {o.shipped}/{o.total}
                     </span>
                   </span>
-                  <span className="tag wip">en cours</span>
+                  <span className="chip wip">en cours</span>
                 </span>
               </div>
             ))}

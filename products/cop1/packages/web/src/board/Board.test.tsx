@@ -69,6 +69,16 @@ describe('Board — la coque', () => {
     expect(nav.textContent).not.toMatch(/Méthode\b(?! de)|mega-city/);
   });
 
+  it('le menu n’a pas d’icônes, comme la maquette ; l’entrée active se repère par aria-current (fiche 20261128124923433)', async () => {
+    await renderBoardOn();
+    const nav = screen.getByRole('navigation', { name: 'Navigation du board' });
+    expect(nav.querySelector('.ic')).toBeNull();
+    for (const button of nav.querySelectorAll('button')) {
+      expect(button.textContent).toBe(button.getAttribute('title'));
+    }
+    expect(nav.querySelector('button[aria-current="page"]')?.textContent).toBe("Vue d'ensemble");
+  });
+
   it('l’entrée « Annuaire de la méthode » est active et ouvre la page (fiche 20261128093846629)', async () => {
     await renderBoardOn();
     const annuaire = screen.getByRole('button', { name: 'Annuaire de la méthode' }) as HTMLButtonElement;

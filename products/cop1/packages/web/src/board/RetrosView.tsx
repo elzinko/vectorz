@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
+import { openable } from './clickable.js';
 import { FileRow, type OpenFile } from './FileView.js';
 import { Unavailable } from './PlanBits.js';
 import {
@@ -101,8 +102,8 @@ function RetrosList({ retros, onOpenChange }: { retros: RetroCapture[]; onOpenCh
             {shown.map((c) => {
               const decided = decidedCount(c.actions);
               return (
-                <li key={c.file} className="sess-row">
-                  <span className="tag warn">rétro</span>
+                <li key={c.file} className="sess-row" {...openable(() => onOpenChange(focusOf(c)))}>
+                  <span className="chip rt">rétro</span>
                   <span className="sess-main">
                     <button type="button" className="doclink linkbtn sess-link" onClick={() => onOpenChange(focusOf(c))}>
                       {c.theme}
@@ -111,7 +112,7 @@ function RetrosList({ retros, onOpenChange }: { retros: RetroCapture[]; onOpenCh
                       {c.date} · {NO_SPRINTS} · {proposalsPhrase(c.actions)}
                     </span>
                   </span>
-                  {decided > 0 ? <span className="tag warn">{decided > 1 ? `${decided} décisions PO` : '1 décision PO'}</span> : <span />}
+                  {decided > 0 ? <span className="chip warn">{decided > 1 ? `${decided} décisions PO` : '1 décision PO'}</span> : <span />}
                 </li>
               );
             })}
@@ -120,7 +121,7 @@ function RetrosList({ retros, onOpenChange }: { retros: RetroCapture[]; onOpenCh
         <div className="sessions-foot">
           <span />
           {retros.length > shown.length ? (
-            <button type="button" className="chip" onClick={() => setLimit(limit + PAGE)}>
+            <button type="button" className="btn ghost sm more-btn" onClick={() => setLimit(limit + PAGE)}>
               Afficher plus
             </button>
           ) : (
@@ -142,7 +143,7 @@ function ProposalRow({ index, action }: { index: number; action: RetroAction }):
       <span className="ttl">
         {index} · {action.proposition}
       </span>
-      <span className={`tag ${tag}`}>{word}</span>
+      <span className={`chip ${tag}`}>{word}</span>
       <span className="meta retro-facts">{facts.join(' · ')}</span>
       <span className="meta">{action.date ?? ''}</span>
     </div>

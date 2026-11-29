@@ -49,7 +49,7 @@ function FicheRow({
         : {})}
     >
       <span className="mft">{title}</span>
-      <span className="pill ver">{ver}</span>
+      <span className="chip ver">{ver}</span>
       <span className="mtrans">
         {ft.from} → {ft.to}
       </span>
@@ -101,7 +101,7 @@ export function RunDetailView({ project, run, onBack, onOpenFiche }: RunDetailVi
           <span className="kindtag">run · {run.kind ?? '—'}</span>
           {run.live && <span className="live" aria-hidden="true" />}
           <span className={`verdict ${verdictClass(run)}`}>{run.verdict ?? '—'}</span>
-          <span className="pill ver">{run.ver}</span>
+          <span className="chip ver">{run.ver}</span>
           <span className="faint">{run.date ?? ''}</span>
         </div>
         <h2 style={{ fontSize: 23 }}>{run.name}</h2>

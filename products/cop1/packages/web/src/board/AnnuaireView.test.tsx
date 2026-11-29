@@ -313,6 +313,12 @@ describe('AnnuaireView — Commandes', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('un clic n’importe où sur la ligne ouvre le détail (fiche 20261128124923433)', async () => {
+    await openCommands();
+    await userEvent.click(screen.getByText('Qui applique chaque règle.'));
+    expect(screen.getByRole('dialog', { name: 'ezk law show' })).toBeTruthy();
+  });
+
   it('une commande qui est un ancien nom dit son nouveau nom', async () => {
     await openCommands();
     await userEvent.click(screen.getByRole('button', { name: 'pr' }));

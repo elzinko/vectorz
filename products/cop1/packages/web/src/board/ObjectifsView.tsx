@@ -6,6 +6,8 @@
  * recalculé : les chiffres viennent de `ezk board show --json`. Aucun geste n'écrit.
  */
 import { useMemo, useState } from 'react';
+import { blockedLabel } from './Blocked.js';
+import { openable } from './clickable.js';
 import { CommandHint, FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
 import type { BoardProject, Objectif } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
@@ -37,7 +39,7 @@ function blockedCount(o: Objectif, project: BoardProject): number {
   return o.aFaire.filter((id) => project.fiches?.[id]?.blocked).length;
 }
 
-/** Les fiches actives en mots, et leurs blocages tels que la méthode les publie (`panel`, `deferred`…). */
+/** Les fiches actives en mots, et leurs blocages en français (table fermée de `Blocked`). */
 export function activesInWords(o: Objectif, project: BoardProject): string {
   const parts: string[] = [];
   const idea = o.counts.idea ?? 0;
@@ -53,7 +55,7 @@ export function activesInWords(o: Objectif, project: BoardProject): string {
   }
   const blocked = [...reasons.values()].reduce((a, b) => a + b, 0);
   if (blocked > 0) {
-    const detail = [...reasons.entries()].map(([why, n]) => `${n} ${why}`).join(', ');
+    const detail = [...reasons.entries()].map(([why, n]) => `${n} ${blockedLabel(why)}`).join(', ');
     parts.push(`${plural(blocked, 'bloquée', 'bloquées')} (${detail})`);
   }
   return parts.length > 0 ? parts.join(' · ') : 'rien à faire';
@@ -258,10 +260,10 @@ function ObjectifsTable({
           </thead>
           <tbody>
             {shown.map((o) => (
-              <tr key={o.slug}>
+              <tr key={o.slug} {...openable(() => onOpen(o.slug))}>
                 <td className="meta">{rank.get(o.slug)}</td>
                 <td>
-                  <button type="button" className="tag obj linkbtn obj-slug" title={o.nom ?? NO_NAME} onClick={() => onOpen(o.slug)}>
+                  <button type="button" className="chip ms" title={o.nom ?? NO_NAME} onClick={() => onOpen(o.slug)}>
                     {o.slug}
                   </button>
                 </td>
@@ -274,7 +276,7 @@ function ObjectifsTable({
                 <td>
                   {o.versions.length > 0 ? (
                     o.versions.map((v) => (
-                      <span key={v} className="pill ver">
+                      <span key={v} className="chip ver">
                         {v}
                       </span>
                     ))
@@ -293,7 +295,7 @@ function ObjectifsTable({
         <div className="obj-foot">
           <span />
           {shown.length < filtered.length ? (
-            <button type="button" className="linkbtn obj-more" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+            <button type="button" className="btn ghost sm more-btn" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
               Afficher plus
             </button>
           ) : (
@@ -349,9 +351,9 @@ function ObjectifPage({
     <>
       <div className="vh">
         <h2>
-          <span className="tag obj">{o.slug}</span> <span className={o.nom ? undefined : 'meta'}>{o.nom ?? NO_NAME}</span>
+          <span className="chip ms">{o.slug}</span> <span className={o.nom ? undefined : 'meta'}>{o.nom ?? NO_NAME}</span>
         </h2>
-        <span className={`tag ${statusTag(o.status)}`}>{statusWords(o.status)}</span>
+        <span className={`chip ${statusTag(o.status)}`}>{statusWords(o.status)}</span>
         {first && <CommandHint label="Groomer ses fiches" command={`/ezk-backlog groom ${first}`} />}
       </div>
       <p className="obj-summary meta" aria-label="Résumé de l’objectif">
@@ -378,7 +380,7 @@ function ObjectifPage({
           <span>
             {perVersion.length > 0
               ? perVersion.map(({ v, n }) => (
-                  <span key={v} className="pill ver">
+                  <span key={v} className="chip ver">
                     {v}
                     {n !== null ? ` · ${n}` : ''}
                   </span>
@@ -426,7 +428,7 @@ function ObjectifPage({
         <div className="obj-foot">
           <span />
           {livrees.length < o.livrees.length ? (
-            <button type="button" className="linkbtn obj-more" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+            <button type="button" className="btn ghost sm more-btn" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
               Afficher plus
             </button>
           ) : (

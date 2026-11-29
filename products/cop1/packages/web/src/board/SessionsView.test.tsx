@@ -3,7 +3,7 @@
  * depuis les récits, rangement par période dit à l'écran, fil en clair sans identifiant technique,
  * et le sprint qui s'ouvre sur sa page.
  */
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SessionsView, momentPhrase } from './SessionsView.js';
@@ -264,5 +264,21 @@ describe('SessionsView — jamais de faux chiffre', () => {
     const { pilotage: _p, ...without } = project;
     render(<SessionsView project={without} {...handlers} />);
     expect(screen.getByRole('status').textContent).toContain('sessions indisponible');
+  });
+});
+
+describe('SessionsView — la ligne entière ouvre la session (fiche 20261128124923433)', () => {
+  it('un clic sur la date d’une session l’ouvre', async () => {
+    render(<SessionsView project={project} {...handlers} now={now} />);
+    const row = screen.getAllByRole('listitem')[0] as HTMLElement;
+    await userEvent.click(within(row).getByText(/2026-11-19/));
+    expect(screen.getByText(/PR : #12/)).toBeTruthy();
+  });
+
+  it('la ligne s’atteint au clavier et s’ouvre avec Entrée', async () => {
+    render(<SessionsView project={project} {...handlers} now={now} />);
+    (screen.getAllByRole('listitem')[0] as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByText(/PR : #12/)).toBeTruthy();
   });
 });

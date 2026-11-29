@@ -114,7 +114,7 @@ function RulesTable({ rules, label, onOpen }: { rules: LawRule[]; label: string;
               </td>
               <td>{EFFET_LABEL[r.portee]}</td>
               <td>
-                <span className={r.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{r.niveau}</span>
+                <span className={r.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{r.niveau}</span>
               </td>
             </tr>
           ))}
@@ -143,7 +143,7 @@ function SkillPage({ id, help, law, onOpen, onOpenFile }: { id: string; help: He
   return (
     <>
       <PageHead title={`/${id}`}>
-        <span className="tag idea">compétence · commande de chat</span>
+        <span className="chip idea">compétence · commande de chat</span>
       </PageHead>
       <Card title="Carte d'identité" info="Source : ezk help --json (skills[].description) et ezk law show --json (objets[] : litSesRegles).">
         <Fact lab="Ce qu'elle fait">{skill ? skill.description : <NonPublie />}</Fact>
@@ -184,7 +184,7 @@ function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string;
   return (
     <>
       <PageHead title={id}>
-        <span className="tag idea">agent</span>
+        <span className="chip idea">agent</span>
       </PageHead>
       <Card title="Carte d'identité" info="Source : ezk help --json (agents[]), ezk config show --json (agents[]) et ezk law show --json (objets[] : litSesRegles).">
         <Fact lab="Rôle">{agent ? agent.description : <NonPublie />}</Fact>
@@ -232,7 +232,7 @@ function RulePage({ id, law, onOpen }: { id: string; law: LawData | null; onOpen
   return (
     <>
       <PageHead title={titreClair(rule)}>
-        <span className={rule.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{rule.niveau}</span>
+        <span className={rule.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{rule.niveau}</span>
         <span className="cmd">{rule.id}</span>
       </PageHead>
       <Card title="En-tête" info="Source : ezk law show --json (regles[] : id, titre, niveau, categorie, portee, fichier, bundles, profils ; lois).">
@@ -245,7 +245,7 @@ function RulePage({ id, law, onOpen }: { id: string; law: LawData | null; onOpen
           {rule.bundles.length === 0
             ? '—'
             : rule.bundles.map((b) => (
-                <span key={b} className="tag obj">
+                <span key={b} className="chip ms">
                   {b}
                 </span>
               ))}
@@ -307,7 +307,7 @@ function DodPage({ project, law, onOpen }: { project: BoardProject; law: LawData
                       </Link>
                     </td>
                     <td>
-                      <span className={r.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{r.niveau}</span>
+                      <span className={r.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{r.niveau}</span>
                     </td>
                     <td>{EFFET_LABEL[r.portee]}</td>
                     <td>

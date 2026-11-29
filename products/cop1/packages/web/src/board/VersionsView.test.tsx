@@ -87,7 +87,7 @@ describe('VersionsView — la liste', () => {
     expect(rows.map((r) => within(r).getAllByRole('cell')[0]?.textContent)).toEqual(['v0.2.0', 'v0.1.0']);
     expect(rows[0]?.textContent).toContain('non publié');
     const pastille = within(rows[0] as HTMLElement).getByText('board');
-    expect(pastille.className).toContain('tag obj');
+    expect(pastille.className).toContain('chip ms');
     expect(pastille.getAttribute('title')).toBe('Mission control lisible');
     expect(rows[0]?.textContent).toContain('il y a 23 j');
     expect(rows[1]?.textContent).toContain('Le socle dit vrai');
@@ -150,7 +150,7 @@ describe('VersionsView — la page d’une version', () => {
     const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.replace(/\s*i$/, ''));
     expect(titles.slice(0, 4)).toEqual(['En-tête', 'Objectifs de cette version', "Qui l'a livrée", 'Fiches livrées']);
     const objectifs = screen.getByRole('heading', { name: /Objectifs de cette version/ }).closest('section') as HTMLElement;
-    expect(within(objectifs).getByText('board').className).toContain('tag obj');
+    expect(within(objectifs).getByText('board').className).toContain('chip ms');
     expect(objectifs.textContent).toContain('Mission control lisible');
     expect(objectifs.textContent).toContain('1 fiches ici · 7 / 10 livrées au total');
     expect(screen.getByText(/la méthode ne publie pas les lancements par version/)).toBeTruthy();
@@ -195,5 +195,15 @@ describe('VersionsView — jamais de faux chiffre', () => {
     const { versionsPage: _v, ...without } = project;
     render(<VersionsView project={without} onOpenFiche={() => {}} onFocusChange={() => {}} />);
     expect(screen.getByRole('status').textContent).toContain('versions indisponible');
+  });
+});
+
+describe('VersionsView — la ligne entière ouvre la version (fiche 20261128124923433)', () => {
+  it('un clic sur une autre cellule de la ligne ouvre la version', async () => {
+    const onFocusChange = vi.fn();
+    render(<VersionsView project={project} onOpenFiche={() => {}} onFocusChange={onFocusChange} now={now} />);
+    const row = screen.getByRole('button', { name: 'v0.2.0' }).closest('tr') as HTMLElement;
+    await userEvent.click(within(row).getAllByRole('cell')[1] as HTMLElement);
+    expect(onFocusChange).toHaveBeenCalledWith('v0.2.0');
   });
 });

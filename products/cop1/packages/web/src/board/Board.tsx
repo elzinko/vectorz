@@ -45,30 +45,38 @@ const REFRESH_MS = 15_000;
 
 interface NavItem {
   id: ViewId;
-  icon: string;
   label: string;
 }
 
 /** Le menu suit la portée (fiche 20261114131616818), puis l'ordre de la maquette (fiche 20261124111116126). */
 const PROJECT_NAV: NavItem[] = [
-  { id: 'overview', icon: '◧', label: "Vue d'ensemble" },
-  { id: 'objectifs', icon: '◎', label: 'Objectifs' },
-  { id: 'fiches', icon: '▦', label: 'Fiches' },
-  { id: 'sprints', icon: '↻', label: 'Sprints' },
-  { id: 'sessions', icon: '☰', label: 'Sessions' },
-  { id: 'retros', icon: '↺', label: 'Rétros' },
-  { id: 'versions', icon: '⑂', label: 'Versions' },
-  { id: 'process', icon: '❖', label: 'Process' },
-  { id: 'law', icon: '§', label: 'Loi' },
-  { id: 'config', icon: '⚙', label: 'Configuration' },
-  { id: 'recipes', icon: '✦', label: 'Recettes' },
+  { id: 'overview', label: "Vue d'ensemble" },
+  { id: 'objectifs', label: 'Objectifs' },
+  { id: 'fiches', label: 'Fiches' },
+  { id: 'sprints', label: 'Sprints' },
+  { id: 'sessions', label: 'Sessions' },
+  { id: 'retros', label: 'Rétros' },
+  { id: 'versions', label: 'Versions' },
+  { id: 'process', label: 'Process' },
+  { id: 'law', label: 'Loi' },
+  { id: 'config', label: 'Configuration' },
+  { id: 'recipes', label: 'Recettes' },
 ];
 
 /** Le groupe Global de la maquette : Projets et Annuaire de la méthode, rien d'autre (fiche 20261128093846641). */
 const GLOBAL_NAV: NavItem[] = [
-  { id: 'fleet', icon: '◳', label: 'Projets' },
-  { id: 'annuaire', icon: '☰', label: 'Annuaire de la méthode' },
+  { id: 'fleet', label: 'Projets' },
+  { id: 'annuaire', label: 'Annuaire de la méthode' },
 ];
+
+/** La page que chaque sorte de tuile ouvre. */
+const TILE_VIEW: Record<'sprint' | 'objectif' | 'retro' | 'fiches' | 'versions', ViewId> = {
+  sprint: 'sprints',
+  objectif: 'objectifs',
+  retro: 'retros',
+  fiches: 'fiches',
+  versions: 'versions',
+};
 
 function basename(path: string): string {
   const parts = path.split('/').filter(Boolean);
@@ -322,7 +330,7 @@ export function Board(): JSX.Element {
     if (target.kind === 'sprint') setSprintFocus(target.slug);
     if (target.kind === 'objectif') setObjectifFocus(target.slug);
     if (target.kind === 'retro') setRetroFocus({ file: target.file, title: target.title });
-    setView(target.kind === 'sprint' ? 'sprints' : target.kind === 'objectif' ? 'objectifs' : 'retros');
+    setView(TILE_VIEW[target.kind === 'page' ? target.view : target.kind]);
   }
 
   const runDetail = runDetailId ? project.runs[runDetailId] : undefined;
@@ -390,7 +398,6 @@ export function Board(): JSX.Element {
       title={item.label}
       onClick={() => go(item.id)}
     >
-      <span className="ic" aria-hidden="true">{item.icon}</span>
       <span className="lbl">{item.label}</span>
     </button>
   );

@@ -7,6 +7,7 @@
  * lancements et les sprints se rangent sous une session close par la période, et la page le dit.
  */
 import { useState } from 'react';
+import { openable } from './clickable.js';
 import { FileRow, type OpenFile } from './FileView.js';
 import { inlineMarkdown } from './inlineMarkdown.js';
 import { FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
@@ -203,7 +204,7 @@ export function SessionsView(props: SessionsViewProps): JSX.Element {
             const ends = session.events.filter(isSprintEnd);
             const last = ends[0];
             return (
-              <div key={`${chantier.key}/${session.id}`} className="row">
+              <div key={`${chantier.key}/${session.id}`} className="row" {...openable(() => props.onViewRun(chantier.key))}>
                 <span className="ttl">{session.label}</span>
                 <span className="meta">
                   {chantier.name} · {STATE_WORDS[session.state]} · depuis {session.startedAt?.slice(0, 10) ?? NOT_PUBLISHED} ·{' '}
@@ -211,7 +212,7 @@ export function SessionsView(props: SessionsViewProps): JSX.Element {
                   {last ? ` · dernier terminé : ${momentPhrase(last)}, ${last.when}` : ''}
                   {session.events[0] ? ` · dernier moment : ${momentPhrase(session.events[0])}, ${session.events[0].when}` : ''}
                 </span>
-                <button type="button" className="chip" onClick={() => props.onViewRun(chantier.key)}>
+                <button type="button" className="btn ghost sm" onClick={() => props.onViewRun(chantier.key)}>
                   Voir le lancement
                 </button>
               </div>
@@ -268,15 +269,15 @@ export function SessionsView(props: SessionsViewProps): JSX.Element {
               counted(a.sprints.length, s.date, cover.sprintFrom, 'sprint'),
             ].filter((f): f is string => Boolean(f));
             return (
-              <li key={s.file} className="sess-row">
-                <span className="tag idea">close</span>
+              <li key={s.file} className="sess-row" {...openable(() => setOpen(i))}>
+                <span className="chip idea">close</span>
                 <span className="sess-main">
                   <button type="button" className="doclink linkbtn sess-link" onClick={() => setOpen(i)}>
                     {s.title}
                   </button>
                   <span className="meta">{facts.join(' · ')}</span>
                 </span>
-                <span className="tag ok">close</span>
+                <span className="chip ok">close</span>
               </li>
             );
           })}
@@ -284,7 +285,7 @@ export function SessionsView(props: SessionsViewProps): JSX.Element {
         <div className="sessions-foot">
           <span />
           {matching.length > shown.length ? (
-            <button type="button" className="chip" onClick={() => setLimit(limit + PAGE)}>
+            <button type="button" className="btn ghost sm more-btn" onClick={() => setLimit(limit + PAGE)}>
               Afficher plus
             </button>
           ) : (
@@ -338,7 +339,7 @@ function SessionPage({
     <>
       <PageHead title={s.title} />
       <div className="sess-summary" data-testid="session-summary">
-        <span className="tag ok">close</span>
+        <span className="chip ok">close</span>
         <span className="meta">{facts.join(' · ')}</span>
         {missing.length > 0 && <InfoButton text={`Non publié par la méthode : ${missing.join(', ')}`} />}
       </div>
@@ -356,13 +357,13 @@ function SessionPage({
             const ends = session.events.filter(isSprintEnd).length;
             const questions = session.events.filter((e) => e.kind === 'gate' && !isSprintEnd(e) && e.title !== 'Reprise après le jalon').length;
             return (
-              <div key={`${chantier.key}/${session.id}`} className="row">
+              <div key={`${chantier.key}/${session.id}`} className="row" {...openable(() => onViewRun(chantier.key))}>
                 <span className="ttl">{chantier.name}</span>
                 <span className="meta">
                   {session.label} · {session.startedAt?.slice(0, 10) ?? NOT_PUBLISHED} → {session.lastAt?.slice(0, 10) ?? NOT_PUBLISHED} ·{' '}
                   {STATE_WORDS[session.state]} · {ends} fins de sprint · {questions} questions posées
                 </span>
-                <button type="button" className="chip" onClick={() => onViewRun(chantier.key)}>
+                <button type="button" className="btn ghost sm" onClick={() => onViewRun(chantier.key)}>
                   Voir le lancement
                 </button>
               </div>

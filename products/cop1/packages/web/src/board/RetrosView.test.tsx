@@ -170,3 +170,24 @@ describe('RetrosView — la page d’une rétro', () => {
     expect(within(screen.getByRole('region', { name: 'Périmètre' })).getByText('non publié')).toBeTruthy();
   });
 });
+
+describe('RetrosView — la ligne entière ouvre la rétro (fiche 20261128124923433)', () => {
+  it('un clic sur la date ouvre la page, Entrée sur la ligne aussi', async () => {
+    serve([capture()]);
+    const onFocus = vi.fn();
+    render(<Harness onFocus={onFocus} />);
+    const item = await screen.findByRole('listitem');
+    await userEvent.click(within(item).getByText(/2026-11-04/));
+    expect(onFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it('la ligne s’atteint au clavier', async () => {
+    serve([capture()]);
+    const onFocus = vi.fn();
+    render(<Harness onFocus={onFocus} />);
+    const item = await screen.findByRole('listitem');
+    item.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onFocus).toHaveBeenCalledTimes(1);
+  });
+});

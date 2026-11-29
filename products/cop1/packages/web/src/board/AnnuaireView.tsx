@@ -160,7 +160,7 @@ export function AnnuaireView({ project, onOpenGraph, onOpenLaw, onOpenObjet }: A
     <>
       <PageHead title="Annuaire de la méthode mega-city" info={ANNUAIRE_INFO}>
         {alerts.length > 0 && (
-          <button type="button" className="tag warn" title={SANTE_INFO} onClick={() => setHealthOpen(true)}>
+          <button type="button" className="chip warn" title={SANTE_INFO} onClick={() => setHealthOpen(true)}>
             {alerts.length} avertissement{alerts.length > 1 ? 's' : ''}
           </button>
         )}

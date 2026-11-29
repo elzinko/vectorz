@@ -16,6 +16,14 @@ export const STAGE_LABEL: Record<ProcessStageId, string> = {
   'en-revue': 'en revue',
   livree: 'livrée',
 };
+/** La couleur de pastille de chaque étape (classe partagée `chip`, comme dans la maquette). */
+export const STAGE_CHIP: Record<ProcessStageId, string> = {
+  idee: 'idea',
+  prete: 'ready',
+  'en-sprint': 'wip',
+  'en-revue': 'rev',
+  livree: 'done',
+};
 const STAGES = Object.keys(STAGE_LABEL) as ProcessStageId[];
 
 const STAGE_OF_STATUS: Record<FicheStatus, ProcessStageId> = {

@@ -8,6 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
+import { openable } from './clickable.js';
 import { DOD_REF, type ObjetRef, PAQUET_DOD, regleRef } from './objetModel.js';
 import {
   type EnVigueurRow,
@@ -154,7 +155,7 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
         </div>
         <div className="law-facts">
           <span>
-            <b>Contrat du projet</b> <span className="tag idea">{NON_PUBLIE}</span>
+            <b>Contrat du projet</b> <span className="chip idea">{NON_PUBLIE}</span>
           </span>
           <span>loi du projet : {loiProjetInstallee(law)}</span>
           <span>
@@ -210,12 +211,12 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
             </thead>
             <tbody>
               {shown.map((row) => (
-                <tr key={row.rule.id}>
+                <tr key={row.rule.id} {...openable(() => onOpenObjet(regleRef(row.rule)))}>
                   <td title={row.rule.id}>
                     <RuleLink rule={row.rule} onOpen={onOpenObjet} />
                   </td>
                   <td>
-                    <span className={row.rule.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{row.rule.niveau}</span>
+                    <span className={row.rule.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{row.rule.niveau}</span>
                   </td>
                   <td title={row.origine === 'installee' ? 'La loi installée vient du profil lié au projet ; la méthode ne publie pas encore son nom' : undefined}>
                     {reglePar(row.origine)}
@@ -223,7 +224,7 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
                   <td className="faint">{dOu(row)}</td>
                   <td>
                     {row.rule.bundles.map((b) => (
-                      <span key={b} className="tag obj">
+                      <span key={b} className="chip ms">
                         {b}
                       </span>
                     ))}
@@ -261,12 +262,12 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
                 const row = (
                   <tr key={p.nom}>
                     <td>
-                      <span className="tag obj">{p.nom}</span>
+                      <span className="chip ms">{p.nom}</span>
                     </td>
                     <td>{p.total}</td>
                     <td>{p.par}</td>
                     <td>
-                      <span className={p.etat.kind === 'installe' ? 'tag ok' : p.etat.kind === 'disponible' ? 'tag idea' : 'tag warn'}>{p.etat.texte}</span>
+                      <span className={p.etat.kind === 'installe' ? 'chip ok' : p.etat.kind === 'disponible' ? 'chip idea' : 'chip warn'}>{p.etat.texte}</span>
                     </td>
                     <td className="law-act">
                       {p.total > 0 && (

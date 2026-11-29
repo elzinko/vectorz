@@ -294,3 +294,62 @@ describe('ProjectCard — la tuile « Dernière rétro » lit les captures', () 
     ]);
   });
 });
+
+describe('ProjectCard — les tuiles se cliquent partout (fiche 20261128124923433)', () => {
+  it('un clic sur le libellé ou la méta d’une vignette ouvre son objet, pas seulement sur son titre', async () => {
+    const onOpenTile = vi.fn();
+    render(<ProjectCard project={project({ lastSprints: [sprint({ slug: 'le-sprint', numero: 32, but: 'Un but' })] })} onOpenTile={onOpenTile} />);
+    await userEvent.click(within(vignette('Dernier objectif')).getByText('Dernier objectif'));
+    await userEvent.click(within(vignette('Dernier sprint')).getByText(/4 min · 1 fiche/));
+    expect(onOpenTile.mock.calls.map((c) => c[0])).toEqual([
+      { kind: 'objectif', slug: 'recettes' },
+      { kind: 'sprint', slug: 'le-sprint' },
+    ]);
+  });
+
+  it('une vignette se rejoint au clavier et s’ouvre avec Entrée, sans ouvrir deux fois', async () => {
+    const onOpenTile = vi.fn();
+    render(<ProjectCard project={project()} onOpenTile={onOpenTile} />);
+    const v = vignette('Dernier objectif');
+    v.focus();
+    expect(document.activeElement).toBe(v);
+    await userEvent.keyboard('{Enter}');
+    expect(onOpenTile).toHaveBeenCalledTimes(1);
+    within(v).getByRole('button').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onOpenTile).toHaveBeenCalledTimes(2);
+  });
+
+  it('une vignette sans objet publié n’est pas cliquable', async () => {
+    const onOpenTile = vi.fn();
+    render(<ProjectCard project={project({ objectifs: undefined })} onOpenTile={onOpenTile} />);
+    const v = vignette('Dernier objectif');
+    expect(v.hasAttribute('tabindex')).toBe(false);
+    await userEvent.click(v);
+    expect(onOpenTile).not.toHaveBeenCalled();
+  });
+
+  it('chaque compteur ouvre sa page : prêtes et bloquées → Fiches, livrées depuis la version → Versions', async () => {
+    const onOpenTile = vi.fn();
+    render(<ProjectCard project={project()} onOpenTile={onOpenTile} />);
+    await userEvent.click(tile('fiches prêtes'));
+    await userEvent.click(tile('bloquées'));
+    await userEvent.click(tile('livrées depuis v0.22.0'));
+    expect(onOpenTile.mock.calls.map((c) => c[0])).toEqual([
+      { kind: 'page', view: 'fiches' },
+      { kind: 'page', view: 'fiches' },
+      { kind: 'page', view: 'versions' },
+    ]);
+  });
+
+  it('un compteur s’ouvre au clavier avec Entrée ; sans ouverture demandée il n’est pas cliquable', async () => {
+    const onOpenTile = vi.fn();
+    const { unmount } = render(<ProjectCard project={project()} onOpenTile={onOpenTile} />);
+    tile('fiches prêtes').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onOpenTile).toHaveBeenCalledWith({ kind: 'page', view: 'fiches' });
+    unmount();
+    render(<ProjectCard project={project()} />);
+    expect(tile('fiches prêtes').hasAttribute('tabindex')).toBe(false);
+  });
+});

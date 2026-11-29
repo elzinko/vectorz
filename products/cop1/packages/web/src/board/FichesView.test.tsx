@@ -197,3 +197,50 @@ describe('FichesView — la liste', () => {
     expect(screen.getByRole('table', { name: 'Fiches' })).toBeTruthy();
   });
 });
+
+describe('FichesView — l’habillage de la maquette (fiche 20261128124923433)', () => {
+  it('un clic n’importe où sur la ligne ouvre la fiche', async () => {
+    const onOpenFiche = vi.fn();
+    setup({ onOpenFiche });
+    const row = screen.getByRole('button', { name: 'Prête à tirer' }).closest('tr') as HTMLElement;
+    await userEvent.click(within(row).getByText('prête'));
+    expect(onOpenFiche).toHaveBeenCalledWith('c');
+  });
+
+  it('« Groomer » garde son action propre : il n’ouvre pas la fiche', async () => {
+    const onOpenFiche = vi.fn();
+    setup({ onOpenFiche });
+    await userEvent.click(screen.getByRole('button', { name: 'Groomer' }));
+    expect(onOpenFiche).not.toHaveBeenCalled();
+  });
+
+  it('la ligne s’atteint au clavier et s’ouvre avec Entrée', async () => {
+    const onOpenFiche = vi.fn();
+    setup({ onOpenFiche });
+    const row = screen.getByRole('button', { name: 'Prête à tirer' }).closest('tr') as HTMLElement;
+    row.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onOpenFiche).toHaveBeenCalledWith('c');
+  });
+
+  it('un blocage connu s’écrit en français, un blocage inconnu reste tel quel en pastille neutre', () => {
+    const project = makeProject();
+    project.fiches = {
+      ...project.fiches,
+      a: fd('a', 'Idée libre', 'idea', { prio: 'P1', blocked: 'deferred' }),
+      b: fd('b', 'Idée bloquée', 'idea', { blocked: 'raison-inconnue' }),
+    };
+    render(<FichesView project={project} onOpenFiche={() => {}} />);
+    expect(screen.getByText('différée').className).toContain('crit');
+    expect(screen.queryByText('deferred')).toBeNull();
+    expect(screen.getByText('raison-inconnue').className).toContain('nt');
+  });
+
+  it('l’étape, la priorité et la version sont des pastilles', () => {
+    setup();
+    const row = screen.getByRole('button', { name: 'Livrée avec avis' }).closest('tr') as HTMLElement;
+    expect(within(row).getByText('v1.0.0').className).toContain('ver');
+    expect(within(row).getByText('P2').className).toContain('prio');
+    expect(within(row).getByText('livrée').className).toContain('done');
+  });
+});

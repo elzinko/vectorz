@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { InfoButton } from './Chrome.js';
+import { openable } from './clickable.js';
 import {
   EFFET_FILTERS,
   EFFET_LABEL,
@@ -44,7 +45,7 @@ const SOURCE_PROFILS =
 const SOURCE_COMMANDES =
   'Les commandes de terminal ezk <domaine> <verbe>. Source : ezk help --json (commandes[]). Non publié par la méthode : les scripts internes et qui cite chaque commande.';
 
-const Tag = ({ children, kind = 'idea' }: { children: string; kind?: string }): JSX.Element => <span className={`tag ${kind}`}>{children}</span>;
+const Tag = ({ children, kind = 'idea' }: { children: string; kind?: string }): JSX.Element => <span className={`chip ${kind}`}>{children}</span>;
 
 /** Le pied de liste commun : « Afficher plus » et le compte affiché sur le compte total. */
 function MoreFoot({ shown, total, onMore, noun }: { shown: number; total: number; onMore: () => void; noun: string }): JSX.Element {
@@ -52,7 +53,7 @@ function MoreFoot({ shown, total, onMore, noun }: { shown: number; total: number
     <div className="sessions-foot">
       <span />
       {total > shown ? (
-        <button type="button" className="chip" onClick={onMore}>
+        <button type="button" className="btn ghost sm more-btn" onClick={onMore}>
           Afficher plus
         </button>
       ) : (
@@ -95,7 +96,7 @@ export function SkillsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} {...openable(() => onOpenObjet(skillRef(r.id)))}>
                 <td>
                   <button type="button" className="doclink linkbtn cmd" title="Ouvre la page de la compétence" onClick={() => onOpenObjet(skillRef(r.id))}>
                     /{r.id}
@@ -134,7 +135,7 @@ export function AgentsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} {...openable(() => onOpenObjet(agentRef(r.id)))}>
                 <td>
                   <button type="button" className="doclink linkbtn cmd" title="Ouvre la page de l'agent" onClick={() => onOpenObjet(agentRef(r.id))}>
                     {r.id}
@@ -237,14 +238,14 @@ export function RulesTab({ law, projectName, onOpenLaw, onOpenObjet }: { law: La
             {shown.map((r) => {
               const par = appliqueePar(r);
               return (
-                <tr key={r.id}>
+                <tr key={r.id} {...openable(() => onOpenObjet(regleRef(r)))}>
                   <td title={r.id}>
                     <button type="button" className="doclink linkbtn" onClick={() => onOpenObjet(regleRef(r))}>
                       {titreClair(r)}
                     </button>
                   </td>
                   <td>
-                    <span className={r.niveau === 'MUST' ? 'tag must' : 'tag idea'}>{r.niveau}</span>
+                    <span className={r.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{r.niveau}</span>
                   </td>
                   <td>{r.categorie}</td>
                   <td>{EFFET_LABEL[r.portee]}</td>
@@ -252,7 +253,7 @@ export function RulesTab({ law, projectName, onOpenLaw, onOpenObjet }: { law: La
                     {r.bundles.length === 0
                       ? '—'
                       : r.bundles.map((b) => (
-                          <span key={b} className="tag obj">
+                          <span key={b} className="chip ms">
                             {b}
                           </span>
                         ))}
@@ -293,7 +294,7 @@ export function ProfilesTab({ law }: { law: LawData }): JSX.Element {
             {rows.map((r) => (
               <tr key={r.nom}>
                 <td>
-                  <span className="tag obj">{r.nom}</span>
+                  <span className="chip ms">{r.nom}</span>
                 </td>
                 <td>{NON_PUBLIE}</td>
                 <td>{r.nbRegles}</td>
@@ -364,7 +365,7 @@ export function CommandsTab({ help, onOpen }: { help: HelpData; onOpen: (c: Help
           </thead>
           <tbody>
             {shown.map((c) => (
-              <tr key={`${commandName(c)} ${c.script}`}>
+              <tr key={`${commandName(c)} ${c.script}`} {...openable(() => onOpen(c))}>
                 <td>
                   <button type="button" className="doclink linkbtn" title="Ouvre le détail de la commande" onClick={() => onOpen(c)}>
                     {commandName(c)}

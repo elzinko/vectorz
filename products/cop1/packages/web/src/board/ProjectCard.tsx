@@ -5,6 +5,7 @@
  * ne publie pas se dit « non publié » ou « — », jamais « 0 ».
  */
 import type { BoardProject, Objectif } from './types.js';
+import { openable } from './clickable.js';
 import { sprintTitle } from './SprintsView.js';
 import { fmtDuree } from './helpers.js';
 import { InfoButton, latestTaggedVersion } from './Chrome.js';
@@ -35,7 +36,9 @@ type Tone = 'ok' | 'warn' | 'idea' | 'done';
 export type TileTarget =
   | { kind: 'objectif'; slug: string }
   | { kind: 'sprint'; slug: string }
-  | { kind: 'retro'; file: string; title: string };
+  | { kind: 'retro'; file: string; title: string }
+  /** Un compteur ouvre sa page : les fiches, ou les versions. */
+  | { kind: 'page'; view: 'fiches' | 'versions' };
 
 interface Vignette {
   label: string;
@@ -47,6 +50,7 @@ interface Vignette {
   target?: TileTarget;
 }
 
+const FICHES_PAGE: TileTarget = { kind: 'page', view: 'fiches' };
 const NOT_PUBLISHED_CHIP = { text: NOT_PUBLISHED, tone: 'idea' } as const;
 
 function objectifVignette(p: BoardProject): Vignette {
@@ -107,9 +111,21 @@ function retroVignette(p: BoardProject, captures: RetroCaptures | undefined): Vi
   return { label, title: plural(n, 'rétro', 'rétros'), meta: 'dates non publiées', chip: NOT_PUBLISHED_CHIP };
 }
 
-function Tile({ value, label, hint }: { value: string | number; label: string; hint?: string }): JSX.Element {
+function Tile({
+  value,
+  label,
+  hint,
+  target,
+  onOpen,
+}: {
+  value: string | number;
+  label: string;
+  hint?: string;
+  target: TileTarget;
+  onOpen?: (t: TileTarget) => void;
+}): JSX.Element {
   return (
-    <div className="mcell" title={hint}>
+    <div className="mcell" title={hint} {...(onOpen ? openable(() => onOpen(target)) : {})}>
       <div className="mv">{value}</div>
       <div className="mk">{label}</div>
     </div>
@@ -118,7 +134,7 @@ function Tile({ value, label, hint }: { value: string | number; label: string; h
 
 function VignetteBlock({ v, onOpen }: { v: Vignette; onOpen?: (t: TileTarget) => void }): JSX.Element {
   return (
-    <div className="t3" role="group" aria-label={v.label}>
+    <div className="t3" role="group" aria-label={v.label} {...(v.target && onOpen ? openable(() => v.target && onOpen(v.target)) : {})}>
       <span className="lab" title={v.hint}>
         {v.label}
       </span>
@@ -133,7 +149,7 @@ function VignetteBlock({ v, onOpen }: { v: Vignette; onOpen?: (t: TileTarget) =>
       )}
       <span className="mt">
         <span>{v.meta}</span>
-        {v.chip && <span className={`tag ${v.chip.tone}`}>{v.chip.text}</span>}
+        {v.chip && <span className={`chip ${v.chip.tone}`}>{v.chip.text}</span>}
       </span>
     </div>
   );
@@ -143,7 +159,7 @@ interface ProjectCardProps {
   project: BoardProject;
   /** Absent : le nom n'est pas un bouton (la page est déjà celle du projet). */
   onOpen?: () => void;
-  /** Ouvre la page de l'objet d'une tuile. Absent : les tuiles ne sont pas cliquables. */
+  /** Ouvre la page de l'objet d'une tuile (n'importe où sur la tuile). Absent : les tuiles ne sont pas cliquables. */
   onOpenTile?: (target: TileTarget) => void;
 }
 
@@ -176,7 +192,7 @@ export function ProjectCard({ project, onOpen, onOpenTile }: ProjectCardProps): 
           <span className="pname-btn">{project.name}</span>
         )}
         <InfoButton text={SOURCE_INFO} />
-        <span className="pill ver" title="Dernière version étiquetée">
+        <span className="chip ver" title="Dernière version étiquetée">
           {latestTaggedVersion(project)}
         </span>
         <span className="since" aria-label="Depuis le début">
@@ -190,12 +206,14 @@ export function ProjectCard({ project, onOpen, onOpenTile }: ProjectCardProps): 
       </h3>
       <div className="pbody">
         <div className="mgrid tiles3">
-          <Tile value={known ? project.funnel.ready : UNKNOWN} label="fiches prêtes" />
-          <Tile value={known && blocked !== undefined ? blocked : UNKNOWN} label="bloquées" />
+          <Tile value={known ? project.funnel.ready : UNKNOWN} label="fiches prêtes" target={FICHES_PAGE} onOpen={onOpenTile} />
+          <Tile value={known && blocked !== undefined ? blocked : UNKNOWN} label="bloquées" target={FICHES_PAGE} onOpen={onOpenTile} />
           <Tile
             value={known ? (coupe?.nombre ?? UNKNOWN) : UNKNOWN}
             label={sinceLabel}
             hint="Fiches livrées pas encore étiquetées"
+            target={{ kind: 'page', view: 'versions' }}
+            onOpen={onOpenTile}
           />
         </div>
         <div className="grid3">

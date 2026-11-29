@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
+import { openable } from './clickable.js';
 import { fmtDuree } from './helpers.js';
 import { FileRow, type OpenFile } from './FileView.js';
 import { FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
@@ -67,8 +68,8 @@ const tokens = (n: number | null): string => (n === null ? NOT_MEASURED : String
 
 function StateTag({ s }: { s: SprintSummary }): JSX.Element {
   const state = sprintState(s);
-  if (state === null) return <span className="tag idea">{NOT_MEASURED}</span>;
-  return <span className={`tag ${state}`}>{state === 'ok' ? 'ok' : 'attention'}</span>;
+  if (state === null) return <span className="chip idea">{NOT_MEASURED}</span>;
+  return <span className={`chip ${state}`}>{state === 'ok' ? 'ok' : 'attention'}</span>;
 }
 
 function SessionLink({ branche, onOpenSession }: { branche?: string; onOpenSession?: (branche: string) => void }): JSX.Element {
@@ -97,6 +98,10 @@ export interface SprintsViewProps {
 
 export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSession, onOpenFile, onFocusChange, now = new Date() }: SprintsViewProps): JSX.Element {
   const [open, setOpen] = useState<string | null>(initialOpen);
+  const openSprint = (slug: string): void => {
+    setOpen(slug);
+    onFocusChange?.(slug);
+  };
   const [period, setPeriod] = useState<Period>('all');
   const [state, setState] = useState<State>('all');
   const [query, setQuery] = useState('');
@@ -177,13 +182,10 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
         </div>
         <ul className="sprint-list" aria-label="Sprints">
           {visible.map((s) => (
-            <li key={s.slug} className="sprint-item">
+            <li key={s.slug} className="sprint-item" {...openable(() => openSprint(s.slug))}>
               <div className="sprint-main">
-                <span className="tag sprint-kind">sprint</span>
-                <button type="button" className="doclink linkbtn sprint-title" onClick={() => {
-                    setOpen(s.slug);
-                    onFocusChange?.(s.slug);
-                  }}>
+                <span className="chip spr">sprint</span>
+                <button type="button" className="doclink linkbtn sprint-title" onClick={() => openSprint(s.slug)}>
                   {sprintTitle(s)}
                 </button>
                 <div className="sprint-meta meta">
@@ -196,7 +198,7 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
                 </div>
               </div>
               <div className="sprint-tags">
-                <span className="tag idea sprint-retro">rétro : {NOT_PUBLISHED}</span>
+                <span className="chip idea sprint-retro">rétro : {NOT_PUBLISHED}</span>
                 <StateTag s={s} />
               </div>
             </li>
@@ -211,7 +213,7 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
             <span />
           )}
           {visible.length < filtered.length ? (
-            <button type="button" className="linkbtn sprint-more" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+            <button type="button" className="btn ghost sm more-btn" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
               Afficher plus
             </button>
           ) : (

@@ -169,7 +169,7 @@ describe('LawView — les paquets', () => {
     serve({ state: 'ok', law });
     render(<LawView project={project} onOpenObjet={onOpenObjet} />);
     const table = await screen.findByRole('table', { name: 'Paquets' });
-    const dodRow = within(table).getAllByRole('row').find((r) => r.querySelector('.tag.obj')?.textContent === 'dod') as HTMLElement;
+    const dodRow = within(table).getAllByRole('row').find((r) => r.querySelector('.chip.ms')?.textContent === 'dod') as HTMLElement;
     await userEvent.click(within(dodRow).getByRole('button', { name: 'Ouvrir' }));
     expect(onOpenObjet).toHaveBeenCalledWith({ kind: 'dod', id: 'dod', label: 'DoD' });
     expect(within(table).queryByRole('table', { name: 'Règles du paquet dod' })).toBeNull();
@@ -193,5 +193,20 @@ describe('LawView — jamais de faux chiffre', () => {
     render(<LawView project={project} onOpenObjet={() => {}} />);
     await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('loi indisponible : ezk a échoué (code 127)'));
     expect(screen.queryByLabelText(/règles en vigueur/)).toBeNull();
+  });
+});
+
+describe('LawView — la ligne d’une règle ouvre sa page (fiche 20261128124923433)', () => {
+  it('un clic sur n’importe quelle cellule ouvre la règle ; Entrée sur la ligne aussi', async () => {
+    const onOpenObjet = vi.fn();
+    serve({ state: 'ok', law });
+    render(<LawView project={project} onOpenObjet={onOpenObjet} />);
+    await screen.findByLabelText("Ce qui s'applique ici");
+    const row = within(rulesTable()).getAllByRole('row')[1] as HTMLElement;
+    await userEvent.click(within(row).getAllByRole('cell')[2] as HTMLElement);
+    expect(onOpenObjet).toHaveBeenCalledTimes(1);
+    row.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onOpenObjet).toHaveBeenCalledTimes(2);
   });
 });

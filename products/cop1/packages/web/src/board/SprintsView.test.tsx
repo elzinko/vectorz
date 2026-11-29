@@ -223,3 +223,32 @@ describe('SprintsView — jamais de faux chiffre', () => {
     expect(screen.getByRole('status').textContent).toContain('sprints indisponible');
   });
 });
+
+describe('SprintsView — la ligne entière ouvre le sprint (fiche 20261128124923433)', () => {
+  it('un clic sur la méta d’un sprint l’ouvre et le dit à la page parente', async () => {
+    const onFocusChange = vi.fn();
+    renderView(project, { onFocusChange });
+    const item = screen.getByRole('button', { name: 'pages-objectifs' }).closest('li') as HTMLElement;
+    await userEvent.click(within(item).getByText(/2026-11-24/));
+    expect(onFocusChange).toHaveBeenCalledWith('pages-objectifs');
+  });
+
+  it('le lien de session posé dans la ligne garde son action, sans ouvrir le sprint', async () => {
+    const onFocusChange = vi.fn();
+    const onOpenSession = vi.fn();
+    const p = { ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] };
+    renderView(p, { onFocusChange, onOpenSession });
+    await userEvent.click(screen.getByRole('button', { name: 'session main' }));
+    expect(onOpenSession).toHaveBeenCalledTimes(1);
+    expect(onFocusChange).not.toHaveBeenCalled();
+  });
+
+  it('la ligne s’atteint au clavier et s’ouvre avec Entrée', async () => {
+    const onFocusChange = vi.fn();
+    renderView(project, { onFocusChange });
+    const item = screen.getByRole('button', { name: 'pages-objectifs' }).closest('li') as HTMLElement;
+    item.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onFocusChange).toHaveBeenCalledWith('pages-objectifs');
+  });
+});

@@ -8,6 +8,7 @@
  * le pose par `onVerdict`, qui passe par la commande `ezk review verdict`. Elle n'écrit rien elle-même.
  */
 import { useEffect, useState } from 'react';
+import { BlockedChip } from './Blocked.js';
 import type { FicheDetail } from './types.js';
 import { STATUS_LABEL } from './activity.js';
 import { inlineMarkdown, markdownBlocks } from './inlineMarkdown.js';
@@ -101,11 +102,11 @@ export function FicheModal({ fiche, onClose, onOpenPage, onVerdict }: FicheModal
       <div className="sheet2">
         <div className="mh">
           <div className="dhead">
-            <span className={`prio ${fiche.prio}`}>{fiche.prio}</span>
-            <span className={`stat s-${fiche.status}`}>{STATUS_LABEL[fiche.status]}</span>
-            <span className="pill ver">{fiche.ver || 'sans version'}</span>
+            <span className={`chip prio ${fiche.prio}`}>{fiche.prio}</span>
+            <span className={`chip ${fiche.status}`}>{STATUS_LABEL[fiche.status]}</span>
+            <span className="chip ver">{fiche.ver || 'sans version'}</span>
             {fiche.pr && <span className="costtag">{fiche.pr}</span>}
-            {fiche.blocked && <span className="pill blocked">bloquée : {fiche.blocked}</span>}
+            {fiche.blocked && <BlockedChip reason={fiche.blocked} />}
           </div>
           <button type="button" className="x" onClick={onClose}>
             Fermer ✕

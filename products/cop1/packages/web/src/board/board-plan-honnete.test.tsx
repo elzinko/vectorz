@@ -194,12 +194,12 @@ describe('fiche bloquée', () => {
 
   it('montre « bloquée » et la raison', () => {
     render(<FicheModal fiche={{ ...fiche, blocked: 'panel' }} onClose={() => {}} onOpenPage={() => {}} />);
-    expect(screen.getByText(/bloquée/)).toBeTruthy();
-    expect(screen.getByText(/panel/)).toBeTruthy();
+    expect(screen.getByText('attend un panel')).toBeTruthy();
+    expect(screen.queryByText('panel')).toBeNull();
   });
 
   it('ne montre rien de tel pour une fiche non bloquée', () => {
     render(<FicheModal fiche={{ ...fiche, blocked: '' }} onClose={() => {}} onOpenPage={() => {}} />);
-    expect(screen.queryByText(/bloquée/)).toBeNull();
+    expect(screen.queryByText(/attend|différée/)).toBeNull();
   });
 });

@@ -4,6 +4,8 @@
  * méthode n'offre pas (parker, lever un blocage) n'est pas dans le menu « ⋯ ».
  */
 import { useState, type ReactNode } from 'react';
+import { BlockedChip } from './Blocked.js';
+import { openable } from './clickable.js';
 import { InfoButton } from './Chrome.js';
 import { FichesKanban } from './FichesKanban.js';
 import {
@@ -12,6 +14,7 @@ import {
   EMPTY_FILTERS,
   filterOptions,
   isGroomable,
+  STAGE_CHIP,
   STAGE_LABEL,
   type FilterKey,
   type Filters,
@@ -85,7 +88,7 @@ function Avis({ r }: { r: ListRow }): JSX.Element | null {
   const v = r.fiche.verdict;
   if (!v) return <span className="faint" title="avis non publié">—</span>;
   return (
-    <span className={`pill avis ${v}`} role="img" aria-label={v === 'up' ? 'pouce levé' : 'pouce baissé'}>
+    <span className={`chip avis ${v}`} role="img" aria-label={v === 'up' ? 'pouce levé' : 'pouce baissé'}>
       {v === 'up' ? '▲' : '▼'}
     </span>
   );
@@ -182,25 +185,27 @@ function FichesList({ project, onOpenFiche, query, switcher }: FichesViewProps &
               </tr>
             ) : (
               shown.map((r) => (
-                <tr key={r.fiche.id}>
+                <tr key={r.fiche.id} {...openable(() => onOpenFiche(r.fiche.id))}>
                   <td className="ftitle">
                     <button type="button" className="linkbtn" title={r.fiche.title} onClick={() => onOpenFiche(r.fiche.id)}>
                       {r.fiche.title}
                     </button>
                   </td>
-                  <td>{STAGE_LABEL[r.stage]}</td>
                   <td>
-                    <span className={`prio ${r.fiche.prio}`}>{r.fiche.prio}</span>
+                    <span className={`chip ${STAGE_CHIP[r.stage]}`}>{STAGE_LABEL[r.stage]}</span>
                   </td>
-                  <td>{r.objectif ? <span className="tag obj" title={objName.get(r.objectif) ?? "nom non publié"}>{r.objectif}</span> : null}</td>
-                  <td>{r.fiche.ver ? <span className="pill ver">{r.fiche.ver}</span> : <span className="faint">—</span>}</td>
-                  <td>{r.fiche.blocked ? <span className="pill blocked" title="motif brut : la méthode ne publie pas encore son libellé en français">{r.fiche.blocked}</span> : null}</td>
+                  <td>
+                    <span className={`chip prio ${r.fiche.prio}`}>{r.fiche.prio}</span>
+                  </td>
+                  <td>{r.objectif ? <span className="chip ms" title={objName.get(r.objectif) ?? "nom non publié"}>{r.objectif}</span> : null}</td>
+                  <td>{r.fiche.ver ? <span className="chip ver">{r.fiche.ver}</span> : <span className="faint">—</span>}</td>
+                  <td>{r.fiche.blocked ? <BlockedChip reason={r.fiche.blocked} /> : null}</td>
                   <td>
                     <Avis r={r} />
                   </td>
                   <td className="rowact">
                     {isGroomable(r) && (
-                      <button type="button" className="tgl" title={`ezk backlog groom ${r.fiche.id}`} aria-disabled="true">
+                      <button type="button" className="btn sm" title={`ezk backlog groom ${r.fiche.id}`} aria-disabled="true">
                         Groomer
                       </button>
                     )}

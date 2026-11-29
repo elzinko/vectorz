@@ -62,10 +62,10 @@ function FicheRow({ f, onOpenFiche }: { f: FicheDetail; onOpenFiche: (fid: strin
         }
       }}
     >
-      <span className={`prio ${f.prio}`}>{f.prio}</span>
-      <span className={`stat s-${f.status}`}>{STATUS_LABEL[f.status]}</span>
+      <span className={`chip prio ${f.prio}`}>{f.prio}</span>
+      <span className={`chip ${f.status}`}>{STATUS_LABEL[f.status]}</span>
       <span className="fn">{f.title}</span>
-      <span className="pill ver" style={f.ver ? undefined : { visibility: 'hidden' }}>
+      <span className="chip ver" style={f.ver ? undefined : { visibility: 'hidden' }}>
         {f.ver || '—'}
       </span>
       <span className="faint">›</span>
@@ -216,8 +216,8 @@ export function FichesKanban({ project, onOpenFiche, query, switcher }: FichesKa
                     >
                       <div className="ft">{f.title}</div>
                       <div className="fm">
-                        <span className={`prio ${f.prio}`}>{f.prio}</span>
-                        <span className="pill ver">{f.ver || 'sans version'}</span>
+                        <span className={`chip prio ${f.prio}`}>{f.prio}</span>
+                        <span className="chip ver">{f.ver || 'sans version'}</span>
                       </div>
                     </div>
                   ))

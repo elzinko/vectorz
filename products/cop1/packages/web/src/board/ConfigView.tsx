@@ -93,7 +93,7 @@ function groomingText(g: GroomingTechniques | undefined): string {
 /** « oui » / « non » en pastille ; une valeur que la méthode ne publie pas reste « non publié ». */
 function YesNo({ value }: { value: boolean | undefined }): JSX.Element {
   if (value === undefined) return <span className="note">{NOT_PUBLISHED}</span>;
-  return <span className={`tag ${value ? 'ok' : 'warn'}`}>{value ? 'oui' : 'non'}</span>;
+  return <span className={`chip ${value ? 'ok' : 'warn'}`}>{value ? 'oui' : 'non'}</span>;
 }
 
 /** Une ligne de réglage : le nom, la valeur, et un seul « i » à droite. */
@@ -141,12 +141,12 @@ function ProcessBlock({ config, onOpenObjet }: { config: ProjectConfig; onOpenOb
         {groomingText(config.groomingTechniques)}
       </SettingRow>
       <SettingRow lab="DoR" onOpen={() => onOpenObjet(DOR_REF)} info="Ce que « prête » veut dire pour une fiche : un socle de la méthode, sans champ ajouté par le projet.">
-        <span className="tag ok">oui</span>
+        <span className="chip ok">oui</span>
         <span className="note"> · socle de la méthode</span>
       </SettingRow>
       <div className="psub">Construire un sprint</div>
       <SettingRow lab="DoD" onOpen={() => onOpenObjet(DOD_REF)} info="Ce que « fini » veut dire pour une fiche. Le nombre de règles n'est pas publié par la méthode.">
-        <span className="tag ok">oui</span>
+        <span className="chip ok">oui</span>
         <span className="note"> · règles : {NOT_PUBLISHED}</span>
       </SettingRow>
       <SettingRow lab="Revue adverse" info="Un second agent cherche à casser le travail avant la livraison. « non » = mode POC, posé par un humain.">
@@ -267,7 +267,7 @@ function PluginsBlock({ github }: { github: string }): JSX.Element {
         Plugins <InfoButton text="Les plugins que ce projet branche. Source : ezk config show --json." />
       </h3>
       <SettingRow lab="GitHub" info="Pull requests, CI et revue Codex. « coupé » = 100 % local.">
-        <span className={`tag ${g.cls}`}>{g.tag}</span>
+        <span className={`chip ${g.cls}`}>{g.tag}</span>
         {g.detail && <span className="note"> {g.detail}</span>}
       </SettingRow>
     </section>

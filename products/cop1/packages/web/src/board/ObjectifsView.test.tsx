@@ -99,7 +99,7 @@ describe('ObjectifsView — le tableau', () => {
     expect(within(board).getAllByRole('cell')[0]?.textContent).toBe('1');
     expect(board.textContent).toContain('Mission control lisible');
     expect(board.textContent).toContain('2 / 4');
-    expect(board.textContent).toContain('1 idée · 1 prête · 1 bloquée (1 panel)');
+    expect(board.textContent).toContain('1 idée · 1 prête · 1 bloquée (1 attend un panel)');
     expect(board.textContent).toContain('v0.17.0');
     const qualite = screen.getAllByRole('row')[2] as HTMLElement;
     expect(qualite.textContent).toContain('nom non publié');
@@ -110,8 +110,8 @@ describe('ObjectifsView — le tableau', () => {
     render(<ObjectifsView project={project} onOpenFiche={() => {}} onFocusChange={() => {}} />);
     expect(screen.getByText('2 · dans l’ordre du plan')).toBeTruthy();
     const slug = screen.getByRole('button', { name: 'board' });
-    expect(slug.className).toContain('tag');
-    expect(slug.className).toContain('obj');
+    expect(slug.className).toContain('chip');
+    expect(slug.className).toContain('ms');
     expect(slug.getAttribute('title')).toBe('Mission control lisible');
   });
 
@@ -243,7 +243,7 @@ describe('ObjectifsView — la page d’un objectif', () => {
   it('montre les fiches à faire avec priorité, étape et motif de blocage, et ouvre une fiche au clic', async () => {
     const onOpenFiche = vi.fn();
     render(<ObjectifsView project={project} onOpenFiche={onOpenFiche} initialOpen="board" onFocusChange={() => {}} />);
-    expect(screen.getByText('bloquée : panel')).toBeTruthy();
+    expect(screen.getByText('attend un panel')).toBeTruthy();
     expect(screen.getByText(/à étiqueter/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Une fiche prête' }));
     expect(onOpenFiche).toHaveBeenCalledWith('a2');
@@ -291,5 +291,25 @@ describe('ObjectifsView — jamais de faux chiffre', () => {
     const { objectifs: _o, ...without } = project;
     render(<ObjectifsView project={without} onOpenFiche={() => {}} onFocusChange={() => {}} />);
     expect(screen.getByRole('status').textContent).toContain('objectifs indisponible');
+  });
+});
+
+describe('ObjectifsView — la ligne entière ouvre l’objectif (fiche 20261128124923433)', () => {
+  it('un clic sur une cellule ouvre l’objectif, le menu garde son action propre', async () => {
+    const onFocusChange = vi.fn();
+    render(<ObjectifsView project={project} onOpenFiche={() => {}} onFocusChange={onFocusChange} />);
+    await clearState();
+    const row = screen.getAllByRole('row')[2] as HTMLElement;
+    await userEvent.click(within(row).getAllByRole('cell')[2] as HTMLElement);
+    expect(onFocusChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('la ligne s’atteint au clavier et s’ouvre avec Entrée', async () => {
+    const onFocusChange = vi.fn();
+    render(<ObjectifsView project={project} onOpenFiche={() => {}} onFocusChange={onFocusChange} />);
+    const row = screen.getAllByRole('row')[1] as HTMLElement;
+    row.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onFocusChange).toHaveBeenCalledWith('board');
   });
 });

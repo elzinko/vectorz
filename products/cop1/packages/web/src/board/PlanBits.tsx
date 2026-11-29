@@ -4,6 +4,8 @@
  * d'une étiquette, et la ligne d'une fiche cliquable.
  */
 import { useState } from 'react';
+import { BlockedChip } from './Blocked.js';
+import { openable } from './clickable.js';
 import type { BoardProject } from './types.js';
 
 export interface Crumb {
@@ -42,7 +44,7 @@ export function CommandHint({ label, command }: { label: string; command: string
   const [open, setOpen] = useState(false);
   return (
     <span className="cmdhint">
-      <button type="button" className="chip" title={command} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="btn ghost sm" title={command} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {label}
       </button>
       {open && (
@@ -90,8 +92,8 @@ export function FicheLine({
 }): JSX.Element {
   const f = project.fiches?.[id];
   return (
-    <div className="row ficherow">
-      <span className="meta">{f?.prio || '—'}</span>
+    <div className="row ficherow" {...(f ? openable(() => onOpenFiche(id)) : {})}>
+      {f?.prio ? <span className={`chip prio ${f.prio}`}>{f.prio}</span> : <span className="meta">—</span>}
       <span>
         {f ? (
           <button type="button" className="doclink linkbtn ttl" onClick={() => onOpenFiche(id)}>
@@ -100,10 +102,10 @@ export function FicheLine({
         ) : (
           <span className="ttl">{id} (titre indisponible)</span>
         )}
-        {f?.blocked ? <span className="pill blocked">bloquée : {f.blocked}</span> : null}
+        {f?.blocked ? <BlockedChip reason={f.blocked} /> : null}
       </span>
       <span className="meta">
-        {f ? FICHE_STATUS[f.status] ?? f.status : '—'}
+        {f ? <span className={`chip ${f.status}`}>{FICHE_STATUS[f.status] ?? f.status}</span> : '—'}
         {extra ? ` · ${extra}` : ''}
       </span>
     </div>

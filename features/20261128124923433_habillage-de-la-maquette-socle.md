@@ -60,18 +60,18 @@ page propre à chaque page fait l'objet de deux fiches sœurs.
 
 ## Critères d'acceptation
 
-- [ ] Les pastilles de l'app ont la forme, la police et les couleurs de la maquette, pour chaque sens listé
+- [x] Les pastilles de l'app ont la forme, la police et les couleurs de la maquette, pour chaque sens listé
   plus haut.
-- [ ] Un blocage s'affiche en français, en pastille ; aucune valeur connue de la table ne s'affiche brute.
-- [ ] Une valeur de blocage absente de la table s'affiche telle quelle, en pastille neutre, jamais masquée ni
+- [x] Un blocage s'affiche en français, en pastille ; aucune valeur connue de la table ne s'affiche brute.
+- [x] Une valeur de blocage absente de la table s'affiche telle quelle, en pastille neutre, jamais masquée ni
   devinée ; un test le prouve.
-- [ ] Dans les tableaux et les listes d'objets, un clic n'importe où sur la ligne ouvre l'objet ; un lien ou
+- [x] Dans les tableaux et les listes d'objets, un clic n'importe où sur la ligne ouvre l'objet ; un lien ou
   un bouton de la ligne garde son action propre.
-- [ ] Sur Projets et sur la Vue d'ensemble, un clic n'importe où sur une tuile ouvre son objet.
-- [ ] Une ligne ou une tuile cliquable s'atteint au clavier et s'ouvre avec Entrée.
-- [ ] Le menu n'a plus d'icônes.
-- [ ] Le diagramme de la page Process est inchangé.
-- [ ] Captures avant / après jointes, à côté de la maquette, pour Projets, Fiches et Sprints.
+- [x] Sur Projets et sur la Vue d'ensemble, un clic n'importe où sur une tuile ouvre son objet.
+- [x] Une ligne ou une tuile cliquable s'atteint au clavier et s'ouvre avec Entrée.
+- [x] Le menu n'a plus d'icônes.
+- [x] Le diagramme de la page Process est inchangé.
+- [x] Captures avant / après jointes, à côté de la maquette, pour Projets, Fiches et Sprints.
 
 ## Comment vérifier
 
@@ -79,8 +79,11 @@ page propre à chaque page fait l'objet de deux fiches sœurs.
 - vue Fiches : http://localhost:5273 → Fiches
 - vue Sprints : http://localhost:5273 → Sprints
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuve avant / après : Projets [avant](../docs/pr-evidence/20261128124923433/projets-before.jpg) → [après](../docs/pr-evidence/20261128124923433/projets-after.jpg) · Fiches [avant](../docs/pr-evidence/20261128124923433/fiches-before.jpg) → [après](../docs/pr-evidence/20261128124923433/fiches-after.jpg) · Sprints [avant](../docs/pr-evidence/20261128124923433/sprints-before.jpg) → [après](../docs/pr-evidence/20261128124923433/sprints-after.jpg)
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née du retour du PO sur l'apparence, en cours de run.
 - 2026-11-29 — Contrôle « prête » (ezk-pm) : GO après deux ajouts (lien de la maquette, repli des blocages inconnus). Traduire un blocage dans l'écran est de la présentation d'une valeur publiée, comme les niveaux des agents : une table fermée et unique, repli sur la valeur brute.
+- 2026-11-29 — Revue adverse (ezk-reviewer) : GO. Corrigé après revue : sélectionner du texte dans une ligne ne l'ouvre plus ; Espace ouvre une ligne comme Entrée ; la table des blocages couvre les huit raisons typées de la méthode (« trop grosse », « risquée », « attend GitHub », « attend une dépendance » en plus des quatre de la maquette).
+- 2026-11-29 — Écarts connus. Les polices IBM Plex de la maquette ne sont pas embarquées : l'app retombe sur la police du système, décision demandée au PO. La mise en page propre à chaque page part dans les deux fiches sœurs. Une ligne cliquable n'a pas de rôle annoncé aux lecteurs d'écran.

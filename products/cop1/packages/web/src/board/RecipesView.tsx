@@ -75,11 +75,11 @@ function RecipeRow({ row }: { row: Row }): JSX.Element {
         <b className="rcp-t">{r.title || r.id}</b>
         <span className="rcp-d">{r.makes || NOT_PUBLISHED}</span>
       </div>
-      <span className={r.status === 'ready' ? 'tag ok' : 'tag idea'}>{statusLabel(r.status)}</span>
+      <span className={r.status === 'ready' ? 'chip ok' : 'chip idea'}>{statusLabel(r.status)}</span>
       <span className="rcp-a">
-        {added && <span className="tag ok">Ajoutée</span>}
+        {added && <span className="chip ok">Ajoutée</span>}
         {!r.complete && (
-          <span className="tag warn" title={`Champs requis absents : ${r.missing.length > 0 ? r.missing.join(', ') : 'front-matter illisible'}`}>
+          <span className="chip warn" title={`Champs requis absents : ${r.missing.length > 0 ? r.missing.join(', ') : 'front-matter illisible'}`}>
             Incomplète
           </span>
         )}
@@ -156,7 +156,7 @@ function RecipesList({ data }: { data: RecipesData }): JSX.Element {
           <div className="rcp-foot">
             <span />
             {visible.length < filtered.length ? (
-              <button type="button" className="linkbtn rcp-more" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+              <button type="button" className="btn ghost sm more-btn" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
                 Afficher plus
               </button>
             ) : (
