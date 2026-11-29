@@ -29,6 +29,13 @@
             "type": "string",
             "description": "Où vit l'implémentation de référence, chemin relatif au dépôt de la recette."
           },
+          "source_resolue": {
+            "description": "Le chemin absolu de la `source` (`~` développé, relatif à la racine de la méthode) ; `null` si la source est vide.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "dir": {
             "type": "string",
             "description": "Où la recette est rangée : `recipes/<fichier>.md` pour la méthode, le dossier qui porte son `RECIPE.md` pour un projet."
@@ -55,6 +62,7 @@
           "makes",
           "status",
           "source",
+          "source_resolue",
           "dir",
           "complete",
           "ici",
@@ -86,6 +94,13 @@
             "type": "string",
             "description": "Où vit l'implémentation de référence, chemin relatif au dépôt de la recette."
           },
+          "source_resolue": {
+            "description": "Le chemin absolu de la `source` (`~` développé, relatif à la racine de la méthode) ; `null` si la source est vide.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "dir": {
             "type": "string",
             "description": "Où la recette est rangée : `recipes/<fichier>.md` pour la méthode, le dossier qui porte son `RECIPE.md` pour un projet."
@@ -112,6 +127,7 @@
           "makes",
           "status",
           "source",
+          "source_resolue",
           "dir",
           "complete",
           "ici",
@@ -119,11 +135,104 @@
         ]
       },
       "description": "Les recettes déclarées dans le projet visé (dossiers portant un `RECIPE.md`), triées par id."
+    },
+    "comptes": {
+      "type": "object",
+      "properties": {
+        "catalogue": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Le nombre de recettes."
+            },
+            "par_statut": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "description": "Le nombre de recettes par statut écrit ; la clé `sans_statut` compte celles qui n’en ont pas."
+            },
+            "completes": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Les recettes dont les cinq champs requis sont présents."
+            },
+            "incompletes": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Les recettes qui sont encore des brouillons indexés."
+            }
+          },
+          "required": [
+            "total",
+            "par_statut",
+            "completes",
+            "incompletes"
+          ]
+        },
+        "projet": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Le nombre de recettes."
+            },
+            "par_statut": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "description": "Le nombre de recettes par statut écrit ; la clé `sans_statut` compte celles qui n’en ont pas."
+            },
+            "completes": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Les recettes dont les cinq champs requis sont présents."
+            },
+            "incompletes": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Les recettes qui sont encore des brouillons indexés."
+            }
+          },
+          "required": [
+            "total",
+            "par_statut",
+            "completes",
+            "incompletes"
+          ]
+        }
+      },
+      "required": [
+        "catalogue",
+        "projet"
+      ],
+      "description": "Les comptes par statut, calculés par la méthode : l’écran les affiche sans les recompter."
     }
   },
   "required": [
     "schema_version",
     "catalogue",
-    "projet"
+    "projet",
+    "comptes"
   ]
 }

@@ -7,6 +7,7 @@
    "makes": "Une page d'attente qui collecte des emails",
    "status": "",
    "source": "",
+   "source_resolue": null,
    "dir": "recipes/page-attente.md",
    "complete": false,
    "missing": [
@@ -21,6 +22,7 @@
    "makes": "Une commande unique qui lance l'app de la branche voulue",
    "status": "draft",
    "source": "tools/launcher",
+   "source_resolue": "/home/exemple/methode/tools/launcher",
    "dir": "recipes/lanceur-dev-universel.md",
    "complete": true,
    "missing": [],
@@ -34,10 +36,30 @@
    "makes": "Une procédure de validation rejouable",
    "status": "ready",
    "source": "apps/outil",
+   "source_resolue": "/home/exemple/projet/apps/outil",
    "dir": "apps/outil",
    "complete": true,
    "missing": [],
    "ici": true
   }
- ]
+ ],
+ "comptes": {
+  "catalogue": {
+   "total": 2,
+   "par_statut": {
+    "sans_statut": 1,
+    "draft": 1
+   },
+   "completes": 1,
+   "incompletes": 1
+  },
+  "projet": {
+   "total": 1,
+   "par_statut": {
+    "ready": 1
+   },
+   "completes": 1,
+   "incompletes": 0
+  }
+ }
 }

@@ -316,6 +316,12 @@ commands:
     root: none
     project: true
     writes: true
+  - domain: recipes
+    verb: show
+    run: bin/ezk-recipes-show.ts
+    summary: Publie une recette entière en données (<id> --json) — champs, source résolue, sections.
+    root: none
+    project: true
   # --- carto : le carnet de tests (fiche 20261102182259416) ---
   - domain: carto
     verb: status

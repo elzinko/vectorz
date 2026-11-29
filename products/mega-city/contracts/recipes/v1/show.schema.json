@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "makes": {
+      "type": "string",
+      "description": "Ce que la recette fabrique, en une phrase."
+    },
+    "status": {
+      "type": "string",
+      "description": "Le statut écrit (draft, ready…) ; vide si absent."
+    },
+    "source": {
+      "type": "string",
+      "description": "Où vit l'implémentation de référence, chemin relatif au dépôt de la recette."
+    },
+    "source_resolue": {
+      "description": "Le chemin absolu de la `source` (`~` développé, relatif à la racine de la méthode) ; `null` si la source est vide.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dir": {
+      "type": "string",
+      "description": "Où la recette est rangée : `recipes/<fichier>.md` pour la méthode, le dossier qui porte son `RECIPE.md` pour un projet."
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "Les cinq champs requis sont présents et le YAML se lit (contrat de la fiche 002)."
+    },
+    "ici": {
+      "type": "boolean",
+      "description": "La recette est implémentée dans le projet visé : déclarée par lui, ou sa `source` y mène (fiche 20261104103403956)."
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les champs requis absents d'un brouillon ; vide si la recette est complète."
+    },
+    "composes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les recettes que celle-ci compose (leurs noms de fichier) ; vide si aucune."
+    },
+    "home": {
+      "type": "string",
+      "description": "Où la recette vit (`central`, `project`) ; vide si absent."
+    },
+    "created": {
+      "type": "string",
+      "description": "La date de création (AAAA-MM-JJ) ; vide si absente."
+    },
+    "updated": {
+      "type": "string",
+      "description": "La date de dernière mise à jour (AAAA-MM-JJ) ; vide si absente."
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "titre": {
+            "type": "string",
+            "description": "Le titre de la section, sans les `##`."
+          },
+          "texte": {
+            "type": "string",
+            "description": "Le texte de la section en Markdown brut, sans le titre."
+          }
+        },
+        "required": [
+          "titre",
+          "texte"
+        ]
+      },
+      "description": "Les sections « ## » du corps, dans l’ordre du fichier (le gabarit en fixe dix) ; vide pour une déclaration de projet."
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "makes",
+    "status",
+    "source",
+    "source_resolue",
+    "dir",
+    "complete",
+    "ici",
+    "missing",
+    "composes",
+    "home",
+    "created",
+    "updated",
+    "sections"
+  ]
+}

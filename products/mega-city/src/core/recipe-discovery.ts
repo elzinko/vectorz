@@ -51,12 +51,16 @@ export function discover(entries: ScanEntry[]): DiscoveredRecipe[] {
 /** Version du contrat JSON de `ezk recipes --json` (fiche 20261104090518008, ADR-086). */
 export const RECIPES_SCHEMA_VERSION = 1;
 
-const RecipeJsonSchema = z.strictObject({
+export const RecipeJsonSchema = z.strictObject({
   id: z.string(),
   title: z.string(),
   makes: z.string().describe('Ce que la recette fabrique, en une phrase.'),
   status: z.string().describe('Le statut écrit (draft, ready…) ; vide si absent.'),
   source: z.string().describe("Où vit l'implémentation de référence, chemin relatif au dépôt de la recette."),
+  source_resolue: z
+    .string()
+    .nullable()
+    .describe("Le chemin absolu de la `source` (`~` développé, relatif à la racine de la méthode) ; `null` si la source est vide."),
   dir: z
     .string()
     .describe('Où la recette est rangée : `recipes/<fichier>.md` pour la méthode, le dossier qui porte son `RECIPE.md` pour un projet.'),
@@ -69,6 +73,15 @@ const RecipeJsonSchema = z.strictObject({
   missing: z.array(z.string()).describe("Les champs requis absents d'un brouillon ; vide si la recette est complète."),
 });
 
+const RecipeCountsSchema = z.strictObject({
+  total: z.number().int().describe('Le nombre de recettes.'),
+  par_statut: z
+    .record(z.string(), z.number().int())
+    .describe('Le nombre de recettes par statut écrit ; la clé `sans_statut` compte celles qui n’en ont pas.'),
+  completes: z.number().int().describe('Les recettes dont les cinq champs requis sont présents.'),
+  incompletes: z.number().int().describe('Les recettes qui sont encore des brouillons indexés.'),
+});
+
 /** `ezk recipes --json` : le catalogue de la méthode et les recettes que le projet déclare. */
 export const RecipesContractSchema = z.strictObject({
   schema_version: z.literal(RECIPES_SCHEMA_VERSION),
@@ -76,6 +89,9 @@ export const RecipesContractSchema = z.strictObject({
   projet: z
     .array(RecipeJsonSchema)
     .describe('Les recettes déclarées dans le projet visé (dossiers portant un `RECIPE.md`), triées par id.'),
+  comptes: z
+    .strictObject({ catalogue: RecipeCountsSchema, projet: RecipeCountsSchema })
+    .describe('Les comptes par statut, calculés par la méthode : l’écran les affiche sans les recompter.'),
 });
 export type RecipesContract = z.infer<typeof RecipesContractSchema>;
 
@@ -103,36 +119,48 @@ export interface ImplementationScope {
   home: string;
 }
 
-const toJson = (r: DiscoveredRecipe, ici: boolean): RecipesContract['catalogue'][number] => ({
-  id: r.id,
-  title: r.title,
-  makes: r.makes,
-  status: r.status,
-  source: r.source,
-  dir: r.dir,
-  complete: r.complete,
-  missing: r.missing,
-  ici,
-});
+/** Les comptes d'une liste de recettes : total, par statut écrit, complètes, incomplètes. */
+function countRecipes(recipes: { status: string; complete: boolean }[]): z.infer<typeof RecipeCountsSchema> {
+  const parStatut: Record<string, number> = {};
+  for (const { status } of recipes) {
+    const key = status === '' ? 'sans_statut' : status;
+    parStatut[key] = (parStatut[key] ?? 0) + 1;
+  }
+  const completes = recipes.filter((r) => r.complete).length;
+  return { total: recipes.length, par_statut: parStatut, completes, incompletes: recipes.length - completes };
+}
 
 /** La même découverte que `renderDiscovery`, en données : ce que mission control lit (ADR-086). */
-export function recipesContract(
-  input: Omit<DiscoveryInput, 'projectLabel'>,
-  scope?: ImplementationScope,
-): RecipesContract {
+export function recipesContract(input: Omit<DiscoveryInput, 'projectLabel'>, scope: ImplementationScope): RecipesContract {
   const declaredIds = new Set(input.projectRecipes.map((r) => r.id));
-  const here = (r: DiscoveredRecipe): boolean => {
-    // Une recette que le projet déclare sous le même id est ajoutée (`ezk recipes add` écrit cette déclaration).
-    if (declaredIds.has(r.id)) return true;
-    if (!scope) return false;
-    const path = resolveSource(r.source, scope.methodRoot, scope.home);
-    return path !== null && isInside(path, scope.projectRoot);
+  const methodIds = new Set(input.methodRecipes.map((r) => r.id));
+  const toJson = (r: DiscoveredRecipe, declared: boolean): RecipesContract['catalogue'][number] => {
+    // La source d'une recette est relative au dépôt où elle vit : la méthode, sauf pour une recette que
+    // seul le projet connaît (la copie d'une recette du catalogue garde la source de la méthode).
+    const base = declared && !methodIds.has(r.id) ? scope.projectRoot : scope.methodRoot;
+    const sourceResolue = resolveSource(r.source, base, scope.home);
+    return {
+      id: r.id,
+      title: r.title,
+      makes: r.makes,
+      status: r.status,
+      source: r.source,
+      source_resolue: sourceResolue,
+      dir: r.dir,
+      complete: r.complete,
+      missing: r.missing,
+      // Une recette que le projet déclare sous le même id est ajoutée (`ezk recipes add` écrit cette déclaration).
+      ici: declared || declaredIds.has(r.id) || (sourceResolue !== null && isInside(sourceResolue, scope.projectRoot)),
+    };
   };
+  const catalogue = input.methodRecipes.map((r) => toJson(r, false));
+  // Une recette déclarée par le projet est, par construction, implémentée ici.
+  const projet = input.projectRecipes.map((r) => toJson(r, true));
   return {
     schema_version: RECIPES_SCHEMA_VERSION,
-    catalogue: input.methodRecipes.map((r) => toJson(r, here(r))),
-    // Une recette déclarée par le projet est, par construction, implémentée ici.
-    projet: input.projectRecipes.map((r) => toJson(r, true)),
+    catalogue,
+    projet,
+    comptes: { catalogue: countRecipes(catalogue), projet: countRecipes(projet) },
   };
 }
 

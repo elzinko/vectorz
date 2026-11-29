@@ -38,6 +38,7 @@ import { NOW_SCHEMA_VERSION, NowShowSchema } from '../core/now-contract.js';
 import { SPRINT_SHOW_SCHEMA_VERSION, SprintShowSchema } from '../core/sprint-show-contract.js';
 import { BACKLOG_SCHEMA_VERSION, BacklogShowFicheSchema, BacklogShowListeSchema } from '../core/fiche-detail.js';
 import { RECIPES_SCHEMA_VERSION, RecipesContractSchema, discover, recipesContract } from '../core/recipe-discovery.js';
+import { RecipeShowSchema, recipeShow } from '../core/recipe-show.js';
 import { backlogShowFiche, backlogShowListe } from './backlog-show.js';
 import { boardProcessData } from './board-process.js';
 import { boardShowData } from './board-show.js';
@@ -69,6 +70,8 @@ export const MAPS_EXAMPLE_FILE = `${MAPS_DIR}/example.json`;
 const RECIPES_DIR = `contracts/recipes/v${RECIPES_SCHEMA_VERSION}`;
 export const RECIPES_SCHEMA_FILE = `${RECIPES_DIR}/schema.json`;
 export const RECIPES_EXAMPLE_FILE = `${RECIPES_DIR}/example.json`;
+export const RECIPE_SHOW_SCHEMA_FILE = `${RECIPES_DIR}/show.schema.json`;
+export const RECIPE_SHOW_EXAMPLE_FILE = `${RECIPES_DIR}/show.example.json`;
 const PROCESS_SHOW_DIR = `contracts/process-show/v${PROCESS_SHOW_SCHEMA_VERSION}`;
 export const PROCESS_SHOW_SCHEMA_FILE = `${PROCESS_SHOW_DIR}/schema.json`;
 export const PROCESS_SHOW_EXAMPLE_FILE = `${PROCESS_SHOW_DIR}/example.json`;
@@ -85,30 +88,67 @@ export const SPRINT_SHOW_EXAMPLE_FILE = `${SPRINT_SHOW_DIR}/example.json`;
 export const FIXTURE_SPRINT = 'second';
 
 /**
- * L'exemple de `ezk recipes --json` part d'entrées écrites ici, pas de `recipes/` : l'exemple ne doit
- * pas changer à chaque recette ajoutée. Une recette complète, un brouillon, une recette de projet.
+ * Les exemples de `ezk recipes --json` et `ezk recipes show --json` partent d'entrées écrites ici, pas de
+ * `recipes/` : un exemple ne doit pas changer à chaque recette ajoutée. Une recette complète avec son
+ * corps, un brouillon, une recette de projet ; les chemins sont ceux d'un poste imaginaire.
  */
+const RECIPES_FIXTURE = {
+  methodEntries: [
+    {
+      dir: 'recipes/lanceur-dev-universel.md',
+      recipeMd: [
+        '---',
+        'id: "20261001004228784"',
+        "title: Lancer l'app de n'importe quelle branche",
+        "makes: Une commande unique qui lance l'app de la branche voulue",
+        'source: tools/launcher',
+        'composes: [dns-ionos-mcp]',
+        'status: draft',
+        'home: central',
+        'created: 2026-10-01',
+        'updated: 2026-10-02',
+        '---',
+        '',
+        '## En clair',
+        '',
+        'Une seule commande lance la branche voulue.',
+        '',
+        '## Les étapes (playbook)',
+        '',
+        '1. Choisir la branche.',
+        '2. Lancer la commande.',
+        '',
+      ].join('\n'),
+    },
+    {
+      dir: 'recipes/page-attente.md',
+      recipeMd: '---\nid: "20260830104013705"\ntitle: Mailing list sur une page d\'attente\nmakes: Une page d\'attente qui collecte des emails\n---\n',
+    },
+  ],
+  projectEntries: [
+    {
+      dir: 'apps/outil',
+      recipeMd:
+        '---\nid: "20261018110931402"\ntitle: Harnais de validation\nmakes: Une procédure de validation rejouable\nsource: apps/outil\nstatus: ready\n---\n',
+    },
+  ],
+};
+const RECIPES_FIXTURE_SCOPE = { projectRoot: '/home/exemple/projet', methodRoot: '/home/exemple/methode', home: '/home/exemple' };
+
 const recipesExample = () =>
-  recipesContract({
-    methodRecipes: discover([
-      {
-        dir: 'recipes/lanceur-dev-universel.md',
-        recipeMd:
-          '---\nid: "20261001004228784"\ntitle: Lancer l\'app de n\'importe quelle branche\nmakes: Une commande unique qui lance l\'app de la branche voulue\nsource: tools/launcher\nstatus: draft\n---\n',
-      },
-      {
-        dir: 'recipes/page-attente.md',
-        recipeMd: '---\nid: "20260830104013705"\ntitle: Mailing list sur une page d\'attente\nmakes: Une page d\'attente qui collecte des emails\n---\n',
-      },
-    ]),
-    projectRecipes: discover([
-      {
-        dir: 'apps/outil',
-        recipeMd:
-          '---\nid: "20261018110931402"\ntitle: Harnais de validation\nmakes: Une procédure de validation rejouable\nsource: apps/outil\nstatus: ready\n---\n',
-      },
-    ]),
-  });
+  recipesContract(
+    {
+      methodRecipes: discover(RECIPES_FIXTURE.methodEntries),
+      projectRecipes: discover(RECIPES_FIXTURE.projectEntries),
+    },
+    RECIPES_FIXTURE_SCOPE,
+  );
+
+const recipeShowExample = () => {
+  const show = recipeShow('20261001004228784', RECIPES_FIXTURE, RECIPES_FIXTURE_SCOPE);
+  if (show === null) throw new Error("L'exemple de `recipes show` : la recette de la fixture a disparu.");
+  return show;
+};
 
 /**
  * La config de la fixture : chaque portée réglée au moins une fois (GitHub granulaire, intégration,
@@ -391,6 +431,8 @@ export function renderContractFiles(fixtureRoot?: string): Record<string, string
       [MAPS_EXAMPLE_FILE]: exampleText(methodMapsData(join(root, 'diagrams'))),
       [RECIPES_SCHEMA_FILE]: schemaText(RecipesContractSchema),
       [RECIPES_EXAMPLE_FILE]: exampleText(recipesExample()),
+      [RECIPE_SHOW_SCHEMA_FILE]: schemaText(RecipeShowSchema),
+      [RECIPE_SHOW_EXAMPLE_FILE]: exampleText(recipeShowExample()),
       [PROCESS_SHOW_SCHEMA_FILE]: schemaText(ProcessShowSchema),
       [PROCESS_SHOW_EXAMPLE_FILE]: exampleText(processShowData(root)),
       [GRAPH_CHECK_SCHEMA_FILE]: schemaText(GraphCheckSchema),

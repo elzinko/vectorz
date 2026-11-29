@@ -43,6 +43,7 @@ SUITES=(
   "bin/test-regen-recipes.sh"                            # ezk-chef — régénération du livre de recettes (fiche 20260824185422122)
   "bin/test-ezk-recipes-add.sh"                          # ezk recipes add — ajoute une recette du catalogue au projet (fiche 20261126170000114)
   "bin/test-ezk-recipes.sh"                              # ezk recipes — découverte lecture seule depuis un projet hôte (fiche 20261023120000001)
+  "bin/test-ezk-recipes-show.sh"                         # ezk recipes show — une recette entière en données (fiche 20261114131616266)
   "bin/test-ezk-carto.sh"                                # ezk carto — le carnet de tests de bout en bout : arbre, journal, preuves, expiration (fiche 20261102182259416)
   "bin/test-ezk-chef-check-drift.sh"                     # ezk-chef check — garde-fou de dérive des recettes déclarées (fiche 20261028130229418)
   "bin/test-ezk-chef-extract.sh"                         # ezk-chef extract — fiche shippée → brouillon de recette (fiche 20260824122629794)

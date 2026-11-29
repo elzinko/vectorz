@@ -16,7 +16,10 @@ const method = (id: string, file: string, over: Record<string, string> = {}): Sc
   recipeMd: md(id, over),
 });
 const contractOf = (methodRecipes: ScanEntry[], projectRecipes: ScanEntry[] = []) =>
-  recipesContract({ methodRecipes: discover(methodRecipes), projectRecipes: discover(projectRecipes) });
+  recipesContract(
+    { methodRecipes: discover(methodRecipes), projectRecipes: discover(projectRecipes) },
+    { projectRoot: '/p', methodRoot: '/m', home: '/h' },
+  );
 
 describe('planRecipeAdd', () => {
   it('prévoit une déclaration que le contrat des recettes relit, rangée dans le dossier du projet', () => {

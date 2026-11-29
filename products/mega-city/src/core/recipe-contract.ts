@@ -43,7 +43,7 @@ function frontMatterBlock(text: string): string | null {
 }
 
 /** La valeur d'un champ en texte ras : chaîne nettoyée, nombre rendu en chaîne, sinon chaîne vide. */
-function fieldValue(data: Record<string, unknown>, key: string): string {
+export function fieldValue(data: Record<string, unknown>, key: string): string {
   const v = data[key];
   // Chaîne SEULE, à dessein : un `id` numérique non quoté perdrait en précision (> MAX_SAFE_INTEGER)
   // et divergerait de `regen-recipes.sh` qui lit l'id en texte brut. L'émetteur quote toujours l'id
@@ -118,7 +118,7 @@ export function scanDeclaredRecipes(entries: ScanEntry[]): CatalogEntry[] {
  * s'il est non strict (ex. une valeur à `:` nu, que le livre lit quand même), on retombe sur une
  * lecture ligne à ligne. But : la DÉCOUVERTE ne doit JAMAIS cacher une recette que le livre indexe.
  */
-function tolerantData(recipeMdText: string): Record<string, unknown> {
+export function tolerantData(recipeMdText: string): Record<string, unknown> {
   const block = frontMatterBlock(recipeMdText);
   if (block === null) return {};
   try {

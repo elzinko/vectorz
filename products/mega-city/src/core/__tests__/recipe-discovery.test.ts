@@ -88,6 +88,8 @@ describe('renderDiscovery — le rapport', () => {
   });
 });
 
+const scope = { projectRoot: '/home/t/git/muti', methodRoot: '/home/t/git/vectorz', home: '/home/t' };
+
 describe('ezk recipes --json — la découverte en données (fiche 20261104090518008)', () => {
   const complete: ScanEntry = {
     dir: 'recipes/complete.md',
@@ -107,7 +109,7 @@ describe('ezk recipes --json — la découverte en données (fiche 2026110409051
   });
 
   it('publie le catalogue et les recettes du projet, avec leur implémentation, selon le schéma v1', () => {
-    const json = recipesContract({ methodRecipes: discover([complete, brouillon]), projectRecipes: discover([projet]) });
+    const json = recipesContract({ methodRecipes: discover([complete, brouillon]), projectRecipes: discover([projet]) }, scope);
     expect(RecipesContractSchema.parse(json)).toEqual(json);
     expect(json.catalogue.map((r) => r.id)).toEqual(['1', '2']);
     expect(json.catalogue[0]).toMatchObject({ source: 'tools/outil', dir: 'recipes/complete.md', complete: true });
@@ -118,7 +120,6 @@ describe('ezk recipes --json — la découverte en données (fiche 2026110409051
 });
 
 describe('les recettes rattachées au projet qui les implémente (fiche 20261104103403956)', () => {
-  const scope = { projectRoot: '/home/t/git/muti', methodRoot: '/home/t/git/vectorz', home: '/home/t' };
   const entry = (id: string, source: string): ScanEntry => ({
     dir: `recipes/${id}.md`,
     recipeMd: `---\nid: "${id}"\ntitle: R${id}\nmakes: m\nsource: ${source}\nstatus: ready\n---\n`,
@@ -147,6 +148,66 @@ describe('les recettes rattachées au projet qui les implémente (fiche 20261104
       ['3', false],
     ]);
     expect(json.projet[0].ici).toBe(true);
-    expect(recipesContract({ methodRecipes: discover([entry('1', '~/git/muti')]), projectRecipes: [] }).catalogue[0].ici).toBe(false);
+    const ailleurs = { ...scope, projectRoot: '/home/t/git/samplerz' };
+    expect(recipesContract({ methodRecipes: discover([entry('1', '~/git/muti')]), projectRecipes: [] }, ailleurs).catalogue[0].ici).toBe(false);
+  });
+});
+
+describe('source_resolue et comptes par statut (fiche 20261114131616266)', () => {
+  const recette = (id: string, fields: string): ScanEntry => ({
+    dir: `recipes/${id}.md`,
+    recipeMd: `---\nid: "${id}"\ntitle: R${id}\n${fields}---\n`,
+  });
+  const complete = (status: string) => `makes: m\nsource: tools/x\nstatus: ${status}\n`;
+  const input = {
+    methodRecipes: discover([
+      recette('1', complete('ready')),
+      recette('2', complete('draft')),
+      recette('3', complete('draft')),
+      recette('4', 'makes: m\n'),
+    ]),
+    projectRecipes: discover([{ ...recette('5', complete('ready')), dir: 'apps/outil' }]),
+  };
+
+  it('publie la source résolue de chaque recette, null quand la source est vide', () => {
+    const { catalogue } = recipesContract(input, scope);
+    expect(catalogue.map((r) => r.source_resolue)).toEqual([
+      '/home/t/git/vectorz/tools/x',
+      '/home/t/git/vectorz/tools/x',
+      '/home/t/git/vectorz/tools/x',
+      null,
+    ]);
+  });
+
+  it('la source d’une recette déclarée par le projet est relative au projet', () => {
+    expect(recipesContract(input, scope).projet[0].source_resolue).toBe('/home/t/git/muti/tools/x');
+  });
+
+  it('la copie au projet d’une recette du catalogue garde la source de la méthode', () => {
+    const copie = recipesContract(
+      { methodRecipes: input.methodRecipes, projectRecipes: discover([{ ...recette('1', complete('ready')), dir: '.vectorz/recipes/r1' }]) },
+      scope,
+    );
+    expect(copie.projet[0].source_resolue).toBe('/home/t/git/vectorz/tools/x');
+  });
+
+  it('compte, pour le catalogue et pour le projet : total, par statut, complètes, incomplètes', () => {
+    const { comptes } = recipesContract(input, scope);
+    expect(comptes.catalogue).toEqual({
+      total: 4,
+      par_statut: { ready: 1, draft: 2, sans_statut: 1 },
+      completes: 3,
+      incompletes: 1,
+    });
+    expect(comptes.projet).toEqual({ total: 1, par_statut: { ready: 1 }, completes: 1, incompletes: 0 });
+  });
+
+  it('un catalogue vide se compte à zéro', () => {
+    expect(recipesContract({ methodRecipes: [], projectRecipes: [] }, scope).comptes.catalogue).toEqual({
+      total: 0,
+      par_statut: {},
+      completes: 0,
+      incompletes: 0,
+    });
   });
 });

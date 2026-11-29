@@ -90,19 +90,19 @@ POC d'abord : une commande, un contrat étendu, pas d'écran.
 
 ## Critères d'acceptation
 
-- [ ] `ezk recipes show <id> --json` rend une recette avec ses champs de front-matter,
+- [x] `ezk recipes show <id> --json` rend une recette avec ses champs de front-matter,
       `source_resolue`, `dir`, `complete`, `missing`, `ici` et `sections[]` dans l'ordre du gabarit ;
       chaque section porte son titre et son texte Markdown.
-- [ ] Un id inconnu sort avec un code de retour non nul et un message qui nomme l'id ; jamais un
+- [x] Un id inconnu sort avec un code de retour non nul et un message qui nomme l'id ; jamais un
       JSON vide ou deviné.
-- [ ] `ezk recipes --json` publie `source_resolue` pour chaque recette et un bloc `comptes` pour le
+- [x] `ezk recipes --json` publie `source_resolue` pour chaque recette et un bloc `comptes` pour le
       catalogue et le projet : total, par statut, complètes, incomplètes.
-- [ ] Le contrat `recipes` reste en `schema_version` 1 : des champs ajoutés, aucun retiré ni renommé ;
+- [x] Le contrat `recipes` reste en `schema_version` 1 : des champs ajoutés, aucun retiré ni renommé ;
       `schema.json` et `example.json` sont régénérés, le test de contrat passe, et la vue Recettes
       d'aujourd'hui lit la liste sans changement.
-- [ ] Le manifeste déclare le verbe `show` et son argument pour `recipes` ; l'aide de la méthode
+- [x] Le manifeste déclare le verbe `show` et son argument pour `recipes` ; l'aide de la méthode
       liste ce verbe ; sans verbe, la sortie texte et la sortie JSON ne changent pas.
-- [ ] Depuis le dossier principal de ce poste, `secrets-trousseau` a une `source_resolue` absolue
+- [x] Depuis le dossier principal de ce poste, `secrets-trousseau` a une `source_resolue` absolue
       sous `~/git/bacasable/vectorz` et `ici: true` ; depuis un worktree, la même `source_resolue`
       et `ici: false`.
 
@@ -159,3 +159,11 @@ pnpm --dir products/mega-city test -- src/__tests__/board-contract.test.ts src/c
 - Priorité P2 : la liste tourne déjà ; le corps et les comptes sont un confort de lecture, sans
   urgence PO enregistrée sur les recettes.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. La preuve « depuis le dossier principal » se fait par un test sur un jeu d'essai ; la commande manuelle reste en complément. Les noms de clés de la Proposition sont pris tels quels.
+- 2026-11-28 — Livrée côté méthode. Choix faits à l'écriture, hors de la Proposition :
+  - les sections sortent en `{ titre, texte }` ; les comptes en `comptes.catalogue` et `comptes.projet`, chacun avec `total`, `par_statut`, `completes`, `incompletes` ; les recettes sans statut se comptent sous la clé `sans_statut` ;
+  - `show` vit dans le même contrat `recipes` (`schema_version` 1) : `show.schema.json` et `show.example.json` à côté de `schema.json` et `example.json` ;
+  - `show` cherche l'id dans le catalogue d'abord, puis dans les déclarations du projet (qui n'ont pas de sections) ;
+  - sans `--json`, `recipes show` refuse (code 2) plutôt que d'inventer un rendu texte ;
+  - la source d'une recette que seul le projet connaît se résout depuis le projet ; la copie d'une recette du catalogue garde la source de la méthode.
+- 2026-11-28 — Preuve « dossier principal » : un test sur jeu d'essai (`recipe-show.test.ts`) donne la même `source_resolue` avec `ici: true` depuis un dossier principal, et `ici: false` depuis un worktree. La commande manuelle `ezk --root <principal> recipes show … --json` reste un complément.
+- 2026-11-29 — Revue adverse (ezk-reviewer) : GO. La commande ne fait que lire. Un id inconnu ou hostile rend le code 1 et une phrase ; un verbe mal tapé rend le code 2. Le lecteur de mission control lit l'ancienne sortie comme la nouvelle. Le vrai chemin du poste n'entre pas dans le contrat rangé.

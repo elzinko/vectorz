@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "id": "20261001004228784",
+ "title": "Lancer l'app de n'importe quelle branche",
+ "makes": "Une commande unique qui lance l'app de la branche voulue",
+ "status": "draft",
+ "source": "tools/launcher",
+ "source_resolue": "/home/exemple/methode/tools/launcher",
+ "dir": "recipes/lanceur-dev-universel.md",
+ "complete": true,
+ "missing": [],
+ "ici": false,
+ "composes": [
+  "dns-ionos-mcp"
+ ],
+ "home": "central",
+ "created": "2026-10-01",
+ "updated": "2026-10-02",
+ "sections": [
+  {
+   "titre": "En clair",
+   "texte": "Une seule commande lance la branche voulue."
+  },
+  {
+   "titre": "Les étapes (playbook)",
+   "texte": "1. Choisir la branche.\n2. Lancer la commande."
+  }
+ ]
+}
