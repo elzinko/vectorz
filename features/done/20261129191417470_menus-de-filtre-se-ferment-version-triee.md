@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, fiches]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (b1cd1e0a)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -33,7 +33,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 - Le menu Version est trié par ordre alphabétique (`filterOptions`) : v0.19.0, v0.2.0, v0.20.0.
 
 Cette fiche a été coupée de
-[La vue Colonnes des Fiches garde la recherche, les filtres et le titre de la Liste](20261129175146804_colonnes-des-fiches-gardent-les-filtres.md),
+[La vue Colonnes des Fiches garde la recherche, les filtres et le titre de la Liste](../20261129175146804_colonnes-des-fiches-gardent-les-filtres.md),
 trop grosse pour une story.
 
 ## Proposition
@@ -57,7 +57,7 @@ trop grosse pour une story.
 
 - vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → menu « Version »
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : menu Version [avant](../docs/pr-evidence/20261129191417470/menu-version-avant.png) / [après](../docs/pr-evidence/20261129191417470/menu-version-apres.png) · deux menus ouverts [avant](../docs/pr-evidence/20261129191417470/deux-menus-avant.png) / [après](../docs/pr-evidence/20261129191417470/deux-menus-apres.png)
+- Preuves d'écran : menu Version [avant](../../docs/pr-evidence/20261129191417470/menu-version-avant.png) / [après](../../docs/pr-evidence/20261129191417470/menu-version-apres.png) · deux menus ouverts [avant](../../docs/pr-evidence/20261129191417470/deux-menus-avant.png) / [après](../../docs/pr-evidence/20261129191417470/deux-menus-apres.png)
 
 ## Notes / décisions
 

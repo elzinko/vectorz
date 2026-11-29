@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129191417470_menus-de-filtre-se-ferment-version-triee.md](../20261129191417470_menus-de-filtre-se-ferment-version-triee.md)
+> 🗎 Rendu de la fiche [features/20261129191417470_menus-de-filtre-se-ferment-version-triee.md](../done/20261129191417470_menus-de-filtre-se-ferment-version-triee.md)
 
 # 20261129191417470 — Les menus de filtre des Fiches se ferment, et le menu Version se trie par version
 

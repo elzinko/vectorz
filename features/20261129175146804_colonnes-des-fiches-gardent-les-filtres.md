@@ -53,7 +53,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 4. Les réglages « Lot », « Afficher » et « Trier » de l'ancienne vue disparaissent : les filtres Version et
    Étape les remplacent. Les parkées suivent la puce « parkée : masquée », comme en Liste.
 5. Les menus de filtre qui se ferment et le tri du menu Version sont dans la fiche sœur
-   [Les menus de filtre des Fiches se ferment, et le menu Version se trie par version](20261129191417470_menus-de-filtre-se-ferment-version-triee.md).
+   [Les menus de filtre des Fiches se ferment, et le menu Version se trie par version](done/20261129191417470_menus-de-filtre-se-ferment-version-triee.md).
 
 ## Critères d'acceptation
 
