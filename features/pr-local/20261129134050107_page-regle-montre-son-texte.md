@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129134050107_page-regle-montre-son-texte.md](../20261129134050107_page-regle-montre-son-texte.md)
+> 🗎 Rendu de la fiche [features/20261129134050107_page-regle-montre-son-texte.md](../done/20261129134050107_page-regle-montre-son-texte.md)
 
 # 20261129134050107 — La page d'une règle, d'un paquet et d'un profil montre ce que la méthode en publie
 
