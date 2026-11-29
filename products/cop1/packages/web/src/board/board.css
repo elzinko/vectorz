@@ -976,3 +976,6 @@ button.vig:hover { border-color: var(--accent); }
 .gl-conseil, .gl-renvois { font-size: 13px; color: var(--muted); }
 @media (max-width: 700px) { .gl-kv { grid-template-columns: 1fr; gap: 2px; } .gl-kv dd { margin-bottom: 10px; } }
 .gl-renvois .cmdlink.plain { color: var(--accent); font-size: 13px; }
+/* Fiche 20261128094701601 : la pastille d'alertes d'un projet sur la page Projets. */
+.pcard > h3 .ppill { margin-left: auto; min-width: 22px; height: 20px; padding: 0 7px; border: 0; border-radius: 10px; background: var(--crit); color: #fff; font-family: var(--font-data); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.pcard > h3 .ppill:hover { filter: brightness(.92); }

@@ -39,3 +39,13 @@ export const ALERT_WORD: Record<NowAlertType, string> = {
 /** Les alertes qui visent une fiche : leur `id` est l'id de la fiche. */
 export const aimsAtFiche = (alert: NowAlert): boolean =>
   alert.type === 'fiche-bloquee' || alert.type === 'idee-a-groomer';
+
+const isNow = (value: unknown): boolean => Array.isArray((value as Partial<NowContract> | null | undefined)?.alertes);
+
+/** La lecture des alertes d'un projet (`/api/now/<projet>`), partagée par la cloche et la pastille de la page Projets. */
+export const NOW_READING = {
+  path: 'now',
+  field: 'now',
+  isUsable: isNow,
+  incompleteReason: 'contrat des alertes incomplet (alertes absentes)',
+};

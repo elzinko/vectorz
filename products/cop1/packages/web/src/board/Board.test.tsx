@@ -224,4 +224,10 @@ describe('Board — les tuiles de la carte ouvrent la page de leur objet (fiche 
     await userEvent.click(screen.getByRole('button', { name: 'Sprint 7 — Un but publié' }));
     expect(screen.getByRole('heading', { name: 'Sprint 7 — Un but publié' })).toBeTruthy();
   });
+
+  it('« fiches prêtes » et « bloquées » ouvrent la page Process du projet (fiche 20261128094701601)', async () => {
+    await renderBoardOn();
+    await userEvent.click(screen.getByText('fiches prêtes'));
+    expect(screen.getByRole('button', { name: 'Process' }).getAttribute('aria-current')).toBe('page');
+  });
 });

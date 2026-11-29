@@ -43,18 +43,20 @@ plus combien d'alertes attend chaque projet : il faut entrer dans chacun et ouvr
 
 ## Critères d'acceptation
 
-- [ ] « Ajouter un projet » ouvre l'assistant d'ajout depuis la page Projets.
-- [ ] Les totaux somment les comptes publiés ; un compte non publié donne un « + », jamais un zéro.
-- [ ] La pastille d'un projet affiche son nombre d'alertes publiées, et rien quand il n'y en a pas.
-- [ ] Les tuiles mènent aux pages de la maquette.
-- [ ] Capture avant / après jointe.
+- [x] « Ajouter un projet » ouvre l'assistant d'ajout depuis la page Projets.
+- [x] Les totaux somment les comptes publiés ; un compte non publié donne un « + », jamais un zéro.
+- [x] La pastille d'un projet affiche son nombre d'alertes publiées, et rien quand il n'y en a pas.
+- [x] Les tuiles mènent aux pages de la maquette.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Projets : http://localhost:5274 → menu Projets
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuve d'écran : `docs/pr-evidence/20261128094701601/projets-before.jpg` → `projets-after.jpg`
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née de la comparaison maquette ↔ app demandée par le PO.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. La pastille lit les alertes publiées de chaque projet par le daemon ; sans alerte publiée, pas de pastille, jamais un « 0 ».
+- 2026-11-29 — Livrée. « Ajouter un projet » existait déjà : le « + » à côté du titre ouvre l'assistant. Un projet qui ne publie pas un compte donne un « + » au total (« 99+ sprints »), jamais un zéro. La pastille d'alertes lit la même source que la cloche ; rien ne s'affiche à zéro ou sans lecture. Les tuiles « fiches prêtes » et « bloquées » ouvrent Process, comme la maquette. À surveiller, noté par la revue : le nombre de la tuile et celui de Process viennent de deux commandes de la méthode et peuvent différer.

@@ -72,7 +72,8 @@ const GLOBAL_NAV: NavItem[] = [
 ];
 
 /** La page que chaque sorte de tuile ouvre. */
-const TILE_VIEW: Record<'sprint' | 'objectif' | 'retro' | 'fiches' | 'versions' | 'sprints' | 'retros', ViewId> = {
+const TILE_VIEW: Record<'sprint' | 'objectif' | 'retro' | 'fiches' | 'versions' | 'sprints' | 'retros' | 'process', ViewId> = {
+  process: 'process',
   sprint: 'sprints',
   objectif: 'objectifs',
   retro: 'retros',

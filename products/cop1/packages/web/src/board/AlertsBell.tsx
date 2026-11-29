@@ -6,22 +6,13 @@
  */
 import { useState } from 'react';
 import { InfoButton } from './Chrome.js';
-import { ALERT_WORD, type NowAlert, type NowContract, aimsAtFiche } from './nowAlerts.js';
+import { ALERT_WORD, NOW_READING, type NowAlert, type NowContract, aimsAtFiche } from './nowAlerts.js';
 import type { BoardProject } from './types.js';
 import { useDaemonContract } from './useDaemonContract.js';
 
 const NOT_PUBLISHED = 'non publié';
 const PANEL_INFO =
   'Une alerte par élément, jamais de regroupement : chaque fiche bloquée, idée à groomer, proposition de rétro ou version à poser a sa ligne, avec le pourquoi et la décision attendue. La méthode décide ce qui alerte ; l’écran ne calcule rien.';
-
-const isNow = (value: unknown): boolean => Array.isArray((value as Partial<NowContract> | null | undefined)?.alertes);
-
-const NOW_READING = {
-  path: 'now',
-  field: 'now',
-  isUsable: isNow,
-  incompleteReason: 'contrat des alertes incomplet (alertes absentes)',
-};
 
 interface AlertRowProps {
   alert: NowAlert;

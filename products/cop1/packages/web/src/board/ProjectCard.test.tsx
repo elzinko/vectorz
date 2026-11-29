@@ -344,15 +344,15 @@ describe('ProjectCard — les tuiles se cliquent partout (fiche 2026112812492343
     expect(onOpenTile).not.toHaveBeenCalled();
   });
 
-  it('chaque compteur ouvre sa page : prêtes et bloquées → Fiches, livrées depuis la version → Versions', async () => {
+  it('chaque compteur ouvre sa page : prêtes et bloquées → Process, livrées depuis la version → Versions', async () => {
     const onOpenTile = vi.fn();
     render(<ProjectCard project={project()} onOpenTile={onOpenTile} />);
     await userEvent.click(tile('fiches prêtes'));
     await userEvent.click(tile('bloquées'));
     await userEvent.click(tile('livrées depuis v0.22.0'));
     expect(onOpenTile.mock.calls.map((c) => c[0])).toEqual([
-      { kind: 'page', view: 'fiches' },
-      { kind: 'page', view: 'fiches' },
+      { kind: 'page', view: 'process' },
+      { kind: 'page', view: 'process' },
       { kind: 'page', view: 'versions' },
     ]);
   });
@@ -362,7 +362,7 @@ describe('ProjectCard — les tuiles se cliquent partout (fiche 2026112812492343
     const { unmount } = render(<ProjectCard project={project()} onOpenTile={onOpenTile} />);
     tile('fiches prêtes').focus();
     await userEvent.keyboard('{Enter}');
-    expect(onOpenTile).toHaveBeenCalledWith({ kind: 'page', view: 'fiches' });
+    expect(onOpenTile).toHaveBeenCalledWith({ kind: 'page', view: 'process' });
     unmount();
     render(<ProjectCard project={project()} />);
     expect(tile('fiches prêtes').hasAttribute('tabindex')).toBe(false);

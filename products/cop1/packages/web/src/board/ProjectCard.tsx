@@ -11,6 +11,7 @@ import { fmtDuree } from './helpers.js';
 import { InfoButton, latestTaggedVersion } from './Chrome.js';
 import { type RetroCaptures, RETROS_READING, newestFirst } from './retroCaptures.js';
 import { useDaemonContract } from './useDaemonContract.js';
+import { NOW_READING, type NowContract } from './nowAlerts.js';
 
 const NOT_PUBLISHED = 'non publié';
 const RETRO_LABEL = 'Dernière rétro';
@@ -38,7 +39,7 @@ export type TileTarget =
   | { kind: 'sprint'; slug: string }
   | { kind: 'retro'; file: string; title: string }
   /** Un compteur ouvre sa page : les fiches, ou les versions. */
-  | { kind: 'page'; view: 'fiches' | 'versions' | 'sprints' | 'retros' };
+  | { kind: 'page'; view: 'fiches' | 'versions' | 'sprints' | 'retros' | 'process' };
 
 interface Vignette {
   label: string;
@@ -51,6 +52,7 @@ interface Vignette {
 }
 
 const FICHES_PAGE: TileTarget = { kind: 'page', view: 'fiches' };
+const PROCESS_PAGE: TileTarget = { kind: 'page', view: 'process' };
 const NOT_PUBLISHED_CHIP = { text: NOT_PUBLISHED, tone: 'idea' } as const;
 
 function objectifVignette(p: BoardProject): Vignette {
@@ -168,17 +170,35 @@ function noneAsUnknown(n: string | number): string | number {
   return n === 0 ? UNKNOWN : n;
 }
 
+/** Les trois comptes « depuis le début » d'un projet (livrées, sprints, rétros) : un nombre publié, ou « — ». */
+export function sinceCounts(project: BoardProject): [string | number, string | number, string | number] {
+  const m = project.metrics;
+  return [planKnown(project) ? m.done : UNKNOWN, noneAsUnknown(m.sprints), noneAsUnknown(m.retros)];
+}
+
+/** Le nombre d'alertes publiées pour le projet ; sans alerte (ou sans lecture), rien : jamais un « 0 ». Un clic ouvre sa vue d'ensemble. */
+function AlertsPill({ name, onOpen }: { name: string; onOpen: () => void }): JSX.Element | null {
+  const state = useDaemonContract<NowContract>(name, NOW_READING);
+  const n = state.kind === 'ok' ? state.contract.alertes.length : 0;
+  if (n === 0) return null;
+  return (
+    <button type="button" className="ppill" title={`${plural(n, 'alerte publiée', 'alertes publiées')} pour ${name}`} onClick={onOpen}>
+      {n}
+    </button>
+  );
+}
+
 export function ProjectCard({ project, onOpen, onOpenTile }: ProjectCardProps): JSX.Element {
   const retros = useDaemonContract<RetroCaptures>(project.name, RETROS_READING);
   const known = planKnown(project);
-  const m = project.metrics;
+  const counts = sinceCounts(project);
   const coupe = project.versionsPage?.prochaineCoupe;
   const blocked = project.fiches ? Object.values(project.fiches).filter((f) => f.blocked).length : undefined;
   const sinceLabel = coupe?.derniereEtiquette ? `livrées depuis ${coupe.derniereEtiquette}` : 'livrées depuis la dernière version';
   const since: Array<[string | number, string, TileTarget]> = [
-    [known ? m.done : UNKNOWN, 'livrées', FICHES_PAGE],
-    [noneAsUnknown(m.sprints), 'sprints', { kind: 'page', view: 'sprints' }],
-    [noneAsUnknown(m.retros), 'rétros', { kind: 'page', view: 'retros' }],
+    [counts[0], 'livrées', FICHES_PAGE],
+    [counts[1], 'sprints', { kind: 'page', view: 'sprints' }],
+    [counts[2], 'rétros', { kind: 'page', view: 'retros' }],
   ];
   const VERSIONS_PAGE: TileTarget = { kind: 'page', view: 'versions' };
 
@@ -192,6 +212,7 @@ export function ProjectCard({ project, onOpen, onOpenTile }: ProjectCardProps): 
         ) : (
           <span className="pname-btn">{project.name}</span>
         )}
+        {onOpen && <AlertsPill name={project.name} onOpen={onOpen} />}
         <InfoButton text={SOURCE_INFO} />
       </h3>
       <div className="psub">
@@ -223,8 +244,8 @@ export function ProjectCard({ project, onOpen, onOpenTile }: ProjectCardProps): 
       </div>
       <div className="pbody">
         <div className="mgrid tiles3">
-          <Tile value={known ? project.funnel.ready : UNKNOWN} label="fiches prêtes" target={FICHES_PAGE} onOpen={onOpenTile} />
-          <Tile value={known && blocked !== undefined ? blocked : UNKNOWN} label="bloquées" target={FICHES_PAGE} onOpen={onOpenTile} />
+          <Tile value={known ? project.funnel.ready : UNKNOWN} label="fiches prêtes" target={PROCESS_PAGE} onOpen={onOpenTile} />
+          <Tile value={known && blocked !== undefined ? blocked : UNKNOWN} label="bloquées" target={PROCESS_PAGE} onOpen={onOpenTile} />
           <Tile
             value={known ? (coupe?.nombre ?? UNKNOWN) : UNKNOWN}
             label={sinceLabel}
