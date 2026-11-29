@@ -1,8 +1,16 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, watch, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JournalWatcherAdapter } from '../infrastructure/JournalWatcherAdapter.js';
+
+// Le vrai `fs.watch`, mais compté : le test du cap (EMFILE) regarde COMBIEN de
+// surveillances l'adaptateur ouvre, pas quels événements le système de fichiers
+// veut bien livrer, ni quand.
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  return { ...actual, watch: vi.fn(actual.watch) };
+});
 
 // Filet de sécurité pour ces tests contre le vrai `fs.watch` : sous forte
 // charge (pleine suite en parallèle), `fs.watch` peut manquer/retarder ses
@@ -29,7 +37,7 @@ const RUN_STARTED_LINE = JSON.stringify({
   payload: { method: { name: 'synthetic', version: '1.0.0' }, seat: 'pilot' },
 });
 
-describe('JournalWatcherAdapter (fs réel, pas de mock)', () => {
+describe('JournalWatcherAdapter (fs réel : seul `watch` est enveloppé pour compter ses appels)', () => {
   let projectRoot: string;
   let adapter: JournalWatcherAdapter | null;
 
@@ -191,31 +199,35 @@ describe('JournalWatcherAdapter (fs réel, pas de mock)', () => {
 
     const warnings: string[] = [];
     const changes: string[] = [];
+    vi.mocked(watch).mockClear();
     adapter = new JournalWatcherAdapter([projectRoot], (_root, dir) => changes.push(dir), {
       maxWatchedRunDirs: CAP,
       logger: { warn: (message) => warnings.push(message), error: () => {} },
-      // Pas de rescanIntervalMs court ici : ce test vérifie que le cap tient
-      // dans la fenêtre d'observation (600ms) sans le filet de rescan (par
-      // défaut 30s, hors de cette fenêtre) — voir JournalWatcherAdapter.rescan.test.ts
-      // pour la preuve déterministe (fake timers) que le rescan finit par
-      // rattraper les dossiers hors cap.
+      // Pas de rescan court : le cap ne dépend pas du filet de rescan (30s par
+      // défaut), voir JournalWatcherAdapter.rescan.test.ts pour la preuve
+      // déterministe (fake timers) que le rescan rattrape les dossiers hors cap.
     });
     adapter.start();
 
-    // Les CAP+1 dossiers sont tous découverts au scan initial (pas de cap sur la découverte).
-    await waitFor(() => new Set(changes).size >= CAP + 1);
+    // La preuve du cap est synchrone : `start()` ouvre ses surveillances avant de rendre la main.
+    // Une surveillance sur le dossier des runs, plus AU PLUS `CAP` sur des dossiers de run.
+    const watchedPaths = vi.mocked(watch).mock.calls.map(([path]) => String(path));
+    const watchedRunDirs = watchedPaths.filter((path) => path.startsWith(runsDir + sep));
+    expect(watchedPaths).toContain(runsDir);
+    expect(watchedRunDirs).toHaveLength(CAP);
     expect(warnings.length).toBeGreaterThan(0);
 
-    changes.length = 0;
-    for (let i = 0; i < CAP + 1; i++) {
-      writeFileSync(join(runsDir, `run-${i}`, 'events.jsonl'), `${RUN_STARTED_LINE}\n`, {
-        flag: 'a',
-      });
-    }
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    // Les CAP+1 dossiers sont tous découverts (pas de cap sur la découverte) : le dossier
+    // hors cap est notifié à sa découverte, sans être surveillé en continu.
+    await waitFor(() => new Set(changes).size >= CAP + 1);
 
-    // Au plus CAP dossiers restent surveillés en continu au-delà de la découverte initiale.
-    expect(new Set(changes).size).toBeLessThanOrEqual(CAP);
+    // Et les dossiers surveillés le restent : une écriture y est bien notifiée. On attend ce
+    // signal positif au lieu d'une durée fixe ; le dossier hors cap n'a, lui, aucune surveillance.
+    changes.length = 0;
+    for (const dir of watchedRunDirs) {
+      writeFileSync(join(dir, 'events.jsonl'), `${RUN_STARTED_LINE}\n`, { flag: 'a' });
+    }
+    await waitFor(() => watchedRunDirs.every((dir) => changes.includes(dir)));
   }, 30000);
 
   it('ignore un dossier de run symlinké hors du watch_root (fuite via symlink)', async () => {

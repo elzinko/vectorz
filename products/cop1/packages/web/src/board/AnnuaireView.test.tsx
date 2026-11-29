@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnnuaireView } from './AnnuaireView.js';
 import type { HelpCommand, HelpData } from './annuaireModel.js';
+import type { GlossaireData, GlossaireTerm } from './glossaireModel.js';
 import type { LawData, LawRule } from './lawModel.js';
 import type { ObjetRef } from './objetModel.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
@@ -78,16 +79,36 @@ const help: HelpData = {
   ],
 };
 
+const terme = (nom: string, over: Partial<GlossaireTerm> = {}): GlossaireTerm => ({
+  terme: nom,
+  enClair: `Définition publiée de ${nom}.`,
+  ouIlJoue: 'écran Sprint',
+  verdict: 'garder',
+  scrum: '',
+  conseil: '',
+  renvois: [],
+  ...over,
+});
+const glossaire: GlossaireData = {
+  termes: [
+    terme('Sprint', { scrum: 'Sprint', renvois: ['Lot', 'Absent'] }),
+    terme('Lot', { enClair: "L'ensemble des fiches d'un sprint.", scrum: 'Sprint Backlog', renvois: ['Sprint'] }),
+    terme('Gate', { enClair: 'Un point de contrôle bloquant.', verdict: 'traduire', conseil: 'dire « point de contrôle » face au PO.' }),
+    terme('Moniteur', { enClair: "Ancien nom de l'écran.", verdict: 'supprimer', conseil: 'mot retiré : dire « mission control »' }),
+  ],
+};
+
 interface Served {
   help?: unknown;
   law?: unknown;
+  glossaire?: unknown;
   /** La réponse de `/api/law-object/…` selon l'adresse demandée (le contenu d'un profil) ; par défaut, une méthode plus ancienne. */
   objet?: (url: string) => unknown;
 }
 const METHODE_ANCIENNE = { state: 'unavailable', reason: 'law show : objet inconnu' };
-function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law }, objet = () => METHODE_ANCIENNE }: Served = {}) {
+function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law }, glossaire: g = { state: 'ok', glossaire }, objet = () => METHODE_ANCIENNE }: Served = {}) {
   const fetchMock = vi.fn(async (url: string) => {
-    const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : url.startsWith('/api/law-object/') ? objet(url) : {};
+    const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : url.startsWith('/api/glossaire/') ? g : url.startsWith('/api/law-object/') ? objet(url) : {};
     return { ok: true, status: 200, json: async () => body } as Response;
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -125,7 +146,7 @@ describe('AnnuaireView — les six onglets', () => {
       'Règles · 4',
       'Profils · 2',
       'Commandes · 4',
-      'Glossaire',
+      'Glossaire · 4',
     ]);
     expect(screen.getByRole('tab', { name: /^Compétences/ }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('table', { name: 'Compétences' })).toBeTruthy();
@@ -303,12 +324,122 @@ describe('AnnuaireView — Profils et Glossaire', () => {
     const table = screen.getByRole('table', { name: 'Profils' });
     await vi.waitFor(() => expect(bodyRows(table).map((r) => r[3])).toEqual(['non publié · réponse incomplète de la méthode', '—']));
   });
+});
 
-  it('le glossaire n’est pas publié : l’onglet le dit, sans compte', async () => {
-    await renderAnnuaire();
+describe('AnnuaireView — Glossaire (fiche 20261129144920465)', () => {
+  const openGlossaire = async (served: Served = {}) => {
+    const fetchMock = await renderAnnuaire(served);
     await openTab(/^Glossaire/);
-    expect(screen.getByRole('status').textContent).toContain('non publié');
+    return fetchMock;
+  };
+  const liste = () => screen.getByRole('region', { name: 'Glossaire' }).querySelector('dl') as HTMLElement;
+  const termesAffiches = () => [...screen.getByRole('region', { name: 'Glossaire' }).querySelectorAll('dt')].map((d) => d.textContent);
+
+  it('lit /api/glossaire, liste chaque terme publié avec sa définition, et son titre porte leur nombre', async () => {
+    const fetchMock = await openGlossaire();
+    expect(fetchMock).toHaveBeenCalledWith(`/api/glossaire/${project.name}`);
+    await screen.findByRole('tab', { name: 'Glossaire · 4' });
+    expect(termesAffiches()).toEqual(['Sprint', 'Lot', 'Gate', 'Moniteur']);
+    const lot = [...liste().querySelectorAll('dd')][1] as HTMLElement;
+    expect(lot.textContent).toContain("L'ensemble des fiches d'un sprint.");
+    expect(screen.getByText('4 termes')).toBeTruthy();
+  });
+
+  it('le compte du titre suit la liste reçue, pas un chiffre posé à la main', async () => {
+    const quinze = { termes: Array.from({ length: 15 }, (_, i) => terme(`Mot${i}`)) };
+    await openGlossaire({ glossaire: { state: 'ok', glossaire: quinze } });
+    await screen.findByRole('tab', { name: 'Glossaire · 15' });
+    expect(termesAffiches()).toHaveLength(15);
+  });
+
+  it('aucune définition n’est écrite dans l’écran : deux glossaires différents, deux listes sans rien en commun', async () => {
+    await openGlossaire({ glossaire: { state: 'ok', glossaire: { termes: [terme('Zèbre', { enClair: 'rayé, publié par la méthode' })] } } });
+    await screen.findByRole('tab', { name: 'Glossaire · 1' });
+    expect(liste().textContent).toBe('Zèbrerayé, publié par la méthode');
+    cleanup();
+    await openGlossaire({ glossaire: { state: 'ok', glossaire: { termes: [terme('Yack', { enClair: 'laineux, autre définition' })] } } });
+    await screen.findByRole('tab', { name: 'Glossaire · 1' });
+    expect(liste().textContent).toBe('Yacklaineux, autre définition');
+  });
+
+  it('la recherche réduit la liste sur le terme et la définition ; « N affichés sur M » suit', async () => {
+    await openGlossaire();
+    await screen.findByRole('tab', { name: 'Glossaire · 4' });
+    const search = screen.getByLabelText('Rechercher un terme');
+    await userEvent.type(search, 'sprint');
+    expect(termesAffiches()).toEqual(['Sprint', 'Lot']);
+    expect(screen.getByText('2 affichés sur 4')).toBeTruthy();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'controle');
+    expect(termesAffiches()).toEqual(['Gate']);
+    expect(screen.getByText('1 affiché sur 4')).toBeTruthy();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'zzz');
+    expect(termesAffiches()).toEqual([]);
+    expect(screen.getByText('0 affiché sur 4')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('Aucun terme');
+    expect(screen.getByRole('tab', { name: 'Glossaire · 4' })).toBeTruthy();
+  });
+
+  it('un verdict autre que « garder » porte une pastille et son conseil ; « garder » n’en porte pas', async () => {
+    await openGlossaire();
+    await screen.findByRole('tab', { name: 'Glossaire · 4' });
+    const dds = [...liste().querySelectorAll('dd')] as HTMLElement[];
+    expect(dds[0]?.querySelector('.gl-verdict')).toBeNull();
+    expect(dds[2]?.querySelector('.gl-verdict')?.textContent).toBe('à dire autrement');
+    expect(dds[2]?.textContent).toContain('dire « point de contrôle » face au PO.');
+    expect(dds[3]?.querySelector('.gl-verdict')?.textContent).toBe('à éviter');
+    expect(dds[3]?.textContent).toContain('mot retiré : dire « mission control »');
+  });
+
+  it('le mot Scrum s’affiche quand il existe, et seulement alors', async () => {
+    await openGlossaire();
+    await screen.findByRole('tab', { name: 'Glossaire · 4' });
+    const dds = [...liste().querySelectorAll('dd')] as HTMLElement[];
+    expect(dds[1]?.querySelector('.gl-scrum')?.textContent).toBe('Scrum : Sprint Backlog');
+    expect(dds[2]?.querySelector('.gl-scrum')).toBeNull();
+  });
+
+  it('« Renvois » : un lien fait défiler jusqu’au terme cité ; un renvoi absent de la liste reste du texte', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    await openGlossaire();
+    await screen.findByRole('tab', { name: 'Glossaire · 4' });
+    const sprint = [...liste().querySelectorAll('dd')][0] as HTMLElement;
+    expect(within(sprint).queryByRole('button', { name: 'Absent' })).toBeNull();
+    expect(sprint.textContent).toContain('Absent');
+    await userEvent.click(within(sprint).getByRole('button', { name: 'Lot' }));
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(liste().querySelectorAll('dt')[1]);
+  });
+
+  it('un renvoi vers un terme écarté par la recherche n’est plus un lien', async () => {
+    await openGlossaire();
+    await screen.findByRole('tab', { name: 'Glossaire · 4' });
+    await userEvent.type(screen.getByLabelText('Rechercher un terme'), 'Définition publiée de Sprint');
+    const sprint = [...liste().querySelectorAll('dd')][0] as HTMLElement;
+    expect(within(sprint).queryByRole('button', { name: 'Lot' })).toBeNull();
+    expect(sprint.textContent).toContain('Lot');
+  });
+
+  it('méthode plus ancienne ou commande en échec : « non publié » avec la raison, jamais une liste vide', async () => {
+    await openGlossaire({ glossaire: { state: 'unavailable', reason: 'ezk glossaire show --json : domaine inconnu' } });
+    const statut = await screen.findByRole('status');
+    expect(statut.textContent).toBe('Glossaire : non publié (ezk glossaire show --json : domaine inconnu)');
     expect(screen.getByRole('tab', { name: 'Glossaire' })).toBeTruthy();
+  });
+
+  it('un glossaire publié sans aucun terme dit « non publié » et pourquoi (jamais une liste vide)', async () => {
+    await openGlossaire({ glossaire: { state: 'ok', glossaire: { termes: [] } } });
+    const statut = await screen.findByRole('status');
+    expect(statut.textContent).toBe('Glossaire : non publié (glossaire vide ou incomplet)');
+    expect(screen.getByRole('tab', { name: 'Glossaire' })).toBeTruthy();
+  });
+
+  it('un contrat mal formé (verdict inconnu) dit « non publié » plutôt que de deviner', async () => {
+    await openGlossaire({ glossaire: { state: 'ok', glossaire: { termes: [terme('Sprint', { verdict: 'jeter' as unknown as 'garder' })] } } });
+    const statut = await screen.findByRole('status');
+    expect(statut.textContent).toBe('Glossaire : non publié (glossaire vide ou incomplet)');
   });
 });
 

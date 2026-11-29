@@ -28,7 +28,10 @@ import {
   skillRows,
   verifieePar,
 } from './annuaireModel.js';
+import { type GlossaireData, type GlossaireTerm, VERDICT_WORD, filterTermes, termAnchor } from './glossaireModel.js';
 import { type LawData, titreClair } from './lawModel.js';
+import { inlineMarkdown } from './inlineMarkdown.js';
+import { markdownDocument } from './markdownDocument.js';
 import { NonPublieParce } from './ObjetView.js';
 import { type ProfilObjet, isProfilObjet } from './onDemandModel.js';
 import { type ObjetRef, agentRef, regleRef, skillRef } from './objetModel.js';
@@ -47,6 +50,9 @@ const SOURCE_PROFILS =
   'Un profil est l’ensemble skills + agents + paquets déployé sur un hôte. Source : ezk law show --json (objets[type = profile]) et ezk law show profile:<id> --json (paquets, agents, skills). Non publié par la méthode : l’hôte cible et le lien au projet.';
 const SOURCE_COMMANDES =
   'Les commandes de terminal ezk <domaine> <verbe>. Source : ezk help --json (commandes[]). Non publié par la méthode : les scripts internes et qui cite chaque commande.';
+
+const SOURCE_GLOSSAIRE =
+  'Source : ezk glossaire show --json (termes[] : terme, en_clair, verdict, scrum, conseil, renvois). Rien n’est écrit dans cet écran : un terme absent de la méthode est absent d’ici.';
 
 const Tag = ({ children, kind }: { children: string; kind: 'ag' | 'sk' }): JSX.Element => <span className={`chip ${kind}`}>{children}</span>;
 
@@ -420,17 +426,75 @@ export function CommandsTab({ help, onOpen }: { help: HelpData; onOpen: (c: Help
   );
 }
 
-export function GlossaryTab(): JSX.Element {
+export function GlossaryTab({ glossaire }: { glossaire: GlossaireData }): JSX.Element {
+  const [query, setQuery] = useState('');
+  const termes = filterTermes(glossaire.termes, query);
+  const total = glossaire.termes.length;
+  const shownNames = new Set(termes.map((t) => t.terme));
   return (
     <section className="card tabpanel" aria-label="Glossaire">
       <h3>
-        Glossaire <InfoButton text="La méthode ne publie pas encore son glossaire. À publier : le champ enClair de chaque objet." />
+        Glossaire <span className="law-count">{total} termes</span>
+        <InfoButton text={SOURCE_GLOSSAIRE} />
       </h3>
-      <div className="row">
-        <span className="meta" role="status">
-          Glossaire : {NON_PUBLIE} par la méthode.
+      <div className="law-filters left">
+        <div className="search">
+          <input type="search" aria-label="Rechercher un terme" placeholder="Rechercher un terme…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <span>
+          {termes.length} {termes.length > 1 ? 'affichés' : 'affiché'} sur {total}
         </span>
       </div>
+      {termes.length === 0 ? (
+        <div className="row">
+          <span className="meta" role="status">
+            Aucun terme ne correspond à cette recherche.
+          </span>
+        </div>
+      ) : (
+        <dl className="kv gl-kv">
+          {termes.map((t) => (
+            <GlossaryEntry key={t.terme} term={t} linkable={shownNames} />
+          ))}
+        </dl>
+      )}
     </section>
+  );
+}
+
+/** Un terme : son mot à gauche, sa définition à droite, puis verdict, mot Scrum et renvois quand il y en a. */
+function GlossaryEntry({ term, linkable }: { term: GlossaireTerm; linkable: Set<string> }): JSX.Element {
+  const word = VERDICT_WORD[term.verdict];
+  return (
+    <>
+      <dt id={termAnchor(term.terme)}>{inlineMarkdown(term.terme)}</dt>
+      <dd>
+        <div className="gl-def">{markdownDocument(term.enClair)}</div>
+        {(word !== null || term.scrum !== '') && (
+          <div className="gl-tags">
+            {word !== null && <span className={`chip gl-verdict ${term.verdict === 'supprimer' ? 'crit' : 'rt'}`}>{word}</span>}
+            {term.scrum !== '' && <span className="chip nt gl-scrum">Scrum : {term.scrum}</span>}
+          </div>
+        )}
+        {word !== null && term.conseil !== '' && <div className="gl-conseil">{term.conseil}</div>}
+        {term.renvois.length > 0 && (
+          <div className="gl-renvois">
+            Voir aussi :{' '}
+            {term.renvois.map((r, i) => (
+              <span key={r}>
+                {i > 0 && ', '}
+                {linkable.has(r) ? (
+                  <button type="button" className="cmdlink plain" onClick={() => document.getElementById(termAnchor(r))?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
+                    {r}
+                  </button>
+                ) : (
+                  r
+                )}
+              </span>
+            ))}
+          </div>
+        )}
+      </dd>
+    </>
   );
 }

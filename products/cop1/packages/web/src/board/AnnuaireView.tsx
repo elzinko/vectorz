@@ -2,12 +2,13 @@
  * L'Annuaire de la méthode (fiche 20261128093846629) : le rayon de bibliothèque de la méthode, tout ce
  * qui existe — compétences, agents, règles, profils, commandes, glossaire. La Loi, elle, ne montre que
  * ce qui s'applique au projet. La page LIT ce que la méthode publie (`ezk help --json`, `ezk law show
- * --json`) : rien n'est inventé, une donnée absente dit « non publié ».
+ * --json`, `ezk glossaire show --json`) : rien n'est inventé, une donnée absente dit « non publié ».
  */
 import { type ReactNode, useEffect, useState } from 'react';
 import { AgentsTab, CommandsTab, GlossaryTab, ProfilesTab, RulesTab, SkillsTab } from './AnnuaireTabs.js';
 import { HELP_READING, type HelpCommand, type HelpData, LAW_READING, NON_PUBLIE, commandName, ecritTexte, warnings } from './annuaireModel.js';
 import { PageHead } from './Chrome.js';
+import { GLOSSAIRE_READING, type GlossaireData } from './glossaireModel.js';
 import type { LawData } from './lawModel.js';
 import type { ObjetRef } from './objetModel.js';
 import type { BoardProject } from './types.js';
@@ -145,24 +146,26 @@ interface AnnuaireViewProps {
 export function AnnuaireView({ project, onOpenGraph, onOpenLaw, onOpenObjet }: AnnuaireViewProps): JSX.Element {
   const helpState = useDaemonContract<HelpData>(project.name, HELP_READING);
   const lawState = useDaemonContract<LawData>(project.name, LAW_READING);
+  const glossaireState = useDaemonContract<GlossaireData>(project.name, GLOSSAIRE_READING);
   const [tab, setTab] = useState<TabId>('skills');
   const [command, setCommand] = useState<HelpCommand | null>(null);
   const [healthOpen, setHealthOpen] = useState(false);
 
   const help = helpState.kind === 'ok' ? helpState.contract : null;
   const law = lawState.kind === 'ok' ? lawState.contract : null;
+  const glossaire = glossaireState.kind === 'ok' ? glossaireState.contract : null;
   const counts: Record<TabId, number | null> = {
     skills: help?.skills.length ?? null,
     agents: help?.agents.length ?? null,
     regles: law?.regles.length ?? null,
     profils: law ? law.objets.filter((o) => o.type === 'profile').length : null,
     commandes: help?.commandes.length ?? null,
-    glossaire: null,
+    glossaire: glossaire?.termes.length ?? null,
   };
   const alerts = warnings(law);
 
   const body = (): JSX.Element => {
-    if (tab === 'glossaire') return <GlossaryTab />;
+    if (tab === 'glossaire') return glossaire ? <GlossaryTab glossaire={glossaire} /> : waiting(glossaireState, TAB_LABEL[tab]);
     if (tab === 'regles' || tab === 'profils') {
       if (!law) return waiting(lawState, TAB_LABEL[tab]);
       return tab === 'regles' ? <RulesTab law={law} projectName={project.name} onOpenLaw={onOpenLaw} onOpenObjet={onOpenObjet} /> : <ProfilesTab law={law} projectName={project.name} />;

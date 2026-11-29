@@ -43,21 +43,23 @@ titre n'a pas de compte. La maquette montre « Glossaire · 16 » et une liste �
 
 ## Critères d'acceptation
 
-- [ ] L'onglet liste les termes publiés, avec leur définition ; son titre porte leur nombre.
-- [ ] La recherche réduit la liste sur le terme et la définition ; le compte affiché suit la liste.
-- [ ] Un terme au verdict autre que « garder » porte une pastille et son conseil.
-- [ ] Méthode plus ancienne ou commande en échec : « non publié » avec la raison, jamais une liste vide.
-- [ ] Aucun texte de définition n'est écrit dans l'écran : tout vient de la commande. Un test le vérifie.
-- [ ] Capture avant / après jointe.
+- [x] L'onglet liste les termes publiés, avec leur définition ; son titre porte leur nombre.
+- [x] La recherche réduit la liste sur le terme et la définition ; le compte affiché suit la liste.
+- [x] Un terme au verdict autre que « garder » porte une pastille et son conseil.
+- [x] Méthode plus ancienne ou commande en échec : « non publié » avec la raison, jamais une liste vide.
+- [x] Aucun texte de définition n'est écrit dans l'écran : tout vient de la commande. Un test le vérifie.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Annuaire : http://localhost:5274 → Annuaire de la méthode → onglet Glossaire
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuves d'écran : `docs/pr-evidence/20261129144920465/glossaire-before.jpg` → `glossaire-after.jpg`
 
 ## Notes / décisions
 
 - 2026-11-29 — Suite de « `ezk glossaire show --json` », livrée côté méthode le 29 novembre. Les boutons
   « i » des autres pages gardent leur texte d'écran : les brancher sur le glossaire est une autre fiche.
 - 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. Les six critères se cochent dans la PR ; les deux dépendances sont livrées.
+- 2026-11-29 — Livrée : 77 termes, tous venus de `ezk glossaire show --json`. La maquette en montrait 16, écrits à la main. Les mots français des verdicts (« à dire autrement », « à éviter ») sont un choix d'écran, borné par le schéma du contrat. Dans le même lot : le test instable « protection EMFILE » du serveur local ne dépend plus d'une attente de 600 ms ; il compte les surveillances ouvertes. L'échec d'origine n'a jamais été reproduit : le correctif repose sur une analyse. Un second test fragile sous charge est repéré (`ezkPlanSource`, attente d'une seconde) : à traiter à part.

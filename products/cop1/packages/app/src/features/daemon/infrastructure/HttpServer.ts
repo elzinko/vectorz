@@ -109,6 +109,7 @@ export class HttpServer {
   private graphHandler: ProjectReadHandler | null = null;
   private retrosHandler: ProjectReadHandler | null = null;
   private helpHandler: ProjectReadHandler | null = null;
+  private glossaireHandler: ProjectReadHandler | null = null;
   private nowHandler: ProjectReadHandler | null = null;
   private fileHandler: ProjectFileHandler | null = null;
   private objectHandler: ProjectObjectHandler | null = null;
@@ -167,6 +168,11 @@ export class HttpServer {
   /** fiche 20260826222044335 — GET /api/law/<projet>. */
   setLawHandler(handler: LawHandler): void {
     this.lawHandler = handler;
+  }
+
+  /** fiche 20261129144920465 — GET /api/glossaire/<projet> : les termes du glossaire (`ezk glossaire show --json`). */
+  setGlossaireHandler(handler: ProjectReadHandler): void {
+    this.glossaireHandler = handler;
   }
 
   /** fiche 20261128093846629 — GET /api/help/<projet> : commandes, skills et agents (`ezk help --json`). */
@@ -357,6 +363,12 @@ export class HttpServer {
     // fiche 20261128093846629 — l'annuaire de la méthode, servi depuis la mémoire du daemon
     if (req.method === 'GET' && req.url?.startsWith('/api/help/')) {
       this.handleProjectRead('/api/help/', 'help_unavailable', this.helpHandler, req.url, res);
+      return;
+    }
+
+    // fiche 20261129144920465 — le glossaire de la méthode, servi depuis la mémoire du daemon
+    if (req.method === 'GET' && req.url?.startsWith('/api/glossaire/')) {
+      this.handleProjectRead('/api/glossaire/', 'glossaire_unavailable', this.glossaireHandler, req.url, res);
       return;
     }
 

@@ -5,6 +5,7 @@ import { BlocageApiHandler } from '../../blocage-api/application/BlocageApiHandl
 import { type BoardProjectInput, composeBoardData } from '../../board/boardProvider.js';
 import { EzkConfigSource } from '../../board/ezkConfigSource.js';
 import { execEzkRunner } from '../../board/ezkExec.js';
+import { EzkGlossaireSource } from '../../board/ezkGlossaireSource.js';
 import { EzkHelpSource } from '../../board/ezkHelpSource.js';
 import { EzkLawSource } from '../../board/ezkLawSource.js';
 import { EzkRecipeShowSource } from '../../board/ezkRecipeShowSource.js';
@@ -60,6 +61,7 @@ export class DaemonService {
   private ezkLawSource: EzkLawSource | null = null;
   private readonly relayCache = new RelayCache();
   private ezkHelpSource: EzkHelpSource | null = null;
+  private ezkGlossaireSource: EzkGlossaireSource | null = null;
   private ezkRecipesSource: EzkRecipesSource | null = null;
   private ezkRecipeShowSource: EzkRecipeShowSource | null = null;
   private ezkProcessShowSource: EzkProcessShowSource | null = null;
@@ -151,6 +153,18 @@ export class DaemonService {
         if (!root) return { status: 404, body: { error: `projet inconnu : ${projet}` } };
         const snap = this.helpSource().get(root);
         if (snap.state === 'ok') return { status: 200, body: { state: 'ok', help: snap.help } };
+        if (snap.state === 'unavailable')
+          return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
+        return { status: 200, body: { state: 'loading' } };
+      },
+    });
+    // fiche 20261129144920465 — le glossaire (`ezk glossaire show --json`) : servi depuis la mémoire, relu en arrière-plan.
+    this.httpServer.setGlossaireHandler({
+      read: (projet) => {
+        const root = this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
+        if (!root) return { status: 404, body: { error: `projet inconnu : ${projet}` } };
+        const snap = this.glossaireSource().get(root);
+        if (snap.state === 'ok') return { status: 200, body: { state: 'ok', glossaire: snap.glossaire } };
         if (snap.state === 'unavailable')
           return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
         return { status: 200, body: { state: 'loading' } };
@@ -382,6 +396,12 @@ export class DaemonService {
   private helpSource(): EzkHelpSource {
     this.ezkHelpSource ??= new EzkHelpSource({ command: this.ezkCommand });
     return this.ezkHelpSource;
+  }
+
+  /** La source du glossaire (`ezk glossaire show --json`), créée au premier besoin comme les autres. */
+  private glossaireSource(): EzkGlossaireSource {
+    this.ezkGlossaireSource ??= new EzkGlossaireSource({ command: this.ezkCommand });
+    return this.ezkGlossaireSource;
   }
 
   /** La source des recettes (`ezk recipes --json`), créée au premier besoin comme les autres. */
