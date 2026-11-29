@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128093846696_fiche-en-page-et-revue-adverse.md](../20261128093846696_fiche-en-page-et-revue-adverse.md)
+> 🗎 Rendu de la fiche [features/20261128093846696_fiche-en-page-et-revue-adverse.md](../done/20261128093846696_fiche-en-page-et-revue-adverse.md)
 
 # 20261128093846696 — Une fiche s'ouvre en page, avec qui l'a livrée et sa revue adverse
 
