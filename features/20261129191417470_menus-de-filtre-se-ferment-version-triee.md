@@ -46,19 +46,21 @@ trop grosse pour une story.
 
 ## Critères d'acceptation
 
-- [ ] Un menu de filtre se ferme après un choix, au clic ailleurs et à Échap. Un test le vérifie pour chaque cas.
-- [ ] Ouvrir un second menu ferme le premier. Un test le vérifie.
-- [ ] Le menu Version liste v0.23.0 avant v0.9.0, et v0.9.0 avant v0.2.0 ; « sans version » est en dernier.
+- [x] Un menu de filtre se ferme après un choix, au clic ailleurs et à Échap. Un test le vérifie pour chaque cas.
+- [x] Ouvrir un second menu ferme le premier. Un test le vérifie.
+- [x] Le menu Version liste v0.23.0 avant v0.9.0, et v0.9.0 avant v0.2.0 ; « sans version » est en dernier.
   Un test le vérifie.
-- [ ] Un filtre déjà posé reste posé quand son menu se ferme ; le compte de résultats ne change pas.
-- [ ] Capture avant / après jointe du menu Version ouvert.
+- [x] Un filtre déjà posé reste posé quand son menu se ferme ; le compte de résultats ne change pas.
+- [x] Capture avant / après jointe du menu Version ouvert.
 
 ## Comment vérifier
 
 - vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → menu « Version »
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : menu Version [avant](../docs/pr-evidence/20261129191417470/menu-version-avant.png) / [après](../docs/pr-evidence/20261129191417470/menu-version-apres.png) · deux menus ouverts [avant](../docs/pr-evidence/20261129191417470/deux-menus-avant.png) / [après](../docs/pr-evidence/20261129191417470/deux-menus-apres.png)
 
 ## Notes / décisions
 
 - 2026-11-29 — Née de la coupe de la fiche Colonnes au contrôle « prête » (ezk-pm). Elle touche
   `FichesView.tsx` : ne jamais la construire en même temps que la fiche Colonnes.
+2026-11-29 — Livrée. Un mécanisme commun de fermeture, `useDismiss`, sert aux menus de filtre des Fiches et au menu de la page Objectifs. À CONFIRMER PAR LE PO : ces menus acceptent plusieurs choix, et se ferment après chaque choix comme la fiche le demande ; pour cocher deux versions, il faut rouvrir le menu ; le garder ouvert pendant les choix tient en une ligne. Notés par la revue, sans bloquer : le focus clavier ne revient pas sur le bouton du menu après Échap ; un clic sur une ligne de fiche ferme le menu ET ouvre la fiche d'un seul geste.

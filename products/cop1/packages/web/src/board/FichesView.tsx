@@ -3,13 +3,14 @@
  * « Colonnes ». Les parkées sont masquées au départ, avec leur puce. Rien n'est simulé : un geste que la
  * méthode n'offre pas (parker, lever un blocage) n'est pas dans le menu « ⋯ ».
  */
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { BlockedChip } from './Blocked.js';
 import { openable } from './clickable.js';
 import { InfoButton } from './Chrome.js';
 import { gestesOf, type Geste } from './ficheGestes.js';
 import { CommandHint } from './PlanBits.js';
 import { FichesKanban } from './FichesKanban.js';
+import { useDismiss } from './useDismiss.js';
 import {
   applyCriteria,
   buildRows,
@@ -55,17 +56,43 @@ const FILTER_LABEL: Record<FilterKey, string> = {
 };
 const FILTER_KEYS = Object.keys(FILTER_LABEL) as FilterKey[];
 
-function FilterMenu({ label, options, picked, onToggle }: { label: string; options: string[]; picked: string[]; onToggle: (v: string) => void }): JSX.Element {
-  const [open, setOpen] = useState(false);
+function FilterMenu({
+  label,
+  options,
+  picked,
+  open,
+  onOpenChange,
+  onToggle,
+}: {
+  label: string;
+  options: string[];
+  picked: string[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onToggle: (v: string) => void;
+}): JSX.Element {
+  const root = useRef<HTMLSpanElement>(null);
+  const close = useCallback(() => onOpenChange(false), [onOpenChange]);
+  useDismiss(open, root, close);
   return (
-    <span className="fmenu">
-      <button type="button" className="dd" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+    <span className="fmenu" ref={root}>
+      <button type="button" className="dd" aria-haspopup="menu" aria-expanded={open} onClick={() => onOpenChange(!open)}>
         {label} <span className="car" aria-hidden="true">▾</span>
       </button>
       {open && (
         <div className="fpop" role="menu" aria-label={label}>
           {options.map((o) => (
-            <button key={o} type="button" role="menuitemcheckbox" aria-checked={picked.includes(o)} className={picked.includes(o) ? 'on' : undefined} onClick={() => onToggle(o)}>
+            <button
+              key={o}
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={picked.includes(o)}
+              className={picked.includes(o) ? 'on' : undefined}
+              onClick={() => {
+                onToggle(o);
+                close();
+              }}
+            >
               {o}
             </button>
           ))}
@@ -150,6 +177,8 @@ function FichesList({ project, onOpenFiche, query, initialFilters, initialScope,
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<Filters>({ ...EMPTY_FILTERS, ...initialFilters });
   const [hideParked, setHideParked] = useState(HIDE_PARKED_AT_OPEN);
+  // Un seul menu de filtre est ouvert à la fois : on garde ici lequel.
+  const [openMenu, setOpenMenu] = useState<FilterKey | null>(null);
 
   const all = buildRows(project);
   const objName = new Map((project.objectifs ?? []).map((o) => [o.slug, o.nom] as const).filter((e): e is readonly [string, string] => e[1] !== null));
@@ -180,7 +209,15 @@ function FichesList({ project, onOpenFiche, query, initialFilters, initialScope,
           <div className="fbar">
             <input type="search" className="fsearch" aria-label="Rechercher une fiche" placeholder="Rechercher une fiche…" value={search} onChange={(e) => setSearch(e.target.value)} />
             {FILTER_KEYS.map((k) => (
-              <FilterMenu key={k} label={FILTER_LABEL[k]} options={options[k]} picked={filters[k]} onToggle={(v) => toggle(k, v)} />
+              <FilterMenu
+                key={k}
+                label={FILTER_LABEL[k]}
+                options={options[k]}
+                picked={filters[k]}
+                open={openMenu === k}
+                onOpenChange={(o) => setOpenMenu(o ? k : null)}
+                onToggle={(v) => toggle(k, v)}
+              />
             ))}
             <span className="fres">{shown.length} résultats</span>
             {switcher}

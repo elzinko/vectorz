@@ -3,7 +3,8 @@
  * (« État ▾ »), le menu s'ouvre dessous et choisit UNE valeur. Même habillage que les filtres de la vue Fiches
  * (`fmenu`, `dd`, `fpop`) ; la vue Fiches garde son menu à choix multiples, celui-ci n'en pose qu'un.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useDismiss } from './useDismiss.js';
 
 export interface PickOption {
   value: string;
@@ -25,22 +26,8 @@ export function PickMenu({
 }): JSX.Element {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
-  // Ouvert, le menu se ferme à Échap et à un clic posé en dehors de lui.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    const onDown = (e: MouseEvent): void => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onDown);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onDown);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, root, close);
   return (
     <span className="fmenu" ref={root}>
       <button type="button" className="dd" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>

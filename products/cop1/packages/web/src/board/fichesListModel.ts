@@ -2,6 +2,7 @@
  * Le modèle de la liste Fiches (fiche 20261126170000103) : pour chaque fiche, son étape, son objectif et
  * ses drapeaux, lus dans ce que la méthode publie. Rien n'est inventé : sans objectif publié, la fiche est « libre ».
  */
+import { svCmp } from './helpers.js';
 import type { BoardProject, FicheDetail, FicheStatus, ProcessStageId } from './types.js';
 
 export type FilterKey = 'etape' | 'drapeau' | 'objectif' | 'version' | 'priorite';
@@ -97,6 +98,12 @@ export function applyCriteria(rows: ListRow[], { searches, filters, hideParked, 
   });
 }
 
+/** Les versions de la plus récente à la plus ancienne ; « sans version » en dernier. */
+function newestFirst(versions: string[]): string[] {
+  const dated = versions.filter((v) => v !== NO_VERSION).sort((a, b) => svCmp(b, a));
+  return versions.includes(NO_VERSION) ? [...dated, NO_VERSION] : dated;
+}
+
 /** Les valeurs proposées par chaque menu de filtre. */
 export function filterOptions(rows: ListRow[]): Record<FilterKey, string[]> {
   const uniq = (xs: string[]): string[] => [...new Set(xs)].sort();
@@ -104,7 +111,7 @@ export function filterOptions(rows: ListRow[]): Record<FilterKey, string[]> {
     etape: STAGES.map((s) => STAGE_LABEL[s]),
     drapeau: FLAGS,
     objectif: uniq(rows.map((r) => r.objectif ?? NO_OBJECTIF)),
-    version: uniq(rows.map((r) => r.fiche.ver || NO_VERSION)),
+    version: newestFirst(uniq(rows.map((r) => r.fiche.ver || NO_VERSION))),
     priorite: uniq(rows.map((r) => r.fiche.prio)),
   };
 }
