@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175151232_cloche-publie-versions-propositions-sprints.md](../20261129175151232_cloche-publie-versions-propositions-sprints.md)
+> 🗎 Rendu de la fiche [features/20261129175151232_cloche-publie-versions-propositions-sprints.md](../done/20261129175151232_cloche-publie-versions-propositions-sprints.md)
 
 # 20261129175151232 — `ezk now --json` annonce aussi la version à poser, les propositions à trancher et les sprints sans rétro
 

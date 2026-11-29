@@ -38,7 +38,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code (`AlertsBell.t
   L'écran connaît pourtant déjà les autres types : version à poser, proposition de rétro, sprint sans rétro.
 
 Ces autres types arrivent avec la fiche sœur, côté méthode :
-[`ezk now --json` annonce aussi la version à poser, les propositions à trancher et les sprints sans rétro](20261129175151232_cloche-publie-versions-propositions-sprints.md).
+[`ezk now --json` annonce aussi la version à poser, les propositions à trancher et les sprints sans rétro](done/20261129175151232_cloche-publie-versions-propositions-sprints.md).
 Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
 
 ## Proposition

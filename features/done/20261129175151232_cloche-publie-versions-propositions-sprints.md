@@ -7,10 +7,10 @@ product: mega-city
 milestone: board
 version:
 labels: [theme:mission-control, cloche]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (589fe187)"
 evidence: none # sortie d'une commande, aucun écran dans cette fiche
 created: 2026-11-29
 ---
@@ -24,7 +24,7 @@ n'a pas tranchées. La méthode a pourtant ces chiffres. On lui fait publier ces
 **Si tu arrives frais.** La méthode est la commande `ezk`. Elle publie des données ; mission control, l'écran,
 les lit et n'invente rien (ADR-086). `ezk now --json` publie les alertes de la cloche : une alerte par élément
 qui attend une décision. Cette fiche est le volet méthode. Sa sœur, côté écran, est
-[La cloche range ses alertes par type et nomme le projet](20261129175152332_cloche-triee-par-type-et-nommee-par-projet.md).
+[La cloche range ses alertes par type et nomme le projet](../20261129175152332_cloche-triee-par-type-et-nommee-par-projet.md).
 
 ## Contexte / Problème
 
