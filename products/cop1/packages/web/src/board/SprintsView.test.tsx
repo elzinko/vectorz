@@ -6,11 +6,30 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { RetroCapture } from './retroCaptures.js';
 import { SprintsView, type SprintsViewProps } from './SprintsView.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardProject, FicheDetail, SprintSummary } from './types.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const retro = (over: Partial<RetroCapture> = {}): RetroCapture => ({
+  file: 'docs/captures/2026-11-20-retro-x.md',
+  date: '2026-11-20',
+  theme: 'Rétro des sprints 27-28',
+  scope: 'les sprints 27 et 28',
+  participants: [],
+  actions: [],
+  ...over,
+});
+
+/** Le daemon qui relaie les captures de rétro. */
+const serveRetros = (captures: RetroCapture[]): void => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ state: 'ok', retros: { captures, problems: [] } }) })));
+};
 
 const sprint = (slug: string, jour: string, extra: Partial<SprintSummary> = {}): SprintSummary => ({
   slug,
@@ -218,11 +237,12 @@ describe('SprintsView — la page d’un sprint', () => {
   });
 
   it('un sprint sans but, sans session et sans rétro : « non publié » partout, « Lancer une rétro » absent', async () => {
+    serveRetros([]);
     await open('pages-objectifs');
     const session = screen.getByRole('heading', { name: /^Session/ }).closest('section') as HTMLElement;
     expect(session.textContent).toContain('non publié');
-    const retro = screen.getByRole('heading', { name: /^Rétro/ }).closest('section') as HTMLElement;
-    expect(retro.textContent).toContain('non publié');
+    const retroBloc = await screen.findByText(/aucune capture ne nomme ce sprint/);
+    expect(retroBloc.textContent).toContain('non publié');
     expect(screen.queryByRole('button', { name: 'Lancer une rétro' })).toBeNull();
     const journal = screen.getByRole('heading', { name: /^Dans le journal/ }).closest('section') as HTMLElement;
     expect(journal.textContent).toContain('non publié');
@@ -285,5 +305,84 @@ describe('SprintsView — la ligne entière ouvre le sprint (fiche 2026112812492
     item.focus();
     await userEvent.keyboard('{Enter}');
     expect(onFocusChange).toHaveBeenCalledWith('pages-objectifs');
+  });
+});
+
+describe('SprintsView — « Dans le journal », « Session » et « Rétro » (fiche 20261128094701643)', () => {
+  const moment = (at: string, title: string, kind: 'gate' | 'lancement' = 'gate') => ({ when: 'hier', at, kind, title, session: 'main' });
+  const chantiers = [
+    {
+      key: 'k',
+      name: 'k',
+      state: 'done' as const,
+      age: 'hier',
+      sessions: [],
+      merged: [
+        moment('2026-11-24T17:51:00.000Z', 'Reprise après le jalon'),
+        moment('2026-11-24T17:50:00.000Z', 'Jalon sprint-pages-objectifs-checkpoint'),
+        moment('2026-11-24T17:17:00.000Z', 'Run démarré', 'lancement'),
+      ],
+    },
+  ];
+  const withJournal = { ...project, chantiers };
+  const open = async (p: BoardProject, extra: Partial<SprintsViewProps> = {}): Promise<void> => {
+    renderView(p, extra);
+    await userEvent.click(screen.getByRole('button', { name: 'pages-objectifs' }));
+  };
+  const bloc = (name: RegExp): HTMLElement => screen.getByRole('heading', { name }).closest('section') as HTMLElement;
+
+  it('la carte « Dans le journal » liste les moments de la fenêtre, dans l’ordre, avec heure, nom et détail', async () => {
+    serveRetros([]);
+    await open(withJournal);
+    const lignes = Array.from(bloc(/^Dans le journal/).querySelectorAll('.srow')).map((r) => r.textContent);
+    expect(lignes).toEqual(['17:17Lancementjournal', '17:50Fin de sprintpages objectifsjournal', '17:51Reprisejournal']);
+  });
+
+  it('un sprint ancien, que le journal ne couvre pas, garde « non publié »', async () => {
+    serveRetros([]);
+    await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-10-01')] });
+    expect(bloc(/^Dans le journal/).textContent).toContain('non publié');
+    expect(bloc(/^Dans le journal/).querySelectorAll('.srow')).toHaveLength(0);
+  });
+
+  it('un sprint sans fin publiée n’a pas de fenêtre : non publié', async () => {
+    serveRetros([]);
+    await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { fin: null })] });
+    expect(bloc(/^Dans le journal/).textContent).toContain('non publié');
+  });
+
+  it('la carte « Session » nomme la branche publiée et mène à la page de la session', async () => {
+    serveRetros([]);
+    const onOpenSession = vi.fn();
+    await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { branche: 'feat/x' })] }, { onOpenSession });
+    await userEvent.click(within(bloc(/^Session/)).getByRole('button', { name: 'feat/x' }));
+    expect(onOpenSession).toHaveBeenCalledWith('feat/x');
+  });
+
+  it('la carte « Rétro » dit « faite » et mène à la capture qui nomme le sprint', async () => {
+    serveRetros([retro({ date: '2026-11-25', theme: 'Rétro de pages-objectifs', scope: 'le sprint pages-objectifs', file: 'docs/captures/r.md' })]);
+    const onOpenRetro = vi.fn();
+    await open(withJournal, { onOpenRetro });
+    await userEvent.click(await screen.findByRole('button', { name: 'Rétro de pages-objectifs' }));
+    expect(onOpenRetro).toHaveBeenCalledWith({ file: 'docs/captures/r.md', title: 'Rétro de pages-objectifs' });
+    expect(within(bloc(/^Rétro/)).getByText('faite')).toBeTruthy();
+  });
+
+  it('sans capture qui le nomme, la rétro n’est pas « faite » : non publié, et la précédente est celle d’avant le sprint', async () => {
+    serveRetros([retro(), retro({ date: '2026-11-30', theme: 'Rétro après', file: 'docs/captures/apres.md' })]);
+    const onOpenRetro = vi.fn();
+    await open(withJournal, { onOpenRetro });
+    await screen.findByText(/aucune capture ne nomme ce sprint/);
+    expect(within(bloc(/^Rétro/)).queryByText('faite')).toBeNull();
+    await userEvent.click(within(bloc(/^Rétro/)).getByRole('button', { name: 'Rétro des sprints 27-28' }));
+    expect(onOpenRetro).toHaveBeenCalledWith({ file: 'docs/captures/2026-11-20-retro-x.md', title: 'Rétro des sprints 27-28' });
+    expect(within(bloc(/^Rétro/)).queryByRole('button', { name: 'Rétro après' })).toBeNull();
+  });
+
+  it('des captures illisibles : la carte dit non publié et pourquoi, jamais « pas de rétro »', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ state: 'unavailable', reason: 'journal des rétros absent' }) })));
+    await open(withJournal);
+    expect(await screen.findByText(/journal des rétros absent/)).toBeTruthy();
+    expect(within(bloc(/^Rétro/)).queryByText('faite')).toBeNull();
   });
 });

@@ -12,7 +12,11 @@ import { openable } from './clickable.js';
 import { fmtDuree } from './helpers.js';
 import type { OpenFile } from './FileView.js';
 import { FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
+import { type RetroCaptures, RETROS_READING } from './retroCaptures.js';
+import type { RetroFocus } from './RetrosView.js';
+import { type SprintJournal, journalOf, retroOf } from './sprintJournal.js';
 import type { BoardProject, SprintSummary } from './types.js';
+import { useDaemonContract } from './useDaemonContract.js';
 
 const NOT_PUBLISHED = 'non publié';
 const NOT_MEASURED = 'non mesuré';
@@ -105,12 +109,14 @@ export interface SprintsViewProps {
   onOpenSession?: (branche: string) => void;
   /** Ouvre la page d'un fichier Markdown (le compte rendu). Absent : le chemin s'écrit sans bouton. */
   onOpenFile?: OpenFile;
+  /** Ouvre la page d'une rétro (sa capture). Absent : la rétro s'écrit sans lien. */
+  onOpenRetro?: (focus: RetroFocus) => void;
   /** Dit à la page parente quel sprint est ouvert (`null` = la liste), pour son fil d'Ariane. */
   onFocusChange?: (slug: string | null) => void;
   now?: Date;
 }
 
-export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSession, onOpenFile, onFocusChange, now = new Date() }: SprintsViewProps): JSX.Element {
+export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSession, onOpenFile, onOpenRetro, onFocusChange, now = new Date() }: SprintsViewProps): JSX.Element {
   const [open, setOpen] = useState<string | null>(initialOpen);
   const openSprint = (slug: string): void => {
     setOpen(slug);
@@ -141,6 +147,7 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
         onOpenFiche={onOpenFiche}
         onOpenSession={onOpenSession}
         onOpenFile={onOpenFile}
+        onOpenRetro={onOpenRetro}
       />
     );
   }
@@ -300,12 +307,14 @@ function SprintPage({
   onOpenFiche,
   onOpenSession,
   onOpenFile,
+  onOpenRetro,
 }: {
   sprint: SprintSummary;
   project: BoardProject;
   onOpenFiche: (id: string) => void;
   onOpenSession?: (branche: string) => void;
   onOpenFile?: OpenFile;
+  onOpenRetro?: (focus: RetroFocus) => void;
 }): JSX.Element {
   const lot = s.livrees.length === 1 ? 'lot d’une fiche' : `lot de ${s.livrees.length} fiches`;
   const blocages = s.blocages === null ? 'blocages non mesurés' : plural(s.blocages, 'blocage', 'blocages');
@@ -374,14 +383,74 @@ function SprintPage({
           ))}
           <FileLine path={s.fichier} onOpenFile={onOpenFile} />
         </Block>
-        <Block title="Dans le journal" info="Les lignes horodatées du lancement : début, fin de sprint, reprise, fin du lancement.">
-          <span className="meta">{NOT_PUBLISHED}</span>
-        </Block>
-        <Block flush title="Rétro" info="La rétro de ce sprint, quand la méthode la publie.">
-          <Line label="État">{NOT_PUBLISHED}</Line>
-          <Line label="Précédente">{NOT_PUBLISHED}</Line>
-        </Block>
+        <JournalBlock journal={journalOf(s, project.chantiers ?? [])} />
+        <RetroBlock sprint={s} project={project} onOpenRetro={onOpenRetro} />
       </div>
     </>
+  );
+}
+
+/** « Dans le journal » : les moments du lancement dans la fenêtre du sprint, ou ce que la méthode ne publie pas. */
+function JournalBlock({ journal }: { journal: SprintJournal }): JSX.Element {
+  const info = 'Les moments du lancement qui tombent dans la fenêtre du sprint, lus dans le journal de supervision : début, fin de sprint, reprise.';
+  if (journal.kind === 'moments') {
+    return (
+      <Block flush title="Dans le journal" info={info}>
+        {journal.lines.map((l, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: deux moments peuvent partager l'heure, l'ordre est fixe
+          <div key={i} className="srow jrow">
+            <span className="lab">{l.heure}</span>
+            <span className="val">
+              <span className="jkind">{l.label}</span>
+              {l.detail !== '' && <span className="jdetail">{l.detail}</span>}
+            </span>
+            <span className="act meta">journal</span>
+          </div>
+        ))}
+      </Block>
+    );
+  }
+  return (
+    <Block title="Dans le journal" info={info}>
+      <span className="meta">{journal.kind === 'aucun' ? 'aucun moment du journal dans la fenêtre de ce sprint' : NOT_PUBLISHED}</span>
+    </Block>
+  );
+}
+
+/** « Rétro » : la capture qui nomme ce sprint, et la rétro d'avant, d'après les captures que la méthode publie. */
+function RetroBlock({ sprint, project, onOpenRetro }: { sprint: SprintSummary; project: BoardProject; onOpenRetro?: (focus: RetroFocus) => void }): JSX.Element {
+  const info = 'La rétro de ce sprint. La méthode ne publie pas encore quels sprints une rétro relit : le lien n’apparaît que si une capture écrit le nom du sprint.';
+  const state = useDaemonContract<RetroCaptures>(project.name, RETROS_READING);
+  if (state.kind !== 'ok') {
+    const why = state.kind === 'loading' ? 'rétros en cours de lecture' : `${NOT_PUBLISHED} : ${state.reason}`;
+    return (
+      <Block flush title="Rétro" info={info}>
+        <Line label="État">{why}</Line>
+        <Line label="Précédente">{state.kind === 'loading' ? why : NOT_PUBLISHED}</Line>
+      </Block>
+    );
+  }
+  const { faite, precedente } = retroOf(sprint, state.contract.captures);
+  const link = (c: NonNullable<typeof faite>): JSX.Element =>
+    onOpenRetro ? (
+      <button type="button" className="doclink linkbtn" onClick={() => onOpenRetro({ file: c.file, title: c.theme })}>
+        {c.theme}
+      </button>
+    ) : (
+      <span>{c.theme}</span>
+    );
+  return (
+    <Block flush title="Rétro" info={info}>
+      <Line label="État">
+        {faite ? (
+          <>
+            <span className="chip ok">faite</span> {link(faite)}
+          </>
+        ) : (
+          `${NOT_PUBLISHED} : aucune capture ne nomme ce sprint`
+        )}
+      </Line>
+      <Line label="Précédente">{precedente ? link(precedente) : 'aucune rétro avant ce sprint'}</Line>
+    </Block>
   );
 }

@@ -87,6 +87,13 @@ describe('évènement → jalon (seuls lancement et gate sont des jalons)', () =
       title: 'Jalon g1',
     });
   });
+  it('porte l’instant exact du jalon (ISO), pour dire son heure', () => {
+    expect(eventToLive(ev('run.started', 10), NOW)?.at).toBe(new Date(NOW - 10_000).toISOString());
+  });
+  it('un ts illisible ne donne aucun instant', () => {
+    const bad = { ...ev('run.started', 10), ts: 'pas-une-date' };
+    expect(eventToLive(bad, NOW)?.at).toBeUndefined();
+  });
   it('gate.resumed → gate', () => {
     expect(eventToLive(ev('gate.resumed', 10), NOW)?.kind).toBe('gate');
   });

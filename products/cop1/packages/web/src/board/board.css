@@ -925,3 +925,8 @@ button.vig:hover { border-color: var(--accent); }
 .cfgcol .cfg-i > .cmdhint > .cmd { position: absolute; z-index: 7; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; box-shadow: 0 6px 20px rgba(27, 34, 48, 0.12); }
 .cfgcol .card > h3 .cfg-tool { margin-right: auto; text-decoration: none; }
 .cfgcol .srow .act .icnb { font-size: 16px; line-height: 1; }
+/* La page d'un sprint : journal, session et rétro (fiche 20261128094701643) */
+.sprint-block > .srow.jrow { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: baseline; }
+.sprint-block > .srow.jrow .lab { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.sprint-block > .srow.jrow .jkind { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); min-width: 110px; }
+.sprint-block > .srow.jrow .jdetail { color: var(--fg); }

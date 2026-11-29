@@ -325,6 +325,12 @@ export function Board(): JSX.Element {
     setView('objet');
   }
 
+  /** Ouvre la page d'une rétro depuis la page d'un sprint. */
+  function openRetro(focus: RetroFocus): void {
+    setRetroFocus(focus);
+    setView('retros');
+  }
+
   /** Ouvre la page d'un fichier Markdown ; le projet est celui de la page courante. */
   function showFile(path: string, base: FileBase = 'projet'): void {
     setFileOpen({ path, base });
@@ -538,7 +544,7 @@ export function Board(): JSX.Element {
           ) : view === 'versions' ? (
             <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
           ) : view === 'sprints' ? (
-            <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={() => go('sessions')} onOpenFile={showFile} />
+            <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={() => go('sessions')} onOpenFile={showFile} onOpenRetro={openRetro} />
           ) : view === 'sessions' ? (
             <SessionsView
               key={sessionFocus ?? 'liste'}

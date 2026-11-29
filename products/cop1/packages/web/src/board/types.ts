@@ -136,6 +136,8 @@ export type TimelineRef = { type: 'run' | 'sprint'; id: string };
 export interface TimelineEvent {
   /** Temps compact affiché à gauche (« maintenant », « hier », « 2 j »). */
   when: string;
+  /** L'instant ISO du jalon dans le journal, quand il se lit ; absent sinon (fiche 20261128094701643). */
+  at?: string;
   kind: EventKind;
   ver?: string;
   title: string;

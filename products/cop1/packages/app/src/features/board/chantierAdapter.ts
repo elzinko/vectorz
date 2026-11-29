@@ -34,6 +34,8 @@ export const MAX_CHANTIERS = 20;
 /** Un évènement de chronologie mappable (miroir du sous-ensemble de `TimelineEvent`). */
 export interface LiveEvent {
   when: string;
+  /** L'instant ISO du jalon, tel que le journal l'écrit ; absent s'il est illisible (fiche 20261128094701643). */
+  at?: string;
   kind: 'lancement' | 'gate';
   title: string;
   live?: boolean;
@@ -156,16 +158,17 @@ export function eventToLive(
   labelFor: (sessionId: string) => string = (id) => id,
 ): LiveEvent | null {
   const when = compactWhen(event.ts, now);
+  const at = tsMs(event.ts) === Number.NEGATIVE_INFINITY ? {} : { at: event.ts };
   const session = event.sessionId !== undefined ? labelFor(event.sessionId) : undefined;
   switch (event.type) {
     case 'run.started':
-      return { when, kind: 'lancement', title: 'Run démarré', live: true, session };
+      return { when, ...at, kind: 'lancement', title: 'Run démarré', live: true, session };
     case 'gate.reached': {
       const gateId = typeof event.payload?.gate_id === 'string' ? event.payload.gate_id : undefined;
-      return { when, kind: 'gate', title: gateId ? `Jalon ${gateId}` : 'Jalon atteint', session };
+      return { when, ...at, kind: 'gate', title: gateId ? `Jalon ${gateId}` : 'Jalon atteint', session };
     }
     case 'gate.resumed':
-      return { when, kind: 'gate', title: 'Reprise après le jalon', session };
+      return { when, ...at, kind: 'gate', title: 'Reprise après le jalon', session };
     default:
       return null;
   }
