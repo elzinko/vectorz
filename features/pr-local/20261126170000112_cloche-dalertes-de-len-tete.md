@@ -45,7 +45,7 @@ pnpm --dir products/cop1/packages/web test -- Alerts.test.tsx
 
 ## Hors périmètre
 
-- Fermer une alerte et s'en souvenir : fiche « La cloche se souvient des alertes fermées » ([20261126170000113](../20261126170000113_la-cloche-se-souvient-des-alertes-fermees.md)). Le contrat `now-show/v1` est en lecture seule ; le daemon n'a pas de geste d'écriture. Décision de revue du 2026-11-26, alignée sur le périmètre POC entériné par ezk-pm pour la fiche des alertes.
+- Fermer une alerte et s'en souvenir : fiche « La cloche se souvient des alertes fermées » ([20261126170000113](../done/20261126170000113_la-cloche-se-souvient-des-alertes-fermees.md)). Le contrat `now-show/v1` est en lecture seule ; le daemon n'a pas de geste d'écriture. Décision de revue du 2026-11-26, alignée sur le périmètre POC entériné par ezk-pm pour la fiche des alertes.
 - Écrire le contrat `ezk now --json` : c'est la fiche dont celle-ci dépend.
 - Notifications hors de l'écran.
 - Alertes par e-mail.

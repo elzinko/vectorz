@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261126170000113_la-cloche-se-souvient-des-alertes-fermees.md](../20261126170000113_la-cloche-se-souvient-des-alertes-fermees.md)
+> 🗎 Rendu de la fiche [features/20261126170000113_la-cloche-se-souvient-des-alertes-fermees.md](../done/20261126170000113_la-cloche-se-souvient-des-alertes-fermees.md)
 
 # 20261126170000113 — La cloche se souvient des alertes fermées
 
