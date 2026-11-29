@@ -32,4 +32,30 @@ describe('Board — Objectifs → Fiches', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Fiches' }));
     expect(screen.getByText('Une fiche du board')).toBeTruthy();
   });
+
+  it('« N fiches livrées » de « À versionner » ouvre Fiches sur CES fiches : autant de lignes que le nombre du lien (fiche 20261128094701684)', async () => {
+    const vectorz = BOARD_DATA.vectorz as BoardProject;
+    const done = (id: string, title: string, ver: string): FicheDetail => ({ ...fiche(id, title), status: 'done', ver });
+    // Trois livrées sans numéro, mais une seule depuis la dernière étiquette : les deux ensembles DIFFÈRENT.
+    const fiches = {
+      l1: done('l1', 'Livrée étiquetée', 'v0.1.0'),
+      l2: done('l2', 'Livrée depuis la coupe', ''),
+      l3: done('l3', 'Vieille livrée sans numéro', ''),
+      l4: done('l4', 'Autre vieille livrée sans numéro', ''),
+    };
+    const versionsPage = {
+      lots: [],
+      prochaineCoupe: { derniereEtiquette: 'v0.1.0', livrees: [{ id: 'l2', titre: 'Livrée depuis la coupe', objectif: 'board' }], nombre: 1, gate: null, numeroPropose: null },
+    };
+    await renderBoardOn({ ...BOARD_DATA, vectorz: { ...vectorz, plan: { state: 'ok' }, fiches, versionsPage } });
+    await userEvent.click(screen.getByRole('button', { name: 'Versions' }));
+    await userEvent.click(screen.getByRole('button', { name: '1 fiches livrées' }));
+    expect(screen.getByText('Livrée depuis la coupe')).toBeTruthy();
+    expect(screen.queryByText('Vieille livrée sans numéro')).toBeNull();
+    expect(screen.queryByText('Livrée étiquetée')).toBeNull();
+    expect(screen.getByText('1 résultats')).toBeTruthy();
+    // La puce dit le périmètre en clair, et se retire.
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer le filtre livrées depuis v0.1.0' }));
+    expect(screen.getByText('Vieille livrée sans numéro')).toBeTruthy();
+  });
 });

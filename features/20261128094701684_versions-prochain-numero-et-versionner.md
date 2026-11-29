@@ -43,18 +43,20 @@ version n'a pas de bouton quand la version reste à poser. La commande existe : 
 
 ## Critères d'acceptation
 
-- [ ] La liste propose les trois numéros suivants calculés depuis la dernière étiquette publiée.
-- [ ] « Versionner » montre la commande avec le numéro choisi ; changer le choix change la commande.
-- [ ] La commande montrée existe côté méthode ; un test le vérifie.
-- [ ] Sans étiquette publiée, pas de liste : « non publié ».
-- [ ] Capture avant / après jointe.
+- [x] La liste propose les trois numéros suivants calculés depuis la dernière étiquette publiée.
+- [x] « Versionner » montre la commande avec le numéro choisi ; changer le choix change la commande.
+- [x] La commande montrée existe côté méthode ; un test le vérifie.
+- [x] Sans étiquette publiée, pas de liste : « non publié ».
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Versions : http://localhost:5274 → Versions
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuve d'écran : `docs/pr-evidence/20261128094701684/versions-before.jpg` → `versions-after.jpg`
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née de la comparaison maquette ↔ app demandée par le PO.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. Le texte du « i » de « Versionner » est court et écrit dans l'écran ; il passera au glossaire quand il sera publié.
+- 2026-11-29 — Livrée. Corrigé après revue : le lien « N fiches livrées » ouvre exactement les fiches que la méthode publie pour la prochaine coupe ; « Versionner » montre d'abord `ezk release <numéro>` tant que la gate de release n'a pas rendu GO pour ce numéro, puis l'étiquette. Rejoué sur une copie jetable : `version tag` sans verdict rend 1. Non prouvé : la gate entière n'a pas été jouée, donc le chemin GO n'a pas été vu de bout en bout. Dette : un GO périmé sur un ancien commit ferait montrer l'étiquette seule, que la méthode refuserait ; il faudrait que la méthode publie le commit du verdict. La ligne « Gate de release » est gardée, bien qu'absente de la maquette.

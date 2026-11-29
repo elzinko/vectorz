@@ -945,3 +945,10 @@ button.vig:hover { border-color: var(--accent); }
 .row.frow > .r { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .obj-bd { min-height: 0; }
 .card .obj-table td.meta { white-space: normal; font-family: var(--font-ui); }
+
+/* Versions : choisir le prochain numéro, et « Versionner » dit ce qu'il déroule (fiche 20261128094701684) */
+.btn.po { background: var(--surface); color: var(--crit); border-color: var(--crit); }
+.vsel { font: inherit; font-size: 13px; font-family: var(--font-data); padding: 5px 8px; border: 1px solid var(--faint); border-radius: 7px; background: var(--surface); color: var(--fg); }
+.ver-bd { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding-top: 4px; }
+.ver-bd .linkbtn { margin-left: 0; font-size: inherit; }
+.ver-bd .inl .mono { font-size: inherit; }

@@ -28,8 +28,15 @@ interface FichesViewProps {
   onOpenFiche: (fid: string) => void;
   /** Recherche globale (barre du haut). */
   query?: string;
-  /** L'objectif sur lequel la liste s'ouvre déjà filtrée (« Voir ses fiches » de la page Objectifs). */
-  initialObjectif?: string | null;
+  /** Les filtres sur lesquels la liste s'ouvre déjà (« Voir ses fiches » d'un objectif, « fiches livrées » d'une coupe). */
+  initialFilters?: Partial<Filters> | null;
+  /** Une liste d'identifiants imposée, avec le nom de sa puce (« livrées depuis v0.23.0 »). */
+  initialScope?: FichesScope | null;
+}
+
+export interface FichesScope {
+  label: string;
+  ids: string[];
 }
 
 const FILTER_LABEL: Record<FilterKey, string> = {
@@ -131,15 +138,16 @@ function Avis({ r }: { r: ListRow }): JSX.Element | null {
   );
 }
 
-function FichesList({ project, onOpenFiche, query, initialObjectif, switcher }: FichesViewProps & { switcher: ReactNode }): JSX.Element {
+function FichesList({ project, onOpenFiche, query, initialFilters, initialScope, switcher }: FichesViewProps & { switcher: ReactNode }): JSX.Element {
+  const [scope, setScope] = useState<FichesScope | null>(initialScope ?? null);
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<Filters>({ ...EMPTY_FILTERS, objectif: initialObjectif ? [initialObjectif] : [] });
+  const [filters, setFilters] = useState<Filters>({ ...EMPTY_FILTERS, ...initialFilters });
   const [hideParked, setHideParked] = useState(true);
 
   const all = buildRows(project);
   const objName = new Map((project.objectifs ?? []).map((o) => [o.slug, o.nom] as const).filter((e): e is readonly [string, string] => e[1] !== null));
   const options = filterOptions(all);
-  const shown = applyCriteria(all, { searches: [search, query ?? ''], filters, hideParked });
+  const shown = applyCriteria(all, { searches: [search, query ?? ''], filters, hideParked, ids: scope?.ids });
 
   function toggle(key: FilterKey, value: string): void {
     setFilters((f) => ({ ...f, [key]: f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value] }));
@@ -148,6 +156,7 @@ function FichesList({ project, onOpenFiche, query, initialObjectif, switcher }: 
   const chips = FILTER_KEYS.flatMap((k) => filters[k].map((v) => ({ key: k, value: v, text: `${FILTER_LABEL[k]} : ${v}` })));
   function clearAll(): void {
     setFilters(EMPTY_FILTERS);
+    setScope(null);
     setSearch('');
     setHideParked(false);
   }
@@ -169,8 +178,16 @@ function FichesList({ project, onOpenFiche, query, initialObjectif, switcher }: 
             <span className="fres">{shown.length} résultats</span>
             {switcher}
           </div>
-          {(hideParked || chips.length > 0) && (
+          {(hideParked || chips.length > 0 || scope) && (
             <div className="fbar">
+              {scope && (
+                <span className="achip">
+                  <span>{scope.label}</span>
+                  <button type="button" className="x" aria-label={`Retirer le filtre ${scope.label}`} onClick={() => setScope(null)}>
+                    ×
+                  </button>
+                </span>
+              )}
               {hideParked && (
                 <span className="achip">
                   <b>Drapeau</b>
@@ -261,7 +278,7 @@ function FichesList({ project, onOpenFiche, query, initialObjectif, switcher }: 
   );
 }
 
-export function FichesView({ project, onOpenFiche, query, initialObjectif }: FichesViewProps): JSX.Element {
+export function FichesView({ project, onOpenFiche, query, initialFilters, initialScope }: FichesViewProps): JSX.Element {
   const [mode, setMode] = useState<'liste' | 'colonnes'>('liste');
   const switcher = (
     <span className="vsw" role="group" aria-label="Affichage des fiches">
@@ -278,7 +295,7 @@ export function FichesView({ project, onOpenFiche, query, initialObjectif }: Fic
     </span>
   );
   return mode === 'liste' ? (
-    <FichesList project={project} onOpenFiche={onOpenFiche} query={query} initialObjectif={initialObjectif} switcher={switcher} />
+    <FichesList project={project} onOpenFiche={onOpenFiche} query={query} initialFilters={initialFilters} initialScope={initialScope} switcher={switcher} />
   ) : (
     <FichesKanban project={project} onOpenFiche={onOpenFiche} query={query} switcher={switcher} />
   );

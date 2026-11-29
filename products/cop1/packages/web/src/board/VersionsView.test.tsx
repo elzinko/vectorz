@@ -7,6 +7,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VersionsView } from './VersionsView.js';
+import { isPublished } from './testing/methodPublished.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardProject, FicheDetail, VersionLot, VersionsPage } from './types.js';
 
@@ -82,7 +83,7 @@ const now = new Date('2026-11-24T12:00:00Z');
 
 describe('VersionsView — la liste', () => {
   it('les versions étiquetées vont de la plus récente à la plus ancienne, avec nom ou « non publié »', () => {
-    render(<VersionsView project={project} onOpenFiche={() => {}} now={now} onFocusChange={() => {}} />);
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
     const rows = screen.getAllByRole('row').slice(1);
     expect(rows.map((r) => within(r).getAllByRole('cell')[0]?.textContent)).toEqual(['v0.2.0', 'v0.1.0']);
     expect(rows[0]?.textContent).toContain('non publié');
@@ -93,24 +94,72 @@ describe('VersionsView — la liste', () => {
     expect(rows[1]?.textContent).toContain('Le socle dit vrai');
   });
 
-  it('« À versionner » dit l’étiquette, son âge, le nombre livré depuis, la gate et le numéro non publié', () => {
-    render(<VersionsView project={project} onOpenFiche={() => {}} now={now} onFocusChange={() => {}} />);
-    const block = screen.getByText('À versionner').closest('section') as HTMLElement;
-    expect(block.textContent).toContain('v0.2.0 · il y a 23 j');
-    expect(block.textContent).toContain('0 fiches livrées depuis');
-    expect(block.textContent).toContain('GO');
-    expect(block.textContent).toContain('Tests : GO');
-    expect(block.textContent).toContain('numéro non publié');
+  const block = (): HTMLElement => screen.getByRole('heading', { name: /À versionner/ }).closest('section') as HTMLElement;
+
+  it('« À versionner » dit l’étiquette, son âge, le nombre livré depuis et la gate', () => {
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
+    expect(block().textContent).toContain('Depuisv0.2.0il y a 23 j');
+    expect(block().textContent).toContain('0 fiches livrées');
+    expect(block().textContent).toContain('GO');
+    expect(block().textContent).toContain('Tests : GO');
+  });
+
+  it('la liste « Prochaine version » propose les trois suites de la dernière étiquette, la mineure d’abord et choisie', () => {
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
+    const select = within(block()).getByLabelText('Prochaine version') as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).toEqual(['v0.3.0', 'v0.2.1', 'v1.0.0']);
+    expect(select.value).toBe('v0.3.0');
+    expect([...select.options].map((o) => o.title)).toEqual(['mineure', 'correctif', 'majeure']);
+  });
+
+  it('sans étiquette publiée, pas de liste ni de bouton : « non publié » (aucune commande à nommer sans numéro)', () => {
+    const none = { ...project, versionsPage: { ...page, prochaineCoupe: { ...page.prochaineCoupe, derniereEtiquette: null } } };
+    render(<VersionsView project={none} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
+    expect(within(block()).queryByRole('combobox')).toBeNull();
+    expect(block().textContent).toContain('Prochaine versionnon publié');
+    expect(within(block()).queryByRole('button', { name: 'Versionner' })).toBeNull();
+  });
+
+  it('une étiquette qui n’est pas un numéro vX.Y.Z ne donne pas de liste', () => {
+    const odd = { ...project, versionsPage: { ...page, prochaineCoupe: { ...page.prochaineCoupe, derniereEtiquette: 'banc-vierge' } } };
+    render(<VersionsView project={odd} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
+    expect(within(block()).queryByRole('combobox')).toBeNull();
+  });
+
+  it('le compte « N fiches livrées » ouvre Fiches sur CES fiches-là : son nombre est celui de la liste publiée', async () => {
+    const onSeeLivrees = vi.fn();
+    const since = ['f1', 'f2', 'f3'].map((id) => ({ id, titre: id, objectif: 'board' }));
+    const withList = { ...project, versionsPage: { ...page, prochaineCoupe: { ...page.prochaineCoupe, livrees: since, nombre: 3 } } };
+    render(<VersionsView project={withList} onOpenFiche={() => {}} onSeeLivrees={onSeeLivrees} now={now} onFocusChange={() => {}} />);
+    await userEvent.click(within(block()).getByRole('button', { name: '3 fiches livrées' }));
+    expect(onSeeLivrees).toHaveBeenCalledWith({ label: 'livrées depuis v0.2.0', ids: ['f1', 'f2', 'f3'] });
+  });
+
+  it('sans liste publiée (méthode plus ancienne), le compte reste un texte sans lien', () => {
+    const noList = { ...project, versionsPage: { ...page, prochaineCoupe: { ...page.prochaineCoupe, livrees: undefined as never, nombre: 5 } } };
+    render(<VersionsView project={noList} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
+    expect(block().textContent).toContain('5 fiches livrées');
+    expect(within(block()).queryByRole('button', { name: /fiches livrées/ })).toBeNull();
+  });
+
+  it('le « i » de « Versionner » dit la vérité : la gate se joue par `ezk release`, puis `version tag` pose l’étiquette locale', () => {
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
+    const help = within(block()).getByRole('button', { name: /^Aide : / });
+    const text = help.getAttribute('title') ?? '';
+    expect(text).toContain('ezk release <numéro>');
+    expect(text).toContain('ezk backlog version tag <numéro>');
+    expect(text).toContain('étiquette locale');
+    expect(text).toContain('le push reste un geste à confirmer');
   });
 
   it('un nombre non publié s’écrit « non publié », jamais 0', () => {
     const p = { ...project, versionsPage: { ...page, prochaineCoupe: { ...page.prochaineCoupe, nombre: null } } };
-    render(<VersionsView project={p} onOpenFiche={() => {}} now={now} onFocusChange={() => {}} />);
+    render(<VersionsView project={p} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
     expect(screen.getByText('fiches livrées depuis : non publié')).toBeTruthy();
   });
 
   it('« En construction » liste les versions sans étiquette avec leur état en mots', () => {
-    render(<VersionsView project={project} onOpenFiche={() => {}} now={now} onFocusChange={() => {}} />);
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
     const block = screen.getByText('En construction — 1').closest('section') as HTMLElement;
     expect(block.textContent).toContain('v0.3.0');
     expect(block.textContent).toContain('en construction');
@@ -119,21 +168,65 @@ describe('VersionsView — la liste', () => {
 
   it('sans version en construction, la carte « En construction » est absente, comme dans la maquette', () => {
     const allTagged = { ...project, versionsPage: { ...page, lots: page.lots.filter((l) => l.etiquette !== null) } };
-    render(<VersionsView project={allTagged} onOpenFiche={() => {}} now={now} onFocusChange={() => {}} />);
+    render(<VersionsView project={allTagged} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
     expect(screen.queryByText(/En construction/)).toBeNull();
   });
 
-  it('« Versionner » n’écrit rien : il montre la commande de coupe', async () => {
-    render(<VersionsView project={project} onOpenFiche={() => {}} now={now} onFocusChange={() => {}} />);
+  const withGate = (version: string, verdict: 'GO' | 'NO-GO'): BoardProject => ({
+    ...project,
+    versionsPage: { ...page, prochaineCoupe: { ...page.prochaineCoupe, gate: { version, verdict, date: '2026-11-01T10:00:00Z', passes: [] } } },
+  });
+  const shownHint = (): string => screen.getAllByRole('status').map((s) => s.textContent).join('|');
+
+  it('sans verdict de gate pour ce numéro, « Versionner » montre d’abord la gate, puis l’étiquette — jamais `tag` seul', async () => {
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
+    const button = screen.getByRole('button', { name: 'Versionner' });
+    expect(button.className).toBe('btn po sm');
+    await userEvent.click(button);
+    expect(shownHint()).toBe('à lancer : ezk release v0.3.0, puis l’étiquette : ezk backlog version tag v0.3.0');
+    await userEvent.selectOptions(screen.getByLabelText('Prochaine version'), 'v0.2.1');
+    expect(shownHint()).toBe('à lancer : ezk release v0.2.1, puis l’étiquette : ezk backlog version tag v0.2.1');
+    expect(button.getAttribute('title')).toBe('ezk release v0.2.1, puis ezk backlog version tag v0.2.1');
+  });
+
+  it('avec un verdict GO pour le numéro choisi, « Versionner » montre `tag` ; changer de numéro redonne la gate', async () => {
+    render(<VersionsView project={withGate('v0.3.0', 'GO')} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
     await userEvent.click(screen.getByRole('button', { name: 'Versionner' }));
-    expect(screen.getByRole('status').textContent).toBe('à lancer : ezk backlog version tag <vX.Y.Z>');
+    expect(shownHint()).toBe('à lancer : ezk backlog version tag v0.3.0');
+    await userEvent.selectOptions(screen.getByLabelText('Prochaine version'), 'v1.0.0');
+    expect(shownHint()).toContain('ezk release v1.0.0, puis l’étiquette');
+  });
+
+  it('un verdict NO-GO pour ce numéro ne débloque pas `tag` : la gate se rejoue d’abord', async () => {
+    render(<VersionsView project={withGate('v0.3.0', 'NO-GO')} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Versionner' }));
+    expect(shownHint()).toContain('ezk release v0.3.0, puis');
+  });
+
+  it('chaque commande montrée existe côté méthode : les trois numéros (gate et étiquette) et la page d’une version à clore', async () => {
+    const shown: string[] = [];
+    const codes = (): string[] => [...document.querySelectorAll('.cmd code')].map((c) => c.textContent ?? '');
+    for (const choice of ['v0.3.0', 'v0.2.1', 'v1.0.0']) {
+      const { unmount } = render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} now={now} onFocusChange={() => {}} />);
+      await userEvent.selectOptions(screen.getByLabelText('Prochaine version'), choice);
+      await userEvent.click(screen.getByRole('button', { name: 'Versionner' }));
+      shown.push(...codes());
+      unmount();
+    }
+    const closing = { ...page, lots: [...page.lots, lot('v0.4.0', { etat: 'a-clore', etiquette: null, dateEtiquette: null })] };
+    render(<VersionsView project={{ ...project, versionsPage: closing }} onOpenFiche={() => {}} onSeeLivrees={() => {}} initialOpen="v0.4.0" now={now} onFocusChange={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Versionner v0.4.0' }));
+    shown.push(...codes());
+    expect(shown).toHaveLength(8);
+    for (const command of shown) expect(isPublished(command), command).toBe(true);
+    expect(shown.filter((c) => c.startsWith('ezk release '))).toHaveLength(4);
   });
 });
 
 describe('VersionsView — la page d’une version', () => {
   it('s’ouvre au clic, signale la version ouverte à Board et n’a pas de fil d’Ariane propre', async () => {
     const onFocusChange = vi.fn();
-    render(<VersionsView project={project} onOpenFiche={() => {}} onFocusChange={onFocusChange} now={now} />);
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} onFocusChange={onFocusChange} now={now} />);
     await userEvent.click(screen.getByRole('button', { name: 'v0.2.0' }));
     expect(onFocusChange).toHaveBeenCalledWith('v0.2.0');
     expect(screen.queryByRole('navigation')).toBeNull();
@@ -141,12 +234,12 @@ describe('VersionsView — la page d’une version', () => {
   });
 
   it('s’ouvre directement sur la version demandée par Board', () => {
-    render(<VersionsView project={project} onOpenFiche={() => {}} initialOpen="v0.1.0" now={now} onFocusChange={() => {}} />);
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} initialOpen="v0.1.0" now={now} onFocusChange={() => {}} />);
     expect(screen.getByRole('heading', { name: 'v0.1.0' })).toBeTruthy();
   });
 
   it('montre en-tête, objectifs en cartes, qui l’a livrée puis fiches livrées, dans cet ordre', () => {
-    render(<VersionsView project={project} onOpenFiche={() => {}} initialOpen="v0.2.0" now={now} onFocusChange={() => {}} />);
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} initialOpen="v0.2.0" now={now} onFocusChange={() => {}} />);
     const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.replace(/\s*i$/, ''));
     expect(titles.slice(0, 4)).toEqual(['En-tête', 'Objectifs de cette version', "Qui l'a livrée", 'Fiches livrées']);
     const objectifs = screen.getByRole('heading', { name: /Objectifs de cette version/ }).closest('section') as HTMLElement;
@@ -158,7 +251,7 @@ describe('VersionsView — la page d’une version', () => {
 
   it('un objectif non publié dit « non publié », jamais 0', () => {
     const p = { ...project, objectifs: [] };
-    render(<VersionsView project={p} onOpenFiche={() => {}} initialOpen="v0.2.0" now={now} onFocusChange={() => {}} />);
+    render(<VersionsView project={p} onOpenFiche={() => {}} onSeeLivrees={() => {}} initialOpen="v0.2.0" now={now} onFocusChange={() => {}} />);
     expect(screen.getByText('fiches ici : non publié')).toBeTruthy();
   });
 
@@ -170,7 +263,7 @@ describe('VersionsView — la page d’une version', () => {
       versionsPage: { ...page, lots: [lot('v0.9.0', { livrees: ids }), ...page.lots] },
     };
     const onOpenFiche = vi.fn();
-    render(<VersionsView project={many} onOpenFiche={onOpenFiche} initialOpen="v0.9.0" now={now} onFocusChange={() => {}} />);
+    render(<VersionsView project={many} onOpenFiche={onOpenFiche} onSeeLivrees={() => {}} initialOpen="v0.9.0" now={now} onFocusChange={() => {}} />);
     expect(screen.getByText('8 sur 12 fiches')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Fiche g8' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Afficher plus' }));
@@ -180,12 +273,21 @@ describe('VersionsView — la page d’une version', () => {
     expect(onOpenFiche).toHaveBeenCalledWith('g11');
   });
 
-  it('« Versionner » d’une version à clore ne pose rien : il montre la commande, aussi en infobulle', async () => {
+  it('« Versionner » d’une version à clore ne pose rien : il montre la gate puis l’étiquette, aussi en infobulle', async () => {
     const closing = { ...page, lots: [...page.lots, lot('v0.4.0', { etat: 'a-clore', etiquette: null, dateEtiquette: null, livrees: ['f1'] })] };
-    render(<VersionsView project={{ ...project, versionsPage: closing }} onOpenFiche={() => {}} initialOpen="v0.4.0" now={now} onFocusChange={() => {}} />);
+    render(<VersionsView project={{ ...project, versionsPage: closing }} onOpenFiche={() => {}} onSeeLivrees={() => {}} initialOpen="v0.4.0" now={now} onFocusChange={() => {}} />);
     const btn = screen.getByRole('button', { name: 'Versionner v0.4.0' });
-    expect(btn.getAttribute('title')).toBe('ezk backlog version tag v0.4.0');
+    expect(btn.getAttribute('title')).toBe('ezk release v0.4.0, puis ezk backlog version tag v0.4.0');
     await userEvent.click(btn);
+    expect(screen.getByRole('status').textContent).toBe('à lancer : ezk release v0.4.0, puis l’étiquette : ezk backlog version tag v0.4.0');
+  });
+
+  it('avec un verdict GO pour cette version, le bouton de sa page montre `tag` seul', async () => {
+    const closing = { ...page, lots: [...page.lots, lot('v0.4.0', { etat: 'a-clore', etiquette: null, dateEtiquette: null })] };
+    const gate = { version: 'v0.4.0', verdict: 'GO' as const, date: '2026-11-01T10:00:00Z', passes: [] };
+    const versionsPage = { ...closing, prochaineCoupe: { ...closing.prochaineCoupe, gate } };
+    render(<VersionsView project={{ ...project, versionsPage }} onOpenFiche={() => {}} onSeeLivrees={() => {}} initialOpen="v0.4.0" now={now} onFocusChange={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Versionner v0.4.0' }));
     expect(screen.getByRole('status').textContent).toBe('à lancer : ezk backlog version tag v0.4.0');
   });
 });
@@ -193,7 +295,7 @@ describe('VersionsView — la page d’une version', () => {
 describe('VersionsView — jamais de faux chiffre', () => {
   it('sans versions publiées en entier, la page dit pourquoi', () => {
     const { versionsPage: _v, ...without } = project;
-    render(<VersionsView project={without} onOpenFiche={() => {}} onFocusChange={() => {}} />);
+    render(<VersionsView project={without} onOpenFiche={() => {}} onSeeLivrees={() => {}} onFocusChange={() => {}} />);
     expect(screen.getByRole('status').textContent).toContain('versions indisponible');
   });
 });
@@ -201,7 +303,7 @@ describe('VersionsView — jamais de faux chiffre', () => {
 describe('VersionsView — la ligne entière ouvre la version (fiche 20261128124923433)', () => {
   it('un clic sur une autre cellule de la ligne ouvre la version', async () => {
     const onFocusChange = vi.fn();
-    render(<VersionsView project={project} onOpenFiche={() => {}} onFocusChange={onFocusChange} now={now} />);
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} onFocusChange={onFocusChange} now={now} />);
     const row = screen.getByRole('button', { name: 'v0.2.0' }).closest('tr') as HTMLElement;
     await userEvent.click(within(row).getAllByRole('cell')[1] as HTMLElement);
     expect(onFocusChange).toHaveBeenCalledWith('v0.2.0');

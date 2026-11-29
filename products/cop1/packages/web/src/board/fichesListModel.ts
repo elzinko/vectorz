@@ -71,13 +71,16 @@ export interface ListCriteria {
   searches: string[];
   filters: Filters;
   hideParked: boolean;
+  /** Une liste d'identifiants imposée (« livrées depuis v0.23.0 ») : seules ces fiches restent. */
+  ids?: readonly string[];
 }
 
 const anyOf = (picked: string[], value: string): boolean => picked.length === 0 || picked.includes(value);
 
-export function applyCriteria(rows: ListRow[], { searches, filters, hideParked }: ListCriteria): ListRow[] {
+export function applyCriteria(rows: ListRow[], { searches, filters, hideParked, ids }: ListCriteria): ListRow[] {
   const terms = searches.map((s) => s.trim().toLowerCase()).filter(Boolean);
   return rows.filter(({ fiche, stage, objectif, flags }) => {
+    if (ids && !ids.includes(fiche.id)) return false;
     if (hideParked && fiche.status === 'parked') return false;
     const haystack = `${fiche.title} ${fiche.id}`.toLowerCase();
     if (!terms.every((t) => haystack.includes(t))) return false;

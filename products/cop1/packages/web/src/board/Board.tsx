@@ -16,7 +16,8 @@ import { ToolConfigView } from './ToolConfigView.js';
 import type { BoardData, BoardProject, FicheDetail, PlanState } from './types.js';
 import { AlertsBell } from './AlertsBell.js';
 import { FichePage, RevuePage, type Pouce } from './FichePage.js';
-import { FichesView } from './FichesView.js';
+import { FichesView, type FichesScope } from './FichesView.js';
+import type { Filters } from './fichesListModel.js';
 import { FileView, type FileBase } from './FileView.js';
 import { FleetView } from './FleetView.js';
 import type { TileTarget } from './ProjectCard.js';
@@ -192,8 +193,8 @@ export function Board(): JSX.Element {
   const [sprintFocus, setSprintFocus] = useState<string | null>(null);
   const [versionFocus, setVersionFocus] = useState<string | null>(null);
   const [objectifFocus, setObjectifFocus] = useState<string | null>(null);
-  // L'objectif dont on veut voir les fiches : la liste Fiches s'ouvre déjà filtrée dessus.
-  const [fichesObjectif, setFichesObjectif] = useState<string | null>(null);
+  // Les filtres sur lesquels la liste Fiches s'ouvre (depuis un objectif, ou depuis « À versionner »).
+  const [fichesOpen, setFichesOpen] = useState<{ filters?: Partial<Filters>; scope?: FichesScope } | null>(null);
   // La session close ouverte, retrouvée au retour du détail d'un lancement.
   const [sessionFocus, setSessionFocus] = useState<number | null>(null);
   const [retroFocus, setRetroFocus] = useState<RetroFocus | null>(null);
@@ -310,7 +311,7 @@ export function Board(): JSX.Element {
     setSprintFocus(null);
     setVersionFocus(null);
     setObjectifFocus(null);
-    setFichesObjectif(null);
+    setFichesOpen(null);
     setSessionFocus(null);
     setRetroFocus(null);
     setRecipeFocus(null);
@@ -320,10 +321,10 @@ export function Board(): JSX.Element {
     setView(v);
   }
 
-  /** Ouvre la liste des fiches, déjà filtrée sur un objectif. */
-  function seeFichesOf(slug: string): void {
+  /** Ouvre la liste des fiches, déjà filtrée. */
+  function seeFiches(open: { filters?: Partial<Filters>; scope?: FichesScope }): void {
     go('fiches');
-    setFichesObjectif(slug);
+    setFichesOpen(open);
   }
 
   /** Ouvre la page d'un objet de la loi : depuis une vue, c'est la première page ; depuis une page d'objet, la suivante. */
@@ -553,9 +554,9 @@ export function Board(): JSX.Element {
           ) : view === 'overview' ? (
             <OverviewView project={project} onOpenObjectifs={() => go('objectifs')} onOpenTile={(t) => openTile(projectName, t)} />
           ) : view === 'objectifs' ? (
-            <ObjectifsView key={objectifFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeFiches={seeFichesOf} initialOpen={objectifFocus} onFocusChange={setObjectifFocus} />
+            <ObjectifsView key={objectifFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeFiches={(slug) => seeFiches({ filters: { objectif: [slug] } })} initialOpen={objectifFocus} onFocusChange={setObjectifFocus} />
           ) : view === 'versions' ? (
-            <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
+            <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeLivrees={(scope) => seeFiches({ scope })} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
           ) : view === 'sprints' ? (
             <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={() => go('sessions')} onOpenFile={showFile} onOpenRetro={openRetro} />
           ) : view === 'sessions' ? (
@@ -584,7 +585,7 @@ export function Board(): JSX.Element {
               }}
             />
           ) : view === 'fiches' ? (
-            <FichesView key={fichesObjectif ?? 'liste'} project={project} onOpenFiche={openFiche} query={query} initialObjectif={fichesObjectif} />
+            <FichesView key={fichesOpen ? JSON.stringify(fichesOpen) : 'liste'} project={project} onOpenFiche={openFiche} query={query} initialFilters={fichesOpen?.filters} initialScope={fichesOpen?.scope} />
           ) : view === 'config' && pluginOpen && project.config ? (
             <PluginView config={project.config} />
           ) : view === 'config' ? (

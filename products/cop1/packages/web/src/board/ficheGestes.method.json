@@ -3,7 +3,8 @@
   "commandes": [
     { "domaine": "backlog", "verbe": "park" },
     { "domaine": "backlog", "verbe": "groom-milestone" },
-    { "domaine": "backlog", "verbe": "version" }
+    { "domaine": "backlog", "verbe": "version" },
+    { "domaine": "release", "verbe": null }
   ],
   "skills": [{ "id": "ezk-backlog", "sousCommandes": ["help", "init", "list", "add", "groom", "ready", "next", "plan", "review", "reconcile", "ship", "regen", "aggregate", "version"] }]
 }

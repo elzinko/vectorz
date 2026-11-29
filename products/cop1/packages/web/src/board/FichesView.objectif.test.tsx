@@ -25,7 +25,7 @@ const project: BoardProject = {
 
 describe('FichesView — ouverte sur un objectif', () => {
   it('ne montre que les fiches de l’objectif, avec une puce qui se retire', async () => {
-    render(<FichesView project={project} onOpenFiche={() => {}} initialObjectif="carte" />);
+    render(<FichesView project={project} onOpenFiche={() => {}} initialFilters={{ objectif: ['carte'] }} />);
     expect(screen.getByText('Dans la carte')).toBeTruthy();
     expect(screen.queryByText('Dans le board')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Retirer le filtre Objectif : carte' }));

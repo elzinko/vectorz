@@ -37,15 +37,26 @@ export function Crumbs({ items, label }: { items: Crumb[]; label: string }): JSX
   );
 }
 
-/** Le bouton du geste : à contour (défaut), plein, ou une entrée de menu sans habillage de bouton. */
-export type HintTone = 'ghost' | 'solid' | 'menu';
-const HINT_CLASS: Record<HintTone, string | undefined> = { ghost: 'btn ghost sm', solid: 'btn sm', menu: undefined };
+/** Le bouton du geste : à contour (défaut), plein, rouge « geste du PO » (une coupe irréversible), ou une entrée de menu sans habillage de bouton. */
+export type HintTone = 'ghost' | 'solid' | 'po' | 'menu';
+const HINT_CLASS: Record<HintTone, string | undefined> = { ghost: 'btn ghost sm', solid: 'btn sm', po: 'btn po sm', menu: undefined };
 
 /**
  * Un geste de la méthode qui reste au PO ou à l'agent : le bouton n'écrit rien, il montre la commande
  * à lancer. C'est la frontière d'ADR-086 : mission control lit, la méthode agit.
  */
-export function CommandHint({ label, command, tone = 'ghost' }: { label: string; command: string; tone?: HintTone }): JSX.Element {
+export function CommandHint({
+  label,
+  command,
+  then,
+  tone = 'ghost',
+}: {
+  label: string;
+  command: string;
+  /** La commande qui suit, quand la première ne suffit pas (la gate de release avant l'étiquette). */
+  then?: string;
+  tone?: HintTone;
+}): JSX.Element {
   const [open, setOpen] = useState(false);
   return (
     <span className="cmdhint">
@@ -53,7 +64,7 @@ export function CommandHint({ label, command, tone = 'ghost' }: { label: string;
         type="button"
         role={tone === 'menu' ? 'menuitem' : undefined}
         className={HINT_CLASS[tone]}
-        title={command}
+        title={then ? `${command}, puis ${then}` : command}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
@@ -62,6 +73,11 @@ export function CommandHint({ label, command, tone = 'ghost' }: { label: string;
       {open && (
         <span role="status" className="cmd">
           à lancer : <code>{command}</code>
+          {then && (
+            <>
+              , puis l’étiquette : <code>{then}</code>
+            </>
+          )}
         </span>
       )}
     </span>

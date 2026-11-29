@@ -9,6 +9,8 @@
 import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
 import { openable } from './clickable.js';
+import type { FichesScope } from './FichesView.js';
+import { nextVersions } from './nextVersions.js';
 import { CommandHint, FicheLine, Unavailable, ageLabel, planUnavailable } from './PlanBits.js';
 import type { BoardProject, ProchaineCoupe, VersionLot } from './types.js';
 
@@ -52,6 +54,8 @@ function objectifsOfLot(l: VersionLot, project: BoardProject): { slug: string; h
 export interface VersionsViewProps {
   project: BoardProject;
   onOpenFiche: (id: string) => void;
+  /** Ouvre Fiches sur les fiches livrées depuis la dernière étiquette (la liste que la méthode publie). */
+  onSeeLivrees: (scope: FichesScope) => void;
   /** La version ouverte au départ (celle que Board garde pour son fil d'Ariane). */
   initialOpen?: string | null;
   /** Dit à Board quelle version est ouverte, pour son fil d'Ariane. */
@@ -60,7 +64,7 @@ export interface VersionsViewProps {
   now?: Date;
 }
 
-export function VersionsView({ project, onOpenFiche, initialOpen = null, onFocusChange, now }: VersionsViewProps): JSX.Element {
+export function VersionsView({ project, onOpenFiche, onSeeLivrees, initialOpen = null, onFocusChange, now }: VersionsViewProps): JSX.Element {
   const [open, setOpen] = useState<string | null>(initialOpen);
   const page = project.versionsPage;
   const reason =
@@ -83,7 +87,7 @@ export function VersionsView({ project, onOpenFiche, initialOpen = null, onFocus
   const lot = open ? page.lots.find((l) => l.version === open) : undefined;
   if (lot) {
     return (
-      <VersionPage lot={lot} project={project} onOpenFiche={onOpenFiche} now={now} />
+      <VersionPage lot={lot} project={project} gate={page.prochaineCoupe.gate} onOpenFiche={onOpenFiche} now={now} />
     );
   }
   const tagged = page.lots.filter((l) => l.etiquette !== null).reverse();
@@ -92,9 +96,11 @@ export function VersionsView({ project, onOpenFiche, initialOpen = null, onFocus
     <>
       <div className="vh">
         <h2>Versions</h2>
-        <span className="sub">{tagged.length} versions étiquetées</span>
+        <div className="sp">
+          <span className="sub">{tagged.length} versions</span>
+        </div>
       </div>
-      <ToVersion coupe={page.prochaineCoupe} lots={page.lots} now={now} />
+      <ToVersion coupe={page.prochaineCoupe} lots={page.lots} now={now} onSeeLivrees={onSeeLivrees} />
       {building.length > 0 && (
       <section className="card">
         <h3>En construction — {building.length}</h3>
@@ -153,54 +159,92 @@ export function VersionsView({ project, onOpenFiche, initialOpen = null, onFocus
   );
 }
 
+const VERSION_INFO =
+  'La gate de release se joue par « ezk release <numéro> » (ses contrôles, réglés dans Configuration, Process). Quand elle est GO, « ezk backlog version tag <numéro> » pose l’étiquette locale sur tout ce qui est livré depuis la dernière version ; le push reste un geste à confirmer.';
+
+/**
+ * Ce que le bouton « Versionner » montre pour ce numéro. `tag` lit le verdict de la gate pour ce numéro et refuse
+ * sans lui : tant que le verdict publié n'est pas un GO pour CE numéro, la commande qui avance est la gate, et
+ * l'étiquette vient après.
+ */
+function versionnerCommands(number: string, gate: ProchaineCoupe['gate']): { command: string; then?: string } {
+  const tag = `ezk backlog version tag ${number}`;
+  const ready = gate !== null && gate.version === number && gate.verdict === 'GO';
+  return ready ? { command: tag } : { command: `ezk release ${number}`, then: tag };
+}
+
 function ToVersion({
   coupe,
   lots,
   now,
+  onSeeLivrees,
 }: {
   coupe: ProchaineCoupe;
   lots: VersionLot[];
   now?: Date;
+  onSeeLivrees: (scope: FichesScope) => void;
 }): JSX.Element {
   const last = coupe.derniereEtiquette;
   const lastDate = last ? (lots.find((l) => l.etiquette === last)?.dateEtiquette ?? null) : null;
-  const target = coupe.numeroPropose ?? '<vX.Y.Z>';
+  const suites = nextVersions(last);
+  const sinceIds = Array.isArray(coupe.livrees) && last ? coupe.livrees.map((f) => f.id) : [];
+  const [chosen, setChosen] = useState<string | null>(null);
+  const target = suites ? (chosen ?? suites[0]?.number ?? null) : null;
   return (
     <section className="card">
-      <h3>À versionner</h3>
-      <div className="row">
-        <span className="meta">Depuis</span>
-        <span>
-          {last ?? 'aucune étiquette'}
-          {last && <span className="meta"> · {ageLabel(lastDate, now)}</span>}
-        </span>
-        <span>{coupe.nombre === null ? `fiches livrées depuis : ${NOT_PUBLISHED}` : `${coupe.nombre} fiches livrées depuis`}</span>
-      </div>
-      <div className="row">
-        <span className="meta">Gate de release</span>
-        <span>
+      <h3>
+        À versionner
+        <InfoButton text={VERSION_INFO} />
+      </h3>
+      <div className="bd ver-bd">
+        <div className="inl">
+          <span className="note">Depuis</span>
+          {last ? <span className="chip ver">{last}</span> : <span>aucune étiquette</span>}
+          {last && <span className="note">{ageLabel(lastDate, now)}</span>}
+          <span className="note">·</span>
+          {sinceIds.length > 0 ? (
+            <button type="button" className="doclink linkbtn" onClick={() => onSeeLivrees({ label: `livrées depuis ${last}`, ids: sinceIds })}>
+              <b className="mono">{sinceIds.length}</b> fiches livrées
+            </button>
+          ) : coupe.nombre === null ? (
+            <span>{`fiches livrées depuis : ${NOT_PUBLISHED}`}</span>
+          ) : (
+            <span>
+              <b className="mono">{coupe.nombre}</b> fiches livrées
+            </span>
+          )}
+        </div>
+        <div className="inl">
+          <span className="note">Gate de release</span>
           {coupe.gate === null ? (
-            'aucun verdict publié'
+            <span>aucun verdict publié</span>
           ) : (
             <>
-              <span className={`chip ${coupe.gate.verdict === 'GO' ? 'ok' : 'warn wrap'}`}>
-                {coupe.gate.verdict}
-              </span>{' '}
-              <span className="meta">
+              <span className={`chip ${coupe.gate.verdict === 'GO' ? 'ok' : 'warn wrap'}`}>{coupe.gate.verdict}</span>
+              <span className="note">
                 {coupe.gate.version} ·{' '}
-                {coupe.gate.passes
-                  .map((p) => `${p.title} : ${p.sautee ? 'sautée' : p.go ? 'GO' : 'NO-GO'}`)
-                  .join(' · ')}
+                {coupe.gate.passes.map((p) => `${p.title} : ${p.sautee ? 'sautée' : p.go ? 'GO' : 'NO-GO'}`).join(' · ')}
               </span>
             </>
           )}
-        </span>
-        <span />
-      </div>
-      <div className="row">
-        <span className="meta">Prochaine version</span>
-        <span>{coupe.numeroPropose ?? `numéro ${NOT_PUBLISHED}`}</span>
-        <CommandHint label="Versionner" command={`ezk backlog version tag ${target}`} />
+        </div>
+        <div className="inl">
+          <label className="note" htmlFor="next-ver">
+            Prochaine version
+          </label>
+          {suites ? (
+            <select id="next-ver" className="vsel" value={target ?? ''} onChange={(e) => setChosen(e.target.value)}>
+              {suites.map((v) => (
+                <option key={v.number} value={v.number} title={v.kind}>
+                  {v.number}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span>{NOT_PUBLISHED}</span>
+          )}
+          {target && <CommandHint tone="po" label="Versionner" {...versionnerCommands(target, coupe.gate)} />}
+        </div>
       </div>
     </section>
   );
@@ -211,11 +255,13 @@ const FICHES_PAGE = 8;
 function VersionPage({
   lot: l,
   project,
+  gate,
   onOpenFiche,
   now,
 }: {
   lot: VersionLot;
   project: BoardProject;
+  gate: ProchaineCoupe['gate'];
   onOpenFiche: (id: string) => void;
   now?: Date;
 }): JSX.Element {
@@ -225,7 +271,11 @@ function VersionPage({
     <>
       <PageHead title={l.version} info="Une version est une coupe : une étiquette git posée sur ce qui est livré.">
         <span className="chip nt">{etatWords(l.etat)}</span>
-        {l.etiquette === null && <CommandHint label={`Versionner ${l.version}`} command={`ezk backlog version tag ${l.version}`} />}
+        {l.etiquette === null && (
+          <div className="sp">
+            <CommandHint tone="po" label={`Versionner ${l.version}`} {...versionnerCommands(l.version, gate)} />
+          </div>
+        )}
       </PageHead>
       <section className="card">
         <h3>
