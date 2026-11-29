@@ -1,0 +1,89 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "mission-control-prend-l-habillage-de-la-maquette",
+    "product": "mega-city",
+    "numero": 95,
+    "but": "Mission control prend l'habillage de la maquette, la fiche s'ouvre en page, la loi publie ses objets",
+    "branche": "claude/run-carte-methode-1117"
+  },
+  "generatedAt": "2026-11-29T13:53:10.759Z",
+  "window": {
+    "startTs": "2026-11-29T12:53:02.821Z",
+    "endTs": "2026-11-29T13:52:08.624Z"
+  },
+  "duration": {
+    "ms": 3545803,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "note": "fenêtrage sprint vide (aucun message.usage dans la fenêtre) — repli au grain session (total du run).",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 6,
+      "ids": [
+        "20261114131615350",
+        "20261128093846696",
+        "20261128094956152",
+        "20261128124923433",
+        "20261128124923448",
+        "20261128124923463"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261128124923433",
+        "result": "shipped",
+        "title": "Mission control reprend l'habillage de la maquette : pastilles, boutons, lignes et tuiles cliquables (local 7b0bdb6b)"
+      },
+      {
+        "id": "20261128124923448",
+        "result": "shipped",
+        "title": "Projets, Fiches, Sprints et Recettes sont mis en page comme dans la maquette (local 19068880)"
+      },
+      {
+        "id": "20261128094956152",
+        "result": "shipped",
+        "title": "Fiches : le menu d'une fiche propose ses gestes en mots — Groomer, Marquer prête, Parker (local 4f387e2e)"
+      },
+      {
+        "id": "20261128093846696",
+        "result": "shipped",
+        "title": "Une fiche s'ouvre en page, avec qui l'a livrée et sa revue adverse (local 67dd6868)"
+      },
+      {
+        "id": "20261114131615350",
+        "result": "shipped",
+        "title": "`ezk law show` sert chaque objet de la loi : règle, paquet, profil (local 54787764)"
+      },
+      {
+        "id": "20261128124923463",
+        "result": "shipped",
+        "title": "L'Annuaire et les pages de détail sont mis en page comme dans la maquette (local 30fc8b80)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
