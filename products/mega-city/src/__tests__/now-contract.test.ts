@@ -18,6 +18,8 @@ const capture = (over: Partial<RetroCapture> = {}): RetroCapture => ({
   theme: 't',
   scope: 's',
   participants: [],
+  sprints: [],
+  relectures: [],
   actions: [
     { proposition: 'Décidée', kind: 'regle', target: 'global', by: ['dev'], status: '✅', decision: 'oui', date: '2026-11-11' },
     { proposition: 'En attente', kind: 'action', by: ['qa'], status: '⏳', decision: '' },

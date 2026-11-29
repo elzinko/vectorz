@@ -435,6 +435,7 @@ export function makeContractFixture(): string {
       'date: 2026-10-31',
       'theme: Le premier sprint',
       'scope: Le premier sprint',
+      'sprints: [premier]',
       'actions:',
       '  - proposition: Relire les sorties avant de livrer',
       '    kind: action',

@@ -205,6 +205,12 @@ const SprintEntrySchema = z.strictObject({
     .describe('Jetons du sprint, au grain `sprint` seulement ; `null` sinon (le grain session compte tout le run).'),
   livrees: z.array(z.strictObject({ id: z.string(), title: z.string() })).describe('Les fiches livrées du lot scellé.'),
   blocages: z.number().nullable().describe('Blocages essuyés ; `null` si le compte rendu ne le dit pas.'),
+  retro: z
+    .string()
+    .nullable()
+    .describe(
+      'La capture de rétro qui a relu ce sprint (`sprints:` de son en-tête), relative à la racine du projet ; `null` si aucune capture valide ne le cite (fiche 20261114131614801).',
+    ),
 });
 
 export const BoardContractSchema = z.strictObject({
@@ -261,6 +267,8 @@ export interface BoardContractInput {
   sessions: readonly RunReport[];
   /** Tous les sprints, résumés au bord depuis leurs comptes rendus, le plus récent d'abord (`core/sprint-report-summary.ts`). */
   sprints?: readonly SprintListed[];
+  /** Pour chaque sprint relu, la capture valide qui le cite : slug → fichier (`core/retro-sprints.ts`). */
+  retros?: ReadonlyMap<string, string>;
   /** Le nom en clair des objectifs déclarés, lus au bord (`loaders/milestones.ts`). */
   nomsMilestones?: ReadonlyMap<string, string>;
   /** Le nom en clair des versions déclarées, lus au bord (`loaders/milestones.ts`). */
@@ -301,11 +309,15 @@ function colonneOf(f: Fiche, inProgressIds: ReadonlySet<string>): Colonne {
   return 'autres';
 }
 
-const copySprint = (s: SprintListed): SprintListed => ({ ...s, livrees: s.livrees.map((f) => ({ ...f })) });
+const copySprint = (s: SprintListed, retros: ReadonlyMap<string, string>): BoardContract['sprints'][number] => ({
+  ...s,
+  livrees: s.livrees.map((f) => ({ ...f })),
+  retro: retros.get(s.slug) ?? null,
+});
 
 /** Compile le contrat. Tout est trié : la même entrée donne toujours la même sortie. */
 export function buildBoardContract(input: BoardContractInput): BoardContract {
-  const { fiches, inProgressIds, tags, verdicts, historique, sessions, sprints = [], nomsMilestones } = input;
+  const { fiches, inProgressIds, tags, verdicts, historique, sessions, sprints = [], retros = new Map<string, string>(), nomsMilestones } = input;
   const { nomsVersions = new Map<string, string>(), datesEtiquettes = new Map<string, string>() } = input;
   const coupe = input.coupe ?? { ajoutees: [], gate: null, carnet: null };
   const board = buildAvancementData([...fiches], inProgressIds, nomsMilestones);
@@ -358,8 +370,8 @@ export function buildBoardContract(input: BoardContractInput): BoardContract {
     verdicts: Object.fromEntries(Object.entries(verdicts.verdicts).sort(([a], [b]) => (a < b ? -1 : 1))),
     verdictsIllisibles: [...verdicts.illisibles].sort(),
     historique: { sprints: historique.sprints, retros: historique.retros },
-    sprints: sprints.map(copySprint),
-    derniersSprints: sprints.slice(0, DERNIERS_SPRINTS).map(copySprint),
+    sprints: sprints.map((s) => copySprint(s, retros)),
+    derniersSprints: sprints.slice(0, DERNIERS_SPRINTS).map((s) => copySprint(s, retros)),
     sessions: sessions.map((s) => ({
       date: s.date,
       title: s.title,

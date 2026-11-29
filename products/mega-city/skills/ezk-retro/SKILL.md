@@ -52,6 +52,7 @@ chiffres). **Ici, c'est l'humain qui décide quand, et le PO qui tranche quoi.**
 |---|---|
 | `help` (ou **sans argument**) | Affiche ce tableau + rappelle les règles d'équipe existantes concernées (`rules/`) |
 | `run [périmètre]` | **LA cérémonie** : round-robin 2 tours → consensus → propositions typées (symptôme + mesure) → juge de cohérence → rangement sous contrôle PO. Périmètre au choix : une PR, un sprint, une friction ponctuelle, « la méthode en général » |
+| `run --sprints <slug>[,<slug>…] [--relire]` | La même cérémonie, sur **exactement ces sprints** (le slug du compte rendu, qu'ils se suivent ou non). Un sprint **déjà relu** par une capture valide est **refusé**, avec le nom de cette capture ; `--relire` le relit exprès et le note dans `relectures:` de la nouvelle capture |
 | `impose "<règle>"` | Le **PO impose** une règle directement (sans cérémonie) — passe **quand même** au juge de cohérence avant rangement |
 | `retire <réf-règle>` | **Retire** une règle (réversible : suppression documentée + raison) — le pendant de « construire → prouver → retirer » |
 
@@ -79,13 +80,25 @@ Déroule **toujours** ces 5 temps. Les 3 premiers sont les **3 soudures** de la 
   friction/idée/problème déposé par une session passée. Ces notes
   s'ajoutent aux symptômes de la session courante — c'est le corpus accumulé qui garantit qu'aucun
   sujet inter-session n'est oublié. Dossier absent ou vide → rien à ajouter (pas d'erreur).
-- **Lis les comptes rendus de sprint depuis la dernière capture** (fiche 20261008072306360, ADR-0068) :
-  `ezk --root "$(git rev-parse --show-toplevel)" retro reports` liste les `docs/sprints/<date>-sprint-<slug>.md`
-  écrits **depuis la dernière capture** (`docs/captures/`), **quelle que soit la session** qui les a
-  produits — tous les sprints atterrissent dans le même `docs/sprints/` committé. Lis-les : ils portent
-  le lot scellé, les décisions et les galères de chaque sprint. C'est ce qui garantit qu'une rétro jouée
-  **dans une autre session** voit les sprints qu'elle n'a pas vécus (et non la seule mémoire de l'agent).
-  Aucun compte rendu → rien à ajouter (pas d'erreur).
+- **Lis les comptes rendus de sprint à relire** (fiches 20261008072306360 puis 20261114131614801, ADR-0068).
+  La clé d'un sprint est le **slug** de son compte rendu `docs/sprints/<date>-sprint-<slug>.md`. Trois cas :
+  - **`run --sprints a,b`** : `ezk --root "$(git rev-parse --show-toplevel)" retro reports --sprints a,b`
+    liste exactement ces comptes rendus. Si un sprint est **déjà cité** par une capture valide
+    (`sprints:` de son en-tête), la commande sort en erreur **et nomme cette capture** : **refuse le
+    sprint**, dis-le au PO avec le nom de la capture, ne relis rien. Seule une option `--relire`
+    (`retro reports --sprints a --relire`) le relit exprès : note alors ce sprint dans `relectures:`
+    de la nouvelle capture. Un slug sans compte rendu est refusé de la même façon.
+  - **`run` sans option** : `ezk --root "$(git rev-parse --show-toplevel)" retro reports` liste les comptes
+    rendus qu'**aucune capture valide ne cite**, **quelle que soit la session** qui les a produits (tous les
+    sprints atterrissent dans le même `docs/sprints/` committé). Ce qu'une capture d'avant le champ
+    `sprints:` a relu ne se sait pas : la commande suppose qu'elle a relu ce qui la précède.
+  - **Une autre portée** (une PR, une friction, « la méthode ») : pas de liste de sprints.
+
+  Lis les comptes rendus retenus : ils portent le lot scellé, les décisions et les galères de chaque
+  sprint. C'est ce qui garantit qu'une rétro jouée **dans une autre session** voit les sprints qu'elle n'a
+  pas vécus (et non la seule mémoire de l'agent). Aucun compte rendu → rien à ajouter (pas d'erreur).
+  **Au temps 5**, la capture porte les sprints relus dans `sprints: [<slug>, …]` : sans eux, le sprint
+  se représenterait à la rétro suivante et mission control ne saurait pas qu'il a été relu.
 - **Candidats-recette — périmètre `sprint` uniquement.** Un sprint qui vient de finir peut
   contenir une galère *capitalisable* en recette. Ce signal-là ne se lit pas dans les mots :
   on le **demande à `ezk-chef`**. Une PR, une friction, « la méthode » **sautent** cette
@@ -202,7 +215,7 @@ jamais par son id nu.
 **La capture (obligatoire).** Chaque rétro laisse un fichier
 `docs/captures/AAAA-MM-JJ-retro-<slug>.md`, écrit **sans que le PO le demande**. Pars du gabarit
 [`references/capture-template.md`](references/capture-template.md), source unique : un en-tête YAML
-qui liste les décisions, puis le récit lisible. Pose chaque action en `⏳`. Quand le PO tranche, tu
+qui liste les décisions, puis le récit lisible. Renseigne `sprints: [<slug>, …]` avec les sprints relus (et `relectures:` pour ceux relus exprès avec `--relire`) : `--check` vérifie que chaque slug a son compte rendu. Pose chaque action en `⏳`. Quand le PO tranche, tu
 passes à `✅` ou `❌` avec sa décision et la date — jamais avant. Valide le fichier avant la PR,
 **lisibilité comprise** (`--lens` : le récit ouvre par « En clair », sans code interne nu dedans) :
 `ezk --root "$(git rev-parse --show-toplevel)" retro captures --check docs/captures/<fichier>.md --lens`. La PR de

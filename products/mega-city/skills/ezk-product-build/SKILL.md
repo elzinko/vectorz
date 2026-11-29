@@ -464,7 +464,10 @@ la clôture du run.
 > la boucle ne déclenche pas de rétro finale ; prends `--retro end` pour une rétro garantie à la clôture.
 
 **Tu ne réimplémentes pas la cérémonie — tu l'invoques.** Tu appelles `ezk-retro run
-"itération <slug/dates>"` : lui déroule ses 5 temps (round-robin → sortie typée → juge →
+--sprints <slug>[,<slug>…]`, avec **les slugs des sprints que ce run vient de construire** (le nom de
+chaque compte rendu `docs/sprints/<date>-sprint-<slug>.md` que `close` a écrit, jamais un texte libre). La
+capture produite les porte dans `sprints:`. Un sprint déjà relu est refusé par la cérémonie : n'ajoute pas
+`--relire` de toi-même. Elle déroule ses 5 temps (round-robin → sortie typée → juge →
 rangement PO). Tu ne refais ni le débat, ni le juge, ni le rangement. (Le volet recette
 d'`ezk-retro`, gaté sur le périmètre `sprint`, ne relève pas de ce déclencheur — fiche
 `20260831075615969`.)

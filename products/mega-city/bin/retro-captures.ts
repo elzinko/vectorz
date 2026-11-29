@@ -22,6 +22,8 @@ import {
   readabilityProblems,
   renderCaptures,
 } from '../src/core/retro-capture.js';
+import { unknownSprints } from '../src/core/retro-sprints.js';
+import { sprintReportNames } from '../src/io/retro-sprints-load.js';
 import { projectRootOrExit } from '../src/io/project-root.js';
 import { scrumPaths } from '../src/loaders/project-config.js';
 
@@ -33,6 +35,7 @@ function usage(): never {
 
   (sans option)     liste les décisions de toutes les captures de docs/captures/
   --check <fichier> valide ces captures (n'importe quel projet) et dit combien de décisions chacune porte
+  --check           vérifie aussi que chaque slug de sprints: a son compte rendu dans docs/sprints/ du projet
   --lens            avec --check : vérifie aussi la lisibilité du récit (ouverture « En clair », pas de code interne nu dans l'ouverture)
   --json            rend les captures valides en JSON
   --root <projet>   le projet dont on lit les captures (aussi EZK_ROOT) ; --check se lit depuis lui`);
@@ -44,7 +47,7 @@ interface Loaded {
   problems: RetroProblem[];
 }
 
-function load(files: Array<{ label: string; path: string }>): Loaded {
+function load(files: Array<{ label: string; path: string }>, reportNames: readonly string[] | undefined): Loaded {
   const captures: RetroCapture[] = [];
   const problems: RetroProblem[] = [];
   for (const { label, path } of files) {
@@ -57,7 +60,15 @@ function load(files: Array<{ label: string; path: string }>): Loaded {
     // Un mauvais nom est dit, et la capture n'est pas comptée : la liste ne la retrouverait pas.
     const badName = captureNameProblem(label);
     if (badName) problems.push(badName);
-    else if (parsed.capture) captures.push(parsed.capture);
+    else if (parsed.capture) {
+      captures.push(parsed.capture);
+      // Un sprint cité sans compte rendu : seul `--check` le dit, car il vérifie une capture à ranger.
+      if (reportNames !== undefined) {
+        for (const slug of unknownSprints(parsed.capture.sprints, reportNames)) {
+          problems.push({ file: label, where: 'sprints', message: `« ${slug} » n'a pas de compte rendu dans docs/sprints/` });
+        }
+      }
+    }
   }
   return { captures, problems };
 }
@@ -91,7 +102,7 @@ function main(): void {
     files = names.map((n) => ({ label: `${capturesRel}/${n}`, path: join(dir, n) }));
   }
 
-  const { captures, problems } = load(files);
+  const { captures, problems } = load(files, checkAt === -1 ? undefined : sprintReportNames(target.root));
 
   // Lentille de lisibilité (opt-in) : le récit ouvre par « En clair », sans code interne nu dedans.
   if (lens) {

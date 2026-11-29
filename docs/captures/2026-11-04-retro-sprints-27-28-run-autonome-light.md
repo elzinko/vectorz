@@ -3,6 +3,7 @@ type: retro
 date: 2026-11-04
 theme: "Run autonome du 2026-11-04, sprints 27 et 28 : mission control lisible"
 scope: "sprints 27 et 28 du run lancé par le PO via /goal (ezk-product-build --mode auto --retro every:2), clos le 2026-11-04 ; mode léger : tours 1 et 2 portés par l'orchestrateur (round-robin dégradé), sans juge car aucune règle neuve n'est proposée ; le choix des propositions à appliquer revient à ezk-pm (mode auto)"
+sprints: [mission-control-montre-les-bons-etats-et-le-work, le-dernier-sprint-et-les-recettes-publies-par-la]
 participants: [architecture, qualite, dev, produit, po]
 actions:
   - proposition: "Le compte rendu de sprint écrit « non mesuré » quand ses jetons retombent au grain de la session, au lieu d'un « 0 tokens » qui ment. Au sprint 27, le compte rendu a affiché « consommé 0 tokens » alors que le sprint en a dépensé."

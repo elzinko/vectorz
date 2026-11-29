@@ -41,6 +41,10 @@ export interface RetroCapture {
   theme: string;
   scope: string;
   participants: string[];
+  /** Les sprints relus, par le slug de leur compte rendu ; `[]` = capture « non tracée » (fiche 20261114131614801). */
+  sprints: string[];
+  /** Parmi `sprints`, ceux déjà relus par une autre capture et relus exprès : la trace d'une relecture volontaire. */
+  relectures: string[];
   actions: RetroAction[];
 }
 
@@ -97,6 +101,22 @@ function readStringList(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const items = value.map((v) => text(v));
   return items.every((v) => v !== '') ? items : undefined;
+}
+
+/** Une liste de slugs de comptes rendus : facultative, sans doublon. Mal formée, elle est signalée et vaut `[]`. */
+function readSlugs(value: unknown, field: string, report: (where: string, message: string) => void): string[] {
+  if (value === undefined) return [];
+  const list = readStringList(value);
+  if (list === undefined) {
+    report(field, 'liste de slugs attendue (le nom de chaque compte rendu de docs/sprints/, sans date ni « sprint- »)');
+    return [];
+  }
+  const dup = list.find((slug, i) => list.indexOf(slug) !== i);
+  if (dup !== undefined) {
+    report(field, `« ${dup} » est cité deux fois`);
+    return [];
+  }
+  return list;
 }
 
 function parseAction(
@@ -207,6 +227,12 @@ export function parseRetroCapture(file: string, markdown: string): RetroParse {
     else participants = list;
   }
 
+  const sprints = readSlugs(head.sprints, 'sprints', report);
+  const relectures = readSlugs(head.relectures, 'relectures', report);
+  for (const slug of relectures) {
+    if (!sprints.includes(slug)) report('relectures', `« ${slug} » n'est pas dans sprints : une relecture est un sprint relu`);
+  }
+
   const actions: RetroAction[] = [];
   if (!Array.isArray(head.actions) || head.actions.length === 0) {
     report('actions', 'au moins une action attendue : une rétro sans décision ne laisse rien à retrouver');
@@ -218,7 +244,7 @@ export function parseRetroCapture(file: string, markdown: string): RetroParse {
   }
 
   if (problems.length > 0) return { problems };
-  return { capture: { file, date, theme, scope, participants, actions }, problems };
+  return { capture: { file, date, theme, scope, participants, sprints, relectures, actions }, problems };
 }
 
 // ─── La lentille de lisibilité (fiche 20261010213353647) ─────────────────────────────────────

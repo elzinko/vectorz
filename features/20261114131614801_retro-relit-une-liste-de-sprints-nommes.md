@@ -88,18 +88,18 @@ la profondeur de la cérémonie ([ezk-retro : un mode light](20261013131625303_e
 
 ## Critères d'acceptation
 
-- [ ] `/ezk-retro run --sprints a,b` relit exactement les sprints `a` et `b`, qu'ils se suivent ou
+- [x] `/ezk-retro run --sprints a,b` relit exactement les sprints `a` et `b`, qu'ils se suivent ou
   non ; sans option, elle relit les comptes rendus qu'aucune capture valide ne cite.
-- [ ] La capture porte `sprints: […]` ; le gabarit, l'extracteur et `ezk retro captures --check` le
+- [x] La capture porte `sprints: […]` ; le gabarit, l'extracteur et `ezk retro captures --check` le
   lisent ; un slug absent de `docs/sprints/` est une erreur de `--check` ; les 41 captures
   existantes restent valides.
-- [ ] Un sprint déjà cité par une capture valide est refusé par `run`, avec le nom de cette capture ;
+- [x] Un sprint déjà cité par une capture valide est refusé par `run`, avec le nom de cette capture ;
   une relecture volontaire laisse une trace dans la nouvelle capture.
-- [ ] `ezk retro reports` ne liste plus un compte rendu cité par une capture valide ; sur vectorz,
+- [x] `ezk retro reports` ne liste plus un compte rendu cité par une capture valide ; sur vectorz,
   les comptes rendus du 2026-11-04 déjà relus sortent de la liste.
-- [ ] Le contrat `board-show` décrit `derniersSprints[].retro`, fichier de la capture ou `null`, et
+- [x] Le contrat `board-show` décrit `derniersSprints[].retro`, fichier de la capture ou `null`, et
   l'exemple rangé est égal à la sortie de la commande.
-- [ ] `ezk-product-build --retro` passe les slugs des sprints construits ; la capture produite les
+- [x] `ezk-product-build --retro` passe les slugs des sprints construits ; la capture produite les
   porte dans `sprints:`.
 
 ## Comment vérifier
@@ -158,3 +158,5 @@ Pas de preuve d'écran : la fiche livre une option de compétence, un en-tête e
   [ADR-0068](../products/mega-city/docs/adr/0068-compte-rendu-de-sprint-faits-rapport-commit-archive.md),
   [ADR-086](../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md).
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. À couper en deux dans le sprint : d'abord l'en-tête `sprints:` des captures et sa publication, ensuite l'option `--sprints`, les refus et les reports. Si la seconde moitié déborde, elle est parkée.
+- 2026-11-29 — Captures renseignées à la main (point 7). Une seule garde son `sprints:`, la rétro des sprints 27-28 du 4 novembre (`docs/captures/2026-11-04-retro-sprints-27-28-run-autonome-light.md`). Sa prose nomme quatre commits (`51e3e5d3`, `d192a386`, `3525caf4`, `d6ea3df8`) et les lots scellés de deux comptes rendus citent exactement ces commits : `mission-control-montre-les-bons-etats-et-le-work` et `le-dernier-sprint-et-les-recettes-publies-par-la`. Deux autres captures avaient reçu un `sprints:` que j'avais DÉDUIT, sans que la capture nomme les sprints. Je l'ai retiré : celle des sprints 29-30 du 4 novembre (appariée par titre de fiche, sans commit cité) et celle du 28 novembre (appariée par date et par compte, « sprints 22 à 28 du 26 novembre »). Elles restent « non tracées ».
+- 2026-11-29 — Livrée. `board show` publie pour chaque sprint la rétro qui le cite, ou `null`. Une seule capture existante reçoit `sprints:` : celle des sprints 27-28 du 4 novembre, dont le texte cite quatre commits que deux comptes rendus scellent exactement. Deux autres attributions, déduites sans que la capture nomme ses sprints, ont été retirées avant la revue. Écart assumé : une capture d'avant ce champ reste « non tracée » ; un sprint plus ancien qu'elle sort de la liste « à relire » par défaut, mais la méthode ne lui attribue aucune rétro. Il reste donc demandable.

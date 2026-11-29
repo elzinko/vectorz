@@ -27,6 +27,7 @@ date: AAAA-MM-JJ
 theme: "le sujet de la rétro, en une ligne"
 scope: "ce qui a été passé en revue"
 participants: [architecture, qualite, dev, produit, juge, po]
+sprints: [slug-du-premier-sprint, slug-du-second]
 actions:
   - proposition: "la proposition, en mots simples"
     kind: regle
@@ -41,6 +42,8 @@ actions:
 | `type` | oui | `retro` |
 | `date`, `theme`, `scope` | oui | date `AAAA-MM-JJ`, deux textes non vides |
 | `participants` | non | liste de lentilles ou de rôles |
+| `sprints` | non | les sprints relus, un **slug** par sprint : le nom du compte rendu `docs/sprints/AAAA-MM-JJ-sprint-<slug>.md`, sans la date ni `sprint-`. Chaque slug doit avoir son compte rendu (`--check` le vérifie). `[]` ou absent : sprints non tracés (les captures d'avant le champ restent valides). Une rétro **qui nomme ses sprints les renseigne toujours** |
+| `relectures` | non | parmi `sprints`, ceux qu'une capture a déjà relus et que cette rétro relit **exprès** (`--relire`) : la trace d'une relecture volontaire |
 | `actions` | oui, au moins une | une entrée par proposition retenue ou écartée |
 | `proposition` | oui | texte non vide, en mots simples |
 | `kind` | oui | `regle`, `feature`, `action`, `spike` ou `recette` |

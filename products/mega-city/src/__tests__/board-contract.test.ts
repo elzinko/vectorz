@@ -438,6 +438,33 @@ describe('board show --json — sprints[] (fiche 20261114131612204)', () => {
     expect(data.sprints[1]).toMatchObject({ but: null, debut: null, branche: null });
   });
 
+  // fiche 20261114131614801 — le lien sprint → rétro.
+  it('chaque sprint publie la capture qui l’a relu, ou null (`sprints:` de l’en-tête)', () => {
+    expect(data.sprints.map((s) => [s.slug, s.retro])).toEqual([
+      ['second', null],
+      ['premier', 'docs/captures/2026-10-31-retro-premiere.md'],
+    ]);
+    expect(data.derniersSprints.map((s) => s.retro)).toEqual(data.sprints.map((s) => s.retro));
+  });
+
+  it('une capture illisible ne relit aucun sprint ; la plus ancienne capture valide gagne', () => {
+    const root = mkdtempSync(join(tmpdir(), 'board-retro-'));
+    try {
+      mkdirSync(join(root, 'docs', 'sprints'), { recursive: true });
+      mkdirSync(join(root, 'docs', 'captures'), { recursive: true });
+      mkdirSync(join(root, 'features'));
+      spawnSync('git', ['init', '-q', '-b', 'main'], { cwd: root });
+      writeFileSync(join(root, 'docs/sprints/2026-11-20-sprint-x.md'), '# Rapport de sprint — x\n');
+      const capture = (sprints: string) =>
+        ['---', 'type: retro', 'date: 2026-11-21', 'theme: t', 'scope: s', sprints, 'actions:', '  - proposition: p', '    kind: action', '    status: ⏳', '---', ''].join('\n');
+      writeFileSync(join(root, 'docs/captures/2026-11-21-retro-b.md'), capture('sprints: [x]'));
+      writeFileSync(join(root, 'docs/captures/2026-11-20-retro-a.md'), capture('sprints: [x, ]\nrelectures: [y]'));
+      expect(boardShowData(root).sprints[0]?.retro).toBe('docs/captures/2026-11-21-retro-b.md');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('`derniersSprints` garde son sens (les 5 derniers) et le contrat reste en version 1', () => {
     const entry = (i: number) => ({
       slug: `s${i}`, numero: i, but: null, debut: null, branche: null, fichier: `docs/sprints/s${i}.md`, jour: '2026-11-01',

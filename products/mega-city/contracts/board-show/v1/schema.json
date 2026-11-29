@@ -768,6 +768,13 @@
               "number",
               "null"
             ]
+          },
+          "retro": {
+            "description": "La capture de rétro qui a relu ce sprint (`sprints:` de son en-tête), relative à la racine du projet ; `null` si aucune capture valide ne le cite (fiche 20261114131614801).",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -782,7 +789,8 @@
           "dureeMs",
           "tokens",
           "livrees",
-          "blocages"
+          "blocages",
+          "retro"
         ]
       },
       "description": "Tous les comptes rendus de sprint de `docs/sprints/`, le plus récent d’abord, chacun avec son numéro continu, son but, son début et sa branche (fiche 20261114131612204)."
@@ -876,6 +884,13 @@
               "number",
               "null"
             ]
+          },
+          "retro": {
+            "description": "La capture de rétro qui a relu ce sprint (`sprints:` de son en-tête), relative à la racine du projet ; `null` si aucune capture valide ne le cite (fiche 20261114131614801).",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -890,7 +905,8 @@
           "dureeMs",
           "tokens",
           "livrees",
-          "blocages"
+          "blocages",
+          "retro"
         ]
       },
       "description": "Les 5 derniers comptes rendus de sprint, le plus récent d’abord (fiche 20261104090517904) : les 5 premiers de `sprints`."

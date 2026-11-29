@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { type BoardContract, buildBoardContract } from '../core/board-contract.js';
 import type { CartoStatus } from '../core/carto.js';
 import { derniereEtiquette } from '../core/coupe.js';
+import { citationsOf } from '../core/retro-sprints.js';
 import { allSprints } from '../core/sprint-report-summary.js';
 import { countHistory } from '../core/sprint-reports-since.js';
 import { loadFiches } from '../loaders/fiches.js';
@@ -24,6 +25,7 @@ import { latestReleaseVerdict } from '../loaders/release-passes.js';
 import { loadRuns } from '../loaders/runs.js';
 import { CartoError, cartoNow, loadTree, statusOfLoaded } from './carto-store.js';
 import { addedSince, tagDates } from './git-coupe.js';
+import { validCaptures } from './retro-sprints-load.js';
 import { SPRINTS_DIR, sprintReports } from './sprint-reports.js';
 import { collectInProgressIds } from './sessions-collect.js';
 import { loadVerdicts } from './verdicts.js';
@@ -62,6 +64,7 @@ export function boardShowData(root: string): BoardContract {
       namesIn(root, join('docs', 'sprints')),
     ),
     sprints: allSprints(SPRINTS_DIR, sprintReports(root)),
+    retros: citationsOf(validCaptures(root)),
     sessions: loadRuns(root),
     nomsMilestones: loadMilestoneNoms(root),
     nomsVersions: loadVersionNoms(root),

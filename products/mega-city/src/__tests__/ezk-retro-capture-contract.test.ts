@@ -6,7 +6,7 @@
  * et que le gabarit existe, ouvre par « En clair » et décrit les mêmes valeurs que l'extracteur.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -72,6 +72,28 @@ describe('le gabarit de capture', () => {
   });
 });
 
+describe('les sprints relus (fiche 20261114131614801)', () => {
+  const template = readFileSync(templatePath, 'utf8');
+  const productBuild = readFileSync(join(mega, 'skills', 'ezk-product-build', 'SKILL.md'), 'utf8');
+
+  it('le gabarit décrit sprints: et relectures:, facultatifs', () => {
+    expect(template).toContain('| `sprints` | non |');
+    expect(template).toContain('| `relectures` | non |');
+    expect(template).toContain('`[]` ou absent : sprints non tracés');
+  });
+
+  it('le skill nomme le périmètre --sprints, le refus d’un sprint déjà relu et --relire', () => {
+    for (const word of ['run --sprints', 'retro reports --sprints', '--relire', 'relectures:']) {
+      expect(skill, word).toContain(word);
+    }
+  });
+
+  it('le lancement autonome passe les slugs des sprints construits, pas un texte libre', () => {
+    expect(productBuild).toContain('--sprints');
+    expect(productBuild).not.toContain('"itération <slug/dates>"');
+  });
+});
+
 describe('retro:captures --check — la commande', { timeout: 30_000 }, () => {
   const tsx = createRequire(import.meta.url).resolve('tsx/cli');
   const model = readFileSync(join(mega, '..', '..', 'docs', 'captures', '2026-07-18-retro-cinq-sprints.md'), 'utf8');
@@ -87,6 +109,23 @@ describe('retro:captures --check — la commande', { timeout: 30_000 }, () => {
     const r = check(file);
     expect(r.code).toBe(0);
     expect(r.out).toMatch(/^OK .*2026-10-01-retro-essai\.md \(7 décisions\)/);
+  });
+
+  it('accepte un slug de sprint qui a son compte rendu, refuse celui qui n’en a pas', () => {
+    const root = mkdtempSync(join(tmpdir(), 'retro-sprints-'));
+    mkdirSync(join(root, 'docs', 'sprints'), { recursive: true });
+    writeFileSync(join(root, 'docs', 'sprints', '2026-10-01-sprint-vrai.md'), '# r\n');
+    const withSprints = (list: string): string => model.replace('---\ntype: retro', `---\ntype: retro\nsprints: ${list}`);
+    const file = join(root, '2026-10-01-retro-essai.md');
+    const run = (list: string): { code: number | null; out: string; err: string } => {
+      writeFileSync(file, withSprints(list));
+      const r = spawnSync(process.execPath, [tsx, join(mega, 'bin', 'retro-captures.ts'), '--root', root, '--check', file], { encoding: 'utf8', cwd: mega });
+      return { code: r.status, out: r.stdout, err: r.stderr };
+    };
+    expect(run('[vrai]').code).toBe(0);
+    const bad = run('[vrai, invente]');
+    expect(bad.code).toBe(1);
+    expect(bad.err).toMatch(/sprints — « invente » n'a pas de compte rendu/);
   });
 
   it('refuse une capture valide au mauvais nom : elle resterait invisible de la liste', () => {

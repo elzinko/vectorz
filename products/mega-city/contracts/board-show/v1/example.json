@@ -321,7 +321,8 @@
      "title": "Livrée"
     }
    ],
-   "blocages": 0
+   "blocages": 0,
+   "retro": null
   },
   {
    "slug": "premier",
@@ -340,7 +341,8 @@
      "title": "Livrée"
     }
    ],
-   "blocages": null
+   "blocages": null,
+   "retro": "docs/captures/2026-10-31-retro-premiere.md"
   }
  ],
  "derniersSprints": [
@@ -365,7 +367,8 @@
      "title": "Livrée"
     }
    ],
-   "blocages": 0
+   "blocages": 0,
+   "retro": null
   },
   {
    "slug": "premier",
@@ -384,7 +387,8 @@
      "title": "Livrée"
     }
    ],
-   "blocages": null
+   "blocages": null,
+   "retro": "docs/captures/2026-10-31-retro-premiere.md"
   }
  ],
  "sessions": [

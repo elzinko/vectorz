@@ -383,7 +383,7 @@ commands:
   - domain: retro
     verb: reports
     run: bin/retro-reports.ts
-    summary: Liste les comptes rendus de sprint écrits depuis la dernière capture (docs/sprints/).
+    summary: Liste les comptes rendus à relire (--sprints a,b pour les nommer, --relire).
     project: true
   - domain: retro
     verb: note
