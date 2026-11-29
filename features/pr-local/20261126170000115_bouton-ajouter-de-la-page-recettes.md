@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261126170000115_bouton-ajouter-de-la-page-recettes.md](../20261126170000115_bouton-ajouter-de-la-page-recettes.md)
+> 🗎 Rendu de la fiche [features/20261126170000115_bouton-ajouter-de-la-page-recettes.md](../done/20261126170000115_bouton-ajouter-de-la-page-recettes.md)
 
 # 20261126170000115 — Le bouton « + Ajouter » de la page Recettes montre la commande d'ajout
 
