@@ -56,21 +56,22 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 
 ## Critères d'acceptation
 
-- [ ] Sur une capture qui écrit « Mesure : … » dans chaque point proposé, chaque proposition affiche sa mesure
+- [x] Sur une capture qui écrit « Mesure : … » dans chaque point proposé, chaque proposition affiche sa mesure
   en dessous. Un test le vérifie sur une capture d'exemple.
-- [ ] Sur une capture sans mesure lisible, ou dont les comptes ne tombent pas juste, chaque proposition dit
+- [x] Sur une capture sans mesure lisible, ou dont les comptes ne tombent pas juste, chaque proposition dit
   « mesure : non publié ».
-- [ ] Une section du déroulé qui contient une liste s'affiche en liste : un test compte les éléments de liste.
-- [ ] Le cadre « Les faits de départ » ne défile plus en dedans ; si le texte est coupé, un bouton visible
+- [x] Une section du déroulé qui contient une liste s'affiche en liste : un test compte les éléments de liste.
+- [x] Le cadre « Les faits de départ » ne défile plus en dedans ; si le texte est coupé, un bouton visible
   l'annonce et le déplie.
-- [ ] Le bouton « Ouvrir le fichier » est dans l'en-tête de la page et ouvre la page du fichier de la capture.
-- [ ] Aucun HTML ni lien dangereux d'une capture n'est exécuté : le rendu reste le rendu sûr de l'écran.
-- [ ] Capture avant / après jointe, sur la rétro du 24 novembre.
+- [x] Le bouton « Ouvrir le fichier » est dans l'en-tête de la page et ouvre la page du fichier de la capture.
+- [x] Aucun HTML ni lien dangereux d'une capture n'est exécuté : le rendu reste le rendu sûr de l'écran.
+- [x] Capture avant / après jointe, sur la rétro du 24 novembre.
 
 ## Comment vérifier
 
 - vue Rétro : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Rétros → la rétro du 24 novembre (`docs/captures/2026-11-24-retro-run-interface-mission-control-process.md`)
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : rétro du 24 nov. [avant](../docs/pr-evidence/20261129175144587/retro-24nov-avant.png) / [après](../docs/pr-evidence/20261129175144587/retro-24nov-apres.png) · rétro du 28 nov. [avant](../docs/pr-evidence/20261129175144587/retro-28nov-avant.png) / [après](../docs/pr-evidence/20261129175144587/retro-28nov-apres.png)
 
 ## Notes / décisions
 
@@ -85,3 +86,4 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
   commande, elle ne la lance pas. La fiche ne demande pas ce bouton.
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE (7 critères, au-dessus du seuil de 6 : soupape, tout tient dans une page). Décision sur la mesure : écran seul, lue dans le texte de la capture par le rang, avec la garde « comptes différents : toutes les lignes disent non publié ». Raison : le volet méthode obligerait à réécrire l'en-tête de 64 captures déjà archivées ; la garde rend l'erreur impossible à voir, elle ne peut dire que « non publié ». À CONFIRMER PAR LE PO. Suite : le pilote crée une fiche sœur « `ezk retro captures` publie la mesure de chaque proposition » (idée, hors sprint 35).
 - 2026-11-29 — [ezk-pm] Coupe de repli si la story déborde : livrer les points 2, 3 et 4 (déroulé en listes, faits visibles, bouton en haut), et sortir le point 1 (mesure) en fiche sœur.
+2026-11-29 — Livrée, sans coupe. La mesure est lue dans le texte de la capture et rattachée par le rang : elle s'affiche sur 26 rétros réelles sur 64 ; sur 5 les comptes diffèrent et sur 33 aucune mesure n'est écrite : la page dit alors « mesure : non publié » et pourquoi. Limite connue, à confirmer par le PO : à comptes égaux mais ordre différent, une mesure pourrait se poser sous la mauvaise proposition ; la fiche de méthode « ezk retro captures publie la mesure » est la vraie sortie. « Les faits de départ » s'affichent en entier. Pas de bouton « Trancher » : aucune commande.

@@ -12,7 +12,7 @@
 import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
 import { openable } from './clickable.js';
-import { type DerouleStep, captureSections } from './captureSections.js';
+import { type DerouleStep, type MeasurePairing, captureSections, pairMeasures } from './captureSections.js';
 import { type FileState, FileRow, type OpenFile, useFile } from './FileView.js';
 import { inlineMarkdown } from './inlineMarkdown.js';
 import { markdownDocument } from './markdownDocument.js';
@@ -225,18 +225,39 @@ function RetrosList({
   );
 }
 
-function ProposalRow({ index, action }: { index: number; action: RetroAction }): JSX.Element {
+/** La mesure d'une proposition : lue dans le texte de la capture, rattachée par le rang, ou « non publié » avec sa raison. */
+type MeasureReading = MeasurePairing | { kind: 'loading' };
+
+/** `rank` : le rang de la proposition, à partir de 1 (le même que son numéro affiché). */
+function MeasureText({ reading, rank }: { reading: MeasureReading; rank: number }): JSX.Element {
+  if (reading.kind === 'loading') return <span className="retro-mesure">mesure : lecture…</span>;
+  if (reading.kind === 'unpaired') return <span className="retro-mesure" title={reading.reason}>mesure : {NOT_PUBLISHED}</span>;
+  return <span className="retro-mesure">mesure : {inlineMarkdown(reading.measures[rank - 1] ?? '')}</span>;
+}
+
+function ProposalRow({ index, action, measure }: { index: number; action: RetroAction; measure: MeasureReading }): JSX.Element {
   const { word, tag } = STATE[action.status];
-  const by = action.by.length > 0 ? `proposée par ${action.by.join(', ')}` : null;
   const pending = action.status === '⏳' ? 'à trancher : la décision s’écrit dans la capture' : null;
-  const facts = [action.kind, by, action.decision || null, pending].filter((f): f is string => f !== null);
+  const notes = [action.decision || null, pending].filter((f): f is string => f !== null);
   return (
     <div className="row">
       <span className="ttl">
         {index} · {action.proposition}
       </span>
       <span className={`chip ${tag}`}>{word}</span>
-      <span className="meta retro-facts">{facts.join(' · ')}</span>
+      <span className="meta retro-facts">
+        <span className="chip nt">{action.kind}</span>
+        {action.by.length > 0 && <span>proposée par</span>}
+        {action.by.map((who) => (
+          <span key={who} className="chip ag">
+            {who}
+          </span>
+        ))}
+        {notes.map((note) => (
+          <span key={note}>· {note}</span>
+        ))}
+        <MeasureText reading={measure} rank={index} />
+      </span>
       <span className="meta">{action.date ?? ''}</span>
     </div>
   );
@@ -262,7 +283,7 @@ function Faits({ text }: { text: string }): JSX.Element {
         Les faits de départ
         <InfoButton text="La section « Les faits de départ » de la capture, telle qu’elle est écrite." />
       </h3>
-      <div className="md-doc retro-faits">{markdownDocument(text)}</div>
+      <div className="md-doc">{markdownDocument(text)}</div>
     </section>
   );
 }
@@ -288,12 +309,12 @@ function Deroule({ steps }: { steps: DerouleStep[] }): JSX.Element {
     <section className="card" aria-label="Déroulé">
       <h3>
         Déroulé
-        <InfoButton text="Les tours, le juge, les mesures et les décisions de la capture : le début de chaque section." />
+        <InfoButton text="Les tours, le juge, les mesures et les décisions de la capture, chaque section telle qu’elle est écrite." />
       </h3>
       {steps.map((step) => (
-        <div key={step.title} className="srow">
-          <span className="lab">{step.title}</span>
-          <span className="val">{inlineMarkdown(step.text)}</span>
+        <div key={step.title} className="retro-step">
+          <div className="retro-step-title">{step.title}</div>
+          <div className="md-doc in-card">{markdownDocument(step.body)}</div>
         </div>
       ))}
     </section>
@@ -359,11 +380,24 @@ function RetroPage({
   ].filter((f): f is string => f !== null);
   const decisions = decisionsChip(c.actions);
   const file = useFile(project.name, c.file, 'projet');
-  const { enClair, faits, deroule } = file.kind === 'ok' ? captureSections(file.text) : { enClair: null, faits: null, deroule: [] };
+  const { enClair, faits, deroule, measures } = file.kind === 'ok' ? captureSections(file.text) : { enClair: null, faits: null, deroule: [], measures: [] };
+  const measure: MeasureReading =
+    file.kind === 'loading'
+      ? { kind: 'loading' }
+      : file.kind === 'ok'
+        ? pairMeasures(measures, c.actions.length)
+        : { kind: 'unpaired', reason: `le texte de la capture ne se lit pas : ${file.message}` };
   return (
     <>
       <PageHead title={c.theme}>
         {decisions && <span className="chip warn" title={decisions.title}>{decisions.text}</span>}
+        {onOpenFile && (
+          <div className="sp">
+            <button type="button" className="btn ghost sm" title={c.file} onClick={() => onOpenFile(c.file)}>
+              Ouvrir le fichier
+            </button>
+          </div>
+        )}
       </PageHead>
       <div className="sess-summary" data-testid="retro-summary">
         <span className="meta">{facts.join(' · ')}</span>
@@ -379,7 +413,18 @@ function RetroPage({
             </span>
           </div>
         ) : (
-          c.actions.map((a, i) => <ProposalRow key={`${i}-${a.proposition}`} index={i + 1} action={a} />)
+          <>
+            {measure.kind === 'unpaired' && (
+              <div className="row">
+                <span className="meta">
+                  mesures : {NOT_PUBLISHED} — {measure.reason}
+                </span>
+              </div>
+            )}
+            {c.actions.map((a, i) => (
+              <ProposalRow key={`${i}-${a.proposition}`} index={i + 1} action={a} measure={measure} />
+            ))}
+          </>
         )}
       </section>
       {(faits !== null || deroule.length > 0) && (

@@ -336,6 +336,113 @@ describe('RetrosView — la capture lue dans son fichier (fiche 2026112809470165
   });
 });
 
+describe('RetrosView — la page d’une rétro se lit sans effort (fiche 20261129175144587)', () => {
+  const open = async (text: string, over: Partial<RetroCapture> = {}, extra: Parameters<typeof Harness>[0] = {}): Promise<void> => {
+    serve([capture(over)], [], { [FILE]: text });
+    render(<Harness {...extra} />);
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
+  };
+  const proposals = (): HTMLElement => screen.getByRole('region', { name: 'Propositions' });
+  const rows = (): HTMLElement[] => Array.from(proposals().querySelectorAll('.row')).filter((r) => r.querySelector('.ttl')) as HTMLElement[];
+
+  const AVEC_MESURES = `${CAPTURE_TEXT}
+## 4 · Ce qui est proposé au PO
+
+1. **Fiche : un.** Fait vécu : x. Mesure : 0 alerte du portier.
+2. **Action : deux.** Mesure : 0 ouverture forcée.
+3. **Fiche : trois.** Mesure : la vue montre une recette.
+`;
+
+  it('chaque proposition montre SA mesure en dessous, lue dans le texte de la capture, par le rang', async () => {
+    await open(AVEC_MESURES);
+    await screen.findByText(/mesure : 0 alerte du portier/);
+    const [un, deux, trois] = rows();
+    expect(un?.textContent).toContain('mesure : 0 alerte du portier.');
+    expect(deux?.textContent).toContain('mesure : 0 ouverture forcée.');
+    expect(trois?.textContent).toContain('mesure : la vue montre une recette.');
+    expect(un?.textContent).not.toContain('0 ouverture forcée');
+    expect(within(proposals()).queryByText(/non publié/)).toBeNull();
+  });
+
+  it('la section « Les mesures » (P1, P2, P3) se rattache de même', async () => {
+    await open(`${CAPTURE_TEXT}\n## 4 · Les mesures\n\n- P1 : première\n- P2 : seconde\n- P3 : troisième\n`);
+    await screen.findByText(/mesure : première/);
+    expect(rows()[2]?.textContent).toContain('mesure : troisième');
+  });
+
+  it('comptes différents : toutes les lignes disent « non publié », avec les deux comptes, rien n’est posé au hasard', async () => {
+    await open(`${CAPTURE_TEXT}\n## 4 · Les mesures\n\n- P1 : première\n- P2 : seconde\n`);
+    await screen.findByText(/2 mesures pour 3 propositions/);
+    for (const row of rows()) {
+      expect(row.textContent).toContain('mesure : non publié');
+      expect(row.textContent).not.toContain('première');
+      expect(row.textContent).not.toContain('seconde');
+    }
+    // Le texte brut de la section reste lisible plus bas.
+    expect(within(screen.getByRole('region', { name: 'Déroulé' })).getByText('P1 : première')).toBeTruthy();
+  });
+
+  it('section absente : toutes les lignes disent « non publié » et pourquoi', async () => {
+    await open(CAPTURE_TEXT);
+    await screen.findByText(/la capture n’écrit pas de mesure par proposition/);
+    expect(rows()).toHaveLength(3);
+    for (const row of rows()) expect(row.textContent).toContain('mesure : non publié');
+  });
+
+  it('pendant la lecture du fichier : « lecture… », jamais « non publié » ; fichier refusé : « non publié » avec la raison', async () => {
+    serve([capture()], [], {});
+    render(<Harness />);
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
+    expect(await screen.findByText(/le texte de la capture ne se lit pas : fichier introuvable/)).toBeTruthy();
+    for (const row of rows()) expect(row.textContent).toContain('mesure : non publié');
+  });
+
+  it('type et auteurs d’une proposition sont des pastilles', async () => {
+    await open(CAPTURE_TEXT);
+    const [premiere] = rows();
+    expect(within(premiere as HTMLElement).getByText('regle').className).toContain('chip');
+    expect(within(premiere as HTMLElement).getByText('architecture').className).toContain('chip');
+    expect(premiere?.textContent).toContain('proposée par');
+  });
+
+  it('une liste du déroulé s’affiche en vraie liste, puces et numéros comptés', async () => {
+    await open(`${CAPTURE_TEXT}\n## 5 · Tour 2 — convergence\n\n- Un\n- Deux\n- **Écarté :** trois\n\n1. Premier\n2. Second\n`);
+    const deroule = await screen.findByRole('region', { name: 'Déroulé' });
+    expect(within(deroule).getAllByRole('listitem')).toHaveLength(5);
+    expect(deroule.querySelectorAll('ul > li')).toHaveLength(3);
+    expect(deroule.querySelectorAll('ol > li')).toHaveLength(2);
+    expect(within(deroule).getByText('Écarté :').tagName).toBe('B');
+  });
+
+  it('les faits de départ ne défilent plus en dedans : toute la liste est là, sans cadre à hauteur fixe', async () => {
+    await open(CAPTURE_TEXT);
+    const faits = await screen.findByRole('region', { name: 'Les faits de départ' });
+    expect(within(faits).getAllByRole('listitem')).toHaveLength(2);
+    expect(faits.querySelector('.retro-faits')).toBeNull();
+  });
+
+  it('« Ouvrir le fichier » est dans l’en-tête et ouvre la page du fichier de la capture', async () => {
+    const onOpenFile = vi.fn();
+    await open(CAPTURE_TEXT, {}, { onOpenFile });
+    const head = screen.getByRole('heading', { name: 'Rétro des sprints 29-30' }).parentElement as HTMLElement;
+    await userEvent.click(within(head).getByRole('button', { name: 'Ouvrir le fichier' }));
+    expect(onOpenFile).toHaveBeenCalledWith(FILE);
+  });
+
+  it('sans ouvreur de fichier, aucun bouton « Ouvrir le fichier »', async () => {
+    await open(CAPTURE_TEXT);
+    expect(screen.queryByRole('button', { name: 'Ouvrir le fichier' })).toBeNull();
+  });
+
+  it('le rendu reste sûr : ni HTML ni lien dangereux d’une capture ne s’exécute', async () => {
+    await open(`${CAPTURE_TEXT}\n## 4 · Les mesures\n\n- P1 : <img src=x onerror="alert(1)"> [piège](javascript:alert(1))\n- P2 : b\n- P3 : c\n`);
+    const deroule = await screen.findByRole('region', { name: 'Déroulé' });
+    expect(deroule.querySelector('img')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Propositions' }).querySelector('img, a')).toBeNull();
+    expect(deroule.querySelector('a[href^="javascript"]')).toBeNull();
+  });
+});
+
 describe('RetrosView — la ligne entière ouvre la rétro (fiche 20261128124923433)', () => {
   it('un clic sur la date ouvre la page, Entrée sur la ligne aussi', async () => {
     serve([capture()]);

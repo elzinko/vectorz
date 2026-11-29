@@ -900,7 +900,6 @@ button.vig:hover { border-color: var(--accent); }
 
 /* La page d'une rétro : « En clair », faits de départ et déroulé lus dans la capture (fiche 20261128094701657) */
 .retro-enclair { margin: 0; padding: 4px 16px 14px; font-size: 14px; line-height: 1.5; }
-.retro-faits { max-height: 420px; overflow: auto; }
 /* Le texte d une regle (fiche 20261129134050107) */
 .md-doc.in-card { padding: 0 16px 14px; }
 /* Page Recette et comptes de la vue Recettes (fiche 20261114131616451) */
@@ -1064,3 +1063,8 @@ button.chip.ms:hover { border-color: currentColor; }
 .addproj-next { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 4px; font-size: 14px; }
 .addproj-next p { margin: 8px 0; }
 .addproj-next code { font-family: var(--font-data); font-size: 12.5px; background: var(--surface-2); padding: 2px 6px; border-radius: 5px; }
+/* Fiche 20261129175144587 : une section du déroulé d'une rétro, titre puis texte rendu en Markdown. */
+.retro-step + .retro-step { border-top: 1px solid var(--line); padding-top: 10px; }
+.retro-step-title { padding: 4px 16px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+/* La mesure d'une proposition tient sa propre ligne, sous son type et ses auteurs. */
+.retro-facts .retro-mesure { flex-basis: 100%; }
