@@ -242,12 +242,20 @@ export interface PilotageSession {
   file: string;
   fiches: string[];
   prs: string[];
-  /** La branche de la session, quand la méthode la publie. */
-  branch?: string;
-  /** Le jour d'ouverture (AAAA-MM-JJ), quand la méthode le publie. */
-  openedAt?: string;
-  /** Le récit découpé en sections, quand la méthode le publie. Le texte peut porter du gras, de l'italique et du code. */
-  sections?: { title: string; text: string }[];
+  /**
+   * L'en-tête structuré du récit (fiche 20261114131614243) : absent quand la méthode ne le publie pas ;
+   * `null` ou `[]` quand le récit n'a pas d'en-tête. Jamais 0, jamais une valeur devinée.
+   */
+  branche?: string | null;
+  /** L'instant ISO d'ouverture. */
+  debut?: string | null;
+  /** L'instant ISO de clôture. */
+  fin?: string | null;
+  dureeMs?: number | null;
+  /** Les numéros des sprints de la session. */
+  sprints?: number[];
+  /** Les comptes rendus de ces sprints (chemins). */
+  comptesRendus?: string[];
 }
 
 /** Ce que la méthode publie pour le pilotage : l'avancement par milestone, et les sessions closes (la plus récente d'abord) que lit la page Sessions. */

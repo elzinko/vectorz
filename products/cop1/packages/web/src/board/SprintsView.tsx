@@ -65,7 +65,8 @@ function sprintState(s: SprintSummary): 'ok' | 'warn' | null {
   return s.blocages === 0 ? 'ok' : 'warn';
 }
 
-const heure = (iso: string | null): string => (iso ? iso.slice(11, 16) : NOT_PUBLISHED);
+/** L'heure d'un instant ISO, telle que l'en-tête d'un sprint l'écrit ; « non publié » sans instant. */
+export const heure = (iso: string | null): string => (iso ? iso.slice(11, 16) : NOT_PUBLISHED);
 const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ? many : one}`;
 const nbFiches = (n: number): string => plural(n, 'fiche', 'fiches');
 const tokens = (n: number | null): string => (n === null ? NOT_MEASURED : String(n));

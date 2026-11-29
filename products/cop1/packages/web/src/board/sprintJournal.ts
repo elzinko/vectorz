@@ -5,7 +5,7 @@
  */
 import { sprintsNamedBy } from './captureSections.js';
 import type { RetroCapture } from './retroCaptures.js';
-import { momentPhrase } from './SessionsView.js';
+import { momentPhrase } from './momentPhrase.js';
 import type { BoardChantier, SprintSummary, TimelineEvent } from './types.js';
 
 /** La marge autour de la fenêtre : la reprise suit le jalon de quelques secondes, l'horloge n'est pas à la seconde. */

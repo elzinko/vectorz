@@ -188,7 +188,7 @@ describe('Board — la coque', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Voir le lancement' }));
     expect(screen.getByText('Étapes du run')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: /retour/ }));
-    expect(screen.getByText('En cours — 1')).toBeTruthy();
+    expect(screen.getByText('En cours')).toBeTruthy();
   });
 
   it('la page d’une session n’a qu’un fil d’Ariane, celui de Board, qui ramène à la liste', async () => {
@@ -206,7 +206,7 @@ describe('Board — la coque', () => {
     expect(navs).toHaveLength(1);
     expect(navs[0]?.textContent).toBe('Projets › vectorz › Sessions › Session du 4 novembre');
     await userEvent.click(within(navs[0] as HTMLElement).getByRole('button', { name: 'Sessions' }));
-    expect(screen.getByText('Closes — 1')).toBeTruthy();
+    expect(screen.getByText('Closes')).toBeTruthy();
   });
 
   it('« Tous les objectifs » de la vue d’ensemble ouvre la page Objectifs', async () => {

@@ -6,9 +6,10 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SessionsView, momentPhrase } from './SessionsView.js';
+import { momentPhrase } from './momentPhrase.js';
+import { SessionsView } from './SessionsView.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
-import type { BoardChantier, BoardProject, SprintSummary } from './types.js';
+import type { BoardChantier, BoardProject, FicheDetail, SprintSummary } from './types.js';
 
 afterEach(cleanup);
 
@@ -52,7 +53,7 @@ const chantiers: BoardChantier[] = [
   },
 ];
 
-const sprint = (slug: string, jour: string): SprintSummary => ({
+const sprint = (slug: string, jour: string, over: Partial<SprintSummary> = {}): SprintSummary => ({
   slug,
   fichier: `docs/sprints/${jour}-sprint-${slug}.md`,
   jour,
@@ -61,6 +62,7 @@ const sprint = (slug: string, jour: string): SprintSummary => ({
   tokens: null,
   livrees: [],
   blocages: null,
+  ...over,
 });
 
 const project: BoardProject = {
@@ -82,10 +84,13 @@ const handlers = { onOpenFiche: () => {}, onOpenSprint: () => {}, onViewRun: () 
 describe('SessionsView — la liste', () => {
   it('montre la session en cours, lue dans le journal, avec son dernier moment en clair', () => {
     render(<SessionsView project={project} {...handlers} now={now} />);
-    const block = screen.getByText('En cours — 1').closest('section') as HTMLElement;
+    const block = screen.getByText('En cours').closest('section') as HTMLElement;
     expect(block.textContent).toContain('claude/run-carte');
     expect(block.textContent).toContain('dernier moment : Fin de sprint : pages objectifs');
     expect(block.textContent).not.toContain('checkpoint');
+    expect(block.textContent).toContain('depuis 2026-11-24 20:19');
+    expect(block.textContent).toContain('claude/run-carte');
+    expect(block.querySelector('.chip')?.textContent).toBe('en cours');
   });
 
   it('une ligne par session : pastille, titre, puis date · branche · lancements · sprints ; ce qui n’est pas publié est omis, jamais 0', () => {
@@ -94,8 +99,8 @@ describe('SessionsView — la liste', () => {
     expect(rows[0]?.textContent).toBe('closeSession du 17 au 19 novembre2026-11-19 · 1 lancement · 1 sprintclose');
     expect(rows[1]?.textContent).toBe('closeSession du 4 novembre2026-11-04close');
     expect(screen.queryByText('non publié')).toBeNull();
-    expect(screen.queryByText(/Rangés par la période/)).toBeNull();
-    expect(screen.getByLabelText(/Aide : Non publié par la méthode.*Rangés par la période/)).toBeTruthy();
+    expect(screen.queryByText(/Rangés par la branche/)).toBeNull();
+    expect(screen.getByLabelText(/Aide : Non publié par la méthode.*Rangés par la branche/)).toBeTruthy();
   });
 
   it('aucune cellule ne dit « 0 » pour ce que la méthode ne publie pas', () => {
@@ -110,8 +115,8 @@ describe('SessionsView — la liste', () => {
       pilotage: {
         milestones: [],
         sessions: [
-          { date: '2026-11-19', title: 'Session carte', file: 'a.md', fiches: [], prs: [], branch: 'feat/carte' },
-          { date: '2026-11-04', title: 'Session objectifs', file: 'b.md', fiches: [], prs: [], branch: 'main' },
+          { date: '2026-11-19', title: 'Session carte', file: 'a.md', fiches: [], prs: [], branche: 'feat/carte' },
+          { date: '2026-11-04', title: 'Session objectifs', file: 'b.md', fiches: [], prs: [], branche: 'main' },
         ],
       },
     };
@@ -119,14 +124,14 @@ describe('SessionsView — la liste', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher une session' }), 'objectifs');
     expect(screen.getByRole('status').textContent).toBe('1 sur 2 sessions');
     await userEvent.clear(screen.getByRole('searchbox', { name: 'Rechercher une session' }));
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Branche' }), 'feat/carte');
+    await userEvent.click(within(screen.getByRole('group', { name: 'Branche' })).getByRole('button', { name: 'feat/…' }));
     expect(screen.getByRole('status').textContent).toBe('1 sur 2 sessions');
     expect(screen.getAllByRole('listitem')[0]?.textContent).toContain('feat/carte');
   });
 
   it('sans branche publiée, pas de filtre de branche sans objet', () => {
     render(<SessionsView project={project} {...handlers} now={now} />);
-    expect(screen.queryByRole('combobox', { name: 'Branche' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Branche' })).toBeNull();
   });
 
   it('« Afficher plus » ne paraît que s’il reste des sessions, avec le compteur à droite', async () => {
@@ -153,7 +158,7 @@ describe('SessionsView — la liste', () => {
 
   it('le filtre par période réduit la liste', async () => {
     render(<SessionsView project={project} {...handlers} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: '7 derniers jours' }));
+    await userEvent.click(screen.getByRole('button', { name: '7 jours' }));
     expect(screen.getByRole('status').textContent).toBe('1 sur 2 sessions');
   });
 });
@@ -166,7 +171,7 @@ describe('SessionsView — la page d’une session', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.getByText(/PR : #12/)).toBeTruthy();
-    expect(screen.getByText(/feat\/carte · 2026-11-17 → 2026-11-17/)).toBeTruthy();
+    expect(screen.getByText(/feat\/carte · 2026-11-17 09:00 → 12:50 · 0 fin de sprint · 0 question posée/)).toBeTruthy();
     expect(screen.getByText('Le fil — 1 moment')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'carte-lisible' }));
     expect(onOpenSprint).toHaveBeenCalledWith('carte-lisible');
@@ -182,62 +187,200 @@ describe('SessionsView — la page d’une session', () => {
     expect(screen.queryByText(/Le fil — 0/)).toBeNull();
   });
 
-  it('les cinq blocs paraissent dans l’ordre, les sprints du plus récent, le récit en sections sans Markdown brut', async () => {
-    const withRecit: BoardProject = {
-      ...project,
-      lastSprints: [sprint('ancien', '2026-11-16'), sprint('carte-lisible', '2026-11-17')],
-      pilotage: {
-        milestones: [],
-        sessions: [
-          {
-            date: '2026-11-19',
-            title: 'Session du 17 au 19 novembre',
-            file: 'r.md',
-            fiches: ['f1'],
-            prs: [],
-            branch: 'feat/carte',
-            openedAt: '2026-11-17',
-            sections: [{ title: 'Ce qui est livré', text: 'La **carte** zoomable, voir `ezk`' }],
-          },
-        ],
-      },
-    };
-    render(<SessionsView project={withRecit} {...handlers} now={now} />);
+  const recit = '# Récit\n\n## En clair\n\nLa **carte** zoomable, voir `ezk`.\n\n## Ce qui a été fait\n\nFusion.\n';
+  const stubFile = (status: number, body: object): void => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status, json: async () => body })));
+  };
+  const withHeader: BoardProject = {
+    ...project,
+    lastSprints: [sprint('ancien', '2026-11-16'), sprint('carte-lisible', '2026-11-17')],
+    pilotage: {
+      milestones: [],
+      sessions: [
+        {
+          date: '2026-11-19',
+          title: 'Session du 17 au 19 novembre',
+          file: 'docs/sessions/r.md',
+          fiches: ['f1'],
+          prs: [],
+          branche: 'feat/carte',
+          debut: '2026-11-17T08:30:00Z',
+          fin: '2026-11-19T09:43:00Z',
+          dureeMs: 3 * 3_600_000,
+          sprints: [3, 4],
+        },
+      ],
+    },
+  };
+
+  it('les cinq blocs paraissent dans l’ordre, l’en-tête en clair', async () => {
+    stubFile(200, { name: 'r.md', text: recit });
+    render(<SessionsView project={withHeader} {...handlers} now={now} />);
     await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
     const heads = Array.from(document.querySelectorAll('.card > h3')).map((h) => h.textContent ?? '');
     const order = ['Lancements', 'Le fil', 'Sprints', 'Le récit', 'Les fiches citées'].map((k) => heads.findIndex((h) => h.startsWith(k)));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(screen.getByText('2 montrés')).toBeTruthy();
-    const buttons = screen.getAllByRole('button').map((b) => b.textContent);
-    expect(buttons.indexOf('carte-lisible')).toBeLessThan(buttons.indexOf('ancien'));
     const summary = screen.getByTestId('session-summary').textContent ?? '';
     expect(summary).toContain('branche : feat/carte');
-    expect(summary).toContain('durée : 2 jours');
-    expect(summary).toContain('ouverte le 2026-11-17');
+    expect(summary).toContain('durée : 3 h 00');
+    expect(summary).toContain('ouverte le 2026-11-17 08:30');
+    expect(summary).toContain('close le 2026-11-19 09:43');
     expect(summary).toContain('1 fiche citée');
-    const recit = screen.getByText('Ce qui est livré').closest('section') as HTMLElement;
-    expect(recit.textContent).not.toMatch(/\*\*|`/);
-    expect(recit.querySelector('b')?.textContent).toBe('carte');
   });
 
-  it('sans récit publié, la page dit « non publié » au lieu d’un fichier brut', async () => {
-    render(<SessionsView project={project} {...handlers} now={now} />);
+  it('les sprints que la session publie sont ceux qu’elle montre, du plus récent, et leur plage s’écrit', async () => {
+    stubFile(200, { name: 'r.md', text: recit });
+    const numbered: BoardProject = {
+      ...withHeader,
+      lastSprints: [sprint('a', '2026-11-16', { numero: 3 }), sprint('b', '2026-11-17', { numero: 4 }), sprint('c', '2026-11-17', { numero: 9 })],
+    };
+    render(<SessionsView project={numbered} {...handlers} now={now} />);
     await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
-    const recit = screen.getByRole('heading', { name: 'Le récit' }).closest('section') as HTMLElement;
-    expect(recit.textContent).toContain('non publié');
-    expect(recit.textContent).not.toContain('.md');
+    const block = screen.getByText(/^Sprints — /).closest('section') as HTMLElement;
+    expect(block.textContent).toContain('sprints 3 à 4 · 2 montrés');
+    expect(within(block).getAllByRole('button').map((b) => b.textContent)).toEqual(['Sprint 4 — b', 'Sprint 3 — a']);
+  });
+
+  it('le récit est le fichier de la session, rendu en sections sans Markdown brut, avec « Ouvrir le récit complet »', async () => {
+    stubFile(200, { name: 'r.md', text: recit });
+    const onOpenFile = vi.fn();
+    render(<SessionsView project={withHeader} {...handlers} onOpenFile={onOpenFile} now={now} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
+    const block = (await screen.findByRole('heading', { name: /Le récit/ })).closest('section') as HTMLElement;
+    expect(await within(block).findByText('Ce qui a été fait')).toBeTruthy();
+    expect(block.textContent).not.toMatch(/\*\*|`|##/);
+    expect(block.querySelector('strong, b')?.textContent).toBe('carte');
+    await userEvent.click(within(block).getByRole('button', { name: 'Ouvrir le récit complet' }));
+    expect(onOpenFile).toHaveBeenCalledWith('docs/sessions/r.md');
+    expect(block.textContent).toContain('docs/sessions/r.md');
+  });
+
+  it('un récit que le serveur refuse donne « non publié » et sa raison, jamais un bloc vide', async () => {
+    stubFile(404, { message: 'fichier introuvable' });
+    render(<SessionsView project={withHeader} {...handlers} now={now} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
+    const block = (await screen.findByRole('heading', { name: /Le récit/ })).closest('section') as HTMLElement;
+    expect(await within(block).findByText(/non publié : fichier introuvable/)).toBeTruthy();
+  });
+});
+
+describe('SessionsView — tuiles, récit et en-tête (retouches du pilote)', () => {
+  const ids = Array.from({ length: 8 }, (_, i) => `f${i}`);
+  const detail = (id: string, status: 'done' | 'idea'): FicheDetail => ({
+    id,
+    title: `Fiche ${id}`,
+    prio: 'P2',
+    status,
+    ver: '',
+    enclair: '',
+    ctx: '',
+    crit: [],
+    verif: '',
+  });
+  const many: BoardProject = {
+    ...project,
+    // f6 et f7 n'ont pas de titre publié : elles passent à la fin ; f0 à f5 sont connues.
+    fiches: { ...Object.fromEntries(ids.slice(0, 6).map((id, i) => [id, detail(id, i < 4 ? 'done' : 'idea')])) },
+    lastSprints: Array.from({ length: 8 }, (_, i) => sprint(`s${i}`, `2026-11-${String(10 + i).padStart(2, '0')}`)),
+    pilotage: {
+      milestones: [],
+      sessions: [{ date: '2026-11-19', title: 'Session pleine', file: 'r.md', fiches: ['f7', ...ids.slice(0, 6), 'f6'], prs: [] }],
+    },
+  };
+  const open = async (): Promise<void> => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'r.md', text: 'fiches: f0,f1\n# T\n\n## En clair\n\nBref.\n\n## Fait\n\nFusion.\n' }) })));
+    render(<SessionsView project={many} {...handlers} now={now} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Session pleine' }));
+  };
+
+  it('les fiches citées : 6 tuiles, le compte par étape sur la même liste, les sans-titre à la fin, « Afficher plus » pour la suite', async () => {
+    await open();
+    const card = document.getElementById('sess-fiches') as HTMLElement;
+    expect(card.querySelector('h3')?.textContent).toBe('Les fiches citées — 8 : 4 livrées, 2 idées, 2 sans titre publié6 montrées');
+    expect(card.querySelectorAll('.vig').length).toBe(6);
+    expect(card.textContent).not.toContain('titre indisponible');
+    await userEvent.click(within(card).getByRole('button', { name: 'Afficher plus' }));
+    expect(card.querySelector('h3')?.textContent).toContain('8 montrées');
+    const lines = Array.from(card.querySelectorAll('.ficherow')).map((r) => r.textContent);
+    expect(lines).toEqual(['—f7 (titre indisponible)—', '—f6 (titre indisponible)—']);
+    expect(within(card).queryByRole('button', { name: 'Afficher plus' })).toBeNull();
+  });
+
+  it('les sprints : 6 tuiles les plus récentes, le titre dit « N montrés » sur le total, la suite à la demande', async () => {
+    await open();
+    const block = screen.getByText(/^Sprints — /).closest('section') as HTMLElement;
+    expect(block.textContent).toContain('6 montrés, les plus récents');
+    expect(block.querySelectorAll('.sess-tile').length).toBe(6);
+    expect(block.querySelector('.sess-tile')?.textContent).toContain('2026-11-17');
+    await userEvent.click(within(block).getByRole('button', { name: 'Afficher plus' }));
+    expect(block.querySelectorAll('.sess-tile').length).toBe(8);
+  });
+
+  it('le récit ne montre ni la ligne fiches: ni le titre du fichier', async () => {
+    await open();
+    const block = (await screen.findByRole('heading', { name: /Le récit/ })).closest('section') as HTMLElement;
+    expect(await within(block).findByText('Fusion.')).toBeTruthy();
+    expect(block.textContent).not.toContain('fiches:');
+    expect(block.querySelector('h1')).toBeNull();
+  });
+
+  it('l’en-tête dit ce qu’est une session, et « N fiches citées » fait défiler jusqu’à la carte', async () => {
+    await open();
+    expect(screen.getByText('ce qu’est une session')).toBeTruthy();
+    const card = document.getElementById('sess-fiches') as HTMLElement;
+    const scroll = vi.fn();
+    card.scrollIntoView = scroll;
+    await userEvent.click(screen.getByRole('button', { name: '8 fiches citées' }));
+    expect(scroll).toHaveBeenCalled();
   });
 });
 
 describe('SessionsView — l’en-tête d’une session', () => {
-  it('une ligne de résumé qui omet ce qui n’est pas publié, et un « i » qui le dit', async () => {
+  it('une ligne de résumé qui dit « non publiée » pour ce que la méthode ne publie pas, sans inventer', async () => {
     render(<SessionsView project={project} {...handlers} now={now} />);
     await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
     const summary = screen.getByTestId('session-summary').textContent ?? '';
-    expect(summary).toContain('closeclose le 2026-11-19 · 0 fiche citée · PR : #12');
-    expect(summary).not.toContain('non publié');
-    expect(screen.getByLabelText('Aide : Non publié par la méthode : ouverture, durée, branche')).toBeTruthy();
+    expect(summary).toContain('closeclose le 2026-11-19 · durée : non publiée · branche : non publiée · 0 fiche citée · PR : #12');
+    expect(summary).not.toContain('ouverte le');
+  });
+});
+
+describe('SessionsView — deux sessions qui se chevauchent (fiche 20261128094701695)', () => {
+  const run = (key: string, label: string, startedAt: string, title: string): BoardChantier => ({
+    key,
+    name: key,
+    state: 'done',
+    age: '',
+    merged: [],
+    sessions: [{ id: `${key}-s`, label, state: 'done', startedAt, lastAt: startedAt, events: [{ when: 'il y a 1 j', at: startedAt, kind: 'lancement', title }] }],
+  });
+  const overlapping: BoardProject = {
+    ...project,
+    chantiers: [run('run-a', 'feat/a', '2026-11-09T10:00:00Z', 'Run A'), run('run-b', 'feat/b', '2026-11-09T11:00:00Z', 'Run B')],
+    lastSprints: [],
+    pilotage: {
+      milestones: [],
+      sessions: [
+        { date: '2026-11-10', title: 'Session B', file: 'b.md', fiches: [], prs: [], branche: 'feat/b', debut: '2026-11-09T08:00:00Z', fin: '2026-11-10T20:00:00Z' },
+        { date: '2026-11-10', title: 'Session A', file: 'a.md', fiches: [], prs: [], branche: 'feat/a', debut: '2026-11-09T09:00:00Z', fin: '2026-11-10T19:00:00Z' },
+      ],
+    },
+  };
+
+  it('chaque page ne montre que ses lancements et son fil, jamais ceux de l’autre', () => {
+    const { unmount } = render(<SessionsView project={overlapping} {...handlers} now={now} initialOpen={1} />);
+    const lancementsA = screen.getByText(/^Lancements — /).closest('section') as HTMLElement;
+    expect(lancementsA.textContent).toContain('run-a');
+    expect(lancementsA.textContent).not.toContain('run-b');
+    const filA = screen.getByText(/^Le fil — /).closest('section') as HTMLElement;
+    expect(filA.textContent).toContain('2026-11-09 10:00');
+    expect(filA.textContent).not.toContain('2026-11-09 11:00');
+    unmount();
+    render(<SessionsView project={overlapping} {...handlers} now={now} initialOpen={0} />);
+    const lancementsB = screen.getByText(/^Lancements — /).closest('section') as HTMLElement;
+    expect(lancementsB.textContent).toContain('run-b');
+    expect(lancementsB.textContent).not.toContain('run-a');
   });
 });
 

@@ -142,12 +142,12 @@ describe('« Afficher » depuis une session', () => {
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Session du 4 novembre' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Afficher' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir le récit complet' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Le récit' })).toBeTruthy();
 
     await userEvent.click(within(crumb()).getAllByRole('button').at(-1) as HTMLElement);
-    expect(screen.getByRole('button', { name: 'Afficher' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ouvrir le récit complet' })).toBeTruthy();
   });
 });
 

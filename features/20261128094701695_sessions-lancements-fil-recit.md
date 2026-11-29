@@ -46,21 +46,23 @@ l'en-tête et les fiches citées.
 
 ## Critères d'acceptation
 
-- [ ] La carte « Le récit » rend le fichier de la session en sections ; sans fichier, « non publié ».
-- [ ] La carte « Ses sprints » liste les sprints publiés de la branche sur la période.
-- [ ] Les cartes « Ses lancements » et « Le fil » montrent les lancements du journal rattachés à la
+- [x] La carte « Le récit » rend le fichier de la session en sections ; sans fichier, « non publié ».
+- [x] La carte « Ses sprints » liste les sprints publiés de la branche sur la période.
+- [x] Les cartes « Ses lancements » et « Le fil » montrent les lancements du journal rattachés à la
   session, ou « non publié pour cette période » quand le journal ne les couvre pas.
-- [ ] Une session vivante apparaît dans « En cours ».
-- [ ] Capture avant / après jointe.
+- [x] Une session vivante apparaît dans « En cours ».
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Une session : http://localhost:5274 → Sessions → la session la plus récente
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - `pnpm --dir products/cop1/packages/app exec vitest run`
+- preuves d'écran : `docs/pr-evidence/20261128094701695/` (liste et page d'une session, avant → après)
 
 ## Notes / décisions
 
 - 2026-11-28 — L'en-tête structuré du récit et la vue par session côté méthode sont deux autres fiches :
   « Le récit de session porte un en-tête structuré » et « `ezk board session <branche> --json` ».
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. À tirer après l'en-tête structuré du récit et la liste complète des sprints. Les lancements se rattachent par période quand le journal n'a pas la branche.
+- 2026-11-29 — Livrée. Un lancement réclamé par deux sessions n'est rangé dans aucune : la carte dit « non publié pour cette période ». Les 28 récits existants n'ont pas l'en-tête structuré : sur les données d'aujourd'hui, « Lancements » et « Le fil » restent « non publié », et la branche aussi ; ces cartes se rempliront au prochain récit, sans nouveau code. Cet affichage n'est donc prouvé que par les tests. Corrigé après revue : un récit sans section est borné ; la plage « sprints N à M » se lit sur les sprints affichés. Écarts avec la maquette : le fil n'a pas la colonne « source », les pastilles d'une tuile de fiche tiennent sur deux lignes. Le compte « X sur Y sessions » garde le total des sessions closes au dénominateur, même sous un filtre.
