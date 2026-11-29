@@ -5,6 +5,8 @@
  */
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { LawData, LawRule } from './lawModel.js';
+import { agentRef } from './objetModel.js';
 import { RecipePage, type RecipeDetail } from './RecipePage.js';
 import type { Recipe } from './RecipesView.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
@@ -50,15 +52,53 @@ const detail = (over: Partial<RecipeDetail> = {}): RecipeDetail => ({
   ...over,
 });
 
-const serve = (body: unknown, status = 200) => {
-  const fetchMock = vi.fn(async () => ({ status, json: async () => body }));
+const rule = (id: string, over: Partial<LawRule> = {}): LawRule => ({
+  id,
+  titre: id,
+  niveau: 'SHOULD',
+  categorie: 'recipe',
+  fichier: `r/${id}.md`,
+  bundles: [],
+  profils: [],
+  appliqueePar: [],
+  verifieePar: ['ezk-chef'],
+  portee: 'orpheline',
+  ...over,
+});
+const lawOf = (regles: LawRule[]): LawData => ({
+  comptes: { total: regles.length, partout: 0, projet: 0, demarrage: 0, citee: 0, rangee: 0, orpheline: regles.length },
+  regles,
+  objets: [],
+});
+/** Sept règles de catégorie recette, plus deux autres dont l'identifiant commence par « recipe/ » ou non. */
+const RECIPE_LAW = lawOf([
+  ...['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((n) => rule(`recipe/${n}`)),
+  rule('clean-code/no-dead-code', { categorie: 'clean-code', verifieePar: ['agent:ezk-reviewer'] }),
+  rule('recipe/etranger', { categorie: 'autre', verifieePar: ['agent:ezk-steward'] }),
+]);
+
+/** Sert la recette et la loi, chacune sur sa route : l'écran les lit toutes deux. */
+const serve = (body: unknown, status = 200, law: unknown = { state: 'ok', law: RECIPE_LAW }) => {
+  const fetchMock = vi.fn(async (url: string) =>
+    url.startsWith('/api/law/') ? { status: 200, json: async () => law } : { status, json: async () => body },
+  );
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 };
-const ok = (recipe: RecipeDetail, implementedIn: string[] = ['vectorz']) =>
-  serve({ state: 'ok', recipe, implementedIn });
-const open = (onOpenRecipe = vi.fn()) =>
-  render(<RecipePage project={project} id="abc" fallbackTitle="Titre de la liste" known={known} onOpenRecipe={onOpenRecipe} />);
+const ok = (recipe: RecipeDetail, implementedIn: string[] = ['vectorz'], law?: unknown) =>
+  serve({ state: 'ok', recipe, implementedIn }, 200, law);
+const open = (onOpenRecipe = vi.fn(), onOpenObjet = vi.fn(), onOpenRules = vi.fn()) =>
+  render(
+    <RecipePage
+      project={project}
+      id="abc"
+      fallbackTitle="Titre de la liste"
+      known={known}
+      onOpenRecipe={onOpenRecipe}
+      onOpenObjet={onOpenObjet}
+      onOpenRules={onOpenRules}
+    />,
+  );
 
 describe('RecipePage', () => {
   it('demande la recette au daemon, par projet et par identifiant', async () => {
@@ -178,5 +218,134 @@ describe('RecipePage', () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('réseau'))));
     open();
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('injoignable'));
+  });
+
+  describe('« Qui en répond » (fiche 20261129175147914)', () => {
+    const block = () => screen.findByRole('region', { name: 'Qui en répond' });
+
+    it('nomme le gardien lu dans la loi publiée, et un clic ouvre la page de l’agent', async () => {
+      ok(detail());
+      const onOpenObjet = vi.fn();
+      open(vi.fn(), onOpenObjet);
+      const who = await block();
+      await waitFor(() => expect(within(who).getByRole('button', { name: 'ezk-chef' })).toBeTruthy());
+      fireEvent.click(within(who).getByRole('button', { name: 'ezk-chef' }));
+      expect(onOpenObjet).toHaveBeenCalledWith(agentRef('ezk-chef'));
+      expect(within(who).queryByRole('button', { name: 'ezk-reviewer' })).toBeNull();
+    });
+
+    it('nomme tous les vérificateurs quand les règles n’en ont pas un seul, sans en choisir un', async () => {
+      const mixed = lawOf([rule('recipe/a'), rule('recipe/b', { verifieePar: ['agent:ezk-steward'] })]);
+      ok(detail(), ['vectorz'], { state: 'ok', law: mixed });
+      open();
+      const who = await block();
+      await waitFor(() => expect(within(who).getAllByRole('button').map((b) => b.textContent)).toContain('ezk-chef'));
+      expect(within(who).getByRole('button', { name: 'ezk-steward' })).toBeTruthy();
+    });
+
+    it('compte les règles de la catégorie recette sur la liste publiée, et le lien demande cette catégorie', async () => {
+      ok(detail());
+      const onOpenRules = vi.fn();
+      open(vi.fn(), vi.fn(), onOpenRules);
+      const who = await block();
+      const link = await within(who).findByRole('button', { name: '7 règles de la catégorie recette' });
+      fireEvent.click(link);
+      expect(onOpenRules).toHaveBeenCalledWith('recipe');
+    });
+
+    it('dit « 1 règle » au singulier, et « aucune règle » quand la loi n’en publie pas', async () => {
+      ok(detail(), ['vectorz'], { state: 'ok', law: lawOf([rule('recipe/a')]) });
+      open();
+      expect(await screen.findByRole('button', { name: '1 règle de la catégorie recette' })).toBeTruthy();
+      cleanup();
+      ok(detail(), ['vectorz'], { state: 'ok', law: lawOf([rule('clean-code/x', { categorie: 'clean-code' })]) });
+      open();
+      const who = await block();
+      await waitFor(() => expect(who.textContent).toContain('aucune règle de la catégorie recette'));
+      expect(within(who).queryByRole('button', { name: /de la catégorie recette$/ })).toBeNull();
+    });
+
+    it('écrit « non publié » pour le point d’entrée, avec une infobulle, sans nom de compétence en dur', async () => {
+      ok(detail());
+      open();
+      const who = await block();
+      await within(who).findByRole('button', { name: 'ezk-chef' });
+      const row = within(who).getByText('Point d’entrée').parentElement as HTMLElement;
+      expect(within(row).getByText('non publié').closest('[title]')?.getAttribute('title')).toMatch(/relie/);
+      expect(who.textContent).not.toContain('/ezk-chef');
+      expect(within(who).queryByRole('button', { name: /vérifier la recette|ouvrir le dossier/i })).toBeNull();
+    });
+
+    it('dit « lecture… » tant que la loi se charge, sans chiffre d’une autre source', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((url: string) =>
+          url.startsWith('/api/law/') ? new Promise(() => undefined) : Promise.resolve({ status: 200, json: async () => ({ state: 'ok', recipe: detail(), implementedIn: [] }) }),
+        ),
+      );
+      open();
+      const who = await block();
+      expect(who.textContent).toContain('lecture…');
+      expect(who.textContent).not.toMatch(/\d règle/);
+    });
+
+    it('loi illisible : le bloc dit « non publié » avec la raison, la page reste lisible', async () => {
+      ok(detail(), ['vectorz'], { state: 'unavailable', reason: 'ezk law show --json : schema_version 2 inconnu' });
+      open();
+      const who = await block();
+      await waitFor(() => expect(who.textContent).toContain('schema_version 2 inconnu'));
+      expect(who.textContent).toContain('non publié');
+      expect(screen.getByRole('region', { name: 'Le corps' })).toBeTruthy();
+      expect(screen.getByRole('region', { name: 'Où elle est implémentée' })).toBeTruthy();
+    });
+
+    it('loi incomplète (méthode plus ancienne) : « non publié » avec la raison', async () => {
+      ok(detail(), ['vectorz'], { state: 'ok', law: { comptes: {} } });
+      open();
+      const who = await block();
+      await waitFor(() => expect(who.textContent).toContain('loi incomplète'));
+    });
+
+    it('vient après « Où elle est implémentée », comme sur la maquette', async () => {
+      ok(detail());
+      open();
+      await block();
+      const names = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'));
+      expect(names).toEqual(['En-tête', 'Le corps', 'Où elle est implémentée', 'Qui en répond']);
+    });
+  });
+
+  describe('Ingrédients et Ustensiles côte à côte (fiche 20261129175147914)', () => {
+    const both = [
+      { titre: 'En clair', texte: 'Un secret.' },
+      { titre: 'Ingrédients (prérequis)', texte: 'Un Mac.' },
+      { titre: 'Ustensiles (outils)', texte: 'ezk-secret.' },
+      { titre: 'Les étapes', texte: 'Faire.' },
+    ];
+
+    it('les pose dans un même rang quand la recette porte les deux, le reste gardant l’ordre publié', async () => {
+      ok(detail({ sections: both }));
+      open();
+      const body = await screen.findByRole('region', { name: 'Le corps' });
+      const pair = body.querySelector('.rcp-pair') as HTMLElement;
+      expect(within(pair).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['Ingrédients (prérequis)', 'Ustensiles (outils)']);
+      expect(within(body).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
+        'En clair',
+        'Ingrédients (prérequis)',
+        'Ustensiles (outils)',
+        'Les étapes',
+      ]);
+    });
+
+    it('garde une seule colonne quand il manque l’une des deux sections, ou les deux', async () => {
+      ok(detail({ sections: both.filter((s) => !s.titre.startsWith('Ustensiles')) }));
+      open();
+      const body = await screen.findByRole('region', { name: 'Le corps' });
+      expect(body.querySelector('.rcp-pair')).toBeNull();
+      cleanup();
+      ok(detail());
+      open();
+      expect((await screen.findByRole('region', { name: 'Le corps' })).querySelector('.rcp-pair')).toBeNull();
+    });
   });
 });

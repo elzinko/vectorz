@@ -207,6 +207,8 @@ export function Board(): JSX.Element {
   const [objetRoot, setObjetRoot] = useState<ViewId>('annuaire');
   // Le fichier Markdown ouvert par-dessus la page d'où l'on vient — null = aucun (fiche 20261128093846710).
   const [lawPaquet, setLawPaquet] = useState('');
+  // La catégorie de règles sur laquelle l'Annuaire s'ouvre (depuis la page d'une recette) — undefined = sans.
+  const [annuaireRules, setAnnuaireRules] = useState<string | undefined>(undefined);
   const [fileOpen, setFileOpen] = useState<{ path: string; base: FileBase } | null>(null);
   // La fiche dont la page est ouverte — null = aucune ; et, par-dessus, sa page de revue adverse.
   const [ficheOpenId, setFicheOpenId] = useState<string | null>(null);
@@ -319,8 +321,15 @@ export function Board(): JSX.Element {
     setPluginOpen(false);
     setObjetStack([]);
     setLawPaquet('');
+    setAnnuaireRules(undefined);
     setFileOpen(null);
     setView(v);
+  }
+
+  /** Ouvre l'Annuaire sur l'onglet Règles, filtré sur une catégorie. */
+  function openRulesOf(categorie: string): void {
+    go('annuaire');
+    setAnnuaireRules(categorie);
   }
 
   /** Ouvre la page d'une recette, dans la vue Recettes, d'où qu'on vienne. */
@@ -365,6 +374,7 @@ export function Board(): JSX.Element {
 
   function chooseProject(name: string): void {
     setProjectName(name);
+    setAnnuaireRules(undefined);
     setLawPaquet('');
     setRunDetailId(null);
     setFicheOpenId(null);
@@ -626,7 +636,7 @@ export function Board(): JSX.Element {
               onOpenProcess={() => go('process')}
             />
           ) : view === 'annuaire' ? (
-            <AnnuaireView project={project} onOpenGraph={() => go('graph')} onOpenCatalogue={() => go('catalogue')} onOpenLaw={() => go('law')} onOpenObjet={openObjet} />
+            <AnnuaireView key={annuaireRules ?? 'annuaire'} project={project} onOpenGraph={() => go('graph')} onOpenCatalogue={() => go('catalogue')} onOpenLaw={() => go('law')} onOpenObjet={openObjet} initialRulesCategorie={annuaireRules} />
           ) : view === 'graph' ? (
             <GraphMap project={project} />
           ) : view === 'catalogue' ? (
@@ -647,7 +657,7 @@ export function Board(): JSX.Element {
               onOpenConfig={() => go('config')}
             />
           ) : view === 'recipes' ? (
-            <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} onOpenCatalogue={() => go('catalogue')} />
+            <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} onOpenCatalogue={() => go('catalogue')} onOpenObjet={openObjet} onOpenRules={openRulesOf} />
           ) : view === 'tool' ? (
             <ToolConfigView tool={toolConfig} onChange={setToolConfig} />
           ) : (

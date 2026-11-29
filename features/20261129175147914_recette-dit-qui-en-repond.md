@@ -61,21 +61,22 @@ La maquette pose aussi un bouton « Vérifier la recette ». Vérifier une recet
 
 ## Critères d'acceptation
 
-- [ ] La page d'une recette affiche « Qui en répond » avec le gardien lu dans la loi publiée ; un clic ouvre
+- [x] La page d'une recette affiche « Qui en répond » avec le gardien lu dans la loi publiée ; un clic ouvre
   la page de l'agent. Un test le vérifie.
-- [ ] Le compte des règles égale le nombre de règles de catégorie `recipe` publiées ; le lien ouvre l'Annuaire
+- [x] Le compte des règles égale le nombre de règles de catégorie `recipe` publiées ; le lien ouvre l'Annuaire
   filtré, qui en liste autant.
-- [ ] « Point d'entrée » affiche « non publié » : aucun nom de compétence n'est écrit en dur dans l'écran.
-- [ ] Loi illisible ou méthode plus ancienne : le bloc dit « non publié » avec la raison, la page reste lisible.
-- [ ] Une recette avec « Ingrédients » et « Ustensiles » les montre côte à côte ; une recette sans ces
+- [x] « Point d'entrée » affiche « non publié » : aucun nom de compétence n'est écrit en dur dans l'écran.
+- [x] Loi illisible ou méthode plus ancienne : le bloc dit « non publié » avec la raison, la page reste lisible.
+- [x] Une recette avec « Ingrédients » et « Ustensiles » les montre côte à côte ; une recette sans ces
   sections garde une colonne. Un test couvre les deux cas.
-- [ ] Capture avant / après jointe, sur une recette complète.
+- [x] Capture avant / après jointe, sur une recette complète.
 
 ## Comment vérifier
 
 - vue Recette : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Recettes → une recette « prête »
 - `ezk law show --json` : les règles de catégorie `recipe` et leur `verifieePar`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : recette complète [avant](../docs/pr-evidence/20261129175147914/complete-avant.png) / [après](../docs/pr-evidence/20261129175147914/complete-apres.png) · [écran étroit](../docs/pr-evidence/20261129175147914/complete-etroit.png) · [recette incomplète, après](../docs/pr-evidence/20261129175147914/incomplete-apres.png)
 
 ## Notes / décisions
 
@@ -94,3 +95,4 @@ La maquette pose aussi un bouton « Vérifier la recette ». Vérifier une recet
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE, après précision sur le lien « Règles ». Aujourd'hui le filtre de catégorie de l'Annuaire est un état local (`AnnuaireTabs.tsx`), personne ne peut l'ouvrir déjà réglé : la story ajoute cette catégorie de départ, c'est un petit changement de plus dans `AnnuaireTabs.tsx` / `AnnuaireView.tsx`.
 - 2026-11-29 — [ezk-pm] Décision : la ligne « Point d'entrée » reste, écrite « non publié » avec son infobulle. Une ligne absente cacherait le trou ; la voir donne sa raison à la fiche du graphe de la méthode. À CONFIRMER PAR LE PO.
 - 2026-11-29 — [ezk-pm] Vague 3, voie libre (aucun autre fichier partagé).
+2026-11-29 — Livrée. Le gardien et le compte de règles viennent de la loi publiée (`ezk law show --json`, règles de catégorie `recipe`) ; le lien ouvre l'Annuaire, onglet Règles, filtré sur cette catégorie, et montre le nombre annoncé. « Point d'entrée » reste « non publié » : la méthode ne relie pas une recette à sa compétence. Écart entre la fiche et la maquette, à confirmer par le PO : le bloc est placé en dernier, comme la maquette, et non entre l'en-tête et le corps comme l'écrivait la fiche. Non repris de la maquette, faute de donnée ou de commande : le schéma « Le concept » en cartes, le bouton « Vérifier la recette », les étapes en cases à cocher.

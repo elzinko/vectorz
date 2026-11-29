@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import type { BoardProject } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
 import { openable } from './clickable.js';
+import type { ObjetRef } from './objetModel.js';
 import { CommandHint } from './PlanBits.js';
 import { RecipePage, statusLabel } from './RecipePage.js';
 
@@ -227,6 +228,10 @@ interface ViewProps {
   onFocusChange: (focus: { id: string; title: string } | null) => void;
   /** Ouvre la page du catalogue entier de la méthode. */
   onOpenCatalogue: () => void;
+  /** Ouvre la page d'un objet de la loi (l'agent gardien d'une recette). */
+  onOpenObjet: (ref: ObjetRef) => void;
+  /** Ouvre l'Annuaire, onglet Règles, filtré sur cette catégorie. */
+  onOpenRules: (categorie: string) => void;
 }
 
 /** Les recettes du projet, lues auprès du serveur local ; il redemande tant que le serveur lit encore. */
@@ -260,7 +265,7 @@ export function useRecipes(projectName: string): RecipesState {
   return state;
 }
 
-export function RecipesView({ project, initialOpen, onFocusChange, onOpenCatalogue }: ViewProps): JSX.Element {
+export function RecipesView({ project, initialOpen, onFocusChange, onOpenCatalogue, onOpenObjet, onOpenRules }: ViewProps): JSX.Element {
   const state = useRecipes(project.name);
   const [openId, setOpenId] = useState<string | null>(initialOpen);
   const openRecipe = (id: string, title: string): void => {
@@ -277,6 +282,8 @@ export function RecipesView({ project, initialOpen, onFocusChange, onOpenCatalog
         fallbackTitle={all.find((r) => r.id === openId)?.title || openId}
         known={state.recipes}
         onOpenRecipe={openRecipe}
+        onOpenObjet={onOpenObjet}
+        onOpenRules={onOpenRules}
       />
     );
   }

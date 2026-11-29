@@ -142,13 +142,15 @@ interface AnnuaireViewProps {
   onOpenCatalogue: () => void;
   onOpenLaw: () => void;
   onOpenObjet: (ref: ObjetRef) => void;
+  /** La catégorie de règles sur laquelle l'onglet Règles s'ouvre d'emblée ; absente = l'Annuaire s'ouvre sur les compétences. */
+  initialRulesCategorie?: string;
 }
 
-export function AnnuaireView({ project, onOpenGraph, onOpenCatalogue, onOpenLaw, onOpenObjet }: AnnuaireViewProps): JSX.Element {
+export function AnnuaireView({ project, onOpenGraph, onOpenCatalogue, onOpenLaw, onOpenObjet, initialRulesCategorie }: AnnuaireViewProps): JSX.Element {
   const helpState = useDaemonContract<HelpData>(project.name, HELP_READING);
   const lawState = useDaemonContract<LawData>(project.name, LAW_READING);
   const glossaireState = useDaemonContract<GlossaireData>(project.name, GLOSSAIRE_READING);
-  const [tab, setTab] = useState<TabId>('skills');
+  const [tab, setTab] = useState<TabId>(initialRulesCategorie === undefined ? 'skills' : 'regles');
   const [command, setCommand] = useState<HelpCommand | null>(null);
   const [healthOpen, setHealthOpen] = useState(false);
 
@@ -169,7 +171,7 @@ export function AnnuaireView({ project, onOpenGraph, onOpenCatalogue, onOpenLaw,
     if (tab === 'glossaire') return glossaire ? <GlossaryTab glossaire={glossaire} /> : waiting(glossaireState, TAB_LABEL[tab]);
     if (tab === 'regles' || tab === 'profils') {
       if (!law) return waiting(lawState, TAB_LABEL[tab]);
-      return tab === 'regles' ? <RulesTab law={law} projectName={project.name} onOpenLaw={onOpenLaw} onOpenObjet={onOpenObjet} /> : <ProfilesTab law={law} projectName={project.name} />;
+      return tab === 'regles' ? <RulesTab law={law} projectName={project.name} onOpenLaw={onOpenLaw} onOpenObjet={onOpenObjet} initialCategorie={initialRulesCategorie} /> : <ProfilesTab law={law} projectName={project.name} />;
     }
     if (!help) return waiting(helpState, TAB_LABEL[tab]);
     if (tab === 'skills') return <SkillsTab help={help} law={law} onOpenObjet={onOpenObjet} />;

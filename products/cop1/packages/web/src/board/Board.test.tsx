@@ -170,6 +170,40 @@ describe('Board — la coque', () => {
     });
   });
 
+  it('« N règles de la catégorie recette » ouvre l’Annuaire sur ces N règles, pas sur une autre source (fiche 20261129175147914)', async () => {
+    await renderBoardOn();
+    const rule = (id: string, categorie: string) => ({ id, titre: id, niveau: 'SHOULD', categorie, fichier: `${id}.md`, bundles: [], profils: [], appliqueePar: [], verifieePar: ['ezk-chef'], portee: 'orpheline' });
+    // Deux sources possibles qui diffèrent : le préfixe de l'identifiant ne dit pas la catégorie.
+    const regles = [rule('recipe/a', 'recipe'), rule('recipe/b', 'recipe'), rule('recipe/c', 'recipe'), rule('recipe/intrus', 'autre'), rule('x/y', 'x')];
+    const law = { comptes: { total: 5, partout: 0, projet: 0, demarrage: 0, citee: 0, rangee: 0, orpheline: 5 }, regles, objets: [] };
+    const listed = { id: 'r1', title: 'Ranger', makes: '', status: 'ready', source: '', dir: 'recipes/r1.md', complete: true, missing: [] };
+    const detail = { ...listed, source_resolue: null, composes: [], home: '', created: '', updated: '', sections: [] };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => ({
+        ok: true,
+        status: 200,
+        json: async () => {
+          if (url.startsWith('/api/law/')) return { state: 'ok', law };
+          if (url === '/api/recipes/vectorz') return { state: 'ok', recipes: { catalogue: [listed], projet: [], comptes: null } };
+          if (url.startsWith('/api/recipes/')) return { state: 'ok', recipe: detail, implementedIn: [] };
+          return BOARD_DATA;
+        },
+      })),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Recettes' }));
+    await userEvent.click(await screen.findByText('Ranger'));
+    const who = await screen.findByRole('region', { name: 'Qui en répond' });
+    const link = await within(who).findByRole('button', { name: /règles de la catégorie recette$/ });
+    const announced = Number(/^(\d+)/.exec(link.textContent ?? '')?.[1]);
+    expect(announced).toBe(3);
+    await userEvent.click(link);
+    expect((await screen.findByRole('tab', { name: /^Règles/ })).getAttribute('aria-selected')).toBe('true');
+    const table = await screen.findByRole('table', { name: 'Règles de la méthode' });
+    expect(within(table).getAllByRole('row').length - 1).toBe(announced);
+    expect((screen.getByRole('combobox', { name: 'Catégorie' }) as HTMLSelectElement).value).toBe('recipe');
+  });
+
   it('le lien « sa page Loi » de l’Annuaire ouvre la page Loi', async () => {
     await renderBoardOn();
     const law = {

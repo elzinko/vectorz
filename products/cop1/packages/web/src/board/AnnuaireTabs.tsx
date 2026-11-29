@@ -156,10 +156,23 @@ export function AgentsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
   );
 }
 
-export function RulesTab({ law, projectName, onOpenLaw, onOpenObjet }: { law: LawData; projectName: string; onOpenLaw: () => void; onOpenObjet: OpenObjet }): JSX.Element {
+export function RulesTab({
+  law,
+  projectName,
+  onOpenLaw,
+  onOpenObjet,
+  initialCategorie = '',
+}: {
+  law: LawData;
+  projectName: string;
+  onOpenLaw: () => void;
+  onOpenObjet: OpenObjet;
+  /** La catégorie sur laquelle l'onglet s'ouvre (depuis la page d'une recette) ; vide = toutes. */
+  initialCategorie?: string;
+}): JSX.Element {
   const [effet, setEffet] = useState<EffetFilterId | null>(null);
   const [paquet, setPaquet] = useState('');
-  const [categorie, setCategorie] = useState('');
+  const [categorie, setCategorie] = useState(initialCategorie);
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(RULES_PAGE);
   const counts = ruleCounts(law);

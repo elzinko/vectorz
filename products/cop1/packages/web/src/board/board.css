@@ -1053,3 +1053,6 @@ button.chip.ms:hover { border-color: currentColor; }
 /* Fiche 20261129163317024 : les liens de la maquette entre les pages. */
 .law-pills { display: inline-flex; flex-wrap: wrap; gap: 6px 8px; }
 .linkbtn.inlink { margin-left: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Fiche 20261129175147914 : la page d'une recette dit qui en répond, ingrédients et ustensiles côte à côte. */
+.rcp-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 18px; }

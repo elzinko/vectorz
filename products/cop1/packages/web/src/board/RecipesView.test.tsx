@@ -29,7 +29,7 @@ const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 });
 
 const view = (over: Partial<ComponentProps<typeof RecipesView>> = {}) => (
-  <RecipesView project={project} initialOpen={null} onFocusChange={() => undefined} onOpenCatalogue={() => undefined} {...over} />
+  <RecipesView project={project} initialOpen={null} onFocusChange={() => undefined} onOpenCatalogue={() => undefined} onOpenObjet={() => undefined} onOpenRules={() => undefined} {...over} />
 );
 
 const serve = (body: unknown) => {

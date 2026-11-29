@@ -138,6 +138,10 @@ export function filterRules(regles: LawRule[], f: RuleFilters): LawRule[] {
   );
 }
 
+/** Les règles d'une catégorie : la liste que l'onglet Règles montre une fois filtré sur elle, jamais un autre recomptage. */
+export const rulesOfCategory = (regles: LawRule[], categorie: string): LawRule[] =>
+  filterRules(regles, { effet: null, paquet: '', categorie, query: '' });
+
 export const paquetsDe = (regles: LawRule[]): string[] => [...new Set(regles.flatMap((r) => r.bundles))].sort();
 export const categoriesDe = (regles: LawRule[]): string[] => [...new Set(regles.map((r) => r.categorie))].sort();
 
@@ -159,6 +163,9 @@ export function ruleCounts(law: LawData): RuleCounts {
 
 export const appliqueePar = (rule: LawRule): string[] => appliqueurs(rule);
 export const verifieePar = (rule: LawRule): string[] => rule.verifieePar.map(shortName);
+
+/** Les agents nommés vérificateurs par ces règles, chacun une fois, sans en choisir un. */
+export const guardiansOf = (rules: LawRule[]): string[] => [...new Set(rules.flatMap(verifieePar))].sort();
 
 export interface ProfileRow {
   nom: string;
