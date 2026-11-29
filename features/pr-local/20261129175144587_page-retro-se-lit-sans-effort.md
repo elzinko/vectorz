@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175144587_page-retro-se-lit-sans-effort.md](../20261129175144587_page-retro-se-lit-sans-effort.md)
+> 🗎 Rendu de la fiche [features/20261129175144587_page-retro-se-lit-sans-effort.md](../done/20261129175144587_page-retro-se-lit-sans-effort.md)
 
 # 20261129175144587 — La page d'une rétro se lit sans effort
 

@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, retros]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (2c8826d3)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -71,7 +71,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 
 - vue Rétro : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Rétros → la rétro du 24 novembre (`docs/captures/2026-11-24-retro-run-interface-mission-control-process.md`)
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : rétro du 24 nov. [avant](../docs/pr-evidence/20261129175144587/retro-24nov-avant.png) / [après](../docs/pr-evidence/20261129175144587/retro-24nov-apres.png) · rétro du 28 nov. [avant](../docs/pr-evidence/20261129175144587/retro-28nov-avant.png) / [après](../docs/pr-evidence/20261129175144587/retro-28nov-apres.png)
+- Preuves d'écran : rétro du 24 nov. [avant](../../docs/pr-evidence/20261129175144587/retro-24nov-avant.png) / [après](../../docs/pr-evidence/20261129175144587/retro-24nov-apres.png) · rétro du 28 nov. [avant](../../docs/pr-evidence/20261129175144587/retro-28nov-avant.png) / [après](../../docs/pr-evidence/20261129175144587/retro-28nov-apres.png)
 
 ## Notes / décisions
 
