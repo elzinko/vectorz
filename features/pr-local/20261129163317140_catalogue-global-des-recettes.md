@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129163317140_catalogue-global-des-recettes.md](../20261129163317140_catalogue-global-des-recettes.md)
+> 🗎 Rendu de la fiche [features/20261129163317140_catalogue-global-des-recettes.md](../done/20261129163317140_catalogue-global-des-recettes.md)
 
 # 20261129163317140 — Le catalogue des recettes a sa page, avec ses chiffres et ses cartes
 

@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, recettes]
-status: ready
+status: shipped
 blocked:
 depends: ["20261114131616451", "20261126170000115"]
-pr:
+pr: "local (e12e06ef)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -58,7 +58,7 @@ n'a pas de filtre « incomplètes ». La méthode publie déjà tous ces comptes
 
 - vue Catalogue : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Recettes → Afficher plus
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : [Recettes, avant](../docs/pr-evidence/20261129163317140/recettes-avant.png) / [après](../docs/pr-evidence/20261129163317140/recettes-apres.png) · [catalogue](../docs/pr-evidence/20261129163317140/catalogue.png) · [filtre incomplètes](../docs/pr-evidence/20261129163317140/catalogue-incompletes.png)
+- Preuves d'écran : [Recettes, avant](../../docs/pr-evidence/20261129163317140/recettes-avant.png) / [après](../../docs/pr-evidence/20261129163317140/recettes-apres.png) · [catalogue](../../docs/pr-evidence/20261129163317140/catalogue.png) · [filtre incomplètes](../../docs/pr-evidence/20261129163317140/catalogue-incompletes.png)
 
 ## Notes / décisions
 
