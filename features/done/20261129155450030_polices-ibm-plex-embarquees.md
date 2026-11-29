@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, habillage]
-status: ready
+status: shipped
 blocked:
 depends: ["20261128124923433"]
-pr:
+pr: "local (9bf957de)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -61,7 +61,7 @@ système : les pastilles, les chiffres et les titres n'ont pas la forme de la ma
 - vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches, puis Process
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - dans le navigateur : `document.fonts.check('14px "IBM Plex Sans"')` rend `true`
-- Preuves d'écran, avant / après côte à côte : [liste Fiches](../docs/pr-evidence/20261129155450030/liste-fiches.png) · [une fiche](../docs/pr-evidence/20261129155450030/detail-fiche.png) · [Process](../docs/pr-evidence/20261129155450030/process.png)
+- Preuves d'écran, avant / après côte à côte : [liste Fiches](../../docs/pr-evidence/20261129155450030/liste-fiches.png) · [une fiche](../../docs/pr-evidence/20261129155450030/detail-fiche.png) · [Process](../../docs/pr-evidence/20261129155450030/process.png)
 
 ## Notes / décisions
 

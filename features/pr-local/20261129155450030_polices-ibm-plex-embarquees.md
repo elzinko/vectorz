@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129155450030_polices-ibm-plex-embarquees.md](../20261129155450030_polices-ibm-plex-embarquees.md)
+> 🗎 Rendu de la fiche [features/20261129155450030_polices-ibm-plex-embarquees.md](../done/20261129155450030_polices-ibm-plex-embarquees.md)
 
 # 20261129155450030 — Mission control embarque les polices IBM Plex de la maquette
 
