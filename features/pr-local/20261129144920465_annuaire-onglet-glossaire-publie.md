@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129144920465_annuaire-onglet-glossaire-publie.md](../20261129144920465_annuaire-onglet-glossaire-publie.md)
+> 🗎 Rendu de la fiche [features/20261129144920465_annuaire-onglet-glossaire-publie.md](../done/20261129144920465_annuaire-onglet-glossaire-publie.md)
 
 # 20261129144920465 — L'onglet Glossaire de l'Annuaire montre le glossaire publié par la méthode
 
