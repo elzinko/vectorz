@@ -75,7 +75,7 @@ Première coupe : le menu et les libellés. Le contenu de l'Annuaire vient avec 
   Une forme `/ezk-x` n'apparaît que comme « rendu Claude Code » d'une compétence, jamais comme son
   identité : l'identité est l'id `skill:<id>` publié par `law show`.
 - Les textes des « i » viennent de
-  [`ezk glossaire show --json`](../20261114131616634_ezk-glossaire-show-json.md) quand il existe. En
+  [`ezk glossaire show --json`](../done/20261114131616634_ezk-glossaire-show-json.md) quand il existe. En
   première coupe, le seul texte figé toléré est le « i » de l'entrée grisée.
 - Hors périmètre : le contenu de l'Annuaire ; l'amendement d'ADR-086 décision 3 et « module » côté
   méthode (`config.example.yml`, `ezk config github`), portés par
@@ -143,7 +143,7 @@ Captures rangées (1440 px) : [menu avant](../../docs/pr-evidence/20261114131616
   note, pas un critère.
 - Dépend de [Amendements d'ADR du 12 novembre](../done/20261114131614058_amendements-adr-du-12-novembre.md)
   et, pour les textes des « i », de
-  [`ezk glossaire show --json`](../20261114131616634_ezk-glossaire-show-json.md).
+  [`ezk glossaire show --json`](../done/20261114131616634_ezk-glossaire-show-json.md).
 - Fiches voisines : [Une page d'accueil, une ligne par projet](../20261002115451451_page-une-ligne-par-projet.md),
   qui devient l'entrée « Projets » ;
   [Un test vérifie que chaque écran montre ce que la méthode publie](../20261104204526516_controle-auto-des-ecrans-mission-control.md),

@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261114131616634_ezk-glossaire-show-json.md](../20261114131616634_ezk-glossaire-show-json.md)
+> 🗎 Rendu de la fiche [features/20261114131616634_ezk-glossaire-show-json.md](../done/20261114131616634_ezk-glossaire-show-json.md)
 
 # 20261114131616634 — `ezk glossaire show --json` : le glossaire publié par la méthode, source unique des boutons « i »
 

@@ -99,7 +99,7 @@ Des gestes de texte, bon marché, plus deux renommages. Les amendements d'abord,
      (ligne 88) et la rétro s'en servent. Build : [Un seul lecteur de la loi du projet](../20261114131615534_un-seul-lecteur-de-la-loi-du-projet.md).
    - Décision 2 (nom d'un objectif et d'une version) : portée par [Trancher la coupe](20261114131613874_trancher-la-coupe-dossier-panel-adr-0088.md).
 
-Hors périmètre : le glossaire publié ([`ezk glossaire show --json`](../20261114131616634_ezk-glossaire-show-json.md)) ;
+Hors périmètre : le glossaire publié ([`ezk glossaire show --json`](20261114131616634_ezk-glossaire-show-json.md)) ;
 les renommages d'écran (« Runs de cadrage », slug du sprint lu comme « objectif »), portés par
 [Mission control range son menu par portée](20261114131616818_mission-control-menu-par-portee-et-vocabulaire.md) ;
 le spike [outiller l'ajout d'une règle](../20261011113632688_spike-flux-ajout-regle-fichier-bundle-bind.md), à enrichir
@@ -151,7 +151,7 @@ ezk --root "$R" docs check-links
   2 renvoyée à « Trancher la coupe » ; A8 (pas de numéro court stocké) notée dans
   [Mission control range son menu par portée](20261114131616818_mission-control-menu-par-portee-et-vocabulaire.md).
   Restent ouverts depuis le 12 novembre : la confirmation de « But du sprint », et le « but de version » (ADR-0080, lignes 87-88).
-- Dépendances : aucune fiche du lot. Dépendent de celle-ci : [le glossaire publié](../20261114131616634_ezk-glossaire-show-json.md),
+- Dépendances : aucune fiche du lot. Dépendent de celle-ci : [le glossaire publié](20261114131616634_ezk-glossaire-show-json.md),
   [le menu par portée](20261114131616818_mission-control-menu-par-portee-et-vocabulaire.md) et [la cloche](20261114131612944_ezk-now-json-alertes-de-la-cloche.md).
 - Voisines livrées : [Un seul vocabulaire pour les boards](20261031160441559_un-seul-vocabulaire-boards.md) ;
   [La Vue d'ensemble résume le dernier sprint](20261104090517904_vue-ensemble-dernier-sprint-et-kpi.md), origine du mot « objectif » pour le slug ;
