@@ -1,0 +1,62 @@
+---
+id: "20261129144920465"
+title: "L'onglet Glossaire de l'Annuaire montre le glossaire publié par la méthode"
+type: feature
+priority: P2
+product: cop1
+milestone: board
+version:
+labels: [theme:mission-control, annuaire, glossaire]
+status: idea
+blocked:
+depends: ["20261114131616634", "20261128124923463"]
+pr:
+evidence: before-after
+created: 2026-11-29
+---
+
+# 20261129144920465 — L'onglet Glossaire de l'Annuaire montre le glossaire publié par la méthode
+
+**En clair.** Dans l'Annuaire, l'onglet « Glossaire » dit « non publié ». Depuis le 29 novembre, la méthode
+publie son glossaire par une commande : 77 termes, chacun avec sa définition. On branche l'onglet dessus.
+
+**Si tu arrives frais.** L'Annuaire est la page qui liste tout ce que la méthode contient : compétences,
+agents, règles, profils, commandes, glossaire. Mission control n'invente rien (ADR-086) : il lit ce que la
+méthode publie, à travers son serveur local. La maquette est la référence d'écran du PO : page
+« Annuaire », onglet « Glossaire ».
+
+## Contexte / Problème
+
+La commande `ezk glossaire show --json` rend chaque terme avec sa définition en clair, où il joue, son
+verdict et son mot Scrum. Le serveur local ne la relaie pas. L'onglet affiche donc « non publié », et son
+titre n'a pas de compte. La maquette montre « Glossaire · 16 » et une liste « terme · définition ».
+
+## Proposition
+
+1. **Relais** : le serveur local relaie `ezk glossaire show --json`, comme il relaie la loi et l'aide. La
+   réponse est gardée quelques minutes : un glossaire change rarement.
+2. **Onglet** : la liste « terme · définition », à la forme de la maquette. Le titre de l'onglet porte le
+   compte publié. Une recherche réduit la liste sur le terme et la définition.
+3. **Verdict** : un terme que la méthode dit « à supprimer » ou « à remplacer » le montre par une pastille,
+   avec son conseil. Le mot Scrum s'affiche quand il existe.
+4. Méthode plus ancienne, commande en échec ou contrat inconnu : l'onglet dit « non publié » et pourquoi.
+
+## Critères d'acceptation
+
+- [ ] L'onglet liste les termes publiés, avec leur définition ; son titre porte leur nombre.
+- [ ] La recherche réduit la liste sur le terme et la définition ; le compte affiché suit la liste.
+- [ ] Un terme au verdict autre que « garder » porte une pastille et son conseil.
+- [ ] Méthode plus ancienne ou commande en échec : « non publié » avec la raison, jamais une liste vide.
+- [ ] Aucun texte de définition n'est écrit dans l'écran : tout vient de la commande. Un test le vérifie.
+- [ ] Capture avant / après jointe.
+
+## Comment vérifier
+
+- vue Annuaire : http://localhost:5274 → Annuaire de la méthode → onglet Glossaire
+- `pnpm build` puis `npx vitest run products/cop1/packages/app`
+- `pnpm --dir products/cop1/packages/web exec vitest run`
+
+## Notes / décisions
+
+- 2026-11-29 — Suite de « `ezk glossaire show --json` », livrée côté méthode le 29 novembre. Les boutons
+  « i » des autres pages gardent leur texte d'écran : les brancher sur le glossaire est une autre fiche.
