@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175153442_sprint-montre-son-but.md](../20261129175153442_sprint-montre-son-but.md)
+> 🗎 Rendu de la fiche [features/20261129175153442_sprint-montre-son-but.md](../done/20261129175153442_sprint-montre-son-but.md)
 
 # 20261129175153442 — Un sprint montre son but ou ses fiches, pas son nom de fichier
 

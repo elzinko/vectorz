@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, sprints]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (75f831c2)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -73,7 +73,7 @@ qui présente un nom de fichier comme un but.
 - vue Sprints : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Sprints → « Afficher plus » jusqu'au sprint 92, puis Sessions → une session du 4 novembre
 - `ezk board show --json` : `sprints[].but` et `sprints[].livrees`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : liste Sprints [avant](../docs/pr-evidence/20261129175153442/sprints-avant.png) / [après](../docs/pr-evidence/20261129175153442/sprints-apres.png) · [page d'une session, après](../docs/pr-evidence/20261129175153442/session-apres.png)
+- Preuves d'écran : liste Sprints [avant](../../docs/pr-evidence/20261129175153442/sprints-avant.png) / [après](../../docs/pr-evidence/20261129175153442/sprints-apres.png) · [page d'une session, après](../../docs/pr-evidence/20261129175153442/session-apres.png)
 
 ## Notes / décisions
 
