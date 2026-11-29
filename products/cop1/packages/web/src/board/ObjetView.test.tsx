@@ -271,7 +271,7 @@ describe('page d’une compétence', () => {
     expect(card("Carte d'identité").textContent).toContain('Lit ses règles au démarrageoui');
   });
 
-  it('rangée du process et « convoque · compose · lance » disent « non publié »', async () => {
+  it('rangée du process : « non publié » ; sans graphe publié, « convoque · compose · lance » aussi', async () => {
     await ouvrir();
     expect(card('Sa rangée du process').textContent).toContain('non publié');
     expect(card('Convoque · compose · lance').textContent).toContain('non publié');

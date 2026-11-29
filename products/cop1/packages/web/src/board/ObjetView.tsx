@@ -9,8 +9,10 @@ import { HELP_READING, type HelpData, LAW_READING, NON_PUBLIE, EFFET_LABEL, litS
 import { InfoButton, PageHead } from './Chrome.js';
 import { levelWords } from './configModel.js';
 import { openable } from './clickable.js';
+import { GRAPH_READING, type GraphCheck } from './graphCheck.js';
 import { FileRow, type OpenFile } from './FileView.js';
 import { markdownDocument } from './markdownDocument.js';
+import { ConvoqueComposeLance, ConvoquePar, PlaceDansLaMethode } from './PlaceInMethod.js';
 import { isRegleObjet } from './onDemandModel.js';
 import { lawObjectUrl, useOnDemand } from './useOnDemand.js';
 import { type LawData, type LawRule, titreClair } from './lawModel.js';
@@ -157,10 +159,11 @@ function RulesCard({ title, info, rules, onOpen }: { title: string; info: string
 const PROCESS_INFO = 'La méthode ne publie pas encore le process par compétence ni par agent (à publier : process show).';
 const SOURCE_REGLES_ACTEUR = 'Source : ezk law show --json (objets[] : regles).';
 
-function SkillPage({ id, help, law, onOpen, onOpenFile }: { id: string; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile }): JSX.Element {
+function SkillPage({ id, projet, help, law, onOpen, onOpenFile }: { id: string; projet: string; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile }): JSX.Element {
   const skill = skillDe(help, id);
   const objet = law?.objets.find((o) => o.id === `skill:${id}`);
   const aussiAgent = agentDe(help, id) !== undefined;
+  const graph = useDaemonContract<GraphCheck>(projet, GRAPH_READING);
   return (
     <>
       <PageHead title={<span className="chip sk big">/{id}</span>}>
@@ -183,10 +186,11 @@ function SkillPage({ id, help, law, onOpen, onOpenFile }: { id: string; help: He
       <Card title="Sa rangée du process" info={PROCESS_INFO}>
         <NonPublie />
       </Card>
-      <Card title="Convoque · compose · lance" info="La méthode ne publie pas encore ces liens (à publier : le graphe de la méthode).">
-        <NonPublie />
-      </Card>
-      <RulesCard title="Règles appliquées" info={SOURCE_REGLES_ACTEUR} rules={reglesAppliquees(law, 'skill', id)} onOpen={onOpen} />
+      <div className="plgrid">
+        <ConvoqueComposeLance graph={graph} id={id} law={law} onOpen={onOpen} />
+        <PlaceDansLaMethode graph={graph} id={id} law={law} onOpen={onOpen} />
+        <RulesCard title="Règles appliquées" info={SOURCE_REGLES_ACTEUR} rules={reglesAppliquees(law, 'skill', id)} onOpen={onOpen} />
+      </div>
     </>
   );
 }
@@ -205,6 +209,7 @@ function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string;
   const agent = agentDe(help, id);
   const objet = law?.objets.find((o) => o.id === `agent:${id}`);
   const verifiees = reglesVerifiees(law, id);
+  const graph = useDaemonContract<GraphCheck>(project.name, GRAPH_READING);
   return (
     <>
       <PageHead title={<span className="chip ag big">{id}</span>}>
@@ -223,6 +228,7 @@ function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string;
       <Card title="Où il intervient dans le process" info={PROCESS_INFO}>
         <NonPublie />
       </Card>
+      <div className="plgrid">
       <RulesCard title="Règles qu'il applique" info={SOURCE_REGLES_ACTEUR} rules={reglesAppliquees(law, 'agent', id)} onOpen={onOpen} />
       <Card title="Règles qu'il vérifie" info="Source : ezk law show --json (regles[].verifieePar).">
         {verifiees === null ? (
@@ -236,6 +242,8 @@ function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string;
           </>
         )}
       </Card>
+      </div>
+      <ConvoquePar graph={graph} id={id} law={law} onOpen={onOpen} />
     </>
   );
 }
@@ -458,7 +466,7 @@ function ObjetDeLaLoi({ project, objet, onOpen, onOpenFile }: ObjetViewProps): J
   }
   const help = helpState.kind === 'ok' ? helpState.contract : null;
   const law = lawState.kind === 'ok' ? lawState.contract : null;
-  if (objet.kind === 'skill') return <SkillPage id={objet.id} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
+  if (objet.kind === 'skill') return <SkillPage id={objet.id} projet={project.name} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
   if (objet.kind === 'dod') return <DodPage project={project} law={law} onOpen={onOpen} />;
   if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
   return <RulePage id={objet.id} projet={project.name} law={law} onOpen={onOpen} />;

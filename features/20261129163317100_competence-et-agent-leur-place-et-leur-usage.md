@@ -47,20 +47,21 @@ la méthode, et le journal de supervision nomme les lancements.
 
 ## Critères d'acceptation
 
-- [ ] La page d'une compétence montre « Convoque · compose · lance » et « Sa place dans la méthode », à la
+- [x] La page d'une compétence montre « Convoque · compose · lance » et « Sa place dans la méthode », à la
   place que leur donne la maquette.
-- [ ] Le schéma ne montre que des liens présents dans le graphe publié ; un test compare les deux.
-- [ ] Chaque nœud du schéma ouvre la page de l'objet. Un nœud n'est pas un lien de plus dans une ligne déjà
+- [x] Le schéma ne montre que des liens présents dans le graphe publié ; un test compare les deux.
+- [x] Chaque nœud du schéma ouvre la page de l'objet. Un nœud n'est pas un lien de plus dans une ligne déjà
   cliquable.
-- [ ] La page d'un agent montre qui le convoque.
-- [ ] Sans lien publié pour l'objet, chaque bloc dit « non publié » et pourquoi ; jamais un schéma vide.
-- [ ] Capture avant / après jointe pour une compétence et pour un agent.
+- [x] La page d'un agent montre qui le convoque.
+- [x] Sans lien publié pour l'objet, chaque bloc dit « non publié » et pourquoi ; jamais un schéma vide.
+- [x] Capture avant / après jointe pour une compétence et pour un agent.
 
 ## Comment vérifier
 
 - vue Compétence : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Annuaire de la méthode → `/ezk-sprint`
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : compétence [avant](../docs/pr-evidence/20261129163317100/skill-avant.png) / [après](../docs/pr-evidence/20261129163317100/skill-apres.png) · agent [avant](../docs/pr-evidence/20261129163317100/agent-avant.png) / [après](../docs/pr-evidence/20261129163317100/agent-apres.png)
 
 ## Notes / décisions
 
@@ -68,3 +69,4 @@ la méthode, et le journal de supervision nomme les lancements.
 
 - 2026-11-29 — Fiche née du contrôle final. Si le graphe ou le journal ne publient pas ce qu'il faut pour un
   bloc, le bloc reste « non publié » et une story de la méthode le demande : on ne devine rien.
+2026-11-29 — Livrée. Les trois blocs lisent le graphe que le serveur local relaie déjà pour la Carte de la méthode : aucune seconde lecture. Écarts assumés avec la maquette : la section « Lance » s'appelle « Utilise », le verbe que le graphe publie ; un profil qui compose une compétence s'affiche « installe » ; le schéma dessine des pastilles reliées, pas les boîtes à en-tête de famille ; il montre les voisins directs, pas la chaîne profil → paquet → règle. Les nœuds sans page (outil, commande, profil, paquet, recette) sont du texte. Données que la maquette montre et que le graphe ne publie pas : le lien compétence → étape du process, « compétence lance commande », le modèle de chaque agent convoqué. Relevé par la revue, sans bloquer : le cœur `placeModel.ts` n'a pas de test à lui (couvert par les tests de composant) ; un blanc sous la colonne courte quand une liste de règles est longue, comme sur la maquette.

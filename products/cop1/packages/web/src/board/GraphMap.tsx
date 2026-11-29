@@ -21,7 +21,7 @@ import {
 } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { InfoButton } from './Chrome.js';
-import type { GraphCheck } from './graphCheck.js';
+import { GRAPH_READING, type GraphCheck } from './graphCheck.js';
 import {
   FAMILY_LABELS,
   focusStep,
@@ -33,19 +33,6 @@ import {
 } from './graphProjection.js';
 import type { BoardProject } from './types.js';
 import { useDaemonContract } from './useDaemonContract.js';
-
-/** Un contrat utilisable : ses briques et ses liens existent. Sinon la carte dit pourquoi, au lieu de planter. */
-function isGraphCheck(value: unknown): value is GraphCheck {
-  const c = value as Partial<GraphCheck> | null | undefined;
-  return Array.isArray(c?.nodes) && Array.isArray(c?.edges);
-}
-
-const GRAPH_READING = {
-  path: 'graph',
-  field: 'graph',
-  isUsable: isGraphCheck,
-  incompleteReason: 'contrat du graphe incomplet (briques ou liens absents)',
-};
 
 interface CountedVerb {
   verb: string;
