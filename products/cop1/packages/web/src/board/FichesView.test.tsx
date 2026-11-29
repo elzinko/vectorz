@@ -174,12 +174,12 @@ describe('FichesView — la liste', () => {
     expect(screen.getByText('7 affichées sur 7')).toBeTruthy();
   });
 
-  it('« Groomer » seulement sur une idée libre non bloquée, commande en infobulle', () => {
+  it('« Groomer » seulement sur une idée non bloquée, commande en infobulle', () => {
     setup();
     const groomers = screen.getAllByRole('button', { name: 'Groomer' });
     expect(groomers).toHaveLength(1);
     expect(groomers[0].closest('tr')?.textContent).toContain('Idée libre');
-    expect(groomers[0].getAttribute('title')).toContain('ezk backlog groom');
+    expect(groomers[0].getAttribute('title')).toBe('/ezk-backlog groom a');
   });
 
   it('avis : pouce publié sur une livrée, « avis non publié » sinon, rien ailleurs', () => {
@@ -217,6 +217,53 @@ describe('FichesView — l’habillage de la maquette (fiche 20261128124923433)'
     const row = screen.getByRole('button', { name: 'Prête à tirer' }).closest('tr') as HTMLElement;
     await userEvent.click(within(row).getByText('prête'));
     expect(onOpenFiche).toHaveBeenCalledWith('c');
+  });
+
+  const menuOf = async (title: string) => {
+    const row = screen.getByRole('button', { name: title }).closest('tr') as HTMLElement;
+    await userEvent.click(within(row).getByRole('button', { name: 'Actions de la fiche' }));
+    return within(screen.getByRole('menu'));
+  };
+  const items = (menu: ReturnType<typeof within>) => menu.getAllByRole('menuitem').map((i: HTMLElement) => i.textContent);
+
+  it('le menu d’une idée propose ses gestes en mots, puis « Ouvrir la fiche »', async () => {
+    setup();
+    expect(items(await menuOf('Idée libre'))).toEqual(['Groomer', 'Marquer prête', 'Ouvrir la fiche']);
+  });
+
+  it('le menu d’une fiche prête libre ou livrée ne propose que « Ouvrir la fiche » : la méthode refuserait de la parker', async () => {
+    setup();
+    expect(items(await menuOf('Prête à tirer'))).toEqual(['Ouvrir la fiche']);
+    cleanup();
+    setup();
+    expect(items(await menuOf('Livrée avec avis'))).toEqual(['Ouvrir la fiche']);
+  });
+
+  it('le menu d’une fiche bloquée propose Parker, sans « Lever le blocage »', async () => {
+    setup();
+    expect(items(await menuOf('Idée bloquée'))).toEqual(['Parker', 'Ouvrir la fiche']);
+  });
+
+  it('un clic sur un geste montre sa commande, sans ouvrir la fiche ni rien exécuter', async () => {
+    const onOpenFiche = vi.fn();
+    setup({ onOpenFiche });
+    const menu = await menuOf('Idée libre');
+    await userEvent.click(menu.getByRole('menuitem', { name: 'Marquer prête' }));
+    expect(menu.getByRole('status').textContent).toBe('à lancer : /ezk-backlog ready a');
+    expect(onOpenFiche).not.toHaveBeenCalled();
+  });
+
+  it('« Parker » montre la commande avec la raison du blocage de la fiche', async () => {
+    setup();
+    const menu = await menuOf('Idée bloquée');
+    await userEvent.click(menu.getByRole('menuitem', { name: 'Parker' }));
+    expect(menu.getByRole('status').textContent).toMatch(/^à lancer : ezk backlog park \S+ --reason (deferred|panel|design|review|github|dependency|oversized|risky)$/);
+  });
+
+  it('le bouton « Groomer » de la ligne montre la commande au clic', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Groomer' }));
+    expect(screen.getByRole('status').textContent).toBe('à lancer : /ezk-backlog groom a');
   });
 
   it('« Groomer » garde son action propre : il n’ouvre pas la fiche', async () => {

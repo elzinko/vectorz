@@ -909,3 +909,12 @@ button.vig:hover { border-color: var(--accent); }
 .cmd { border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
 .cfgcol .srow .act { gap: 8px; }
 .cfgcol .srow .act .doclink { text-decoration: none; }
+
+/* Gestes d'une fiche (fiche 20261128094956152) */
+.rowact-stack > .cmdhint { position: relative; display: inline-block; }
+.rowact-stack > .cmdhint > .cmd { position: absolute; z-index: 7; right: 0; top: calc(100% + 4px); white-space: nowrap; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; box-shadow: 0 6px 20px rgba(27, 34, 48, 0.12); }
+.fpop .cmdhint { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+.fpop.right { min-width: 230px; width: max-content; max-width: min(620px, 80vw); }
+.fpop .cmdhint > .cmd { white-space: normal; text-align: left; margin: 0 6px 4px; padding: 4px 6px; }
+.fpop .cmdhint > .cmd code { display: block; margin-top: 3px; white-space: nowrap; overflow-x: auto; }
+.fpop hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }

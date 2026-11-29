@@ -91,9 +91,6 @@ export function applyCriteria(rows: ListRow[], { searches, filters, hideParked }
   });
 }
 
-/** Une idée libre (sans objectif) et non bloquée : la seule à porter « Groomer ». */
-export const isGroomable = (r: ListRow): boolean => r.fiche.status === 'idea' && !r.objectif && !r.fiche.blocked;
-
 /** Les valeurs proposées par chaque menu de filtre. */
 export function filterOptions(rows: ListRow[]): Record<FilterKey, string[]> {
   const uniq = (xs: string[]): string[] => [...new Set(xs)].sort();

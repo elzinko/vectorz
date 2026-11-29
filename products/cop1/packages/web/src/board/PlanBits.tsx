@@ -36,15 +36,26 @@ export function Crumbs({ items, label }: { items: Crumb[]; label: string }): JSX
   );
 }
 
+/** Le bouton du geste : à contour (défaut), plein, ou une entrée de menu sans habillage de bouton. */
+export type HintTone = 'ghost' | 'solid' | 'menu';
+const HINT_CLASS: Record<HintTone, string | undefined> = { ghost: 'btn ghost sm', solid: 'btn sm', menu: undefined };
+
 /**
  * Un geste de la méthode qui reste au PO ou à l'agent : le bouton n'écrit rien, il montre la commande
  * à lancer. C'est la frontière d'ADR-086 : mission control lit, la méthode agit.
  */
-export function CommandHint({ label, command }: { label: string; command: string }): JSX.Element {
+export function CommandHint({ label, command, tone = 'ghost' }: { label: string; command: string; tone?: HintTone }): JSX.Element {
   const [open, setOpen] = useState(false);
   return (
     <span className="cmdhint">
-      <button type="button" className="btn ghost sm" title={command} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button
+        type="button"
+        role={tone === 'menu' ? 'menuitem' : undefined}
+        className={HINT_CLASS[tone]}
+        title={command}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
         {label}
       </button>
       {open && (

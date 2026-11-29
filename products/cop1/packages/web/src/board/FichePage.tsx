@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { BlockedChip } from './Blocked.js';
 import { PageHead } from './Chrome.js';
+import { gestesOf } from './ficheGestes.js';
 import { FileCard, useFile, type OpenFile } from './FileView.js';
 import { STATUS_LABEL } from './activity.js';
 import { NON_PUBLIE } from './annuaireModel.js';
@@ -26,30 +27,32 @@ export function sprintLivrant(project: BoardProject, ficheId: string): SprintSum
   return project.lastSprints?.find((s) => s.livrees.some((l) => l.id === ficheId));
 }
 
-/** Les gestes de la méthode selon l'étape de la fiche : une phrase, sans bouton (lecture seule). */
+/** Ce que l'écran dit d'une étape sans geste à montrer (une idée en a toujours un). */
+const SANS_GESTE: Record<Exclude<FicheDetail['status'], 'idea'>, string> = {
+  done: 'Fiche livrée : aucun geste.',
+  ready: 'Fiche prête.',
+  wip: 'Fiche en cours : son sprint la mène, aucun geste ici.',
+  parked: 'Fiche parkée : hors plan, aucun geste ici.',
+};
+
+/**
+ * Les gestes de la méthode selon l'étape de la fiche : une phrase, sans bouton (lecture seule). La liste est
+ * celle du menu « ⋯ » de la vue Fiches (`gestesOf`) : un geste que la méthode refuserait n'y figure pas.
+ */
 function gestes(fiche: FicheDetail): JSX.Element {
   const cmd = (c: string): JSX.Element => <code className="cmd">{c}</code>;
-  const parEtape: Record<FicheDetail['status'], JSX.Element> = {
-    done: <>Fiche livrée : aucun geste.</>,
-    idea: (
-      <>
-        Idée : {cmd('/ezk-backlog groom')} pour la préciser, {cmd('/ezk-backlog ready')} pour la tirer, {cmd('ezk backlog park')} pour la
-        parquer.
-      </>
-    ),
-    ready: <>Fiche prête : {cmd('/ezk-sprint run')} dans le terminal.</>,
-    wip: <>Fiche en cours : son sprint la mène, aucun geste ici.</>,
-    parked: <>Fiche parkée : hors plan, aucun geste ici.</>,
-  };
+  const offerts = gestesOf(fiche);
   return (
     <>
-      {parEtape[fiche.status]}
-      {fiche.blocked && (
-        <>
-          {' '}
-          Fiche bloquée : {cmd('park')}, ou lever le blocage — commande à créer, jamais « édite le fichier ».
-        </>
-      )}
+      {offerts.length === 0 && fiche.status !== 'idea' && SANS_GESTE[fiche.status]}
+      {offerts.map((g, i) => (
+        <span key={g.key}>
+          {i > 0 && ' · '}
+          {g.label} : {cmd(g.command)}
+        </span>
+      ))}
+      {fiche.status === 'ready' && !fiche.blocked && <> Pour la construire : {cmd('/ezk-sprint run')} dans le terminal.</>}
+      {fiche.blocked && <> Fiche bloquée : lever le blocage reste une commande à créer, jamais « édite le fichier ».</>}
     </>
   );
 }

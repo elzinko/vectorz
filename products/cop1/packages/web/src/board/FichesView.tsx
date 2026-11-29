@@ -7,20 +7,21 @@ import { useState, type ReactNode } from 'react';
 import { BlockedChip } from './Blocked.js';
 import { openable } from './clickable.js';
 import { InfoButton } from './Chrome.js';
+import { gestesOf, type Geste } from './ficheGestes.js';
+import { CommandHint } from './PlanBits.js';
 import { FichesKanban } from './FichesKanban.js';
 import {
   applyCriteria,
   buildRows,
   EMPTY_FILTERS,
   filterOptions,
-  isGroomable,
   STAGE_CHIP,
   STAGE_LABEL,
   type FilterKey,
   type Filters,
   type ListRow,
 } from './fichesListModel.js';
-import type { BoardProject } from './types.js';
+import type { BoardProject, FicheDetail } from './types.js';
 
 interface FichesViewProps {
   project: BoardProject;
@@ -58,7 +59,8 @@ function FilterMenu({ label, options, picked, onToggle }: { label: string; optio
   );
 }
 
-function RowMenu({ onOpen }: { onOpen: () => void }): JSX.Element {
+/** Le menu « ⋯ » d'une fiche : ses gestes en mots (ils montrent leur commande), puis « Ouvrir la fiche ». */
+function RowMenu({ gestes, onOpen }: { gestes: Geste[]; onOpen: () => void }): JSX.Element {
   const [open, setOpen] = useState(false);
   return (
     <span className="fmenu">
@@ -71,6 +73,10 @@ function RowMenu({ onOpen }: { onOpen: () => void }): JSX.Element {
       </button>
       {open && (
         <div className="fpop right" role="menu">
+          {gestes.map((g) => (
+            <CommandHint key={g.key} tone="menu" label={g.label} command={g.command} />
+          ))}
+          {gestes.length > 0 && <hr />}
           <button
             type="button"
             role="menuitem"
@@ -88,6 +94,18 @@ function RowMenu({ onOpen }: { onOpen: () => void }): JSX.Element {
 }
 
 const THUMB_PATH = 'M6 7V14H3.5V7zM6 7l2.4-4.2c1-.2 1.9.5 1.8 1.5L9.9 6.5h2.7c.9 0 1.5.8 1.3 1.6l-1 4.2c-.2.9-.9 1.7-1.9 1.7H6';
+
+/** Le bouton « Groomer » en plein au-dessus du menu « ⋯ » : les deux montrent la commande, aucun n'exécute. */
+function RowActions({ fiche, onOpen }: { fiche: FicheDetail; onOpen: () => void }): JSX.Element {
+  const gestes = gestesOf(fiche);
+  const groom = gestes.find((g) => g.key === 'groom');
+  return (
+    <div className="rowact-stack">
+      {groom && <CommandHint tone="solid" label={groom.label} command={groom.command} />}
+      <RowMenu gestes={gestes} onOpen={onOpen} />
+    </div>
+  );
+}
 
 function Thumb({ kind, on }: { kind: 'up' | 'down'; on: boolean }): JSX.Element {
   return (
@@ -229,14 +247,7 @@ function FichesList({ project, onOpenFiche, query, switcher }: FichesViewProps &
                     <Avis r={r} />
                   </td>
                   <td className="rowact">
-                    <div className="rowact-stack">
-                      {isGroomable(r) && (
-                        <button type="button" className="btn sm" title={`ezk backlog groom ${r.fiche.id}`} aria-disabled="true">
-                          Groomer
-                        </button>
-                      )}
-                      <RowMenu onOpen={() => onOpenFiche(r.fiche.id)} />
-                    </div>
+                    <RowActions fiche={r.fiche} onOpen={() => onOpenFiche(r.fiche.id)} />
                   </td>
                 </tr>
               ))

@@ -17,14 +17,15 @@ export const BLOCKED_LABEL: Readonly<Record<string, string>> = {
   risky: 'risquée',
 };
 
-const isKnown = (reason: string): boolean => Object.prototype.hasOwnProperty.call(BLOCKED_LABEL, reason);
+/** La raison fait-elle partie des huit raisons typées de la méthode ? */
+export const isKnownBlocked = (reason: string): boolean => Object.prototype.hasOwnProperty.call(BLOCKED_LABEL, reason);
 
 /** Le mot français d'une raison connue ; sinon la raison telle que publiée. */
 export function blockedLabel(reason: string): string {
-  return isKnown(reason) ? (BLOCKED_LABEL[reason] as string) : reason;
+  return isKnownBlocked(reason) ? (BLOCKED_LABEL[reason] as string) : reason;
 }
 
 /** La pastille d'un blocage : rouge quand l'écran le connaît, neutre (et brute) sinon. */
 export function BlockedChip({ reason }: { reason: string }): JSX.Element {
-  return <span className={isKnown(reason) ? 'chip crit' : 'chip nt wrap'}>{blockedLabel(reason)}</span>;
+  return <span className={isKnownBlocked(reason) ? 'chip crit' : 'chip nt wrap'}>{blockedLabel(reason)}</span>;
 }

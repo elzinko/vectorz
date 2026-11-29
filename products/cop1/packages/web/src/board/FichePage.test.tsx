@@ -173,8 +173,14 @@ describe('FichePage — Gestes selon l’étape (lecture seule)', () => {
     expect(gestesDe().querySelector('.bd button')).toBeNull();
   });
 
-  it('une fiche bloquée ajoute le geste du blocage', () => {
+  it('une idée libre montre ses deux commandes avec son id, jamais « park » que la méthode refuserait', () => {
+    page({ status: 'idea' });
+    expect([...gestesDe().querySelectorAll('code')].map((c) => c.textContent)).toEqual([`/ezk-backlog groom 20261102123552181`, `/ezk-backlog ready 20261102123552181`]);
+  });
+
+  it('une fiche bloquée montre « Parker » avec la raison de son blocage, et dit que lever le blocage reste à créer', () => {
     page({ status: 'idea', blocked: 'panel' });
+    expect([...gestesDe().querySelectorAll('code')].map((c) => c.textContent)).toEqual([`ezk backlog park 20261102123552181 --reason panel`]);
     expect(gestesDe().textContent).toContain('Fiche bloquée');
   });
 });
