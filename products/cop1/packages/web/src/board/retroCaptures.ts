@@ -43,8 +43,17 @@ export const newestFirst = (captures: RetroCapture[]): RetroCapture[] =>
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ? many : one}`;
 
-/** Les propositions qui ont reçu une réponse du PO, adoptée ou écartée. */
-export const decidedCount = (actions: RetroAction[]): number => actions.filter((a) => a.status !== '⏳').length;
+/** Les décisions que le PO doit ENCORE prendre : les propositions en attente (⏳). La méthode ne publie que ✅, ❌ et ⏳. */
+export const pendingDecisions = (actions: RetroAction[]): number => actions.filter((a) => a.status === '⏳').length;
+
+/** L'info-bulle de la pastille : la règle, dite une fois, la même partout. */
+const DECISIONS_HINT = 'Propositions de cette rétro que le PO doit encore trancher. Sans pastille : tout est tranché.';
+
+/** La pastille « N décisions PO » : un seul calcul pour la liste Rétros, la page d'une rétro et la carte « Dernière rétro ». */
+export function decisionsChip(actions: RetroAction[]): { text: string; title: string } | undefined {
+  const n = pendingDecisions(actions);
+  return n > 0 ? { text: plural(n, 'décision PO', 'décisions PO'), title: DECISIONS_HINT } : undefined;
+}
 
 /** « 3 propositions · 1 écartée par le PO · 2 en attente » : seuls les états présents sont dits. */
 export function proposalsPhrase(actions: RetroAction[]): string {
@@ -53,7 +62,7 @@ export function proposalsPhrase(actions: RetroAction[]): string {
   const parts = [plural(actions.length, 'proposition', 'propositions')];
   if (count('✅') > 0) parts.push(plural(count('✅'), 'adoptée', 'adoptées'));
   if (count('❌') > 0) parts.push(`${plural(count('❌'), 'écartée', 'écartées')} par le PO`);
-  if (count('⏳') > 0) parts.push(`${count('⏳')} en attente`);
+  if (pendingDecisions(actions) > 0) parts.push(`${pendingDecisions(actions)} en attente`);
   return parts.join(' · ');
 }
 

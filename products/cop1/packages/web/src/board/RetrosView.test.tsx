@@ -144,7 +144,7 @@ describe('RetrosView — la liste', () => {
     expect(within(items[0] as HTMLElement).getByText('Rétro des sprints 29-30')).toBeTruthy();
     expect(within(items[0] as HTMLElement).getByText(/2026-11-04/)).toBeTruthy();
     expect(within(items[0] as HTMLElement).getByText(/3 propositions · 1 écartée par le PO · 2 en attente/)).toBeTruthy();
-    expect(within(items[0] as HTMLElement).getByText('1 décision PO')).toBeTruthy();
+    expect(within(items[0] as HTMLElement).getByText('2 décisions PO')).toBeTruthy();
     expect(within(items[0] as HTMLElement).getByText(/sprints non tracés/)).toBeTruthy();
     expect(within(items[1] as HTMLElement).getByText('Cinq sprints')).toBeTruthy();
   });
@@ -306,7 +306,7 @@ describe('RetrosView — la capture lue dans son fichier (fiche 2026112809470165
     expect(screen.queryByRole('button', { name: /Trancher/ })).toBeNull();
     const props = within(screen.getByRole('region', { name: 'Propositions' }));
     expect(props.getAllByText(/la décision s’écrit dans la capture/)).toHaveLength(2);
-    expect(screen.getByText('2 décisions PO en attente')).toBeTruthy();
+    expect(screen.getByText('2 décisions PO')).toBeTruthy();
   });
 
   it('« Sprints relus » liste les sprints de l’en-tête de la capture, chacun menant à sa page', async () => {

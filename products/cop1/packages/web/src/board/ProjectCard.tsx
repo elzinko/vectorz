@@ -9,7 +9,7 @@ import { openable } from './clickable.js';
 import { sprintTitle } from './SprintsView.js';
 import { fmtDuree } from './helpers.js';
 import { InfoButton, latestTaggedVersion } from './Chrome.js';
-import { type RetroCaptures, RETROS_READING, newestFirst } from './retroCaptures.js';
+import { type RetroCaptures, RETROS_READING, decisionsChip, newestFirst } from './retroCaptures.js';
 import { useDaemonContract } from './useDaemonContract.js';
 import { NOW_READING, type NowContract } from './nowAlerts.js';
 
@@ -46,7 +46,7 @@ interface Vignette {
   hint?: string;
   title: string;
   meta: string;
-  chip?: { text: string; tone: Tone };
+  chip?: { text: string; tone: Tone; title?: string };
   /** La page de l'objet de la tuile ; absent : la tuile n'est pas cliquable. */
   target?: TileTarget;
 }
@@ -94,12 +94,12 @@ function sprintVignette(p: BoardProject): Vignette {
 function retroFromCapture(captures: RetroCaptures): Vignette | undefined {
   const last = newestFirst(captures.captures)[0];
   if (!last) return undefined;
-  const waiting = last.actions.filter((a) => a.status === '⏳').length;
+  const decisions = decisionsChip(last.actions);
   return {
     label: RETRO_LABEL,
     title: last.theme,
     meta: `${last.date} · ${last.actions.length === 0 ? 'propositions non publiées' : plural(last.actions.length, 'proposition', 'propositions')}`,
-    chip: waiting > 0 ? { text: plural(waiting, 'décision PO', 'décisions PO'), tone: 'warn' } : undefined,
+    chip: decisions && { ...decisions, tone: 'warn' },
     target: { kind: 'retro', file: last.file, title: last.theme },
   };
 }
@@ -145,7 +145,11 @@ function VignetteBlock({ v, onOpen }: { v: Vignette; onOpen?: (t: TileTarget) =>
       </span>
       <span className="mt">
         <span>{v.meta}</span>
-        {v.chip && <span className={`chip ${v.chip.tone}`}>{v.chip.text}</span>}
+        {v.chip && (
+          <span className={`chip ${v.chip.tone}`} title={v.chip.title}>
+            {v.chip.text}
+          </span>
+        )}
       </span>
     </div>
   );

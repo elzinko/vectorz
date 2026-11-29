@@ -24,7 +24,7 @@ import {
   type RetroCaptures,
   type RetroStatus,
   RETROS_READING,
-  decidedCount,
+  decisionsChip,
   newestFirst,
   proposalsPhrase,
 } from './retroCaptures.js';
@@ -193,7 +193,7 @@ function RetrosList({
         ) : (
           <ul className="sess-list">
             {shown.map((c) => {
-              const decided = decidedCount(c.actions);
+              const decisions = decisionsChip(c.actions);
               return (
                 <li key={c.file} className="sess-row" {...openable(() => onOpenChange(focusOf(c)), c.theme)}>
                   <span className="chip rt">rétro</span>
@@ -203,7 +203,7 @@ function RetrosList({
                       {c.date} · <SprintChips capture={c} sprints={sprints} onOpenSprint={onOpenSprint} /> · {proposalsPhrase(c.actions)}
                     </span>
                   </span>
-                  {decided > 0 ? <span className="chip warn">{decided > 1 ? `${decided} décisions PO` : '1 décision PO'}</span> : <span />}
+                  {decisions ? <span className="chip warn" title={decisions.title}>{decisions.text}</span> : <span />}
                 </li>
               );
             })}
@@ -357,13 +357,13 @@ function RetroPage({
     c.participants.length > 0 ? `avec ${c.participants.join(', ')}` : null,
     proposalsPhrase(c.actions),
   ].filter((f): f is string => f !== null);
-  const waiting = c.actions.filter((a) => a.status === '⏳').length;
+  const decisions = decisionsChip(c.actions);
   const file = useFile(project.name, c.file, 'projet');
   const { enClair, faits, deroule } = file.kind === 'ok' ? captureSections(file.text) : { enClair: null, faits: null, deroule: [] };
   return (
     <>
       <PageHead title={c.theme}>
-        {waiting > 0 && <span className="chip warn">{waiting > 1 ? `${waiting} décisions PO en attente` : '1 décision PO en attente'}</span>}
+        {decisions && <span className="chip warn" title={decisions.title}>{decisions.text}</span>}
       </PageHead>
       <div className="sess-summary" data-testid="retro-summary">
         <span className="meta">{facts.join(' · ')}</span>

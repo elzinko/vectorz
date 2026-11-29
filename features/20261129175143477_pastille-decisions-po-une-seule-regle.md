@@ -51,19 +51,20 @@ proposition. Aujourd'hui : 64 captures, 28 avec au moins une proposition en atte
 
 ## Critères d'acceptation
 
-- [ ] Sur la liste Rétros, une rétro avec des propositions en attente porte la pastille ; une rétro toute
+- [x] Sur la liste Rétros, une rétro avec des propositions en attente porte la pastille ; une rétro toute
   tranchée ne la porte pas. Un test couvre les deux cas.
-- [ ] Pour une même rétro, la liste, sa page et la carte « Dernière rétro » affichent le même nombre. Un test
+- [x] Pour une même rétro, la liste, sa page et la carte « Dernière rétro » affichent le même nombre. Un test
   le vérifie sur une capture d'exemple.
-- [ ] La carte « Dernière rétro » se comporte de même sur la page Projets et sur la Vue d'ensemble.
-- [ ] Le compte vient d'une seule fonction ; aucun écran ne recompte de son côté.
-- [ ] Capture avant / après jointe de la liste Rétros.
+- [x] La carte « Dernière rétro » se comporte de même sur la page Projets et sur la Vue d'ensemble.
+- [x] Le compte vient d'une seule fonction ; aucun écran ne recompte de son côté.
+- [x] Capture avant / après jointe de la liste Rétros.
 
 ## Comment vérifier
 
 - vue Rétros : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Rétros, puis Projets et Vue d'ensemble
 - `ezk retro captures --json` donne les statuts à comparer
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : liste Rétros [avant](../docs/pr-evidence/20261129175143477/retros-avant.png) / [après](../docs/pr-evidence/20261129175143477/retros-apres.png) · page d'une rétro [avant](../docs/pr-evidence/20261129175143477/retro-avant.png) / [après](../docs/pr-evidence/20261129175143477/retro-apres.png) · [carte, page Projets](../docs/pr-evidence/20261129175143477/projets-apres.png)
 
 ## Notes / décisions
 
@@ -78,3 +79,4 @@ proposition. Aujourd'hui : 64 captures, 28 avec au moins une proposition en atte
   attendent encore le PO sans que la carte le dise. Les signaler relève de la cloche d'alertes, pas de cette carte.
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE. Vague 1, voie « Rétros » (elle passe avant la fiche « La page d'une rétro se lit sans effort », même fichier).
 - 2026-11-29 — [ezk-pm] Recouvrement : le pilote retire la ligne « la carte Dernière rétro n'a pas sa pastille » de la fiche « Les liens de la maquette qui manquent entre les pages » ; la présente fiche la prend.
+2026-11-29 — Livrée. Un seul calcul, `decisionsChip`, pour la liste, la page d'une rétro et la carte « Dernière rétro ». Sur l'instance du pilote : 38 pastilles avant, dont 36 sur des rétros toutes tranchées ; 28 après, exactement les rétros qui attendent le PO. Écart assumé avec la maquette, à confirmer par le PO : la maquette dessine la pastille aussi sur des rétros tranchées ; la fiche et l'écran ne la montrent que s'il reste une décision à prendre. La cloche d'alertes n'annoncera que les propositions des 14 derniers jours : son total sera plus petit que la somme des pastilles de la liste.
