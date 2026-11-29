@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, revue]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (10ec204a)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -72,7 +72,7 @@ donc « non publié » partout. Ce n'est pas un défaut de l'écran : la page do
 
 - vue Revue : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → Étape « livrée » → « Schéma Process zoomable » → « Revue adverse »
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : revue avec verdict [avant](../docs/pr-evidence/20261129175141257/revue-go-avant.png) / [après](../docs/pr-evidence/20261129175141257/revue-go-apres.png) · revue sans verdict [avant](../docs/pr-evidence/20261129175141257/revue-ancienne-avant.png) / [après](../docs/pr-evidence/20261129175141257/revue-ancienne-apres.png)
+- Preuves d'écran : revue avec verdict [avant](../../docs/pr-evidence/20261129175141257/revue-go-avant.png) / [après](../../docs/pr-evidence/20261129175141257/revue-go-apres.png) · revue sans verdict [avant](../../docs/pr-evidence/20261129175141257/revue-ancienne-avant.png) / [après](../../docs/pr-evidence/20261129175141257/revue-ancienne-apres.png)
 
 ## Notes / décisions
 

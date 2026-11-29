@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175141257_revue-adverse-retrouve-sa-revue.md](../20261129175141257_revue-adverse-retrouve-sa-revue.md)
+> 🗎 Rendu de la fiche [features/20261129175141257_revue-adverse-retrouve-sa-revue.md](../done/20261129175141257_revue-adverse-retrouve-sa-revue.md)
 
 # 20261129175141257 — La page Revue adverse retrouve la revue que la fiche annonce
 
