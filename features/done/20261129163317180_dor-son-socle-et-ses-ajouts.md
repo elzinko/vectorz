@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, configuration]
-status: ready
+status: shipped
 blocked:
 depends: ["20261128093846669"]
-pr:
+pr: "local (9534b297)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -58,7 +58,7 @@ compte les critères.
 - vue DoR : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Configuration → DoR
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : [avant](../docs/pr-evidence/20261129163317180/dor-avant.png) · [après](../docs/pr-evidence/20261129163317180/dor-apres.png) · [après, avec un ajout](../docs/pr-evidence/20261129163317180/dor-apres-avec-ajouts.png)
+- Preuves d'écran : [avant](../../docs/pr-evidence/20261129163317180/dor-avant.png) · [après](../../docs/pr-evidence/20261129163317180/dor-apres.png) · [après, avec un ajout](../../docs/pr-evidence/20261129163317180/dor-apres-avec-ajouts.png)
 
 ## Notes / décisions
 

@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129163317180_dor-son-socle-et-ses-ajouts.md](../20261129163317180_dor-son-socle-et-ses-ajouts.md)
+> 🗎 Rendu de la fiche [features/20261129163317180_dor-son-socle-et-ses-ajouts.md](../done/20261129163317180_dor-son-socle-et-ses-ajouts.md)
 
 # 20261129163317180 — La page DoR montre le socle de la méthode et les ajouts du projet
 
