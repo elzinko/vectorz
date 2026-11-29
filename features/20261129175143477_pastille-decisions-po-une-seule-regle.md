@@ -76,3 +76,5 @@ proposition. Aujourd'hui : 64 captures, 28 avec au moins une proposition en atte
   dernière rétro attend le PO. La présente fiche prend ce point ; à retirer de l'autre au grooming.
 - 2026-11-29 — La carte ne regarde que la dernière rétro, toute tranchée aujourd'hui. 28 rétros plus anciennes
   attendent encore le PO sans que la carte le dise. Les signaler relève de la cloche d'alertes, pas de cette carte.
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE. Vague 1, voie « Rétros » (elle passe avant la fiche « La page d'une rétro se lit sans effort », même fichier).
+- 2026-11-29 — [ezk-pm] Recouvrement : le pilote retire la ligne « la carte Dernière rétro n'a pas sa pastille » de la fiche « Les liens de la maquette qui manquent entre les pages » ; la présente fiche la prend.

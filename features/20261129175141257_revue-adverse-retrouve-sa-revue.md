@@ -81,3 +81,4 @@ donc « non publié » partout. Ce n'est pas un défaut de l'écran : la page do
   le défaut est dans le passage de `Board.tsx`.
 - 2026-11-29 — Hors de cette fiche : faire écrire le verdict, le relecteur et la date dans l'en-tête des
   revues. C'est un sujet de méthode (contrat `method-review@0.2`, aucun fichier ne l'emploie encore).
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE. Vague 1, voie « Board.tsx » : elle passe avant la fiche « Ajouter un projet » (même fichier). Le développeur rejoue le défaut sur un build frais AVANT de corriger (le contrôle final l'exigeait) et note le résultat ici.

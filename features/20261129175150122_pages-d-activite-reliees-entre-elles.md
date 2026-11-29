@@ -18,7 +18,7 @@ created: 2026-11-29
 # 20261129175150122 — Les pages d'activité se relient entre elles
 
 **En clair.** Les pages Sprints, Sessions et Rétros nomment leurs voisins sans y mener. « rétro : faite » ne
-s'ouvre pas. Le lien de session d'un sprint ramène à la liste de toutes les sessions. On pose cinq liens qui
+s'ouvre pas. Le lien de session d'un sprint ramène à la liste de toutes les sessions. On pose quatre liens qui
 manquent, chacun vers le bon objet.
 
 **Si tu arrives frais.** Mission control est l'écran qui montre l'état des projets. Il n'invente rien
@@ -39,8 +39,6 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 - **La session d'un sprint.** Dans la liste Sprints et sur la page d'un sprint, le lien « session … » ouvre la
   liste des sessions, pas la session (`Board.tsx`, `onOpenSession={() => go('sessions')}`). La carte
   « Session » de la page Sprint ne s'ouvre pas hors de ce lien.
-- **Le panneau de la cloche.** La touche Échap annule une confirmation en cours, mais ne ferme pas le panneau
-  (`AlertsBell.tsx`).
 
 Le rattachement d'un sprint à sa session existe déjà dans l'autre sens : la page d'une session trouve ses
 sprints par la branche quand elle est publiée, sinon par la période (`sessionsModel.ts`).
@@ -54,8 +52,6 @@ sprints par la branche quand elle est publiée, sinon par la période (`sessions
 4. **Le lien de session de la liste Sprints ouvre CETTE session.** L'écran retrouve la session avec la même
    règle que la page Session : la branche, sinon la période. Si aucune session publiée ne réclame le sprint, le
    nom reste du texte, sans lien.
-5. **Échap ferme le panneau de la cloche.** Avec une confirmation ouverte, un premier Échap l'annule, le second
-   ferme le panneau.
 
 Rappel de forme : dans une ligne déjà cliquable, on n'ajoute pas un titre-lien vers le même objet. Un lien vers
 un AUTRE objet est permis : la rétro ou la session, dans une ligne de sprint. La règle est livrée, voir
@@ -69,7 +65,6 @@ un AUTRE objet est permis : la rétro ou la session, dans une ligne de sprint. L
 - [ ] La carte « Session » d'un sprint et le lien de session de la liste ouvrent la même session, celle qui
   liste ce sprint sur sa propre page. Un test fait l'aller-retour.
 - [ ] Un sprint qu'aucune session publiée ne réclame affiche sa session en texte, sans lien mort.
-- [ ] Échap ferme le panneau de la cloche ; avec une confirmation ouverte, il l'annule d'abord.
 - [ ] Capture avant / après jointe de la liste Sprints.
 
 ## Comment vérifier
@@ -91,3 +86,5 @@ un AUTRE objet est permis : la rétro ou la session, dans une ligne de sprint. L
   [`ezk board session <branche> --json`](20261114131614424_ezk-board-session-json.md) comblerait ce trou.
 - 2026-11-29 — Seuls 2 sprints sur 97 ont « rétro : faite » aujourd'hui (sprints 50 et 51) : c'est là que le
   lien se teste.
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE, après retrait de « Échap ferme la cloche » (point 5 et son critère), passé à la fiche « La cloche range ses alertes par type et nomme le projet » : même fichier (`AlertsBell.tsx`), évite un conflit. Reste quatre liens.
+- 2026-11-29 — [ezk-pm] Voie « Board.tsx » : vague 3, après la fiche « Ajouter un projet » (`onOpenSession` vit dans `Board.tsx`). Elle passe avant « Un sprint montre son but » (mêmes fichiers `SprintsView.tsx` et `SessionsView.tsx`). Pas de fusion avec elle : onze critères feraient une story trop lourde.

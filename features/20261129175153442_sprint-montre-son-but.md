@@ -86,3 +86,5 @@ qui présente un nom de fichier comme un but.
   de la maquette. Au pilote de dire s'il l'ajoute à cette story ou s'il en fait une fiche.
 - 2026-11-29 — Hors de cette fiche, réservé au PO : les deux numérotations de sprints visibles dans les
   titres de sessions et de rétros.
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE. Décision : écran seul, la référence « (local 0010afbe) » s'affiche telle quelle ; l'écran ne la découpe pas à la regex (il n'invente pas de champ). À CONFIRMER PAR LE PO. Suite : le pilote crée une fiche sœur d'idée « `board show` sépare le titre d'une fiche livrée de sa référence d'intégration » (hors sprint 35) ; l'écran la lira quand elle sera livrée.
+- 2026-11-29 — [ezk-pm] La fonction `sprintTitle` garde sa signature (`SprintSummary` vers texte) : la fenêtre « Lancer une rétro » et la page Rétros l'importent déjà. Vague 4, après la fiche des liens entre pages d'activité (mêmes fichiers).

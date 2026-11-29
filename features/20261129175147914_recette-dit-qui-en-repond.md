@@ -91,3 +91,6 @@ La maquette pose aussi un bouton « Vérifier la recette ». Vérifier une recet
   compte quand même, c'est la vérité publiée.
 - 2026-11-29 — Hors de cette fiche, réservé au PO : le schéma « Le concept » en cartes, le chemin du dossier
   de travail montré comme source.
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE, après précision sur le lien « Règles ». Aujourd'hui le filtre de catégorie de l'Annuaire est un état local (`AnnuaireTabs.tsx`), personne ne peut l'ouvrir déjà réglé : la story ajoute cette catégorie de départ, c'est un petit changement de plus dans `AnnuaireTabs.tsx` / `AnnuaireView.tsx`.
+- 2026-11-29 — [ezk-pm] Décision : la ligne « Point d'entrée » reste, écrite « non publié » avec son infobulle. Une ligne absente cacherait le trou ; la voir donne sa raison à la fiche du graphe de la méthode. À CONFIRMER PAR LE PO.
+- 2026-11-29 — [ezk-pm] Vague 3, voie libre (aucun autre fichier partagé).

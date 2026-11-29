@@ -92,3 +92,5 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code et par command
 - 2026-11-29 — Hors de cette fiche, réservé au PO : quel dossier montrer quand mission control tourne depuis
   un dossier de travail secondaire. La fiche raccourcit le chemin, elle ne change pas le dossier lu.
 - 2026-11-29 — Le fil d'Ariane de la page et la place de la pastille de niveau ne sont pas traités ici.
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE. Décision : une règle « partout » dit « la loi globale la porte » et, sur la ligne de la loi du projet, « non publié » (la méthode ne le dit pas, l'écran ne devine pas). Pas de volet méthode dans cette story. À CONFIRMER PAR LE PO. Suite : le pilote crée une fiche sœur d'idée « `ezk law show` publie les deux appartenances de chaque règle » (hors sprint 35).
+- 2026-11-29 — [ezk-pm] La story touche aussi le serveur local (`products/cop1/packages/app`, route de la loi) : sa gate comprend `pnpm build` puis `npx vitest run products/cop1/packages/app`. Vague 4 (queue du lot).

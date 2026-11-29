@@ -79,3 +79,4 @@ Le défaut réel : rien ne dit qu'il existe des sprints déjà relus, ni lesquel
 - 2026-11-29 — Limite de la donnée : 63 captures sur 64 ne nomment pas leurs sprints. Un vieux sprint peut
   donc avoir été relu sans que la méthode le sache. Il s'affiche « sans rétro » et se coche. La fenêtre doit le
   dire en une phrase, comme le fait déjà l'infobulle de la page d'un sprint.
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE. Vague 3, voie « Rétros » (après la fiche sur la page d'une rétro). Elle ne touche `RetrosView.tsx` que pour passer le lien vers la page de la rétro.

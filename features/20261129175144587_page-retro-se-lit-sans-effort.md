@@ -83,3 +83,5 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
   sprint, pas une mesure par proposition : ne pas la rattacher de force.
 - 2026-11-29 — « Ouvrir dans l'éditeur » n'existe nulle part comme bouton : la page du fichier montre la
   commande, elle ne la lance pas. La fiche ne demande pas ce bouton.
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE (7 critères, au-dessus du seuil de 6 : soupape, tout tient dans une page). Décision sur la mesure : écran seul, lue dans le texte de la capture par le rang, avec la garde « comptes différents : toutes les lignes disent non publié ». Raison : le volet méthode obligerait à réécrire l'en-tête de 64 captures déjà archivées ; la garde rend l'erreur impossible à voir, elle ne peut dire que « non publié ». À CONFIRMER PAR LE PO. Suite : le pilote crée une fiche sœur « `ezk retro captures` publie la mesure de chaque proposition » (idée, hors sprint 35).
+- 2026-11-29 — [ezk-pm] Coupe de repli si la story déborde : livrer les points 2, 3 et 4 (déroulé en listes, faits visibles, bouton en haut), et sortir le point 1 (mesure) en fiche sœur.

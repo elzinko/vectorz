@@ -17,7 +17,7 @@ created: 2026-11-29
 
 # 20261129175152332 — La cloche range ses alertes par type et nomme le projet sur chaque ligne
 
-**En clair.** Le panneau de la cloche montre 46 lignes sans ordre : fiches bloquées et idées s'y mêlent. Et
+**En clair.** Le panneau de la cloche montre une cinquantaine de lignes sans ordre : fiches bloquées et idées s'y mêlent. Et
 aucune ligne ne dit de quel projet elle parle. On range les alertes par type, les plus pressantes en haut, et
 chaque ligne nomme son projet.
 
@@ -50,7 +50,9 @@ Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
 3. **Le projet sur chaque ligne** : « fiche bloquée · vectorz · 2026-10-08 ».
 4. **Chaque ligne ouvre son objet** quand il a une page : la version ouvre Versions, la proposition ouvre sa
    rétro, le sprint ouvre sa page. Une ligne sans page reste du texte, sans curseur de lien.
-5. La croix, la commande montrée et la confirmation ne changent pas. Le bloc « Pas mesuré par la méthode »
+5. **Échap ferme le panneau.** Avec une confirmation ouverte, un premier Échap l'annule, le second ferme le
+   panneau.
+6. La croix, la commande montrée et la confirmation ne changent pas. Le bloc « Pas mesuré par la méthode »
    reste en pied.
 
 ## Critères d'acceptation
@@ -61,8 +63,9 @@ Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
   de la cloche.
 - [ ] Chaque ligne affiche le nom du projet.
 - [ ] Une alerte « version à poser » ouvre Versions, une « proposition de rétro » ouvre la page de sa rétro,
-  un « sprint sans rétro » ouvre la page du sprint. Un test par type.
-- [ ] Une alerte dont l'objet n'est plus publié reste lisible et ne mène nulle part : pas de lien mort.
+  un « sprint sans rétro » ouvre la page du sprint. Un test par type. Une alerte dont l'objet n'est plus
+  publié reste lisible et ne mène nulle part : pas de lien mort.
+- [ ] Échap ferme le panneau de la cloche ; avec une confirmation ouverte, il l'annule d'abord.
 - [ ] Fermer une alerte montre toujours la commande `ezk now close <type> <id>` avant « Confirmer ».
 - [ ] Capture avant / après jointe du panneau.
 
@@ -81,7 +84,10 @@ Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
 - 2026-11-29 — Incertitude à lever : la maquette mêle les alertes de tous les projets dans un seul panneau.
   Cette fiche garde le panneau du projet ouvert et y ajoute le nom. Passer à « tous les projets » demande une
   lecture par projet inscrit et grossit le panneau : c'est une décision du PO, à prendre avant de lancer.
-- 2026-11-29 — Échap pour fermer le panneau est traité dans
-  [Les pages d'activité se relient entre elles](20261129175150122_pages-d-activite-reliees-entre-elles.md).
+- 2026-11-29 — Échap pour fermer le panneau était dans
+  [Les pages d'activité se relient entre elles](20261129175150122_pages-d-activite-reliees-entre-elles.md) ;
+  il est maintenant dans la présente fiche (même fichier `AlertsBell.tsx`).
 - 2026-11-29 — L'ordre exact de la maquette se lit sur le canevas ; le développeur le note ici s'il diffère
   de celui de la proposition.
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE, après deux corrections : la touche Échap vient de la fiche « Les pages d'activité se relient » (même fichier) et les critères « lien par type » et « objet disparu » sont fusionnés pour rester à 7. Dépend de la fiche méthode de la cloche : vague 2, après son merge.
+- 2026-11-29 — [ezk-pm] Décision : le panneau reste celui du projet ouvert, avec son nom sur chaque ligne et dans l'en-tête. Raison : `ezk now` se lance par projet ; « tous les projets » demande une lecture par projet inscrit, une commande de fermeture qui sait de quel dépôt elle parle, et un panneau qui grossit. À CONFIRMER PAR LE PO : passer à « tous les projets confondus » est une fiche à part, plus tard.

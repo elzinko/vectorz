@@ -1,0 +1,64 @@
+---
+id: "20261129191417470"
+title: "Les menus de filtre des Fiches se ferment, et le menu Version se trie par version"
+type: feature
+priority: P2
+product: cop1
+milestone: board
+version:
+labels: [theme:mission-control, fiches]
+status: idea
+blocked:
+depends: []
+pr:
+evidence: before-after
+created: 2026-11-29
+---
+
+# 20261129191417470 — Les menus de filtre des Fiches se ferment, et le menu Version se trie par version
+
+**En clair.** Sur la page Fiches, un menu de filtre reste ouvert après un choix, et deux menus ouverts se
+chevauchent. Le menu Version range ses versions comme du texte : v0.19.0, puis v0.2.0. On ferme les menus au
+bon moment, et on trie les versions de la plus récente à la plus ancienne.
+
+**Si tu arrives frais.** Mission control est l'écran qui montre l'état des projets. Il n'invente rien
+(ADR-086) : il lit ce que la méthode publie par ses commandes. La maquette du PO est la référence d'écran :
+mêmes blocs, même ordre, mêmes formes.
+
+## Contexte / Problème
+
+Relevé du contrôle final du 29 novembre, vérifié dans le code :
+
+- `FilterMenu` ne se ferme ni après un choix, ni au clic ailleurs. Deux menus ouverts se chevauchent.
+- Le menu Version est trié par ordre alphabétique (`filterOptions`) : v0.19.0, v0.2.0, v0.20.0.
+
+Cette fiche a été coupée de
+[La vue Colonnes des Fiches garde la recherche, les filtres et le titre de la Liste](20261129175146804_colonnes-des-fiches-gardent-les-filtres.md),
+trop grosse pour une story.
+
+## Proposition
+
+1. **Un menu de filtre se ferme** après un choix, au clic ailleurs et à la touche Échap. Un seul menu est
+   ouvert à la fois.
+2. **Le menu Version va de la plus récente à la plus ancienne**, en ordre de version ; « sans version » à la
+   fin. La fonction de comparaison existe déjà (`svCmp`, `helpers.ts`).
+3. Les autres menus gardent leur ordre.
+
+## Critères d'acceptation
+
+- [ ] Un menu de filtre se ferme après un choix, au clic ailleurs et à Échap. Un test le vérifie pour chaque cas.
+- [ ] Ouvrir un second menu ferme le premier. Un test le vérifie.
+- [ ] Le menu Version liste v0.23.0 avant v0.9.0, et v0.9.0 avant v0.2.0 ; « sans version » est en dernier.
+  Un test le vérifie.
+- [ ] Un filtre déjà posé reste posé quand son menu se ferme ; le compte de résultats ne change pas.
+- [ ] Capture avant / après jointe du menu Version ouvert.
+
+## Comment vérifier
+
+- vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → menu « Version »
+- `pnpm --dir products/cop1/packages/web exec vitest run`
+
+## Notes / décisions
+
+- 2026-11-29 — Née de la coupe de la fiche Colonnes au contrôle « prête » (ezk-pm). Elle touche
+  `FichesView.tsx` : ne jamais la construire en même temps que la fiche Colonnes.

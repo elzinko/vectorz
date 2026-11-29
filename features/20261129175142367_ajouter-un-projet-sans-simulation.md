@@ -60,6 +60,9 @@ réglages à l'inscription.
   chemin vide laisse la commande incomplète, visible comme telle.
 - [ ] Fermer la fenêtre n'ajoute aucun projet à la liste : les projets affichés sont ceux du serveur local,
   et eux seuls. Un test le vérifie.
+- [ ] Le texte de la suite (où lancer la commande, quand le projet apparaît, s'il faut relancer le serveur local)
+  est celui observé après un essai de `registry-add` sur un dépôt jetable ; l'essai et son résultat sont écrits
+  dans les Notes de la fiche. L'avertissement de la commande est repris mot pour mot de sa sortie.
 - [ ] `addedProjects`, `createProject`, `makeNewProject` et `uniqueName` n'existent plus dans `Board.tsx`,
   sauf si un autre code les emploie encore.
 - [ ] Les tests de la page Projets et du board passent ; aucun n'est affaibli.
@@ -85,3 +88,5 @@ réglages à l'inscription.
   registre. Écart de la méthode, hors de cette fiche.
 - 2026-11-29 — La maquette n'a pas cette fenêtre : son « + » est un simple lien. La fenêtre reste parce
   qu'elle explique le geste.
+- 2026-11-29 — [ezk-pm] DoR : PRÊTE, après ajout d'un critère de vérité sur le texte de la fenêtre. Décision : la fenêtre MONTRE la commande, elle ne la lance pas (choix du rédacteur confirmé : plus strict que la règle « montrée puis confirmée », et l'effet dépend du dossier où tourne le serveur). À CONFIRMER PAR LE PO : brancher la route endormie qui lancerait la commande reste une autre story, à lui de la vouloir.
+- 2026-11-29 — [ezk-pm] Le texte sur la suite (quand le projet apparaît, faut-il relancer le serveur local, depuis quel dossier lancer la commande) n'est pas connu : le développeur l'essaie sur un dépôt jetable et écrit ici ce qu'il a vu. Pas d'essai noté, pas de merge. Si le serveur doit être relancé, la fenêtre le dit ; sinon elle ne le dit pas.
