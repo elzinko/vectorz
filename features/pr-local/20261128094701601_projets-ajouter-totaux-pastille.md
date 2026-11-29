@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128094701601_projets-ajouter-totaux-pastille.md](../20261128094701601_projets-ajouter-totaux-pastille.md)
+> 🗎 Rendu de la fiche [features/20261128094701601_projets-ajouter-totaux-pastille.md](../done/20261128094701601_projets-ajouter-totaux-pastille.md)
 
 # 20261128094701601 — La page Projets porte « Ajouter un projet », les totaux depuis le début et la pastille d'alertes
 
