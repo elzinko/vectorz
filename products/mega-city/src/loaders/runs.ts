@@ -5,14 +5,17 @@
  *
  * Extraction TOLÉRANTE (les récits sont en prose libre, pas un gabarit — cf. docs/sessions/README) :
  * la date vient du NOM de fichier, le titre du 1er `# H1`, les fiches de la ligne `fiches:` en tête,
- * les PR des liens `.../pull/<n>` ou `PR #<n>` du corps. Un récit sans ces éléments s'affiche quand
- * même en mode dégradé (date + nom + lien) — fiche 20260826072532452, « mode dégradé ».
+ * les PR des liens `.../pull/<n>` ou `PR #<n>` du corps. Les récits neufs portent en plus un en-tête
+ * structuré (front-matter : branche, période, sprints, comptes rendus — `core/recit-entete.ts`, fiche
+ * 20261114131614243). Un récit sans ces éléments s'affiche quand même en mode dégradé (date + nom +
+ * lien, champs de l'en-tête à `null` ou `[]`) — fiche 20260826072532452, « mode dégradé ».
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { type RecitEntete, parseEntete } from '../core/recit-entete.js';
 import { scrumPaths } from './project-config.js';
 
-export interface RunReport {
+export interface RunReport extends RecitEntete {
   /** Chemin relatif à la racine du repo (ex. `docs/sessions/2026-08-26-....md`) — lien cliquable. */
   file: string;
   /** Date de la session, `AAAA-MM-JJ`, lue du nom de fichier. */
@@ -73,6 +76,7 @@ export function loadRuns(rootDir: string): RunReport[] {
       title: readTitle(text) || m[2],
       fiches: readFiches(text),
       prs: readPrs(text),
+      ...parseEntete(text),
     });
   }
   // Plus récent d'abord ; à date égale, ordre de nom stable (décroissant) pour un tri déterministe.

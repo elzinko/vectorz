@@ -394,7 +394,24 @@ export function makeContractFixture(): string {
   // Les sessions closes (fiche 20261102123552182) : 2 récits, et le README du dossier, qui n'en est pas un.
   write('docs/sessions/README.md', '# Les récits de session\n');
   write('docs/sessions/2026-10-30-premiere-session.md', 'fiches: 20990101000000001\n\n# Première session\n\nLivré en PR #12.\n');
-  write('docs/sessions/2026-10-31-seconde-session.md', '# Seconde session\n\nRien de livré.\n');
+  // La seconde porte l'en-tête structuré (fiche 20261114131614243) ; la première, ancienne, reste en mode dégradé.
+  write(
+    'docs/sessions/2026-10-31-seconde-session.md',
+    [
+      '---',
+      'fiches:',
+      'branche: feat/seconde',
+      'debut: 2026-10-30',
+      'fin: 2026-10-31',
+      'sprints: [2]',
+      'comptesRendus: [docs/sprints/2026-10-31-sprint-second.md]',
+      '---',
+      '# Seconde session',
+      '',
+      'Rien de livré.',
+      '',
+    ].join('\n'),
+  );
   // Les documents de la méthode (fiche 20261102123552184) : une page à données, un schéma SVG et un
   // dossier sans document (ignoré).
   write('diagrams/methode-mega-city/carte-interactive.html', '<script src="carte-interactive.data.js"></script>\n');

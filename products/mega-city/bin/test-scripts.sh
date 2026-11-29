@@ -31,6 +31,7 @@ SUITES=(
   "skills/ezk-archive/scripts/test-cleanup.sh"           # fiche 20260904091853948 — ménage : inventaire sûr, read-only
   "skills/ezk-archive/scripts/test-archive-commit.sh"    # fiche 20261005100026946 — la clôture committe et intègre son archive (ADR-0063)
   "skills/ezk-archive/scripts/test-archive-resume.sh"    # fiche 20261002155911264 — reprise d'un run interrompu (marqueur de progression, zéro doublon)
+  "skills/ezk-archive/scripts/test-check-recit.sh"       # fiche 20261114131614243 — le portier signale un récit neuf sans en-tête (point 5)
   "bin/test-commit-doc-via-worktree.sh"                  # fiche 20261008072305169 — garde de confinement du helper partagé (ADR-0068, loi confinement-contract-at-boundary)
   "bin/test-run-bounded.sh"                              # fiche 20261016203544694 — plafond de temps portable : `close` increvable en worktree
   "bin/test-retro-reports.sh"                            # fiche 20261008072306360 — retro:reports liste les comptes rendus depuis la dernière capture (ADR-0068)

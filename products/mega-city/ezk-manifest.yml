@@ -476,3 +476,5 @@ internal:
     reason: outil de maintenance du contrat « board show --json » (régénère ou vérifie contracts/board-show/) ; pas une commande de projet
   - script: bin/help-contract.ts
     reason: outil de maintenance du contrat « help --json » (régénère ou vérifie contracts/help/) ; pas une commande de projet
+  - script: bin/recit-entete.ts
+    reason: extracteur du récit de session (en-tête structuré) ; appelé par le skill ezk-archive, pas une commande de projet

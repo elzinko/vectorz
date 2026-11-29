@@ -48,6 +48,26 @@ git log --grep=20260829123707100            # quels commits (via feat/<id>-<slug
 Cet entête est un ajout récent (feature « labo de cuisine », fiche `20260829123707100`).
 Les récits d'avant ne l'ont pas — c'est normal, il n'est pas rétroactif.
 
+**L'en-tête structuré (récits neufs).** Depuis la fiche `20261114131614243`, un récit neuf ouvre
+par un bloc YAML entre deux `---`, dont la ligne `fiches:` fait partie :
+
+```
+---
+fiches: 20261114131614243
+branche: feat/20261114131614243-recit-entete-structure
+debut: 2026-11-14
+fin: 2026-11-16
+sprints: [93, 94]
+comptesRendus: [docs/sprints/2026-11-16-sprint-un-but.md]
+---
+```
+
+`ezk board show --json` le publie dans `sessions[]` (avec `dureeMs`, calculée depuis `debut` et
+`fin`). Un champ qu'on ne sait pas reste vide ; un récit d'avant, sans bloc, est publié avec des
+`null` et des `[]`. `/ezk-archive` sort ce bloc avec `recit:entete`
+(gabarit : [`recit-template.md`](../../products/mega-city/skills/ezk-archive/references/recit-template.md)),
+et son portier signale un récit neuf qui n'en a pas.
+
 ### 2. Le titre et les métadonnées
 
 Une ligne de titre, puis deux ou trois lignes de contexte :

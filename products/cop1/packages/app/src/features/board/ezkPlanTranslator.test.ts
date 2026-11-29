@@ -349,6 +349,27 @@ describe('translatePlan — le pilotage : milestones et sessions closes (fiche 2
     expect(pilotage?.sessions).toEqual(board().sessions);
   });
 
+  it('reprend l’en-tête structuré d’un récit : branche, période, durée, sprints, comptes rendus', () => {
+    const b = board();
+    b.sessions = [
+      { date: '2026-10-31', title: 'Avec en-tête', file: 'docs/sessions/a.md', fiches: [], prs: [], branche: 'feat/a', debut: '2026-10-30', fin: '2026-10-31', dureeMs: 86_400_000, sprints: [2], comptesRendus: ['docs/sprints/s.md'] },
+      { date: '2026-10-30', title: 'Sans en-tête', file: 'docs/sessions/b.md', fiches: [], prs: [], branche: null, debut: null, fin: null, dureeMs: null, sprints: [], comptesRendus: [] },
+    ];
+    expect(translatePlan(b, backlog()).plan.pilotage?.sessions).toEqual(b.sessions);
+  });
+
+  it('une méthode plus ancienne ne publie pas l’en-tête : la session passe, sans champ inventé', () => {
+    const b = board();
+    b.sessions = [{ date: '2026-10-31', title: 'Ancienne', file: 'docs/sessions/a.md', fiches: [], prs: [] }];
+    expect(translatePlan(b, backlog()).plan.pilotage?.sessions).toEqual([{ date: '2026-10-31', title: 'Ancienne', file: 'docs/sessions/a.md', fiches: [], prs: [] }]);
+  });
+
+  it('un champ d’en-tête mal formé n’est pas repris, et ne fait pas tomber la session', () => {
+    const b = board();
+    b.sessions = [{ date: '2026-10-31', title: 'Abîmée', file: 'docs/sessions/a.md', fiches: [], prs: [], branche: 42, dureeMs: -5, sprints: ['deux'], comptesRendus: 'x', debut: '2026-10-30', fin: null }];
+    expect(translatePlan(b, backlog()).plan.pilotage?.sessions).toEqual([{ date: '2026-10-31', title: 'Abîmée', file: 'docs/sessions/a.md', fiches: [], prs: [], debut: '2026-10-30', fin: null }]);
+  });
+
   it('sans sessions (méthode plus ancienne) : pas de pilotage, jamais une liste vide', () => {
     const b = board();
     b.sessions = undefined;

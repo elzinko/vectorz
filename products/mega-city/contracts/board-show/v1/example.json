@@ -393,7 +393,17 @@
    "title": "Seconde session",
    "file": "docs/sessions/2026-10-31-seconde-session.md",
    "fiches": [],
-   "prs": []
+   "prs": [],
+   "branche": "feat/seconde",
+   "debut": "2026-10-30",
+   "fin": "2026-10-31",
+   "dureeMs": 86400000,
+   "sprints": [
+    2
+   ],
+   "comptesRendus": [
+    "docs/sprints/2026-10-31-sprint-second.md"
+   ]
   },
   {
    "date": "2026-10-30",
@@ -404,7 +414,13 @@
    ],
    "prs": [
     "12"
-   ]
+   ],
+   "branche": null,
+   "debut": null,
+   "fin": null,
+   "dureeMs": null,
+   "sprints": [],
+   "comptesRendus": []
   }
  ]
 }

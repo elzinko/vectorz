@@ -239,13 +239,20 @@ qui ne demandent aucun jugement.
      contenu réel (pas un stub vide) ; le portier le lit déjà pour toi (`FASTPATH: NO reason=sprint`) :
      - copier vers `docs/sessions/YYYY-MM-DD-<slug>.md` (créer `docs/sessions/` si besoin ;
        en cas de collision de nom, suffixer `-2`, `-3`… — **ne jamais écraser**) ;
-     - **si la session a travaillé une ou plusieurs fiches** : **entête `fiches: <id>[,<id>]`**
-       en tête du récit (première ligne, avant le titre) — le ou les ids de fiche backlog
-       travaillés dans la session, c'est ce qui rend le récit **rapprochable** de sa/ses
-       feature(s) (`grep -rl <id> docs/sessions/`, `git log --grep=<id>`, convention
-       `feat/<id>-<slug>` — ADR-0018). **Les ids sont ceux de `--worked`** (livrées ou non) ;
-       **session sans fiche** (`--worked none`) → **pas d'entête**, ne jamais inventer d'id
-       (même interdiction que le reste des faits de session) ;
+     - **en-tête structuré** (fiche 20261114131614243) : le récit ouvre par un front-matter YAML
+       (`fiches`, `branche`, `debut`, `fin`, `sprints`, `comptesRendus`) que `ezk board show --json`
+       publie. Les faits viennent de l'**extracteur**, pas de ta mémoire — le gabarit est
+       [`references/recit-template.md`](references/recit-template.md) :
+       ```bash
+       pnpm --dir products/mega-city recit:entete --root "$(git rev-parse --show-toplevel)" \
+         --journal "$(git rev-parse --git-common-dir)/ezk/sprints/<branche>.md" --fiches <ids de --worked, ou none>
+       ```
+       Colle le bloc **tel quel** en tête du récit. **Les ids de `fiches` sont ceux de `--worked`**
+       (livrées ou non) : c'est ce qui rend le récit **rapprochable** de sa/ses feature(s)
+       (`grep -rl <id> docs/sessions/`, `git log --grep=<id>`, convention `feat/<id>-<slug>` — ADR-0018).
+       **Session sans fiche** (`--worked none`) → `fiches:` reste vide, ne jamais inventer d'id. Une
+       donnée que l'extracteur ne trouve pas reste vide : ne la devine pas. Le portier (`check.sh`,
+       point 5) signale un récit neuf sans en-tête ; les anciens récits (ligne `fiches:` seule) restent lus ;
      - si le journal porte une section **`## Galères & gestes (labo)`** avec du contenu
        (pas vide) : la **reprendre telle quelle** dans le récit sous le même titre
        `## Galères & gestes (labo)` — c'est le moment où « corrigé + validé » est vrai

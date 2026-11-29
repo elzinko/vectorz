@@ -319,7 +319,25 @@ function readSession(value: unknown): PlanSession | undefined {
   if (typeof date !== 'string' || typeof title !== 'string' || typeof file !== 'string')
     return undefined;
   if (!isStringArray(fiches) || !isStringArray(prs)) return undefined;
-  return { date, title, file, fiches, prs };
+  return { date, title, file, fiches, prs, ...readSessionHeader(value) };
+}
+
+const isTextOrNull = (value: unknown): value is string | null => value === null || typeof value === 'string';
+
+/**
+ * L'en-tête structuré d'un récit (fiche 20261114131614243), champ par champ : un champ absent ou mal formé
+ * n'est pas repris, il ne fait pas tomber la session. Une méthode plus ancienne n'en publie aucun.
+ */
+function readSessionHeader(value: Record<string, unknown>): Partial<PlanSession> {
+  const { branche, debut, fin, dureeMs, sprints, comptesRendus } = value;
+  const header: Partial<PlanSession> = {};
+  if (isTextOrNull(branche)) header.branche = branche;
+  if (isTextOrNull(debut)) header.debut = debut;
+  if (isTextOrNull(fin)) header.fin = fin;
+  if (dureeMs === null || isCount(dureeMs)) header.dureeMs = dureeMs;
+  if (Array.isArray(sprints) && sprints.every(isCount)) header.sprints = sprints;
+  if (isStringArray(comptesRendus)) header.comptesRendus = comptesRendus;
+  return header;
 }
 
 /**

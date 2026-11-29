@@ -925,6 +925,50 @@
               "type": "string"
             },
             "description": "Numéros de PR cités dans le récit."
+          },
+          "branche": {
+            "description": "La branche de la session (en-tête du récit) ; `null` pour un récit sans en-tête.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "debut": {
+            "description": "Début de la session (`AAAA-MM-JJ` ou ISO 8601, en-tête du récit) ; `null` si non daté.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fin": {
+            "description": "Fin de la session, même format ; `null` si non datée.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dureeMs": {
+            "description": "Durée entre `debut` et `fin` ; `null` si l’une manque ou si elle n’est pas positive (jamais un faux zéro).",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sprints": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "Numéros continus des sprints joués, ceux de `sprints[]` ; [] sans en-tête."
+          },
+          "comptesRendus": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Comptes rendus de ces sprints (`docs/sprints/…`), relatifs à la racine du projet ; [] sans en-tête."
           }
         },
         "required": [
@@ -932,7 +976,13 @@
           "title",
           "file",
           "fiches",
-          "prs"
+          "prs",
+          "branche",
+          "debut",
+          "fin",
+          "dureeMs",
+          "sprints",
+          "comptesRendus"
         ]
       },
       "description": "Sessions closes, une par récit du dossier `scrum:` du projet, la plus récente d’abord (fiche 20261102123552182)."

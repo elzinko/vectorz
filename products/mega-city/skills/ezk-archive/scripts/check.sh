@@ -8,8 +8,8 @@
 #   --full          : le rapport humain lisible — mêmes faits, autre rendu.
 #
 # CONTRAT DU GATE v1 (cf. fiche mega-city 0088) :
-#   VERDICT: CLEAN                ⟺ P1..P4 tous CLEAN ET MAINSYNC ∈ {IN_SYNC,BEHIND,AHEAD_ABSORBED,NA}
-#   VERDICT: DIRTY points=<n,…>   sous-ensemble croissant de {1,2,3,4}
+#   VERDICT: CLEAN                ⟺ P1..P5 tous CLEAN ET MAINSYNC ∈ {IN_SYNC,BEHIND,AHEAD_ABSORBED,NA}
+#   VERDICT: DIRTY points=<n,…>   sous-ensemble croissant de {1,2,3,4,5}
 #   Aucune ligne de fait `[Pn]` n'est émise pour un point CLEAN → ~12 lignes sur
 #   une session disciplinée, au lieu des 120 de la version précédente.
 #   FASTPATH: EMPTY               rien à sauver : verdict CLEAN + `--shipped none` + `--worked none`
@@ -175,8 +175,8 @@ HAS_PR_HOST=0
 # feraient 100 lignes). Une sortie tronquée le DIT — un portier qui masque silencieusement
 # ce qu'il a vu produirait exactement le faux CLEAN qu'on cherche à rendre impossible.
 MAX_FACTS=25                  # borne par point
-MAX_TOTAL_FACTS=46            # borne globale (+ 13 d'en-tête + 1 de troncature = 60 max)
-add_fact() { # $1=tag (P1/P2/P3/P4/MAINSYNC) $2=texte
+MAX_TOTAL_FACTS=45            # borne globale (+ 14 d'en-tête + 1 de troncature = 60 max)
+add_fact() { # $1=tag (P1/P2/P3/P4/P5/MAINSYNC) $2=texte
   local var="FACTS_$1"
   printf -v "$var" '%s%s\n' "${!var:-}" "[$1] $2"
 }
@@ -192,7 +192,7 @@ bounded() { # $1=texte multi-lignes → tronqué à MAX_FACTS avec un compteur d
   fi
 }
 
-FACTS_P1=""; FACTS_P2=""; FACTS_P3=""; FACTS_P4=""; FACTS_MAINSYNC=""
+FACTS_P1=""; FACTS_P2=""; FACTS_P3=""; FACTS_P4=""; FACTS_P5=""; FACTS_MAINSYNC=""
 
 # ==============================================================================
 # COLLECTE
@@ -568,6 +568,27 @@ if [[ "$P4_STATE" == "DIRTY" ]]; then
   while IFS= read -r l; do [[ -n "$l" ]] && add_fact P4 "pending-merge $l (commite sur $CUR, pas dans $BASE)"; done <<< "$COMMITTED_ADR"
 fi
 
+# --- 5. Récits de session : un récit NEUF porte-t-il son en-tête structuré ? ----
+# Fiche 20261114131614243. `ezk board show --json` publie la branche, la période et les sprints d'une
+# session depuis le front-matter de son récit (`recit-template.md`). Un récit NEUF — ajouté sur la
+# branche (absent de la base), indexé ou non suivi — sans bloc `---` en première ligne est signalé ;
+# l'écran le publierait vide. Les récits déjà sur la base passent sans erreur (mode dégradé), de même
+# que le README et les copies durables de handoff (`…-handoff-…`), qui ne sont pas des récits.
+RECITS_NEW="$( { git diff --name-only --diff-filter=A "$BASE"...HEAD -- docs/sessions 2>/dev/null; \
+                 git diff --name-only --cached --diff-filter=A -- docs/sessions 2>/dev/null; \
+                 git ls-files --others --exclude-standard -- docs/sessions 2>/dev/null; } \
+               | grep -E '^docs/sessions/[0-9]{4}-[0-9]{2}-[0-9]{2}-.+\.md$' | grep -v -- '-handoff-' | sort -u || true)"
+P5_NEW=0; P5_BARE=0
+while IFS= read -r recit; do
+  [[ -n "$recit" && -f "$recit" ]] || continue
+  P5_NEW=$((P5_NEW + 1))
+  if [[ "$(head -n 1 "$recit" | tr -d '\r')" != "---" ]]; then
+    P5_BARE=$((P5_BARE + 1))
+    add_fact P5 "recit sans en-tete : $recit"
+  fi
+done <<< "$RECITS_NEW"
+if (( P5_BARE == 0 )); then P5_STATE="CLEAN"; else P5_STATE="DIRTY"; fi
+
 # --- Note de handoff (métadonnées seulement) ----------------------------------
 # La version précédente dumpait ici toutes les « refs » du handoff via une regex : 96
 # lignes sur 120 de bruit (`todo`, `main`, `run`, `INIT_CWD`…), proportionnel à la
@@ -604,7 +625,7 @@ H_DURABLE=$(( H_IN_COMMON == 1 && H_EPHEMERAL == 0 ? 1 : 0 ))
 # VERDICT
 # ==============================================================================
 POINTS=""
-for n in 1 2 3 4; do
+for n in 1 2 3 4 5; do
   eval "st=\$P${n}_STATE"
   [[ "$st" != "CLEAN" ]] && POINTS="${POINTS:+$POINTS,}$n"
 done
@@ -797,7 +818,7 @@ fi
 if [[ "$MODE" == "gate" ]]; then
   # Les faits d'abord : les compteurs de l'en-tête doivent dire ce que la liste montre vraiment.
   ALL_FACTS=""
-  for tag in P1 P2 P3 P4 MAINSYNC; do
+  for tag in P1 P2 P3 P4 P5 MAINSYNC; do
     [[ -n "$ONLY_POINT" && "$tag" != "P$ONLY_POINT" ]] && continue
     eval "f=\$FACTS_$tag"
     [[ -n "$f" ]] && ALL_FACTS="${ALL_FACTS}$(bounded "$f")"$'\n'
@@ -835,6 +856,7 @@ if [[ "$MODE" == "gate" ]]; then
   P3_TAIL=""; [[ "$P3_STATE" == "CLEAN" ]] && P3_TAIL=" all_shipped=1"
   echo "P3_BACKLOG: $P3_STATE declared=${P3_DECLARED:-none}$P3_TAIL worked=$P3_WORKED"
   echo "P4_ADR: $P4_STATE committed=$P4_COMMITTED uncommitted=$P4_UNCOMMITTED"
+  echo "P5_RECIT: $P5_STATE new=$P5_NEW sans_entete=$P5_BARE"
   echo "MAINSYNC: $MAINSYNC_STATE ahead=$MS_AHEAD behind=$MS_BEHIND stale_ref=$MS_STALE"
   echo "HANDOFF: entries=$H_ENTRIES lines=$H_LINES bytes=$H_BYTES rotate=$H_ROTATE durable=$H_DURABLE"
   # Silencieux dans le cas courant (NONE) : on ne surcharge le bloc que lorsqu'un run reste à finir.
@@ -935,6 +957,15 @@ else
     echo "ℹ ADR commités sur $CUR mais pas encore dans $BASE — pending tant que la branche/PR n'est pas mergée :"
     echo "$COMMITTED_ADR" | sed 's/^/    /'
   fi
+fi
+echo
+
+echo "## 5. Récits de session neufs"
+if (( P5_BARE == 0 )); then
+  echo "✓ $P5_NEW récit(s) neuf(s), tous avec leur en-tête structuré."
+else
+  echo "⚠ récit(s) neuf(s) sans en-tête structuré (\`recit:entete\`, gabarit recit-template.md) :"
+  printf '%s' "$FACTS_P5" | sed 's/^\[P5\] /    /'
 fi
 echo
 

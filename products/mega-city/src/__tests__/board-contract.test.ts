@@ -288,8 +288,37 @@ describe('board show --json — les sessions closes (fiche 20261102123552182)', 
       file: 'docs/sessions/2026-10-30-premiere-session.md',
       fiches: ['20990101000000001'],
       prs: ['12'],
+      branche: null,
+      debut: null,
+      fin: null,
+      dureeMs: null,
+      sprints: [],
+      comptesRendus: [],
     });
     expect(data.sessions[0]).toMatchObject({ title: 'Seconde session', fiches: [], prs: [] });
+  });
+
+  it('un récit avec en-tête publie sa branche, sa période, ses sprints et ses comptes rendus (fiche 20261114131614243)', () => {
+    expect(data.sessions[0]).toMatchObject({
+      branche: 'feat/seconde',
+      debut: '2026-10-30',
+      fin: '2026-10-31',
+      dureeMs: 86_400_000,
+      sprints: [2],
+      comptesRendus: ['docs/sprints/2026-10-31-sprint-second.md'],
+    });
+  });
+
+  it('un récit sans en-tête donne null et [], jamais un faux zéro ; chaque compte rendu cité existe', () => {
+    expect(data.sessions.filter((s) => s.dureeMs === 0)).toEqual([]);
+    expect(data.sessions.filter((s) => s.branche === null).map((s) => s.date)).toEqual(['2026-10-30']);
+    const fichiers = new Set(data.sprints.map((s) => s.fichier));
+    for (const s of data.sessions) for (const cr of s.comptesRendus) expect(fichiers.has(cr)).toBe(true);
+  });
+
+  it('le numéro de sprint d’une session est un numéro publié par `sprints[]`', () => {
+    const numeros = new Set(data.sprints.map((s) => s.numero));
+    for (const s of data.sessions) for (const n of s.sprints) expect(numeros.has(n)).toBe(true);
   });
 
   it('un projet sans dossier de récits publie une liste vide, pas une erreur', () => {

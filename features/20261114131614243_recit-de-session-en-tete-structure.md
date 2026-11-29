@@ -93,17 +93,17 @@ le numéro continu des sprints (fiche liée au point 1).
 
 ## Critères d'acceptation
 
-- [ ] Chaque nouveau récit commence par un front-matter YAML avec `fiches`, `branche`, `debut`,
+- [x] Chaque nouveau récit commence par un front-matter YAML avec `fiches`, `branche`, `debut`,
   `fin`, `sprints` et `comptesRendus` ; la ligne `fiches:` des anciens récits reste lue.
-- [ ] `ezk board show --json` publie dans `sessions[]` `branche`, `debut`, `fin`, `dureeMs`,
+- [x] `ezk board show --json` publie dans `sessions[]` `branche`, `debut`, `fin`, `dureeMs`,
   `sprints` et `comptesRendus` ; le contrat `board-show` décrit ces champs ajoutés sans changer de
   version ; un récit sans en-tête donne `null` ou `[]`.
-- [ ] `dureeMs` vient de `debut` et `fin` ; sans les deux il vaut `null`, jamais 0.
-- [ ] Les 28 récits existants passent en mode dégradé sans erreur ; un récit neuf sans en-tête est
+- [x] `dureeMs` vient de `debut` et `fin` ; sans les deux il vaut `null`, jamais 0.
+- [x] Les 28 récits existants passent en mode dégradé sans erreur ; un récit neuf sans en-tête est
   signalé par le portier de clôture.
-- [ ] Le gabarit du récit vit dans `products/mega-city/skills/ezk-archive/references/` et figure,
+- [x] Le gabarit du récit vit dans `products/mega-city/skills/ezk-archive/references/` et figure,
   avec son extracteur, dans la table « Instances connues » de la règle `readable-deliverable-trio`.
-- [ ] Les numéros de `sprints` sont les numéros continus publiés par `board show` ; chaque chemin de
+- [x] Les numéros de `sprints` sont les numéros continus publiés par `board show` ; chaque chemin de
   `comptesRendus` existe dans `docs/sprints/`.
 
 ## Comment vérifier
@@ -144,3 +144,4 @@ Le chargeur n'a pas de test aujourd'hui : en ajouter un sous `src/loaders/__test
   signale, il ne le bloque pas) ; `Ouvert:` et `Clos:` sont des jours, la durée qui en sort est
   grossière ; deux sessions sur la même branche se partagent un journal de branche.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. La période se lit dans le journal de branche. À tirer après la fiche du sprint numéroté.
+- 2026-11-29 — Livrée. `board show` publie six champs de plus par session, sans changer de version de contrat ; les 28 récits existants donnent `null` ou `[]`. Le serveur local de mission control relaie ces champs, champ par champ. Une session d'un seul jour a une durée `null` : inconnue, pas nulle. Limites : la période vient des jours « Ouvert » et « Clos » du journal de branche ; aucun récit réel ne porte encore l'en-tête, il apparaîtra à la prochaine clôture de session. La page d'une session de mission control reste à brancher.

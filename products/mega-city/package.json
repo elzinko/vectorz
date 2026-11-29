@@ -54,6 +54,7 @@
     "ezk:sessions": "tsx bin/ezk-sessions.ts",
     "sprint:report": "tsx bin/sprint-report.ts",
     "retro:captures": "tsx bin/retro-captures.ts",
+    "recit:entete": "tsx bin/recit-entete.ts",
     "ezk:config": "tsx bin/ezk-config.ts"
   },
   "devDependencies": {

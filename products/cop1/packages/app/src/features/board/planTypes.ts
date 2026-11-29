@@ -138,6 +138,16 @@ export interface PlanSession {
   file: string;
   fiches: string[];
   prs: string[];
+  /**
+   * L'en-tête structuré du récit (fiche 20261114131614243) : absent quand la méthode ne le publie pas encore ;
+   * `null` ou `[]` quand le récit n'a pas d'en-tête. Jamais 0, jamais une valeur devinée.
+   */
+  branche?: string | null;
+  debut?: string | null;
+  fin?: string | null;
+  dureeMs?: number | null;
+  sprints?: number[];
+  comptesRendus?: string[];
 }
 
 export interface PlanPilotage {

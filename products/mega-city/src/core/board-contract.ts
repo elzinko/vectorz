@@ -173,6 +173,15 @@ const SessionSchema = z.strictObject({
   file: z.string().describe('Le récit, relatif à la racine du projet.'),
   fiches: z.array(z.string()).describe('Fiches travaillées (ligne `fiches:` du récit).'),
   prs: z.array(z.string()).describe('Numéros de PR cités dans le récit.'),
+  branche: z.string().nullable().describe('La branche de la session (en-tête du récit) ; `null` pour un récit sans en-tête.'),
+  debut: z.string().nullable().describe('Début de la session (`AAAA-MM-JJ` ou ISO 8601, en-tête du récit) ; `null` si non daté.'),
+  fin: z.string().nullable().describe('Fin de la session, même format ; `null` si non datée.'),
+  dureeMs: z
+    .number()
+    .nullable()
+    .describe('Durée entre `debut` et `fin` ; `null` si l’une manque ou si elle n’est pas positive (jamais un faux zéro).'),
+  sprints: z.array(z.number().int().positive()).describe('Numéros continus des sprints joués, ceux de `sprints[]` ; [] sans en-tête.'),
+  comptesRendus: z.array(z.string()).describe('Comptes rendus de ces sprints (`docs/sprints/…`), relatifs à la racine du projet ; [] sans en-tête.'),
 });
 
 /** Un sprint publié : `sprints[]` et `derniersSprints[]` partagent ce format. */
@@ -351,7 +360,19 @@ export function buildBoardContract(input: BoardContractInput): BoardContract {
     historique: { sprints: historique.sprints, retros: historique.retros },
     sprints: sprints.map(copySprint),
     derniersSprints: sprints.slice(0, DERNIERS_SPRINTS).map(copySprint),
-    sessions: sessions.map((s) => ({ date: s.date, title: s.title, file: s.file, fiches: s.fiches, prs: s.prs })),
+    sessions: sessions.map((s) => ({
+      date: s.date,
+      title: s.title,
+      file: s.file,
+      fiches: s.fiches,
+      prs: s.prs,
+      branche: s.branche,
+      debut: s.debut,
+      fin: s.fin,
+      dureeMs: s.dureeMs,
+      sprints: [...s.sprints],
+      comptesRendus: [...s.comptesRendus],
+    })),
   };
 }
 

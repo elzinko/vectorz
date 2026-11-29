@@ -29,6 +29,7 @@ Chaque ligne nomme les trois pièces d'un livrable qui existe déjà. Les chemin
 | Corps de PR rendu depuis la fiche | `skills/ezk-backlog/templates/feature-template.md` | `bin/pr-emit-local.ts` — mode sans GitHub seulement | `docs/adr/0029-fiche-est-le-document-pr-en-est-le-rendu.md` |
 | Capture de rétro (`ezk-retro`) | `skills/ezk-retro/references/capture-template.md` | `bin/retro-captures.ts` | `skills/ezk-retro/SKILL.md` — temps 5, « La capture (obligatoire) » |
 | Compte rendu de sprint (`ezk-sprint close`) | `skills/ezk-sprint/references/sprint-report-template.md` | `bin/sprint-report.ts` — avec le lot scellé | `skills/ezk-sprint/SKILL.md` — « La clôture — close » |
+| Récit de session (`ezk-archive`) | `skills/ezk-archive/references/recit-template.md` | `bin/recit-entete.ts` — avec le journal de branche et `docs/sprints/` | `skills/ezk-archive/SKILL.md` — « 8. Archive session » |
 
 Trou connu : avec une PR GitHub, le corps est recopié de la fiche à la main. L'extracteur ne couvre que le mode sans GitHub.
 
