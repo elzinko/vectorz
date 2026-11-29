@@ -1,0 +1,71 @@
+---
+id: "20261129163317060"
+title: "La page d'une fiche rend son Markdown, ses preuves d'écran et toutes ses sections"
+type: feature
+priority: P2
+product: cop1
+milestone: board
+version:
+labels: [theme:mission-control, fiches]
+status: idea
+blocked:
+depends: ["20261128093846696", "20261129134050138"]
+pr:
+evidence: before-after
+created: 2026-11-29
+---
+
+# 20261129163317060 — La page d'une fiche rend son Markdown, ses preuves d'écran et toutes ses sections
+
+**En clair.** Sur la page d'une fiche, « Comment vérifier » s'affiche en texte brut : on voit les barrières de
+code et le texte des images, pas les captures avant / après. Et « Proposition » et « Notes » disent « non
+publié » alors que la fiche les contient. On rend le Markdown, on montre les captures, et la méthode publie
+les deux sections qui manquent.
+
+**Si tu arrives frais.** Mission control est l'écran qui montre l'état des projets. Il n'invente rien
+(ADR-086) : il lit ce que la méthode publie par ses commandes. Un bouton n'existe que si une commande de la
+méthode aboutit. La maquette du PO est la référence d'écran : mêmes blocs, même ordre, mêmes formes.
+
+## Contexte / Problème
+
+Le contrôle final du 29 novembre l'a relevé sur une fiche livrée et sur une idée. La commande
+`ezk backlog show <id> --json` publie « En clair », le contexte, les critères et « Comment vérifier », mais ni
+« Proposition » ni « Notes / décisions ». L'écran a déjà un rendu Markdown sûr (`markdownDocument`), que la
+carte « Comment vérifier » n'emploie pas. Les preuves d'écran d'une fiche vivent dans
+`docs/pr-evidence/<id>/` : ce sont elles que le PO veut voir sans ouvrir le fichier.
+
+## Proposition
+
+1. **Méthode** : `backlog show --json` publie `proposition` et `notes` pour chaque fiche, en texte. Le contrat
+   reste en version 1 : champs ajoutés. Une fiche sans la section donne une valeur vide, jamais un texte
+   inventé.
+2. **Écran** : les cartes « Contexte », « Proposition », « Comment vérifier » et « Notes / décisions » passent
+   par le rendu Markdown : blocs de code, listes, liens sûrs.
+3. **Preuves d'écran** : une image citée dans « Comment vérifier » s'affiche, lue par le serveur local dans le
+   dossier du projet, avec la même garde que la lecture d'un fichier Markdown : chemin borné au projet, types
+   d'image seulement, taille bornée. Une image refusée ou absente dit pourquoi.
+4. La pastille de l'objectif mène à la page de l'objectif.
+
+## Critères d'acceptation
+
+- [ ] `backlog show --json` publie `proposition` et `notes` ; schéma et exemple régénérés ; les fiches
+  existantes passent sans erreur.
+- [ ] « Comment vérifier » montre ses commandes en blocs de code, sans barrière visible.
+- [ ] Une capture avant / après citée par la fiche s'affiche dans la page ; un chemin hors du projet est
+  refusé, et un test du serveur local le prouve.
+- [ ] « Proposition » et « Notes / décisions » montrent le texte publié ; une fiche sans ces sections dit
+  « non publié ».
+- [ ] Aucun HTML ni lien dangereux d'une fiche n'est exécuté.
+- [ ] Capture avant / après jointe.
+
+## Comment vérifier
+
+- vue Fiche : http://localhost:5274 → Fiches → une fiche livrée qui a des preuves d'écran
+- `pnpm --dir products/mega-city gate`
+- `pnpm build` puis `npx vitest run products/cop1/packages/app`
+- `pnpm --dir products/cop1/packages/web exec vitest run`
+
+## Notes / décisions
+
+- 2026-11-29 — Fiche née du contrôle final. Servir une image est une lecture de plus par le serveur local :
+  la garde de chemin est le point à faire relire.
