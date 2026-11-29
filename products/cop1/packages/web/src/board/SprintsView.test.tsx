@@ -65,6 +65,18 @@ const renderView = (p: BoardProject = project, extra: Partial<SprintsViewProps> 
 const rows = (): HTMLElement[] => within(screen.getByRole('list', { name: 'Sprints' })).getAllByRole('listitem');
 const titles = (): string[] => rows().map((r) => within(r).getAllByRole('button')[0]?.textContent ?? '');
 
+describe('SprintsView — la rétro dans la liste (fiche 20261114131614801)', () => {
+  it('dit « faite » ou « aucune capture » d’après le lien publié, et « non publié » sans lui', () => {
+    const p = {
+      ...project,
+      lastSprints: [sprint('a', '2026-11-24', { retro: 'docs/captures/r.md' }), sprint('b', '2026-11-23', { retro: null }), sprint('c', '2026-11-22')],
+    };
+    renderView(p);
+    const chips = rows().map((r) => r.querySelector('.sprint-retro')?.textContent);
+    expect(chips).toEqual(['rétro : faite', 'rétro : aucune capture', 'rétro : non publié']);
+  });
+});
+
 describe('SprintsView — la liste', () => {
   it('liste les sprints dans l’ordre publié : titre, jour, durée, fiches, session, badge et rétro', () => {
     renderView();
@@ -241,7 +253,7 @@ describe('SprintsView — la page d’un sprint', () => {
     await open('pages-objectifs');
     const session = screen.getByRole('heading', { name: /^Session/ }).closest('section') as HTMLElement;
     expect(session.textContent).toContain('non publié');
-    const retroBloc = await screen.findByText(/aucune capture ne nomme ce sprint/);
+    const retroBloc = await screen.findByText(/la méthode ne publie pas quelle rétro a relu ce sprint/);
     expect(retroBloc.textContent).toContain('non publié');
     expect(screen.queryByRole('button', { name: 'Lancer une rétro' })).toBeNull();
     const journal = screen.getByRole('heading', { name: /^Dans le journal/ }).closest('section') as HTMLElement;
@@ -359,24 +371,51 @@ describe('SprintsView — « Dans le journal », « Session » et « Rétro » (
     expect(onOpenSession).toHaveBeenCalledWith('feat/x');
   });
 
-  it('la carte « Rétro » dit « faite » et mène à la capture qui nomme le sprint', async () => {
-    serveRetros([retro({ date: '2026-11-25', theme: 'Rétro de pages-objectifs', scope: 'le sprint pages-objectifs', file: 'docs/captures/r.md' })]);
+  it('la carte « Rétro » dit « faite » et mène à la capture que la méthode dit avoir relu le sprint', async () => {
+    serveRetros([retro({ date: '2026-11-25', theme: 'Rétro de pages-objectifs', file: 'docs/captures/r.md' })]);
     const onOpenRetro = vi.fn();
-    await open(withJournal, { onOpenRetro });
+    await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { retro: 'docs/captures/r.md' })] }, { onOpenRetro });
     await userEvent.click(await screen.findByRole('button', { name: 'Rétro de pages-objectifs' }));
     expect(onOpenRetro).toHaveBeenCalledWith({ file: 'docs/captures/r.md', title: 'Rétro de pages-objectifs' });
     expect(within(bloc(/^Rétro/)).getByText('faite')).toBeTruthy();
   });
 
-  it('sans capture qui le nomme, la rétro n’est pas « faite » : non publié, et la précédente est celle d’avant le sprint', async () => {
+  it('un texte de capture qui écrit le nom du sprint ne le rend pas « fait » : seul le lien publié compte', async () => {
+    serveRetros([retro({ date: '2026-11-25', theme: 'Rétro de pages-objectifs', scope: 'le sprint pages-objectifs', file: 'docs/captures/r.md' })]);
+    await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { retro: null })] });
+    await screen.findByText('non cité');
+    expect(within(bloc(/^Rétro/)).queryByText('faite')).toBeNull();
+  });
+
+  it('sans rétro (retro null) : « non cité », « Lancer une rétro », et la précédente est celle d’avant le sprint', async () => {
     serveRetros([retro(), retro({ date: '2026-11-30', theme: 'Rétro après', file: 'docs/captures/apres.md' })]);
     const onOpenRetro = vi.fn();
-    await open(withJournal, { onOpenRetro });
-    await screen.findByText(/aucune capture ne nomme ce sprint/);
+    await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { retro: null })] }, { onOpenRetro });
+    await screen.findByText('non cité');
+    expect(within(bloc(/^Rétro/)).getByRole('button', { name: 'Lancer une rétro' })).toBeTruthy();
     expect(within(bloc(/^Rétro/)).queryByText('faite')).toBeNull();
     await userEvent.click(within(bloc(/^Rétro/)).getByRole('button', { name: 'Rétro des sprints 27-28' }));
     expect(onOpenRetro).toHaveBeenCalledWith({ file: 'docs/captures/2026-11-20-retro-x.md', title: 'Rétro des sprints 27-28' });
     expect(within(bloc(/^Rétro/)).queryByRole('button', { name: 'Rétro après' })).toBeNull();
+  });
+
+  it('« Lancer une rétro » ouvre la fenêtre avec ce sprint coché et montre la commande avant tout envoi', async () => {
+    const fetchMock = vi.fn(async (_url: string) => ({ status: 200, json: async () => ({ state: 'ok', retros: { captures: [retro()], problems: [] } }) }));
+    vi.stubGlobal('fetch', fetchMock);
+    await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { retro: null })] });
+    await userEvent.click(await screen.findByRole('button', { name: 'Lancer une rétro' }));
+    const dialog = screen.getByRole('dialog', { name: 'Nouvelle rétro' });
+    expect((within(dialog).getByRole('checkbox', { name: /pages-objectifs/ }) as HTMLInputElement).checked).toBe(true);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Lancer la rétro sur les sprints cochés' }));
+    expect(within(dialog).getByText('ezk retro note "Rétro demandée : pages-objectifs" --type demande pages-objectifs')).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([url]) => url === '/api/retro-request')).toBe(false);
+  });
+
+  it('la méthode ne publie pas le lien (retro absent) : non publié, jamais « pas de rétro », aucun bouton', async () => {
+    serveRetros([retro()]);
+    await open(withJournal);
+    await screen.findByText(/la méthode ne publie pas quelle rétro a relu ce sprint/);
+    expect(within(bloc(/^Rétro/)).queryByRole('button', { name: 'Lancer une rétro' })).toBeNull();
   });
 
   it('des captures illisibles : la carte dit non publié et pourquoi, jamais « pas de rétro »', async () => {

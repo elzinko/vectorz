@@ -3,19 +3,21 @@
  *
  * Une rétro est un temps où l'équipe relit des sprints et propose des améliorations ; le PO tranche
  * chaque proposition. La page lit `ezk retro captures --json`, relayé par le daemon (`/api/retros/<projet>`).
- * La méthode ne publie ni le récit de la capture ni les sprints relus : la page lit le récit (« En clair »,
- * faits de départ, déroulé) dans le fichier, par la lecture gardée du daemon, et dit « non tracés » pour
- * les sprints tant qu'une capture ne les nomme pas. Aucun bouton « Lancer une rétro » ni « Trancher » :
- * aucune commande de la méthode ne les porte.
+ * La méthode publie les sprints que chaque capture a relus (`sprints:`, fiche 20261114131614801) ; elle ne
+ * publie pas le récit : la page le lit (« En clair », faits de départ, déroulé) dans le fichier, par la
+ * lecture gardée du daemon, et dit « non tracés » pour une capture qui ne nomme aucun sprint. « Lancer une
+ * rétro » dépose une demande par la commande de la méthode (fiche 20261114131617010) ; aucun bouton
+ * « Trancher » : aucune commande de la méthode ne le porte.
  */
 import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
 import { openable } from './clickable.js';
-import { type DerouleStep, captureSections, sprintsNamedBy } from './captureSections.js';
+import { type DerouleStep, captureSections } from './captureSections.js';
 import { type FileState, FileRow, type OpenFile, useFile } from './FileView.js';
 import { inlineMarkdown } from './inlineMarkdown.js';
 import { markdownDocument } from './markdownDocument.js';
 import { Unavailable } from './PlanBits.js';
+import { RetroRequestDialog, RetroRequestedBanner, usePendingRetroSprints } from './RetroDemande.js';
 import {
   type RetroAction,
   type RetroCapture,
@@ -26,8 +28,8 @@ import {
   newestFirst,
   proposalsPhrase,
 } from './retroCaptures.js';
-import { namingText } from './sprintJournal.js';
-import { sprintTitle } from './SprintsView.js';
+import { sprintChoices } from './demandeRetro.js';
+import { sprintLabel, sprintTitle } from './SprintsView.js';
 import type { BoardProject, SprintSummary } from './types.js';
 import { useDaemonContract } from './useDaemonContract.js';
 
@@ -62,6 +64,10 @@ const focusOf = (c: RetroCapture): RetroFocus => ({ file: c.file, title: c.theme
 
 export function RetrosView({ project, openFile, onOpenChange, onOpenFile, onOpenSprint }: RetrosViewProps): JSX.Element {
   const state = useDaemonContract<RetroCaptures>(project.name, RETROS_READING);
+  const pending = usePendingRetroSprints(project.name);
+  // Les sprints que ce navigateur vient de demander : la cloche les publiera à sa prochaine lecture.
+  const [requested, setRequested] = useState<string[]>([]);
+  const [asking, setAsking] = useState(false);
   if (state.kind !== 'ok') {
     return (
       <>
@@ -94,15 +100,91 @@ export function RetrosView({ project, openFile, onOpenChange, onOpenFile, onOpen
       />
     );
   }
-  return <RetrosList retros={retros} onOpenChange={onOpenChange} />;
+  const sprints = project.lastSprints ?? [];
+  const waiting = new Set([...pending, ...requested]);
+  return (
+    <>
+      <RetrosList
+        retros={retros}
+        sprints={sprints}
+        onOpenChange={onOpenChange}
+        onAsk={sprints.length > 0 ? () => setAsking(true) : undefined}
+        onOpenSprint={onOpenSprint}
+        requested={<RetroRequestedBanner titles={[...waiting].map((slug) => sprintLabel(project, slug))} />}
+      />
+      {asking && (
+        <RetroRequestDialog
+          projectName={project.name}
+          choices={sprintChoices(sprints, state.contract.captures, waiting, sprintTitle)}
+          initial={[]}
+          onClose={() => setAsking(false)}
+          onRequested={(slugs) => setRequested((now) => [...new Set([...now, ...slugs])])}
+        />
+      )}
+    </>
+  );
 }
 
-function RetrosList({ retros, onOpenChange }: { retros: RetroCapture[]; onOpenChange: RetrosViewProps['onOpenChange'] }): JSX.Element {
+/** Les sprints qu'une capture a relus, en pastilles « S29 » ; « sprints non tracés » quand elle n'en nomme aucun. */
+function SprintChips({ capture, sprints, onOpenSprint }: { capture: RetroCapture; sprints: SprintSummary[]; onOpenSprint?: (slug: string) => void }): JSX.Element {
+  const slugs = capture.sprints ?? [];
+  if (slugs.length === 0) return <span>{NO_SPRINTS}</span>;
+  // Dans l'ordre des sprints (le numéro continu quand la méthode le publie), pas dans celui de l'en-tête.
+  const rank = (slug: string): number => sprints.find((x) => x.slug === slug)?.numero ?? Number.MAX_SAFE_INTEGER;
+  return (
+    <>
+      {[...slugs]
+        .sort((a, b) => rank(a) - rank(b))
+        .map((slug) => {
+          const s = sprints.find((x) => x.slug === slug);
+          const label = s?.numero !== undefined ? `S${s.numero}` : slug;
+          const title = s ? sprintTitle(s) : slug;
+          return onOpenSprint && s ? (
+            <button key={slug} type="button" className="chip spr linkbtn" title={title} onClick={() => onOpenSprint(slug)}>
+              {label}
+            </button>
+          ) : (
+            <span key={slug} className="chip spr" title={title}>
+              {label}
+            </span>
+          );
+        })}
+    </>
+  );
+}
+
+function RetrosList({
+  retros,
+  sprints,
+  onOpenChange,
+  onAsk,
+  requested,
+  onOpenSprint,
+}: {
+  retros: RetroCapture[];
+  sprints: SprintSummary[];
+  onOpenChange: RetrosViewProps['onOpenChange'];
+  /** Ouvre la fenêtre « sur quels sprints ? » ; absent quand la méthode ne publie aucun sprint. */
+  onAsk?: () => void;
+  /** Le bandeau « rétro demandée », sous le titre de la page. */
+  requested: React.ReactNode;
+  /** Ouvre la page d'un sprint relu. Absent : les pastilles s'écrivent sans lien. */
+  onOpenSprint?: (slug: string) => void;
+}): JSX.Element {
   const [limit, setLimit] = useState(PAGE);
   const shown = retros.slice(0, limit);
   return (
     <>
-      <PageHead title="Rétros" info="Les rétros capturées, la plus récente d’abord. Non publié par la méthode : les sprints relus." />
+      <PageHead title="Rétros" info="Les rétros capturées, la plus récente d’abord, avec les sprints que chacune a relus. « Lancer une rétro » dépose une demande : une session la jouera.">
+        {onAsk && (
+          <div className="sp">
+            <button type="button" className="btn sm" onClick={onAsk}>
+              Lancer une rétro
+            </button>
+          </div>
+        )}
+      </PageHead>
+      {requested}
       <section className="card" aria-label="Rétros capturées">
         {retros.length === 0 ? (
           <div className="row">
@@ -119,8 +201,8 @@ function RetrosList({ retros, onOpenChange }: { retros: RetroCapture[]; onOpenCh
                     <button type="button" className="doclink linkbtn sess-link" onClick={() => onOpenChange(focusOf(c))}>
                       {c.theme}
                     </button>
-                    <span className="meta">
-                      {c.date} · {NO_SPRINTS} · {proposalsPhrase(c.actions)}
+                    <span className="meta retro-meta">
+                      {c.date} · <SprintChips capture={c} sprints={sprints} onOpenSprint={onOpenSprint} /> · {proposalsPhrase(c.actions)}
                     </span>
                   </span>
                   {decided > 0 ? <span className="chip warn">{decided > 1 ? `${decided} décisions PO` : '1 décision PO'}</span> : <span />}
@@ -220,33 +302,36 @@ function Deroule({ steps }: { steps: DerouleStep[] }): JSX.Element {
   );
 }
 
-/** Les sprints que la capture nomme, chacun menant à sa page ; sinon la page dit que la méthode ne les trace pas. */
+/** Les sprints que la capture a relus (`sprints:` de son en-tête), chacun menant à sa page quand la méthode le publie. */
 function SprintsRelus({ capture, sprints, onOpenSprint }: { capture: RetroCapture; sprints: SprintSummary[]; onOpenSprint?: (slug: string) => void }): JSX.Element {
-  const named = sprintsNamedBy(namingText(capture), sprints);
+  const slugs = capture.sprints ?? [];
   return (
     <section className="card" aria-label="Sprints relus">
       <h3>
         Sprints relus
-        {named.length > 0 && <span className="lnk">{named.length}</span>}
+        {slugs.length > 0 && <span className="lnk">{slugs.length}</span>}
       </h3>
-      {named.length === 0 ? (
+      {slugs.length === 0 ? (
         <div className="row">
-          <span className="meta">{NO_SPRINTS} : la méthode ne publie pas encore quels sprints une rétro relit</span>
+          <span className="meta">{NO_SPRINTS} : cette capture ne nomme aucun sprint dans son en-tête</span>
         </div>
       ) : (
-        named.map((s) => (
-          <div key={s.slug} className="row">
-            {onOpenSprint ? (
-              <button type="button" className="doclink linkbtn" onClick={() => onOpenSprint(s.slug)}>
-                {sprintTitle(s)}
-              </button>
-            ) : (
-              <span>{sprintTitle(s)}</span>
-            )}
-            <span className="meta">{s.jour}</span>
-            <span />
-          </div>
-        ))
+        slugs.map((slug) => {
+          const s = sprints.find((x) => x.slug === slug);
+          return (
+            <div key={slug} className="row">
+              {s && onOpenSprint ? (
+                <button type="button" className="doclink linkbtn" onClick={() => onOpenSprint(slug)}>
+                  {sprintTitle(s)}
+                </button>
+              ) : (
+                <span>{s ? sprintTitle(s) : slug}</span>
+              )}
+              <span className="meta">{s ? s.jour : `${NOT_PUBLISHED} : le sprint n’est plus dans la liste publiée`}</span>
+              <span />
+            </div>
+          );
+        })
       )}
     </section>
   );

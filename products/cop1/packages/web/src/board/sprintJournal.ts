@@ -1,9 +1,9 @@
 /**
  * Ce que la page d'un sprint tire du journal de supervision et des captures de rétro (fiche
  * 20261128094701643). Mission control n'invente rien (ADR-086) : la fenêtre d'un sprint est celle que la
- * méthode publie (sa fin et sa durée), et un sprint plus ancien que le journal garde « non publié ».
+ * méthode publie (sa fin et sa durée), et un sprint plus ancien que le journal garde « non publié ». La
+ * rétro qui a relu un sprint est celle que la méthode publie (`retro`, fiche 20261114131614801).
  */
-import { sprintsNamedBy } from './captureSections.js';
 import type { RetroCapture } from './retroCaptures.js';
 import { momentPhrase } from './momentPhrase.js';
 import type { BoardChantier, SprintSummary, TimelineEvent } from './types.js';
@@ -83,24 +83,26 @@ export function journalOf(s: SprintSummary, chantiers: BoardChantier[]): SprintJ
 }
 
 export interface SprintRetro {
-  /** La capture qui nomme ce sprint ; `null` quand aucune ne le nomme. */
+  /**
+   * La capture qui a relu ce sprint, d'après le lien que la méthode publie. `null` quand aucune ne l'a relu,
+   * ou quand la méthode ne publie pas le lien (`published` le dit).
+   */
   faite: RetroCapture | null;
+  /** La méthode publie-t-elle quelle capture a relu ce sprint ? Sinon la page dit « non publié », jamais « pas de rétro ». */
+  published: boolean;
   /** La capture la plus récente datée avant le jour du sprint ; `null` s'il n'y en a pas. */
   precedente: RetroCapture | null;
 }
 
-/** Le texte d'une capture où ses sprints se nomment : son thème et son périmètre. */
-export const namingText = (c: RetroCapture): string => `${c.theme} ${c.scope}`;
-
 /**
- * La rétro d'un sprint, d'après les captures publiées. Le lien capture ↔ sprints relus n'est pas publié par
- * la méthode : seule une capture qui écrit le nom ou le fichier du sprint le « couvre ».
+ * La rétro d'un sprint : celle que la méthode dit l'avoir relu (`s.retro`, le fichier de la capture), et la
+ * dernière capture d'avant le sprint. Une capture publiée mais absente de la liste donne `faite: null`.
  */
 export function retroOf(s: SprintSummary, captures: RetroCapture[]): SprintRetro {
-  const faite = captures.find((c) => sprintsNamedBy(namingText(c), [s]).length > 0) ?? null;
+  const faite = typeof s.retro === 'string' ? (captures.find((c) => c.file === s.retro) ?? null) : null;
   const precedente =
     captures
       .filter((c) => c.date < s.jour)
       .sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file))[0] ?? null;
-  return { faite, precedente };
+  return { faite, published: s.retro !== undefined, precedente };
 }

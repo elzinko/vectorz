@@ -388,7 +388,7 @@ commands:
   - domain: retro
     verb: note
     run: skills/ezk-retro/scripts/note.sh --root {root} add
-    summary: Dépose une note au carnet de rétro, sans commit ni PR (corps sur l'entrée standard).
+    summary: Dépose une note au carnet de rétro ; --type demande <slug>… demande une rétro.
     root: cwd
     project: true
     writes: true

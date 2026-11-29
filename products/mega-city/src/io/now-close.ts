@@ -9,7 +9,7 @@
  * `close` à la demande du PO : seules les commandes `ezk` écrivent dans un projet (ADR-086).
  */
 import type { Fermee } from '../core/alertes-fermees.js';
-import { ALERT_TYPES } from '../core/now-contract.js';
+import { ALERT_TYPES, CLOSABLE_ALERT_TYPES, isClosable } from '../core/now-contract.js';
 import { FermeesError, closeAlert, fermeesPath, readFermees, reopenAlert } from './alertes-fermees.js';
 import { nowShowData } from './now-show.js';
 import { localDay } from './verdicts.js';
@@ -22,7 +22,7 @@ export interface CloseOutcome {
 type Verb = 'close' | 'reopen';
 
 const usage = (verb: Verb): string =>
-  `usage : ezk now ${verb} <type> <id> [--root <projet>] (type : ${ALERT_TYPES.join(' | ')})`;
+  `usage : ezk now ${verb} <type> <id> [--root <projet>] (type : ${CLOSABLE_ALERT_TYPES.join(' | ')})`;
 
 const isAlertType = (value: string): value is Fermee['type'] => (ALERT_TYPES as readonly string[]).includes(value);
 
@@ -39,7 +39,10 @@ export function runNowClose(verb: Verb, root: string, args: readonly string[]): 
 function decide(verb: Verb, root: string, args: readonly string[]): CloseOutcome {
   const [type, id, extra] = args;
   if (type === undefined || id === undefined || id === '' || extra !== undefined) return { code: 2, message: usage(verb) };
-  if (!isAlertType(type)) return { code: 1, message: `refusé : type d'alerte inconnu « ${type} » (${ALERT_TYPES.join(', ')})` };
+  if (!isAlertType(type)) return { code: 1, message: `refusé : type d'alerte inconnu « ${type} » (${CLOSABLE_ALERT_TYPES.join(', ')})` };
+  if (!isClosable(type)) {
+    return { code: 1, message: `refusé : une alerte « ${type} » ne se ferme pas : c'est une demande en attente, elle sort quand une rétro la joue` };
+  }
 
   if (fermeesPath(root) === null) {
     return { code: 1, message: `✗ ${root} n'est pas un dépôt git : le fichier des alertes fermées vit dans son dossier git commun` };

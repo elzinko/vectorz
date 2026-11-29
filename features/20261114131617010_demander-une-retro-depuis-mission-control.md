@@ -89,19 +89,19 @@ différée.
 
 ## Critères d'acceptation
 
-- [ ] `ezk retro note --type demande` dépose une demande hors git, à côté des notes du carnet, avec
+- [x] `ezk retro note --type demande` dépose une demande hors git, à côté des notes du carnet, avec
   les slugs en corps ; un slug sans compte rendu est refusé ; un sprint déjà relu est refusé une
   fois la fiche sur les sprints nommés livrée.
-- [ ] La demande apparaît dans `ezk now --json` comme une alerte `retro-demandee`, avec ses sprints ;
+- [x] La demande apparaît dans `ezk now --json` comme une alerte `retro-demandee`, avec ses sprints ;
   elle n'apparaît dans aucun autre contrat.
-- [ ] `/ezk-retro run` sans option prend les demandes en attente comme périmètre, avant le défaut
+- [x] `/ezk-retro run` sans option prend les demandes en attente comme périmètre, avant le défaut
   des comptes rendus non cités ; la capture produite les cite et la demande sort de la cloche.
-- [ ] Sur la page Rétros, cocher des sprints puis « Lancer la rétro » dépose la demande par le
+- [x] Sur la page Rétros, cocher des sprints puis « Lancer la rétro » dépose la demande par le
   daemon ; la page affiche « rétro demandée, en attente d'une session » et nomme les sprints ; un
   sprint déjà relu ne se coche pas.
-- [ ] Mission control ne lance aucun processus autre que `ezk` ; un test du daemon le prouve ;
+- [x] Mission control ne lance aucun processus autre que `ezk` ; un test du daemon le prouve ;
   l'écran dit qu'une session jouera la rétro.
-- [ ] Le configurateur simulé de la vue Développement est retiré, ou branché si le PO le décide ;
+- [x] Le configurateur simulé de la vue Développement est retiré, ou branché si le PO le décide ;
   aucun « lancement simulé » ne reste dans l'app.
 
 ## Comment vérifier
@@ -127,6 +127,7 @@ pnpm --dir products/cop1/packages/web test -- src/board/
 
 - Preuve d'écran dans `docs/pr-evidence/20261114131617010/` : avant, le bouton gris ; après, la
   demande affichée avec ses sprints, puis la capture qui la reprend.
+- preuves d'écran : `docs/pr-evidence/20261114131617010/` (Rétros avant, confirmation, demandée ; carte Rétro d'un sprint)
 
 ## Glossaire
 
@@ -159,3 +160,4 @@ pnpm --dir products/cop1/packages/web test -- src/board/
 - Références : [ADR-086](../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md), les points 4 et 5 ;
   [ADR-0057](../products/mega-city/docs/adr/0057-le-tableau-de-bord-ecrit-un-seul-dossier.md), le pouce de revue, seule écriture depuis l'écran aujourd'hui.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. Une demande déposée suffit ; mission control ne lance pas la cérémonie. Le configurateur simulé est retiré. À tirer après la fiche des sprints nommés.
+- 2026-11-29 — Livrée. C'est la troisième écriture de mission control. « Lancer la rétro » dépose une demande par `ezk retro note --type demande`, montrée puis confirmée ; mission control ne joue jamais la rétro, une session la jouera par `/ezk-retro run`. La demande est rangée hors de git. Décisions du pilote : la commande refuse un sprint déjà demandé, comme l'écran le grise ; une demande de rétro ne se ferme pas depuis la cloche (méthode, serveur local et écran la refusent). Un défaut attrapé par la gate finale et corrigé : le script des notes relisait un en-tête à la main ; le contrôle « déjà demandé » vit maintenant dans la méthode (`retro reports --sprints … --demande`). Limite : aucune commande n'annule une demande déposée. Un sprint plus ancien qu'une capture non tracée reste demandable.

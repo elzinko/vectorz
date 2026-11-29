@@ -413,4 +413,6 @@ export interface SprintSummary {
   numero?: number;
   but?: string;
   branche?: string;
+  /** La capture de rétro qui a relu ce sprint ; `null` = aucune ; absent = la méthode ne le publie pas (fiche 20261114131614801). */
+  retro?: string | null;
 }

@@ -289,6 +289,8 @@ function readSprint(value: unknown): PlanSprint | undefined {
     ...(isCount(value.numero) ? { numero: value.numero } : {}),
     ...(typeof value.but === 'string' && value.but !== '' ? { but: value.but } : {}),
     ...(typeof value.branche === 'string' && value.branche !== '' ? { branche: value.branche } : {}),
+    // Publié par la méthode (fiche 20261114131614801) : la capture qui a relu le sprint, ou `null`. Absent = non publié.
+    ...(typeof value.retro === 'string' || value.retro === null ? { retro: value.retro } : {}),
   };
 }
 

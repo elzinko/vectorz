@@ -13,6 +13,8 @@ import { fmtDuree } from './helpers.js';
 import type { OpenFile } from './FileView.js';
 import { FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
 import { type RetroCaptures, RETROS_READING } from './retroCaptures.js';
+import { RetroRequestDialog, usePendingRetroSprints } from './RetroDemande.js';
+import { sprintChoices } from './demandeRetro.js';
 import type { RetroFocus } from './RetrosView.js';
 import { type SprintJournal, journalOf, retroOf } from './sprintJournal.js';
 import type { BoardProject, SprintSummary } from './types.js';
@@ -57,6 +59,13 @@ export function sprintTitle(s: SprintSummary): string {
 export function sprintLabel(project: BoardProject, slug: string): string {
   const s = project.lastSprints?.find((x) => x.slug === slug);
   return s ? sprintTitle(s) : slug;
+}
+
+/** La rétro d'un sprint dans la liste : celle que la méthode publie (`retro`), « non publié » sinon. */
+function RetroChip({ s }: { s: SprintSummary }): JSX.Element {
+  if (s.retro === undefined) return <span className="chip spr off sprint-retro">rétro : {NOT_PUBLISHED}</span>;
+  if (s.retro === null) return <span className="chip spr off sprint-retro">rétro : aucune capture</span>;
+  return <span className="chip spr sprint-retro">rétro : faite</span>;
 }
 
 /** L'état d'un sprint d'après ses blocages ; `null` = blocages non mesurés, ni ok ni attention. */
@@ -228,7 +237,7 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
                 </div>
               </div>
               <div className="sprint-tags">
-                <span className="chip spr off sprint-retro">rétro : {NOT_PUBLISHED}</span>
+                <RetroChip s={s} />
                 <StateTag s={s} />
               </div>
             </li>
@@ -418,10 +427,13 @@ function JournalBlock({ journal }: { journal: SprintJournal }): JSX.Element {
   );
 }
 
-/** « Rétro » : la capture qui nomme ce sprint, et la rétro d'avant, d'après les captures que la méthode publie. */
+/** « Rétro » : la capture que la méthode dit avoir relu ce sprint, la rétro d'avant, et la demande d'une rétro. */
 function RetroBlock({ sprint, project, onOpenRetro }: { sprint: SprintSummary; project: BoardProject; onOpenRetro?: (focus: RetroFocus) => void }): JSX.Element {
-  const info = 'La rétro de ce sprint. La méthode ne publie pas encore quels sprints une rétro relit : le lien n’apparaît que si une capture écrit le nom du sprint.';
+  const info = 'La rétro de ce sprint, d’après le lien que la méthode publie (ezk board show --json, champ retro). Une capture d’avant le champ sprints: ne nomme pas ses sprints : un vieux sprint peut avoir été relu sans que la méthode le sache. « Lancer une rétro » dépose une demande : mission control ne joue pas la rétro, une session la jouera.';
   const state = useDaemonContract<RetroCaptures>(project.name, RETROS_READING);
+  const pending = usePendingRetroSprints(project.name);
+  const [requested, setRequested] = useState(false);
+  const [asking, setAsking] = useState(false);
   if (state.kind !== 'ok') {
     const why = state.kind === 'loading' ? 'rétros en cours de lecture' : `${NOT_PUBLISHED} : ${state.reason}`;
     return (
@@ -431,7 +443,7 @@ function RetroBlock({ sprint, project, onOpenRetro }: { sprint: SprintSummary; p
       </Block>
     );
   }
-  const { faite, precedente } = retroOf(sprint, state.contract.captures);
+  const { faite, published, precedente } = retroOf(sprint, state.contract.captures);
   const link = (c: NonNullable<typeof faite>): JSX.Element =>
     onOpenRetro ? (
       <button type="button" className="doclink linkbtn" onClick={() => onOpenRetro({ file: c.file, title: c.theme })}>
@@ -440,18 +452,57 @@ function RetroBlock({ sprint, project, onOpenRetro }: { sprint: SprintSummary; p
     ) : (
       <span>{c.theme}</span>
     );
+  const waiting = requested || pending.includes(sprint.slug);
+  const sprints = project.lastSprints ?? [];
+  const askable = sprint.retro === null && !waiting;
+  let etat: React.ReactNode;
+  if (faite) {
+    etat = (
+      <>
+        <span className="chip ok">faite</span> {link(faite)}
+      </>
+    );
+  } else if (typeof sprint.retro === 'string') {
+    etat = (
+      <>
+        <span className="chip ok">faite</span> {sprint.retro}
+      </>
+    );
+  } else if (!published) {
+    etat = `${NOT_PUBLISHED} : la méthode ne publie pas quelle rétro a relu ce sprint`;
+  } else if (waiting) {
+    etat = <span className="chip warn retro-etat">rétro demandée, en attente d’une session</span>;
+  } else {
+    etat = (
+      <span className="chip warn" title="Aucune capture de rétro ne cite ce sprint">
+        non cité
+      </span>
+    );
+  }
   return (
     <Block flush title="Rétro" info={info}>
-      <Line label="État">
-        {faite ? (
-          <>
-            <span className="chip ok">faite</span> {link(faite)}
-          </>
-        ) : (
-          `${NOT_PUBLISHED} : aucune capture ne nomme ce sprint`
-        )}
+      <Line
+        label="État"
+        act={
+          askable ? (
+            <button type="button" className="btn ghost sm" onClick={() => setAsking(true)}>
+              Lancer une rétro
+            </button>
+          ) : undefined
+        }
+      >
+        {etat}
       </Line>
       <Line label="Précédente">{precedente ? link(precedente) : 'aucune rétro avant ce sprint'}</Line>
+      {asking && (
+        <RetroRequestDialog
+          projectName={project.name}
+          choices={sprintChoices(sprints, state.contract.captures, new Set(pending), sprintTitle)}
+          initial={[sprint.slug]}
+          onClose={() => setAsking(false)}
+          onRequested={() => setRequested(true)}
+        />
+      )}
     </Block>
   );
 }

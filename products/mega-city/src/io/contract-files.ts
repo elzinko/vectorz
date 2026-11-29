@@ -484,6 +484,11 @@ export function makeContractFixture(): string {
     execFileSync('git', ['-C', root, '-c', 'user.email=f@x', '-c', 'user.name=fixture', ...args], { stdio: 'ignore' });
   };
   git('init', '-q', '-b', 'main');
+  // Une rétro demandée (fiche 20261114131617010) : le carnet vit dans le dossier git, hors des fichiers suivis.
+  write(
+    '.git/ezk/retro-notes/20261105100000000-retro-demandee-second.md',
+    '---\ndate: 2026-11-05\nsession: "main / fixture"\ntype: demande\n---\n\n# Rétro demandée : second\n\nsecond\n',
+  );
   // L'étiquette `v0.9.0` sur un premier commit daté : tout ce qui suit attend la prochaine coupe.
   execFileSync('git', ['-C', root, '-c', 'user.email=f@x', '-c', 'user.name=fixture', 'commit', '-q', '--allow-empty', '-m', 'socle'], {
     stdio: 'ignore',

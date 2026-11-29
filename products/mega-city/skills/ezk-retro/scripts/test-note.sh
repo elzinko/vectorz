@@ -92,5 +92,34 @@ else
   echo "  (sauté : dépendances de mega-city absentes, lance pnpm install)"
 fi
 
+echo "N7 — une demande de rétro nomme des sprints (fiche 20261114131617010) :"
+mkdir -p "$TMP/wt-b/docs/sprints" "$TMP/wt-b/docs/captures"
+: > "$TMP/wt-b/docs/sprints/2026-11-01-sprint-alpha.md"
+: > "$TMP/wt-b/docs/sprints/2026-11-02-sprint-beta.md"
+: > "$TMP/wt-b/docs/sprints/2026-11-03-sprint-gamma.md"
+: > "$TMP/wt-b/docs/sprints/2026-11-04-sprint-delta.md"
+printf '%s\n' '---' 'type: retro' 'date: 2026-11-02' 'theme: "t"' 'scope: "s"' 'sprints: [alpha]' 'actions:' '  - proposition: "p"' '    kind: action' '    status: ⏳' '---' 'corps' > "$TMP/wt-b/docs/captures/2026-11-02-retro-x.md"
+NBEFORE="$(cd "$TMP/wt-b" && bash "$NOTE" list | wc -l | tr -d ' ')"
+D="$(cd "$TMP/wt-b" && bash "$NOTE" add "Rétro demandée : beta, gamma" --type demande beta gamma)"
+ok "la demande est déposée dans le carnet, hors de git"  "[ \"\$(dirname \"\$D\")\" = \"\$DIR\" ] && [ -f \"\$D\" ]"
+ok "front-matter type: demande, un slug par ligne"        "grep -q '^type: demande' \"\$D\" && grep -qx 'beta' \"\$D\" && grep -qx 'gamma' \"\$D\""
+ok "aucun commit, worktree propre côté suivi"             "[ \"\$(git -C \"\$TMP/wt-b\" log --oneline | wc -l | tr -d ' ')\" = 1 ]"
+D2="$(cd "$TMP/wt-b" && printf 'delta\n' | bash "$NOTE" add "Rétro demandée : delta" --type demande)"
+ok "les slugs peuvent venir de l'entrée standard"         "grep -qx 'delta' \"\$D2\""
+NAFTER="$(cd "$TMP/wt-b" && bash "$NOTE" list | wc -l | tr -d ' ')"
+CODE=0; ERR="$(cd "$TMP/wt-b" && bash "$NOTE" add "Rétro demandée : alpha" --type demande alpha 2>&1 >/dev/null)" || CODE=$?
+ok "un sprint déjà relu est refusé (code 1), avec la capture" "[ $CODE -eq 1 ] && echo \"\$ERR\" | grep -q '2026-11-02-retro-x.md'"
+CODE=0; (cd "$TMP/wt-b" && bash "$NOTE" add "Rétro demandée : nope" --type demande nope) >/dev/null 2>&1 || CODE=$?
+ok "un slug sans compte rendu est refusé (code 1)"        "[ $CODE -eq 1 ]"
+CODE=0; (cd "$TMP/wt-b" && bash "$NOTE" add "Rétro demandée" --type demande '../x') >/dev/null 2>&1 || CODE=$?
+ok "un slug aux caractères douteux est refusé (code 2)"   "[ $CODE -eq 2 ]"
+CODE=0; (cd "$TMP/wt-b" && bash "$NOTE" add "Pas une demande" --type friction beta) >/dev/null 2>&1 || CODE=$?
+ok "des slugs hors --type demande sont refusés (code 2)"  "[ $CODE -eq 2 ]"
+CODE=0; ERR="$(cd "$TMP/wt-b" && bash "$NOTE" add "Rétro demandée : beta, gamma" --type demande beta gamma 2>&1 >/dev/null)" || CODE=$?
+ok "un sprint déjà demandé est refusé (code 1), la demande existante nommée" "[ $CODE -eq 1 ] && echo \"\$ERR\" | grep -q 'déjà demandé : « beta »' && echo \"\$ERR\" | grep -q 'demand-e-beta-gamma'"
+CODE=0; (cd "$TMP/wt-b" && bash "$NOTE" add "Rétro demandée : gamma, beta" --type demande gamma) >/dev/null 2>&1 || CODE=$?
+ok "même un seul sprint déjà demandé (gamma, de la 1re demande) est refusé" "[ $CODE -eq 1 ]"
+ok "aucune note écrite par les refus"                     "[ \"\$(cd \"\$TMP/wt-b\" && bash \"\$NOTE\" list | wc -l | tr -d ' ')\" = \"\$NAFTER\" ] && [ \"\$NAFTER\" -gt \"\$NBEFORE\" ]"
+
 echo
 if [ "$FAIL" = 0 ]; then echo "test-note: TOUT VERT"; else echo "test-note: ÉCHECS"; exit 1; fi

@@ -12,6 +12,11 @@
 # Usage :
 #   note.sh [--root <dépôt>] add "<titre>" [--type friction|idée|problème] < corps
 #                                          → dépose la note, imprime son chemin
+#   note.sh [--root <dépôt>] add "<titre>" --type demande <slug>…
+#                                          → dépose une DEMANDE de rétro : un slug de compte rendu par
+#                                            ligne (en arguments, ou sur l'entrée standard). Refusée si
+#                                            un slug n'a pas de compte rendu ou si une capture valide a
+#                                            déjà relu ce sprint (fiche 20261114131617010)
 #   note.sh [--root <dépôt>] list          → les notes en attente (un chemin par ligne), read-only
 #   note.sh [--root <dépôt>] verse <dossier> <nom>…
 #                                          → déplace les notes nommées dans <dossier> (dans le
@@ -24,7 +29,7 @@
 
 set -uo pipefail
 
-usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; }
 
 ROOT="."
 if [[ "${1:-}" == "--root" ]]; then
@@ -51,15 +56,48 @@ stamp() {
 
 case "${1:-help}" in
   add)
-    TITLE="${2:-}"; TYPE="friction"
+    TITLE="${2:-}"; TYPE="friction"; SLUGS=()
     if [[ -z "$TITLE" ]]; then echo "✗ note.sh add « <titre> » — titre manquant." >&2; exit 2; fi
-    if [[ "${3:-}" == "--type" ]]; then TYPE="${4:-}"; fi
+    shift 2
+    while (( $# > 0 )); do
+      case "$1" in
+        --type) TYPE="${2:-}"; shift; shift 2>/dev/null || true ;;
+        *) SLUGS+=("$1"); shift ;;
+      esac
+    done
     case "$TYPE" in
-      friction|idée|problème) ;;
-      *) echo "✗ type « $TYPE » inconnu (friction|idée|problème)." >&2; exit 2 ;;
+      friction|idée|problème|demande) ;;
+      *) echo "✗ type « $TYPE » inconnu (friction|idée|problème|demande)." >&2; exit 2 ;;
     esac
-    BODY="$(cat)"
+    if [[ "$TYPE" != "demande" && ${#SLUGS[@]} -gt 0 ]]; then
+      echo "✗ arguments en trop : « ${SLUGS[*]} » (les slugs ne vont qu'avec --type demande)." >&2; exit 2
+    fi
+    if [[ "$TYPE" == "demande" && ${#SLUGS[@]} -gt 0 ]]; then
+      BODY="$(printf '%s\n' "${SLUGS[@]}")"
+    else
+      BODY="$(cat)"
+    fi
     if [[ -z "${BODY//[[:space:]]/}" ]]; then echo "✗ corps vide sur stdin — rien écrit." >&2; exit 2; fi
+    if [[ "$TYPE" == "demande" ]]; then
+      # Une demande nomme des sprints : un slug par ligne, et la méthode dit si la rétro peut les relire.
+      CSV=""
+      while IFS= read -r LINE; do
+        LINE="${LINE//[[:space:]]/}"
+        [[ -z "$LINE" ]] && continue
+        if [[ ! "$LINE" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+          echo "✗ slug « $LINE » refusé : lettres minuscules, chiffres et tirets seulement." >&2; exit 2
+        fi
+        CSV="${CSV:+$CSV,}$LINE"
+      done <<< "$BODY"
+      # La méthode dit aussi si un sprint a déjà une demande en attente (`--demande`) : elle la nomme, rien n'est écrit.
+      MC="$(cd "$(dirname "$0")/../../.." && pwd)"
+      TSX="$MC/node_modules/.bin/tsx"
+      if [[ ! -x "$TSX" ]]; then echo "✗ outil de la méthode introuvable (lance pnpm install dans $MC) — rien écrit." >&2; exit 1; fi
+      if ! CHECK="$("$TSX" "$MC/bin/retro-reports.ts" --root "$WORKTREE" --sprints "$CSV" --demande 2>&1 >/dev/null)"; then
+        printf '%s\n' "$CHECK" | grep -v '^Projet visé' >&2
+        echo "✗ demande refusée — rien écrit." >&2; exit 1
+      fi
+    fi
     SLUG="$(slugify "$TITLE")"; [[ -n "$SLUG" ]] || SLUG="note"
     if ! mkdir -p "$DIR" 2>/dev/null || [[ ! -w "$DIR" ]]; then
       echo "✗ carnet non inscriptible : $DIR — rien écrit." >&2; exit 1

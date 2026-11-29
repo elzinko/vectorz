@@ -6,7 +6,7 @@
  * pour les consommateurs est bien sa sortie.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, rmSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ESCALATION_BY_REASON } from '../backlog/run-eligibility.js';
 import { NowShowSchema } from '../core/now-contract.js';
 import { makeContractFixture, NOW_EXAMPLE_FILE, NOW_SCHEMA_FILE, renderContractFiles } from '../io/contract-files.js';
+import { boardShowData } from '../io/board-show.js';
 import { nowShowData } from '../io/now-show.js';
 
 // La fixture lance git et les tests lancent tsx : délai large sous la charge de la gate complète.
@@ -90,6 +91,41 @@ describe('ezk now --json — sur la fixture', () => {
         '',
       ].join('\n'),
     );
+  });
+});
+
+// fiche 20261114131617010 — une rétro demandée est une alerte, et elle sort quand une capture relit ses sprints.
+describe('ezk now --json — la rétro demandée', () => {
+  const demandee = () => nowShowData(fixture).alertes.filter((a) => a.type === 'retro-demandee');
+
+  it('publie la demande déposée au carnet, avec ses sprints, et nulle part ailleurs', () => {
+    expect(demandee()).toEqual([
+      {
+        type: 'retro-demandee',
+        id: '20261105100000000-retro-demandee-second',
+        titre: 'Rétro demandée : second',
+        raison: 'rétro demandée, en attente d’une session',
+        decision: 'jouer la rétro dans une session : /ezk-retro run prend cette demande',
+        fichier: '',
+        date: '2026-11-05',
+        sprints: ['second'],
+      },
+    ]);
+    expect(JSON.stringify(boardShowData(fixture))).not.toContain('retro-demandee');
+  });
+
+  it('sort de la cloche quand une capture valide cite tous ses sprints', () => {
+    const root = makeContractFixture();
+    try {
+      const capture = join(root, 'docs/captures/2026-11-06-retro-jouee.md');
+      writeFileSync(
+        capture,
+        ['---', 'type: retro', 'date: 2026-11-06', 'theme: t', 'scope: s', 'sprints: [second]', 'actions:', '  - proposition: p', '    kind: action', '    status: ⏳', '---', ''].join('\n'),
+      );
+      expect(nowShowData(root).alertes.filter((a) => a.type === 'retro-demandee')).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

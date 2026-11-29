@@ -57,6 +57,11 @@ export interface AlertCloseHandler {
   execute(body: unknown): Promise<{ status: number; body: unknown }>;
 }
 
+/** fiche 20261114131617010 — la rétro demandée, déposée par la commande de la méthode (jamais jouée ici). */
+export interface RetroRequestHandler {
+  execute(body: unknown): Promise<{ status: number; body: unknown }>;
+}
+
 /**
  * Une lecture par projet, servie depuis la mémoire du daemon (jamais d'attente) : la loi (fiche
  * 20260826222044335), l'annuaire (fiche 20261128093846629), les recettes (fiche 20261104090518109) et les étapes fines (fiche
@@ -107,6 +112,7 @@ export class HttpServer {
   private runAbandonHandler: RunAbandonHandler | null = null;
   private projectAnchorHandler: ProjectAnchorHandler | null = null;
   private verdictHandler: VerdictHandler | null = null;
+  private retroRequestHandler: RetroRequestHandler | null = null;
   private lawHandler: LawHandler | null = null;
   private recipesHandler: ProjectReadHandler | null = null;
   private recipeShowHandler: RecipeShowHandler | null = null;
@@ -169,6 +175,11 @@ export class HttpServer {
   /** fiche 20261102151630248 — POST /api/verdict. */
   setVerdictHandler(handler: VerdictHandler): void {
     this.verdictHandler = handler;
+  }
+
+  /** fiche 20261114131617010 — POST /api/retro-request. */
+  setRetroRequestHandler(handler: RetroRequestHandler): void {
+    this.retroRequestHandler = handler;
   }
 
   /** fiche 20260826222044335 — GET /api/law/<projet>. */
@@ -362,6 +373,12 @@ export class HttpServer {
     // fiche 20261102151630248 — le pouce de revue, posé par la commande de la méthode
     if (req.method === 'POST' && req.url === '/api/verdict') {
       this.handleVerdict(req, res);
+      return;
+    }
+
+    // fiche 20261114131617010 — la rétro demandée : déposée par la commande de la méthode, jamais jouée
+    if (req.method === 'POST' && req.url === '/api/retro-request') {
+      this.handleRetroRequest(req, res);
       return;
     }
 
@@ -668,6 +685,27 @@ export class HttpServer {
         return;
       }
       void this.alertCloseHandler
+        .execute(parsed)
+        .then(({ status, body: responseBody }) => {
+          res.writeHead(status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(responseBody));
+        })
+        .catch((error: unknown) => {
+          const message = error instanceof Error ? error.message : String(error);
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: message }));
+        });
+    });
+  }
+
+  private handleRetroRequest(req: IncomingMessage, res: ServerResponse): void {
+    this.readJsonBody(req, res, (parsed) => {
+      if (!this.retroRequestHandler) {
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'retro request handler not configured' }));
+        return;
+      }
+      void this.retroRequestHandler
         .execute(parsed)
         .then(({ status, body: responseBody }) => {
           res.writeHead(status, { 'Content-Type': 'application/json' });

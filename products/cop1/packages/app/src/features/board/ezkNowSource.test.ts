@@ -58,6 +58,15 @@ describe('translateNow', () => {
   });
 });
 
+describe('translateNow — la rétro demandée (fiche 20261114131617010)', () => {
+  it('garde les sprints d’une alerte retro-demandee, et n’en invente pas aux autres', () => {
+    const demandee = alerte({ type: 'retro-demandee', id: 'd1', fichier: '', sprints: ['a', 'b'] });
+    const now = translateNow(contrat({ alertes: [alerte(), demandee] }));
+    expect(now.alertes[0]).not.toHaveProperty('sprints');
+    expect(now.alertes[1]?.sprints).toEqual(['a', 'b']);
+  });
+});
+
 describe('nowOutput', () => {
   const failWith = (stdout: unknown) => () => Promise.reject(Object.assign(new Error('ezk a échoué'), { stdout }));
 

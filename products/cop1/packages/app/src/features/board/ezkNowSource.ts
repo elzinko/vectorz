@@ -17,6 +17,7 @@ const ALERT_TYPES = [
   'question-session',
   'version-a-poser',
   'sprint-sans-retro',
+  'retro-demandee',
 ] as const;
 
 export type AlertTypeView = (typeof ALERT_TYPES)[number];
@@ -32,6 +33,8 @@ export interface AlertView {
   fichier: string;
   /** `AAAA-MM-JJ`, ou '' si la méthode ne la connaît pas. */
   date: string;
+  /** Les sprints d'une rétro demandée (`retro-demandee`), par le slug de leur compte rendu ; absent sinon. */
+  sprints?: string[];
 }
 
 export interface NowViewData {
@@ -65,6 +68,7 @@ function readAlert(v: Record<string, unknown>): AlertView {
     decision: text(v, 'decision'),
     fichier: text(v, 'fichier'),
     date: text(v, 'date'),
+    ...(Array.isArray(v.sprints) && v.sprints.every((x) => typeof x === 'string') ? { sprints: [...v.sprints] } : {}),
   };
 }
 

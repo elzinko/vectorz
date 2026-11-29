@@ -213,4 +213,6 @@ export interface PlanSprint {
   numero?: number;
   but?: string;
   branche?: string;
+  /** La capture de rétro qui a relu ce sprint ; `null` = aucune ; absent = la méthode ne le publie pas. */
+  retro?: string | null;
 }

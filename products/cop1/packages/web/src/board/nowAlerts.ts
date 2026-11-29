@@ -9,7 +9,11 @@ export type NowAlertType =
   | 'proposition-retro'
   | 'question-session'
   | 'version-a-poser'
-  | 'sprint-sans-retro';
+  | 'sprint-sans-retro'
+  | 'retro-demandee';
+
+/** Une demande de rétro ne se ferme pas depuis la cloche : c'est un travail en attente, la méthode le refuse. */
+export const isClosable = (alert: { type: string }): boolean => alert.type !== 'retro-demandee';
 
 export interface NowAlert {
   type: NowAlertType;
@@ -19,6 +23,8 @@ export interface NowAlert {
   decision: string;
   fichier: string;
   date: string;
+  /** Les sprints d'une rétro demandée (`retro-demandee`), par le slug de leur compte rendu. */
+  sprints?: string[];
 }
 
 export interface NowContract {
@@ -36,6 +42,7 @@ export const ALERT_WORD: Record<NowAlertType, string> = {
   'question-session': 'question de session',
   'version-a-poser': 'version à poser',
   'sprint-sans-retro': 'sprint sans rétro',
+  'retro-demandee': 'rétro demandée',
 };
 
 /** Les alertes qui visent une fiche : leur `id` est l'id de la fiche. */

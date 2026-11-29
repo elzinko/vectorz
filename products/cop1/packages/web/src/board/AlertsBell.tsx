@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import { blockedLabel } from './Blocked.js';
 import { InfoButton } from './Chrome.js';
-import { ALERT_WORD, NOW_READING, type NowAlert, type NowContract, aimsAtFiche } from './nowAlerts.js';
+import { aimsAtFiche, ALERT_WORD, isClosable, NOW_READING, type NowAlert, type NowContract } from './nowAlerts.js';
 import type { BoardProject } from './types.js';
 import { useDaemonContract } from './useDaemonContract.js';
 
@@ -188,9 +188,11 @@ export function AlertsBell({ project, onOpenFiche }: AlertsBellProps): JSX.Eleme
                     <li key={`${a.type}:${a.id}`} className="bprow">
                       <div className="bpline">
                         <AlertRow alert={a} onOpen={aimsAtFiche(a) && project.fiches?.[a.id] ? () => openFiche(a.id) : undefined} />
-                        <button type="button" className="bpx" aria-label={`Fermer l’alerte : ${a.titre}`} title="Fermer cette alerte" onClick={() => askClose(a)}>
-                          ×
-                        </button>
+                        {isClosable(a) && (
+                          <button type="button" className="bpx" aria-label={`Fermer l’alerte : ${a.titre}`} title="Fermer cette alerte" onClick={() => askClose(a)}>
+                            ×
+                          </button>
+                        )}
                       </div>
                       {confirming && confirming.type === a.type && confirming.id === a.id && (
                         <CloseConfirm

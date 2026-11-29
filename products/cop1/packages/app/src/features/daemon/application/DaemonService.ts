@@ -19,6 +19,7 @@ import { EzkNowSource } from '../../board/ezkNowSource.js';
 import { EzkRetroCapturesSource } from '../../board/ezkRetroCapturesSource.js';
 import { EzkProcessShowSource } from '../../board/ezkProcessShowSource.js';
 import { EzkProcessSource } from '../../board/ezkProcessSource.js';
+import { requestRetroThroughEzk } from '../../board/retroRequestWriter.js';
 import { writeVerdictThroughEzk } from '../../board/verdictWriter.js';
 import { closeAlertThroughEzk } from '../../board/alertCloser.js';
 import { ConfigLoader } from '../../config/application/ConfigLoader.js';
@@ -145,6 +146,16 @@ export class DaemonService {
           projects: () => this.boardProjects(projectPath),
           run: execEzkRunner(this.ezkCommand),
           onWritten: (root) => this.planSource().invalidate(root),
+        }),
+    });
+    // fiche 20261114131617010 — la rétro demandée : le daemon lance `ezk retro note --type demande` et rien
+    // d'autre ; la rétro, elle, est jouée par une session. Il relit ensuite les alertes du projet.
+    this.httpServer.setRetroRequestHandler({
+      execute: (body) =>
+        requestRetroThroughEzk(body, {
+          projects: () => this.boardProjects(projectPath),
+          run: execEzkRunner(this.ezkCommand),
+          onWritten: (root) => this.nowSource().invalidate(root),
         }),
     });
     // fiche 20261128093846629 — l'annuaire (`ezk help --json`) : servi depuis la mémoire, relu en arrière-plan.

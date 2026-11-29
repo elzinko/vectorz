@@ -16,6 +16,7 @@ import { scrumPaths } from '../loaders/project-config.js';
 import { closedKeys } from './alertes-fermees.js';
 import { boardShowData } from './board-show.js';
 import { nowState } from './now-state.js';
+import { pendingDemandes } from './retro-demandes-load.js';
 
 /** La date de création (`created:`) de chaque fiche du plan qui peut alerter ; absente = rien dans la table. */
 function createdDates(root: string, files: ReadonlyMap<string, string>): Map<string, string> {
@@ -53,6 +54,7 @@ export function nowShowData(root: string, options: { includeClosed?: boolean } =
     ...lastRetro(root),
     ...(closed && 'keys' in closed ? { fermees: closed.keys } : {}),
     ...(closed && 'illisible' in closed ? { fermeesIllisible: closed.illisible } : {}),
+    demandes: pendingDemandes(root),
     suites: suggestNow(nowState(root)),
   });
 }

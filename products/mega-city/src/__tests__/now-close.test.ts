@@ -94,6 +94,10 @@ describe('ezk now close / reopen — sur la fixture', () => {
 
   it('refuse sans rien écrire : type inconnu, alerte non publiée, fermeture d’une alerte fermée', () => {
     expect(runNowClose('close', fixture, ['inconnu', '1']).code).toBe(1);
+    // Une demande de rétro ne se ferme pas : c'est un travail en attente, la commande le dit.
+    const demande = runNowClose('close', fixture, ['retro-demandee', 'demande-1']);
+    expect(demande.code).toBe(1);
+    expect(demande.message).toContain('ne se ferme pas');
     expect(runNowClose('close', fixture, ['fiche-bloquee', '999']).code).toBe(1);
     expect(runNowClose('reopen', fixture, ['fiche-bloquee', '20990101000000003']).code).toBe(1);
     expect(runNowClose('close', fixture, ['fiche-bloquee']).code).toBe(2);

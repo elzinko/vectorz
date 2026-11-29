@@ -5,9 +5,10 @@
  *
  *   ezk retro reports [--root <projet>]
  *       les comptes rendus qu'aucune capture VALIDE ne cite (`sprints:` de son en-tête)
- *   ezk retro reports --sprints <slug>[,<slug>…] [--relire] [--root <projet>]
+ *   ezk retro reports --sprints <slug>[,<slug>…] [--relire | --demande] [--root <projet>]
  *       exactement ces sprints, qu'ils se suivent ou non ; un sprint déjà relu est refusé avec le nom
- *       de la capture, sauf `--relire` (relecture volontaire, à noter dans `relectures:` de la capture)
+ *       de la capture, sauf `--relire` (relecture volontaire, à noter dans `relectures:` de la capture) ;
+ *       `--demande` (le contrôle d'une demande de rétro) refuse aussi un sprint qui a déjà une demande en attente
  *
  * La rétro (`ezk-retro`) l'appelle au temps 1 (« rassembler les signaux ») : une rétro jouée dans une
  * autre session voit ainsi les sprints qu'elle n'a pas vécus, car tous les comptes rendus atterrissent
@@ -18,13 +19,14 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reportsToReread, resolveScope } from '../src/core/retro-sprints.js';
+import { pendingDemandes } from '../src/io/retro-demandes-load.js';
 import { sprintReportNames, validCaptures } from '../src/io/retro-sprints-load.js';
 import { projectRootOrExit } from '../src/io/project-root.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const methodRoot = resolve(here, '..', '..', '..');
 
-const USAGE = 'usage: retro:reports [--sprints <slug>[,<slug>…] [--relire]] [--root <projet>]';
+const USAGE = 'usage: retro:reports [--sprints <slug>[,<slug>…] [--relire | --demande]] [--root <projet>]';
 
 function usage(): never {
   console.error(USAGE);
@@ -52,9 +54,10 @@ function main(): void {
   const args = target.rest;
   const slugs = sprintsOption(args);
   const relire = args.includes('--relire');
-  const known = new Set(['--sprints', '--relire']);
+  const demande = args.includes('--demande');
+  const known = new Set(['--sprints', '--relire', '--demande']);
   const stray = args.filter((a, i) => a.startsWith('--') && !known.has(a) && args[i - 1] !== '--sprints');
-  if (stray.length > 0 || (relire && slugs === undefined)) usage();
+  if (stray.length > 0 || ((relire || demande) && slugs === undefined) || (relire && demande)) usage();
 
   const captures = validCaptures(target.root);
   const reports = sprintReportNames(target.root);
@@ -71,7 +74,10 @@ function main(): void {
   for (const r of scope.refused) {
     console.error(`sprint déjà relu : « ${r.slug} » est cité par ${r.capture} (relecture volontaire : --relire)`);
   }
-  if (scope.unknown.length > 0 || scope.refused.length > 0) {
+  // Une demande de rétro ne double pas une demande en attente : celle qui existe est nommée.
+  const dejaDemandes = demande ? pendingDemandes(target.root).flatMap((d) => d.slugs.filter((s) => slugs.includes(s)).map((slug) => ({ slug, id: d.id }))) : [];
+  for (const d of dejaDemandes) console.error(`sprint déjà demandé : « ${d.slug} » a une demande en attente (${d.id})`);
+  if (scope.unknown.length > 0 || scope.refused.length > 0 || dejaDemandes.length > 0) {
     process.exitCode = 1; // pas process.exit : il coupe la sortie à 64 Ko quand elle est lue par un tuyau
     return;
   }

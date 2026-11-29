@@ -127,15 +127,23 @@ const capture = (over: Partial<RetroCapture> = {}): RetroCapture => ({
   ...over,
 });
 
-describe('retroOf — la rétro d’un sprint, d’après les captures publiées', () => {
-  it('« faite » quand une capture nomme le sprint (son nom ou son fichier), avec cette capture', () => {
-    const c = capture({ date: '2026-11-05', scope: 'le sprint le-sprint relu' });
-    const r = retroOf(sprint(), [c, capture()]);
+describe('retroOf — la rétro d’un sprint, d’après le lien que la méthode publie', () => {
+  it('« faite » quand la méthode dit quelle capture a relu le sprint, avec cette capture', () => {
+    const c = capture({ file: 'docs/captures/2026-11-05-retro-relue.md', date: '2026-11-05' });
+    const r = retroOf(sprint({ retro: c.file }), [capture(), c]);
     expect(r.faite?.file).toBe(c.file);
+    expect(r.published).toBe(true);
   });
 
-  it('sinon aucune capture ne le nomme : la méthode ne publie pas le lien, la page ne conclut pas', () => {
-    expect(retroOf(sprint(), [capture()]).faite).toBeNull();
+  it('un texte de capture qui écrit le nom du sprint ne suffit plus : seul le lien publié compte', () => {
+    const c = capture({ date: '2026-11-05', scope: 'le sprint le-sprint relu' });
+    expect(retroOf(sprint({ retro: null }), [c]).faite).toBeNull();
+    expect(retroOf(sprint(), [c]).faite).toBeNull();
+  });
+
+  it('retro null : publié, aucune capture ne l’a relu ; retro absent : la méthode ne publie pas le lien', () => {
+    expect(retroOf(sprint({ retro: null }), [capture()])).toMatchObject({ faite: null, published: true });
+    expect(retroOf(sprint(), [capture()])).toMatchObject({ faite: null, published: false });
   });
 
   it('la précédente est la capture la plus récente datée avant le jour du sprint', () => {

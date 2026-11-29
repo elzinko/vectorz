@@ -19,7 +19,8 @@
               "proposition-retro",
               "question-session",
               "version-a-poser",
-              "sprint-sans-retro"
+              "sprint-sans-retro",
+              "retro-demandee"
             ]
           },
           "id": {
@@ -44,6 +45,13 @@
           "date": {
             "type": "string",
             "description": "Date de l'élément (`AAAA-MM-JJ`) ; '' si la méthode ne la connaît pas."
+          },
+          "sprints": {
+            "description": "Les sprints à relire, par le slug de leur compte rendu : seulement sur une alerte `retro-demandee`.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

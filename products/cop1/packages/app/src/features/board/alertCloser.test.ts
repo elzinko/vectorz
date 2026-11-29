@@ -50,6 +50,7 @@ describe('closeAlertThroughEzk — la fermeture passe par la méthode', () => {
     ['un identifiant qui ressemble à une option', 'fiche-bloquee', '--root'],
     ['un identifiant avec un retour de ligne', 'fiche-bloquee', '1\n2'],
     ['un identifiant vide', 'fiche-bloquee', ''],
+    ['une demande de rétro, qui ne se ferme pas', 'retro-demandee', 'demande-1'],
     ['un identifiant trop long', 'fiche-bloquee', 'a'.repeat(121)],
     ['une proposition de rétro sans rang', 'proposition-retro', 'docs/captures/x.md'],
     ['une proposition de rétro au chemin qui remonte', 'proposition-retro', '../x.md#1'],

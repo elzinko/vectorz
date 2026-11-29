@@ -88,6 +88,13 @@ describe('les sprints relus (fiche 20261114131614801)', () => {
     }
   });
 
+  it('la cérémonie prend d’abord les demandes en attente, publiées par la cloche', () => {
+    for (const word of ['retro-demandee', '--type demande', 'now --json', 'note.sh verse']) {
+      expect(skill, word).toContain(word);
+    }
+    expect(productBuild).toContain('retro-demandee');
+  });
+
   it('le lancement autonome passe les slugs des sprints construits, pas un texte libre', () => {
     expect(productBuild).toContain('--sprints');
     expect(productBuild).not.toContain('"itération <slug/dates>"');

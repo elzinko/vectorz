@@ -26,6 +26,17 @@ const capture = (over: Record<string, unknown> = {}): Record<string, unknown> =>
   ...over,
 });
 
+describe('translateRetroCaptures — les sprints relus (fiche 20261114131614801)', () => {
+  it('garde les slugs publiés, et dit « non tracés » (liste vide) quand le champ manque ou est vide', () => {
+    const { captures } = translateRetroCaptures({ captures: [capture({ sprints: ['a', 'b'] }), capture(), capture({ sprints: [] })] });
+    expect(captures.map((c) => c.sprints)).toEqual([['a', 'b'], [], []]);
+  });
+
+  it('refuse un champ sprints qui n’est pas une liste de textes', () => {
+    expect(() => translateRetroCaptures({ captures: [capture({ sprints: 'a' })] })).toThrow(/sprints/);
+  });
+});
+
 describe('translateRetroCaptures', () => {
   it('garde chaque champ publié par la méthode, y compris les propositions et leur décision', () => {
     const { captures, problems } = translateRetroCaptures({ captures: [capture()], problems: [] });

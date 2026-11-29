@@ -16,6 +16,7 @@ import { blockedLibelle } from '../backlog/run-eligibility.js';
 import type { BoardContract } from './board-contract.js';
 import type { NowSuggestion } from './now.js';
 import type { RetroCapture } from './retro-capture.js';
+import type { RetroDemande } from './retro-demandes.js';
 
 export const NOW_SCHEMA_VERSION = 1;
 
@@ -26,7 +27,16 @@ export const ALERT_TYPES = [
   'question-session',
   'version-a-poser',
   'sprint-sans-retro',
+  'retro-demandee',
 ] as const;
+
+/**
+ * Les alertes que le PO peut fermer (`ezk now close`). Une demande de rétro n'en est pas : c'est un travail
+ * en attente, pas un signal ; elle sort quand une rétro la joue.
+ */
+export const CLOSABLE_ALERT_TYPES = ALERT_TYPES.filter((type) => type !== 'retro-demandee');
+
+export const isClosable = (type: string): boolean => (CLOSABLE_ALERT_TYPES as readonly string[]).includes(type);
 
 const AlerteSchema = z.strictObject({
   type: z.enum(ALERT_TYPES),
@@ -36,6 +46,10 @@ const AlerteSchema = z.strictObject({
   decision: z.string().describe('La décision attendue du PO, en français.'),
   fichier: z.string().describe("Le fichier source, relatif à la racine du projet ; '' si la source n'est pas un fichier."),
   date: z.string().describe("Date de l'élément (`AAAA-MM-JJ`) ; '' si la méthode ne la connaît pas."),
+  sprints: z
+    .array(z.string())
+    .optional()
+    .describe('Les sprints à relire, par le slug de leur compte rendu : seulement sur une alerte `retro-demandee`.'),
 });
 
 const SuiteSchema = z.strictObject({
@@ -79,6 +93,8 @@ export interface NowShowInput {
   retro: RetroCapture | null;
   /** Le fichier de la dernière capture quand son en-tête est illisible : dit en mots, jamais ignoré. */
   retroIllisible?: string;
+  /** Les rétros demandées et pas encore jouées, lues au bord (`io/retro-demandes-load.ts`) ; absentes = aucune. */
+  demandes?: readonly RetroDemande[];
   /** Les suites de la boussole (`suggestNow`). */
   suites: readonly NowSuggestion[];
   /** Les alertes fermées par le PO (clés `alertKey`) : elles ne sont pas republiées. */
@@ -140,13 +156,28 @@ function retroAlerts(retro: RetroCapture | null): NowAlert[] {
   );
 }
 
+function demandeAlerts(demandes: readonly RetroDemande[]): NowAlert[] {
+  return demandes.map((d) => ({
+    type: 'retro-demandee' as const,
+    id: d.id,
+    titre: d.titre,
+    raison: 'rétro demandée, en attente d’une session',
+    decision: 'jouer la rétro dans une session : /ezk-retro run prend cette demande',
+    fichier: '',
+    date: d.date,
+    sprints: [...d.slugs],
+  }));
+}
+
 /** Compile le contrat. Même entrée, même sortie : l'ordre suit celui des entrées. */
 export function buildNowShow(input: NowShowInput): NowShow {
   const fiches = input.actives.flatMap((f) => ficheAlert(f, input.dates) ?? []);
   const versions = input.lots.filter((l) => l.etat === 'a-clore' && l.etiquette === null).map(versionAlert);
   const closed = input.fermees ?? new Set<string>();
-  const published = [...fiches, ...retroAlerts(input.retro), ...versions];
-  const alertes = published.filter((a) => !closed.has(alertKey(a.type, a.id)));
+  const published = [...fiches, ...retroAlerts(input.retro), ...demandeAlerts(input.demandes ?? []), ...versions];
+  // Une demande de rétro ne se ferme pas : elle sort d'elle-même quand une rétro la joue. La masquer ici
+  // laisserait une demande en attente que plus rien ne montre.
+  const alertes = published.filter((a) => !isClosable(a.type) || !closed.has(alertKey(a.type, a.id)));
   return {
     schema_version: NOW_SCHEMA_VERSION,
     alertes,

@@ -88,7 +88,11 @@ Déroule **toujours** ces 5 temps. Les 3 premiers sont les **3 soudures** de la 
     sprint**, dis-le au PO avec le nom de la capture, ne relis rien. Seule une option `--relire`
     (`retro reports --sprints a --relire`) le relit exprès : note alors ce sprint dans `relectures:`
     de la nouvelle capture. Un slug sans compte rendu est refusé de la même façon.
-  - **`run` sans option** : `ezk --root "$(git rev-parse --show-toplevel)" retro reports` liste les comptes
+  - **`run` sans option** : prends d'abord les **demandes de rétro en attente** (fiche 20261114131617010).
+    Le PO en dépose depuis mission control (`ezk retro note … --type demande <slug>…`) ; la méthode les
+    publie : `ezk --root "$(git rev-parse --show-toplevel)" now --json`, alertes de type `retro-demandee`,
+    leur champ `sprints` est le périmètre. **Annonce-les au PO** avant de relire (« rétro demandée : a, b »)
+    et passe-les à `retro reports --sprints`. Sans demande, `ezk --root "$(git rev-parse --show-toplevel)" retro reports` liste les comptes
     rendus qu'**aucune capture valide ne cite**, **quelle que soit la session** qui les a produits (tous les
     sprints atterrissent dans le même `docs/sprints/` committé). Ce qu'une capture d'avant le champ
     `sprints:` a relu ne se sait pas : la commande suppose qu'elle a relu ce qui la précède.
@@ -215,7 +219,7 @@ jamais par son id nu.
 **La capture (obligatoire).** Chaque rétro laisse un fichier
 `docs/captures/AAAA-MM-JJ-retro-<slug>.md`, écrit **sans que le PO le demande**. Pars du gabarit
 [`references/capture-template.md`](references/capture-template.md), source unique : un en-tête YAML
-qui liste les décisions, puis le récit lisible. Renseigne `sprints: [<slug>, …]` avec les sprints relus (et `relectures:` pour ceux relus exprès avec `--relire`) : `--check` vérifie que chaque slug a son compte rendu. Pose chaque action en `⏳`. Quand le PO tranche, tu
+qui liste les décisions, puis le récit lisible. Renseigne `sprints: [<slug>, …]` avec les sprints relus (ceux d'une demande aussi : c'est ce qui la fait sortir de la cloche, puis verse sa note avec `note.sh verse docs/retro-notes/traitees <id>.md`) (et `relectures:` pour ceux relus exprès avec `--relire`) : `--check` vérifie que chaque slug a son compte rendu. Pose chaque action en `⏳`. Quand le PO tranche, tu
 passes à `✅` ou `❌` avec sa décision et la date — jamais avant. Valide le fichier avant la PR,
 **lisibilité comprise** (`--lens` : le récit ouvre par « En clair », sans code interne nu dedans) :
 `ezk --root "$(git rev-parse --show-toplevel)" retro captures --check docs/captures/<fichier>.md --lens`. La PR de

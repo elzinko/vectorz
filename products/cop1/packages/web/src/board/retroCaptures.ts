@@ -21,6 +21,8 @@ export interface RetroCapture {
   theme: string;
   scope: string;
   participants: string[];
+  /** Les sprints relus, par le slug de leur compte rendu ; absent ou vide = « non tracés » (fiche 20261114131614801). */
+  sprints?: string[];
   actions: RetroAction[];
 }
 

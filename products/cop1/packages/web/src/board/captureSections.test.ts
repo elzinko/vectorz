@@ -4,7 +4,7 @@
  * texte inventé.
  */
 import { describe, expect, it } from 'vitest';
-import { captureSections, sprintsNamedBy } from './captureSections.js';
+import { captureSections } from './captureSections.js';
 
 const CAPTURE = `---
 type: retro
@@ -85,26 +85,5 @@ describe('captureSections', () => {
 
   it('une section vide n’est pas une section', () => {
     expect(captureSections('## 1 · Les faits de départ\n\n## 2 · Tour 1\n\nTexte.\n').faits).toBeNull();
-  });
-});
-
-describe('sprintsNamedBy', () => {
-  const sprints = [
-    { slug: 'chaque-projet-montre-ses-recettes', fichier: 'docs/sprints/2026-11-04-sprint-chaque-projet.md' },
-    { slug: 'autre', fichier: 'docs/sprints/2026-11-05-sprint-autre.md' },
-  ];
-
-  it('retient les sprints dont le fichier ou le nom est écrit tel quel dans le texte', () => {
-    const text = 'Relu : docs/sprints/2026-11-04-sprint-chaque-projet.md.';
-    expect(sprintsNamedBy(text, sprints).map((s) => s.slug)).toEqual(['chaque-projet-montre-ses-recettes']);
-    expect(sprintsNamedBy('le sprint chaque-projet-montre-ses-recettes', sprints)).toHaveLength(1);
-  });
-
-  it('un numéro de sprint écrit en prose ne suffit pas : les numéros se répètent d’une ère à l’autre', () => {
-    expect(sprintsNamedBy('Les sprints 29 et 30 du run autonome', sprints)).toEqual([]);
-  });
-
-  it('un nom court n’en retient pas un plus long qui le contient par hasard', () => {
-    expect(sprintsNamedBy('le sprint autrement', sprints)).toEqual([]);
   });
 });

@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RetrosView } from './RetrosView.js';
 import { type RetroAction, type RetroCapture, proposalsPhrase } from './retroCaptures.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
-import type { BoardProject } from './types.js';
+import type { BoardProject, SprintSummary } from './types.js';
 
 afterEach(() => {
   cleanup();
@@ -81,6 +81,19 @@ Quatre agents ont travaillé chacun de leur côté.
 Le run s'est arrêté : les propositions attendent.
 `;
 const FILE = 'docs/captures/2026-11-04-retro-sprints-29-30.md';
+
+const sprintOf = (slug: string, over: Partial<SprintSummary> = {}): SprintSummary => ({
+  slug,
+  fichier: `docs/sprints/2026-11-04-sprint-${slug}.md`,
+  jour: '2026-11-04',
+  fin: null,
+  dureeMs: null,
+  tokens: null,
+  livrees: [],
+  blocages: 0,
+  ...over,
+});
+const SPRINT_A = sprintOf('recettes-par-projet', { numero: 29, but: 'Les recettes', retro: FILE });
 
 /** La vue pilotée comme Board la pilote : la page ouverte vit dans le parent. */
 function Harness({
@@ -158,11 +171,35 @@ describe('RetrosView — la liste', () => {
     expect(screen.queryByRole('button', { name: 'Afficher plus' })).toBeNull();
   });
 
-  it('ne dessine aucun bouton « Lancer une rétro » : aucun geste n’existe côté méthode', async () => {
+  it('« Lancer une rétro » n’existe que si la méthode publie des sprints à cocher', async () => {
     serve([capture()]);
-    render(<Harness />);
+    render(<Harness withProject={{ ...project, lastSprints: undefined }} />);
     await screen.findAllByRole('listitem');
-    expect(screen.queryByRole('button', { name: /Lancer/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lancer une rétro' })).toBeNull();
+  });
+
+  it('une capture qui nomme ses sprints les montre en pastilles ; sans sprints, « sprints non tracés »', async () => {
+    serve([capture({ sprints: ['recettes-par-projet', 'inconnu'] }), capture({ file: 'docs/captures/2026-07-18-retro-a.md', date: '2026-07-18', theme: 'Ancienne' })]);
+    render(<Harness withProject={{ ...project, lastSprints: [SPRINT_A] }} />);
+    const [recent, ancienne] = await screen.findAllByRole('listitem');
+    expect(within(recent as HTMLElement).getByText('S29')).toBeTruthy();
+    expect(within(recent as HTMLElement).getByText('inconnu')).toBeTruthy();
+    expect(within(recent as HTMLElement).queryByText(/non tracés/)).toBeNull();
+    expect(within(ancienne as HTMLElement).getByText(/sprints non tracés/)).toBeTruthy();
+  });
+
+  it('les pastilles mènent à la page du sprint ; le bouton « Lancer une rétro » est à droite, avant le « i »', async () => {
+    const onOpenSprint = vi.fn();
+    serve([capture({ sprints: ['recettes-par-projet'] })]);
+    const { container } = render(<Harness onOpenSprint={onOpenSprint} withProject={{ ...project, lastSprints: [SPRINT_A] }} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'S29' }));
+    expect(onOpenSprint).toHaveBeenCalledWith('recettes-par-projet');
+    const head = container.querySelector('.vh') as HTMLElement;
+    const kids = Array.from(head.children);
+    expect(kids[0]?.tagName).toBe('H2');
+    expect(kids[1]?.className).toBe('ibtn');
+    expect(kids[2]?.className).toBe('sp');
+    expect(within(kids[2] as HTMLElement).getByRole('button', { name: 'Lancer une rétro' })).toBeTruthy();
   });
 
   it('dit pourquoi quand le daemon ne peut pas lire les rétros', async () => {
@@ -271,20 +308,30 @@ describe('RetrosView — la capture lue dans son fichier (fiche 2026112809470165
     expect(screen.getByText('2 décisions PO en attente')).toBeTruthy();
   });
 
-  it('« Sprints relus » liste les sprints que la capture nomme, chacun menant à sa page', async () => {
+  it('« Sprints relus » liste les sprints de l’en-tête de la capture, chacun menant à sa page', async () => {
     const onOpenSprint = vi.fn();
-    const sprintsProject = {
-      ...project,
-      lastSprints: [
-        { slug: 'recettes-par-projet', fichier: 'docs/sprints/2026-11-04-recettes.md', jour: '2026-11-04', fin: null, dureeMs: null, tokens: null, livrees: [], blocages: 0, numero: 29, but: 'Les recettes' },
-        { slug: 'autre-sprint', fichier: 'docs/sprints/2026-11-05-autre.md', jour: '2026-11-05', fin: null, dureeMs: null, tokens: null, livrees: [], blocages: 0 },
-      ],
-    };
-    await open({ [FILE]: CAPTURE_TEXT }, { scope: 'relit le sprint recettes-par-projet du 4 nov.' }, { onOpenSprint, withProject: sprintsProject });
+    const sprintsProject = { ...project, lastSprints: [SPRINT_A, sprintOf('autre-sprint', { jour: '2026-11-05' })] };
+    await open({ [FILE]: CAPTURE_TEXT }, { sprints: ['recettes-par-projet'] }, { onOpenSprint, withProject: sprintsProject });
     const relus = within(screen.getByRole('region', { name: 'Sprints relus' }));
     await userEvent.click(relus.getByRole('button', { name: 'Sprint 29 — Les recettes' }));
     expect(onOpenSprint).toHaveBeenCalledWith('recettes-par-projet');
     expect(relus.queryByText('autre-sprint')).toBeNull();
+    expect(relus.getByRole('heading').textContent).toContain('1');
+  });
+
+  it('un texte de capture qui écrit le nom d’un sprint ne le fait pas relire : seul l’en-tête compte', async () => {
+    const sprintsProject = { ...project, lastSprints: [SPRINT_A] };
+    await open({ [FILE]: CAPTURE_TEXT }, { scope: 'relit le sprint recettes-par-projet du 4 nov.' }, { withProject: sprintsProject });
+    const relus = within(screen.getByRole('region', { name: 'Sprints relus' }));
+    expect(relus.queryByRole('button', { name: /recettes/i })).toBeNull();
+    expect(relus.getByText(/sprints non tracés/)).toBeTruthy();
+  });
+
+  it('un sprint cité mais absent de la liste publiée garde son slug, sans lien', async () => {
+    await open({ [FILE]: CAPTURE_TEXT }, { sprints: ['disparu'] }, { onOpenSprint: vi.fn() });
+    const relus = within(screen.getByRole('region', { name: 'Sprints relus' }));
+    expect(relus.getByText('disparu')).toBeTruthy();
+    expect(relus.queryByRole('button', { name: 'disparu' })).toBeNull();
   });
 });
 

@@ -70,18 +70,3 @@ export function captureSections(text: string): CaptureSections {
     .filter((step) => step.text !== '');
   return { enClair: enClairOf(intro, sections), faits: faits === '' ? null : withoutLinks(faits), deroule };
 }
-
-const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** Le nom est écrit entier : ni précédé ni suivi d'une lettre, d'un chiffre ou d'un tiret. */
-const names = (text: string, name: string): boolean =>
-  new RegExp(`(?<![\\p{L}\\p{N}-])${escapeRegExp(name)}(?![\\p{L}\\p{N}-])`, 'u').test(text);
-
-/**
- * Les sprints qu'un texte de capture nomme : leur fichier ou leur nom (slug), écrits tels quels. Un numéro
- * de sprint en prose ne suffit pas : les numéros se répètent d'une ère à l'autre (« sprint 7 » existe
- * trois fois), le citer ferait un lien faux.
- */
-export function sprintsNamedBy<T extends { slug: string; fichier: string }>(text: string, sprints: T[]): T[] {
-  return sprints.filter((s) => names(text, s.fichier) || names(text, s.slug));
-}

@@ -32,6 +32,8 @@ export interface RetroCaptureView {
   theme: string;
   scope: string;
   participants: string[];
+  /** Les sprints relus, par le slug de leur compte rendu ; `[]` = « non tracés » (fiche 20261114131614801). */
+  sprints: string[];
   actions: RetroActionView[];
 }
 
@@ -93,6 +95,8 @@ const readCapture = (v: Record<string, unknown>): RetroCaptureView => ({
   theme: text(v, 'theme'),
   scope: text(v, 'scope'),
   participants: texts(v, 'participants'),
+  // Absent d'une méthode d'avant le champ : la page dit « non tracés », comme pour `[]`.
+  sprints: v.sprints === undefined ? [] : texts(v, 'sprints'),
   actions: records(v, 'actions').map(readAction),
 });
 

@@ -47,6 +47,18 @@
    "date": "2026-10-31"
   },
   {
+   "type": "retro-demandee",
+   "id": "20261105100000000-retro-demandee-second",
+   "titre": "Rétro demandée : second",
+   "raison": "rétro demandée, en attente d’une session",
+   "decision": "jouer la rétro dans une session : /ezk-retro run prend cette demande",
+   "fichier": "",
+   "date": "2026-11-05",
+   "sprints": [
+    "second"
+   ]
+  },
+  {
    "type": "version-a-poser",
    "id": "v1.5.0",
    "titre": "v1.5.0",

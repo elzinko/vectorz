@@ -568,6 +568,22 @@ describe('translatePlan — numéro, but et branche d’un sprint, quand la mét
   });
 });
 
+describe('translatePlan — la rétro d’un sprint, quand la méthode la publie (fiche 20261114131614801)', () => {
+  it('relaie le fichier de la capture ou null, et omet le champ quand il n’est pas publié', () => {
+    const b = board();
+    b.sprints = undefined;
+    Object.assign(b.derniersSprints[0], { retro: 'docs/captures/2026-11-04-retro-x.md' });
+    Object.assign(b.derniersSprints[1], { retro: null });
+    const { plan } = translatePlan(b, backlog());
+    expect(plan.lastSprints?.[0]?.retro).toBe('docs/captures/2026-11-04-retro-x.md');
+    expect(plan.lastSprints?.[1]?.retro).toBeNull();
+    const old = board();
+    old.sprints = undefined;
+    delete (old.derniersSprints[0] as { retro?: unknown }).retro;
+    expect(translatePlan(old, backlog()).plan.lastSprints?.[0]).not.toHaveProperty('retro');
+  });
+});
+
 describe('translatePlan — la liste complète des sprints (fiche 20261128094701629)', () => {
   it('lit sprints[] de l’exemple du contrat : la liste complète, et non les derniers seuls', () => {
     const b = board();

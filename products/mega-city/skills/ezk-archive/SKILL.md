@@ -265,7 +265,7 @@ qui ne demandent aucun jugement.
        (lot scellé + décisions + galères de CE sprint). Dans le récit, **liste ces comptes rendus de la
        session avec leur chemin** plutôt que de recopier la zone `## Incréments scellés de la session` de
        le journal (accumulée au fil des sprints de la session). `ezk --root "$(git rev-parse --show-toplevel)" retro reports`
-       aide à les retrouver — mais il liste **depuis la dernière capture, toutes sessions confondues** ;
+       aide à les retrouver — mais il liste **les comptes rendus qu'aucune capture valide ne cite, toutes sessions confondues** ;
        pour l'archive, **retiens parmi eux ceux de CETTE session** (les comptes rendus des `close` que tu
        viens de jouer). Pas de compte rendu (sprint non clos par `close`, ou mode dégradé) → s'en tenir au
        récit, sans inventer ;

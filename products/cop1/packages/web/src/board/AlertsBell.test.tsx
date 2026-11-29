@@ -171,6 +171,18 @@ describe('AlertsBell', () => {
     expect(screen.queryByText(/4 alertes fermées/)).toBeNull();
   });
 
+  it('une demande de rétro n’a pas de croix : elle ne se ferme pas, elle sort quand une rétro la joue', async () => {
+    serve({
+      alertes: [alert(), alert({ type: 'retro-demandee', id: 'demande-1', titre: 'Rétro demandée : a', raison: 'rétro demandée, en attente d’une session', fichier: '', sprints: ['a'] })],
+      nonMesure: [],
+    });
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
+    expect(screen.getByText('Rétro demandée : a')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Fermer l’alerte/ })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Fermer l’alerte : Rétro demandée : a' })).toBeNull();
+  });
+
   it('la raison d’une fiche bloquée est dite en français, pas en mot brut', async () => {
     serve({ alertes: [alert({ raison: 'deferred' })], nonMesure: [] });
     render(<AlertsBell project={project} onOpenFiche={() => undefined} />);

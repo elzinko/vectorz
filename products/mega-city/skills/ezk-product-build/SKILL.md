@@ -467,7 +467,9 @@ la clôture du run.
 --sprints <slug>[,<slug>…]`, avec **les slugs des sprints que ce run vient de construire** (le nom de
 chaque compte rendu `docs/sprints/<date>-sprint-<slug>.md` que `close` a écrit, jamais un texte libre). La
 capture produite les porte dans `sprints:`. Un sprint déjà relu est refusé par la cérémonie : n'ajoute pas
-`--relire` de toi-même. Elle déroule ses 5 temps (round-robin → sortie typée → juge →
+`--relire` de toi-même. Les **demandes de rétro en attente** (alertes `retro-demandee` de
+`ezk now --json`, fiche 20261114131617010) sont **respectées** : lis-les avant d'invoquer, et ajoute leurs
+sprints aux tiens, sans les relire deux fois. Elle déroule ses 5 temps (round-robin → sortie typée → juge →
 rangement PO). Tu ne refais ni le débat, ni le juge, ni le rangement. (Le volet recette
 d'`ezk-retro`, gaté sur le périmètre `sprint`, ne relève pas de ce déclencheur — fiche
 `20260831075615969`.)

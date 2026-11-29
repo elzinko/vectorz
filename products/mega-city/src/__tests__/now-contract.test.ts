@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { blockedLibelle, ESCALATION_BY_REASON, UNKNOWN_REASON } from '../backlog/run-eligibility.js';
-import { NOW_SCHEMA_VERSION, NowShowSchema, buildNowShow, type NowShowInput } from '../core/now-contract.js';
+import { NOW_SCHEMA_VERSION, NowShowSchema, alertKey, buildNowShow, type NowShowInput } from '../core/now-contract.js';
 import type { RetroCapture } from '../core/retro-capture.js';
 
 const active = (over: Partial<NowShowInput['actives'][number]> & { id: string }): NowShowInput['actives'][number] => ({
@@ -51,6 +51,13 @@ describe('blockedLibelle — la raison de blocage en français', () => {
 });
 
 describe('buildNowShow — les alertes, une par élément', () => {
+  it('une demande de rétro ne se ferme pas : elle reste publiée même si une fermeture la vise, et ne compte pas comme fermée', () => {
+    const demande = { id: 'demande-1', titre: 'Rétro demandée : a', date: '2026-11-29', slugs: ['a'] };
+    const out = buildNowShow(input({ demandes: [demande], fermees: new Set([alertKey('retro-demandee', 'demande-1')]) }));
+    expect(out.alertes.map((a) => a.type)).toEqual(['retro-demandee']);
+    expect(out.fermees).toEqual({ total: 0 });
+  });
+
   it('porte la version du format', () => {
     expect(buildNowShow(input()).schema_version).toBe(NOW_SCHEMA_VERSION);
   });
