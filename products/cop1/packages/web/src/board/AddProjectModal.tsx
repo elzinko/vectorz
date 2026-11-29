@@ -1,25 +1,39 @@
 /**
- * Board unifié cop1 — assistant d'ajout de projet (fiche 20261012231419263).
+ * Mission control — fenêtre « Ajouter un projet » (fiche 20261129175142367).
  *
- * Depuis le sélecteur de projet : racine du projet, outil (IDE), config de départ
- * (défauts de la méthode). Le mapping tier → modèle vient de l'outil (réglé une
- * fois), pas redemandé. La création est simulée : le projet apparaît ensuite dans
- * le sélecteur avec sa config par défaut.
+ * Elle ne crée rien : mission control n'invente aucune donnée (ADR-086) et ne lance aucune commande de la
+ * méthode. Elle MONTRE la commande qui inscrit un projet au registre du siège, composée avec le nom et le
+ * chemin saisis, et dit ce qui se passe ensuite. Les textes de la suite viennent d'un essai de la commande
+ * sur un dossier jetable (voir la fiche) : la liste relit le registre à chaque lecture du board, donc le
+ * projet apparaît sans relancer le serveur local.
  */
 import { useEffect, useState } from 'react';
 
+const COMMAND = 'ezk supervision registry-add';
+
+/** L'avertissement de la commande depuis un dossier de travail secondaire, repris de sa sortie. */
+const WORKTREE_WARNING =
+  "c'est la copie d'un worktree : committe-la et merge-la, sinon mission control et le daemon cop1 lancés depuis le dossier principal ne verront pas ce projet.";
+
+/** Une valeur que le shell lit telle quelle ; toute autre est mise entre guillemets simples. */
+const SHELL_SAFE = /^[A-Za-z0-9._/~@%+=:,-]+$/;
+
+function shellQuote(value: string): string {
+  return SHELL_SAFE.test(value) ? value : `'${value.replace(/'/g, "'\\''")}'`;
+}
+
+type Copy = 'idle' | 'done' | 'failed';
+
 interface AddProjectModalProps {
-  ides: string[];
-  currentIde: string;
-  /** Crée le projet (racine + IDE) ; la coque l'ajoute au sélecteur et le choisit. */
-  onCreate: (root: string, ide: string) => string;
+  /** Les noms des projets que le serveur local liste : la commande refuse un nom déjà inscrit. */
+  takenNames: string[];
   onClose: () => void;
 }
 
-export function AddProjectModal({ ides, currentIde, onCreate, onClose }: AddProjectModalProps): JSX.Element {
-  const [root, setRoot] = useState('~/git/mon-projet');
-  const [ide, setIde] = useState(currentIde);
-  const [createdName, setCreatedName] = useState<string | null>(null);
+export function AddProjectModal({ takenNames, onClose }: AddProjectModalProps): JSX.Element {
+  const [name, setName] = useState('');
+  const [folder, setFolder] = useState('');
+  const [copy, setCopy] = useState<Copy>('idle');
 
   useEffect(() => {
     function onKey(e: KeyboardEvent): void {
@@ -29,9 +43,33 @@ export function AddProjectModal({ ides, currentIde, onCreate, onClose }: AddProj
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  function create(): void {
-    const name = onCreate(root.trim() || '~/git/mon-projet', ide);
-    setCreatedName(name);
+  const cleanName = name.trim();
+  const cleanFolder = folder.trim();
+  const taken = cleanName !== '' && takenNames.includes(cleanName);
+  // Un argument qui commence par un tiret serait lu comme une option par la commande : aucun guillemet n'y change rien.
+  const dashed = cleanName.startsWith('-') ? 'nom' : cleanFolder.startsWith('-') ? 'chemin' : null;
+  const refusal = taken
+    ? `« ${cleanName} » est déjà dans la liste : la commande refuserait (projet déjà présent dans le registre). Choisis un autre nom.`
+    : dashed === 'nom'
+      ? 'Un nom qui commence par un tiret serait lu comme une option par la commande. Choisis un autre nom.'
+      : dashed === 'chemin'
+        ? 'Un chemin qui commence par un tiret serait lu comme une option par la commande. Écris-le autrement, par exemple « ./-dossier ».'
+        : null;
+  const complete = cleanName !== '' && cleanFolder !== '';
+  const command = `${COMMAND} ${cleanName === '' ? '<nom>' : shellQuote(cleanName)} ${cleanFolder === '' ? '<chemin>' : shellQuote(cleanFolder)}`;
+
+  function edit(set: (value: string) => void, value: string): void {
+    set(value);
+    setCopy('idle');
+  }
+
+  async function copyCommand(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopy('done');
+    } catch {
+      setCopy('failed');
+    }
   }
 
   return (
@@ -52,58 +90,77 @@ export function AddProjectModal({ ides, currentIde, onCreate, onClose }: AddProj
           </button>
         </div>
 
-        {createdName ? (
-          <>
-            <div className="msg" style={{ margin: '4px 0' }}>
-              ✓ Projet « {createdName} » créé (simulé). Config par défaut appliquée ; le mapping tier→modèle
-              vient de l'outil ({ide}).
-            </div>
-            <div style={{ padding: '8px 0 4px' }}>
-              <button type="button" className="btn ghost" onClick={onClose}>
-                Fermer
-              </button>
-            </div>
-          </>
+        <p className="addproj-lead">
+          Un projet entre dans la liste quand la méthode l’inscrit au registre du siège. Mission control ne la lance
+          pas : il te montre la commande.
+        </p>
+        <div className="cfgrow" style={{ borderTop: 0 }}>
+          <label className="cfgk" htmlFor="addproj-name">
+            Nom du projet
+          </label>
+          <input
+            id="addproj-name"
+            className="rootinput"
+            value={name}
+            placeholder="mon-projet"
+            onChange={(e) => edit(setName, e.target.value)}
+          />
+        </div>
+        <div className="cfgrow">
+          <label className="cfgk" htmlFor="addproj-folder">
+            Chemin du dossier
+          </label>
+          <input
+            id="addproj-folder"
+            className="rootinput"
+            value={folder}
+            placeholder="~/git/mon-projet"
+            onChange={(e) => edit(setFolder, e.target.value)}
+          />
+        </div>
+
+        {refusal !== null ? (
+          <p className="addproj-refus" role="alert">
+            {refusal}
+          </p>
         ) : (
-          <>
-            <div className="cfgrow" style={{ borderTop: 0 }}>
-              <span className="cfgk">Racine du projet</span>
-              <input
-                className="rootinput"
-                aria-label="Racine du projet"
-                value={root}
-                onChange={(e) => setRoot(e.target.value)}
-              />
-            </div>
-            <div className="cfgrow">
-              <span className="cfgk">Outil (IDE)</span>
-              <span className="seg" role="group" aria-label="Outil (IDE)">
-                {ides.map((k) => (
-                  <button key={k} type="button" className={ide === k ? 'on' : undefined} aria-pressed={ide === k} onClick={() => setIde(k)}>
-                    {k}
-                  </button>
-                ))}
-              </span>
-            </div>
-            <div className="cfgrow">
-              <span className="cfgk">Config de départ</span>
-              <span className="sub" style={{ textTransform: 'none', letterSpacing: 0 }}>
-                défauts de la méthode · modifiables ensuite
-              </span>
-            </div>
-            <div className="faint" style={{ fontSize: 12.5, padding: '8px 0' }}>
-              Le mapping tier→modèle vient du <b>poste</b> (réglé une fois), pas redemandé à chaque projet.
-            </div>
-            <div style={{ padding: '6px 0', display: 'flex', gap: 9 }}>
-              <button type="button" className="btn" onClick={create}>
-                ▸ Créer (simulé)
+          <div className="addproj-cmd">
+            <code data-testid="registry-add-command">{command}</code>
+            {complete ? (
+              <button type="button" className="btn ghost" onClick={() => void copyCommand()}>
+                Copier la commande
               </button>
-              <button type="button" className="btn ghost" onClick={onClose}>
-                Annuler
-              </button>
-            </div>
-          </>
+            ) : (
+              <span className="faint">commande incomplète : remplis le nom et le chemin</span>
+            )}
+            {copy !== 'idle' && (
+              <span role="status" className="faint">
+                {copy === 'done' ? 'commande copiée' : 'copie impossible : sélectionne la commande à la main'}
+              </span>
+            )}
+          </div>
         )}
+
+        <div className="addproj-next">
+          <p>
+            Lance-la depuis le dépôt de la méthode, celui qui porte <code>supervision.registry.yaml</code> : ailleurs,
+            la commande refuse.
+          </p>
+          <p>
+            Le projet apparaît dans la liste à la lecture suivante du board, sans relancer le serveur local.
+          </p>
+          <p>
+            La commande te dit aussi : <q>→ redémarre le daemon cop1 pour activer la surveillance (watchers).</q> Ce
+            redémarrage ne concerne que la surveillance des lancements, pas la liste.
+          </p>
+          <p>
+            Depuis un dossier de travail secondaire, elle écrit la copie de ce dossier et prévient : <q>{WORKTREE_WARNING}</q>
+          </p>
+          <p className="faint">
+            La méthode vérifie le dossier (il doit exister) et refuse un dossier déjà inscrit : mission control ne peut
+            pas le savoir à ta place.
+          </p>
+        </div>
       </div>
     </div>
   );

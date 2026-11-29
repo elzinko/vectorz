@@ -1056,3 +1056,11 @@ button.chip.ms:hover { border-color: currentColor; }
 
 /* Fiche 20261129175147914 : la page d'une recette dit qui en répond, ingrédients et ustensiles côte à côte. */
 .rcp-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 18px; }
+/* Fiche 20261129175142367 : la fenêtre « Ajouter un projet » montre la commande, elle ne simule rien. */
+.addproj-lead { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.addproj-cmd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0 4px; font-size: 13px; }
+.addproj-cmd code { font-family: var(--font-data); font-size: 13px; background: var(--surface-2); padding: 6px 10px; border-radius: 7px; color: var(--fg); overflow-wrap: anywhere; }
+.addproj-refus { margin: 12px 0 4px; padding: 9px 13px; border: 1px solid var(--crit); border-radius: var(--r); font-size: 14px; color: var(--crit); }
+.addproj-next { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 4px; font-size: 14px; }
+.addproj-next p { margin: 8px 0; }
+.addproj-next code { font-family: var(--font-data); font-size: 12.5px; background: var(--surface-2); padding: 2px 6px; border-radius: 5px; }

@@ -13,7 +13,7 @@ import { ConfigView } from './ConfigView.js';
 import { PluginView } from './PluginView.js';
 import { defaultToolConfig, type Role, type Tier } from './configModel.js';
 import { ToolConfigView } from './ToolConfigView.js';
-import type { BoardData, BoardProject, FicheDetail, PlanState } from './types.js';
+import type { BoardData, FicheDetail, PlanState } from './types.js';
 import { AlertsBell } from './AlertsBell.js';
 import { FichePage, RevuePage, type Pouce } from './FichePage.js';
 import { FichesView, type FichesOpen } from './FichesView.js';
@@ -82,37 +82,6 @@ const TILE_VIEW: Record<'sprint' | 'objectif' | 'retro' | 'fiches' | 'versions' 
   sprints: 'sprints',
   retros: 'retros',
 };
-
-function basename(path: string): string {
-  const parts = path.split('/').filter(Boolean);
-  return parts[parts.length - 1] || 'mon-projet';
-}
-
-/** Un nom qui ne collisionne avec aucun projet existant (suffixe -2, -3…). */
-function uniqueName(base: string, taken: Record<string, unknown>): string {
-  if (!(base in taken)) return base;
-  let i = 2;
-  while (`${base}-${i}` in taken) i++;
-  return `${base}-${i}`;
-}
-
-/** Un projet neuf, avec la config par défaut de la méthode (assistant d'ajout). */
-function makeNewProject(root: string): BoardProject {
-  return {
-    name: basename(root),
-    desc: 'projet ajouté',
-    live: false,
-    funnel: { idea: 0, ready: 0, wip: 0, unversioned: 0, parked: 0 },
-    metrics: { done: 0, tokens: '0', temps: '—', perFiche: '—', sprints: 0, runs: 0, retros: 0 },
-    versions: { current: null, upcoming: [], past: [] },
-    runs: {},
-    config: {
-      releaseGate: true,
-      root,
-      roles: {},
-    },
-  };
-}
 
 /** Où en est la source des données du board. */
 type BoardSource =
@@ -224,8 +193,6 @@ export function Board(): JSX.Element {
   // Tier par rôle édité dans la config projet, par projet : remonté ici pour
   // survivre à la navigation (on ne le perd pas en allant régler l'outil).
   const [roleOverrides, setRoleOverrides] = useState<Record<string, Partial<Record<Role, Tier>>>>({});
-  // Projets ajoutés par l'assistant (simulés), fusionnés avec les projets amorcés.
-  const [addedProjects, setAddedProjects] = useState<Record<string, BoardProject>>({});
   const [addProjOpen, setAddProjOpen] = useState(false);
   // Source des données du board : l'endpoint local `/api/board` (le plan y vient de la méthode,
   // ADR-086). Jamais d'échantillon figé : tant que la source n'a pas répondu, ou si elle est
@@ -282,22 +249,8 @@ export function Board(): JSX.Element {
 
   if (source.kind !== 'live') return <SourceMessage kind={source.kind} />;
   const base: BoardData = source.data;
-  const allProjects: Record<string, BoardProject> = { ...base, ...addedProjects };
-  const project = allProjects[projectName] ?? allProjects[DEFAULT_PROJECT] ?? Object.values(allProjects)[0];
+  const project = base[projectName] ?? base[DEFAULT_PROJECT] ?? Object.values(base)[0];
   const currentVer = project.versions.current?.ver ?? '—';
-
-  /** Crée un projet depuis l'assistant, l'ajoute au sélecteur, le choisit, et
-   *  retient l'IDE choisi. Retourne le nom affiché. */
-  function createProject(root: string, ide: string): string {
-    // Nom unique : ne jamais écraser un projet existant (amorcé ou ajouté).
-    const name = uniqueName(basename(root), allProjects);
-    const next = { ...makeNewProject(root), name };
-    setAddedProjects((prev) => ({ ...prev, [name]: next }));
-    setToolConfig((prev) => ({ ...prev, ide }));
-    setProjectName(name);
-    setView('overview');
-    return name;
-  }
 
   /** Ouvre la page d'une fiche, en quittant le fichier ou la revue ouverts. */
   function openFiche(id: string): void {
@@ -581,7 +534,7 @@ export function Board(): JSX.Element {
               onOpenFiche={openFiche}
             />
           ) : view === 'fleet' ? (
-            <FleetView projects={allProjects} onOpenProject={chooseProject} onOpenTile={openTile} onAddProject={() => setAddProjOpen(true)} />
+            <FleetView projects={base} onOpenProject={chooseProject} onOpenTile={openTile} onAddProject={() => setAddProjOpen(true)} />
           ) : view === 'overview' ? (
             <OverviewView project={project} onOpenObjectifs={() => go('objectifs')} onOpenTile={(t) => openTile(projectName, t)} />
           ) : view === 'objectifs' ? (
@@ -685,7 +638,7 @@ export function Board(): JSX.Element {
               </button>
             </div>
             <div className="pmlist">
-              {Object.values(allProjects).map((p) => (
+              {Object.values(base).map((p) => (
                 <button
                   key={p.name}
                   type="button"
@@ -727,9 +680,7 @@ export function Board(): JSX.Element {
 
       {addProjOpen && (
         <AddProjectModal
-          ides={Object.keys(toolConfig.map)}
-          currentIde={toolConfig.ide}
-          onCreate={createProject}
+          takenNames={Object.keys(base)}
           onClose={() => setAddProjOpen(false)}
         />
       )}

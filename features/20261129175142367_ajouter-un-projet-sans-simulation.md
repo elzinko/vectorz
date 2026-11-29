@@ -55,24 +55,25 @@ réglages à l'inscription.
 
 ## Critères d'acceptation
 
-- [ ] La fenêtre ne contient plus le mot « simulé » ni de bouton « Créer ». Un test le vérifie.
-- [ ] La fenêtre montre `ezk supervision registry-add <nom> <chemin>`, mise à jour à la frappe ; un nom ou un
+- [x] La fenêtre ne contient plus le mot « simulé » ni de bouton « Créer ». Un test le vérifie.
+- [x] La fenêtre montre `ezk supervision registry-add <nom> <chemin>`, mise à jour à la frappe ; un nom ou un
   chemin vide laisse la commande incomplète, visible comme telle.
-- [ ] Fermer la fenêtre n'ajoute aucun projet à la liste : les projets affichés sont ceux du serveur local,
+- [x] Fermer la fenêtre n'ajoute aucun projet à la liste : les projets affichés sont ceux du serveur local,
   et eux seuls. Un test le vérifie.
-- [ ] Le texte de la suite (où lancer la commande, quand le projet apparaît, s'il faut relancer le serveur local)
+- [x] Le texte de la suite (où lancer la commande, quand le projet apparaît, s'il faut relancer le serveur local)
   est celui observé après un essai de `registry-add` sur un dépôt jetable ; l'essai et son résultat sont écrits
   dans les Notes de la fiche. L'avertissement de la commande est repris mot pour mot de sa sortie.
-- [ ] `addedProjects`, `createProject`, `makeNewProject` et `uniqueName` n'existent plus dans `Board.tsx`,
+- [x] `addedProjects`, `createProject`, `makeNewProject` et `uniqueName` n'existent plus dans `Board.tsx`,
   sauf si un autre code les emploie encore.
-- [ ] Les tests de la page Projets et du board passent ; aucun n'est affaibli.
-- [ ] Capture avant / après jointe de la fenêtre.
+- [x] Les tests de la page Projets et du board passent ; aucun n'est affaibli.
+- [x] Capture avant / après jointe de la fenêtre.
 
 ## Comment vérifier
 
 - vue Projets : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Projets → « + »
 - `ezk help supervision` montre la commande `registry-add`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : [avant](../docs/pr-evidence/20261129175142367/avant.png) · [après, champs vides](../docs/pr-evidence/20261129175142367/apres-vide.png) · [après, champs remplis](../docs/pr-evidence/20261129175142367/apres-rempli.png)
 
 ## Notes / décisions
 
@@ -90,3 +91,28 @@ réglages à l'inscription.
   qu'elle explique le geste.
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE, après ajout d'un critère de vérité sur le texte de la fenêtre. Décision : la fenêtre MONTRE la commande, elle ne la lance pas (choix du rédacteur confirmé : plus strict que la règle « montrée puis confirmée », et l'effet dépend du dossier où tourne le serveur). À CONFIRMER PAR LE PO : brancher la route endormie qui lancerait la commande reste une autre story, à lui de la vouloir.
 - 2026-11-29 — [ezk-pm] Le texte sur la suite (quand le projet apparaît, faut-il relancer le serveur local, depuis quel dossier lancer la commande) n'est pas connu : le développeur l'essaie sur un dépôt jetable et écrit ici ce qu'il a vu. Pas d'essai noté, pas de merge. Si le serveur doit être relancé, la fenêtre le dit ; sinon elle ne le dit pas.
+- 2026-11-29 — [dev] ESSAI de `ezk supervision registry-add` sur un siège jetable (binaire de la branche, registre à part). La fenêtre dit ce qui suit.
+  - Où la lancer : depuis le dépôt de la méthode. Le routeur `ezk` refuse ailleurs (code 2, « tu n'es dans aucun dépôt de la méthode »).
+  - Quand le projet apparaît : à la lecture suivante du board, sans relancer le serveur local. Un serveur local lancé sur le siège jetable listait `siege` seul ; après `registry-add`, sans redémarrage, `/api/board` listait `siege` et `nouveau`. La liste relit le registre à chaque lecture (`DaemonService.boardProjects`) ; la page redemande le board toutes les 15 s.
+  - Le conseil « redémarre le daemon cop1 » vise la surveillance des lancements (dossiers surveillés calculés une fois au démarrage, `DaemonService` l. 118-120), pas la liste. La fenêtre le dit ainsi.
+  - Avertissement repris mot pour mot de la sortie, depuis un worktree : « c'est la copie d'un worktree : committe-la et merge-la, sinon mission control et le daemon cop1 lancés depuis le dossier principal ne verront pas ce projet. »
+
+  | Cas | Code | Ce que la commande dit |
+  |---|---|---|
+  | nom valide + dossier qui existe | 0 | `✓ registre : projet « … » ajouté`, `fichier écrit : …`, puis `→ redémarre le daemon cop1 pour activer la surveillance (watchers).` |
+  | idem depuis un worktree | 0 | idem + l'avertissement ci-dessus (sans le conseil de redémarrer) |
+  | nom déjà pris | 2 | `✗ projet déjà présent dans le registre (id=…)` |
+  | dossier déjà inscrit, autre nom | 2 | `✗ projet déjà présent dans le registre (path=…)` |
+  | chemin inexistant | 2 | `✗ chemin introuvable : …` |
+  | chemin = un fichier | 0 | accepté |
+  | dossier qui n'est pas un dépôt git | 0 | accepté : la commande ne regarde pas git |
+  | nom avec espace, entre guillemets | 0 | inscrit tel quel |
+  | nom avec espace, sans guillemets | 2 | `✗ chemin introuvable : …/projet` (le shell coupe le nom en deux) |
+  | nom avec `/`, `;`, `$(x)`, `&`, `|`, `*`, accent | 0 | inscrit tel quel : aucune validation du nom |
+  | nom vide `""` | 0 | inscrit sous le nom du dossier |
+  | chemin absent, ou 4 arguments | 2 | `✗ Usage: supervision:registry-add <id> <chemin-du-projet> [method]` |
+  | hors d'un dépôt de la méthode (via le routeur) | 2 | `tu n'es dans aucun dépôt de la méthode. Lance-la depuis ce dépôt…` |
+
+  Conséquences pour l'écran : la commande ne valide presque rien (nom libre, pas de test git). L'écran protège donc le nom et le chemin pour le shell (guillemets simples quand il le faut), garde la commande incomplète tant qu'un champ est vide, refuse un nom déjà dans la liste (la méthode le refuserait, et la liste vient du même registre), et dit que la méthode validera l'existence du dossier et le doublon de chemin. Le détail brut est dans le compte rendu du développeur (dossier de captures du sprint 35).
+- 2026-11-29 — [dev] La route endormie `POST /api/supervision/projects/anchor` n'est pas touchée ni branchée : décision réservée au PO.
+2026-11-29 — Livrée. La fenêtre montre `ezk supervision registry-add <nom> <chemin>`, protégée pour le shell, sans la lancer. Essai réel : le projet apparaît dans la liste sans relancer le serveur local ; seule la surveillance des lancements demande une relance. Ajout du pilote après la revue : un nom ou un chemin qui commence par un tiret est refusé, parce que la commande le lirait comme une option. Limite assumée : un nom qui commence par « ~ » est développé par le shell. Non branchée, décision réservée au PO : la route du serveur local qui saurait lancer la commande. Faiblesse de la méthode, hors fiche : `registry-add` accepte n'importe quel nom et un fichier à la place d'un dossier.
