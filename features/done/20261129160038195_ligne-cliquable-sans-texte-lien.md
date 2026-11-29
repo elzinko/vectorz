@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, habillage]
-status: ready
+status: shipped
 blocked:
 depends: ["20261128124923433"]
-pr:
+pr: "local (2aa97516)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -63,7 +63,7 @@ l'Annuaire, les listes des pages de détail, les tuiles de Projets et de la Vue 
 
 - vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches, puis Objectifs → un objectif
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : page d'un objectif [avant](../docs/pr-evidence/20261129160038195/objectif-avant.png) / [après](../docs/pr-evidence/20261129160038195/objectif-apres.png) · Fiches [avant](../docs/pr-evidence/20261129160038195/fiches-avant.png) / [après](../docs/pr-evidence/20261129160038195/fiches-apres.png)
+- Preuves d'écran : page d'un objectif [avant](../../docs/pr-evidence/20261129160038195/objectif-avant.png) / [après](../../docs/pr-evidence/20261129160038195/objectif-apres.png) · Fiches [avant](../../docs/pr-evidence/20261129160038195/fiches-avant.png) / [après](../../docs/pr-evidence/20261129160038195/fiches-apres.png)
 
 ## Notes / décisions
 

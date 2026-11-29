@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129160038195_ligne-cliquable-sans-texte-lien.md](../20261129160038195_ligne-cliquable-sans-texte-lien.md)
+> 🗎 Rendu de la fiche [features/20261129160038195_ligne-cliquable-sans-texte-lien.md](../done/20261129160038195_ligne-cliquable-sans-texte-lien.md)
 
 # 20261129160038195 — Dans une ligne ou une tuile cliquable, le titre n'est plus un lien en plus
 
