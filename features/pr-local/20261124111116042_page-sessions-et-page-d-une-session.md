@@ -27,7 +27,7 @@ manque trois choses, chacune portée par une fiche :
 - le nom de la session et sa branche dans le journal :
   [L'émetteur nomme la session](../20261114131612388_session-nommee-cle-de-chantier-derivee.md) ;
 - la durée, la branche et les sprints d'un récit :
-  [Le récit de session porte un en-tête structuré](../20261114131614243_recit-de-session-en-tete-structure.md) ;
+  [Le récit de session porte un en-tête structuré](../done/20261114131614243_recit-de-session-en-tete-structure.md) ;
 - une session entière, avec ses sprints, ses lancements et ses fiches :
   [`ezk board session --json`](../20261114131614424_ezk-board-session-json.md).
 

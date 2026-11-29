@@ -80,7 +80,7 @@ même une fois la session nommée. Le vrai prérequis est le journal par worktre
    clé de chantier posée par
    [L'émetteur nomme la session](20261114131612388_session-nommee-cle-de-chantier-derivee.md)),
    `fiches[]` (le lot des sprints et l'en-tête du récit de
-   [Le récit de session porte un en-tête structuré](20261114131614243_recit-de-session-en-tete-structure.md)).
+   [Le récit de session porte un en-tête structuré](done/20261114131614243_recit-de-session-en-tete-structure.md)).
 3. **Rien à recoder.** La commande assemble `collectWorktrees` et `buildSessionsData` (l'état),
    `board process` (les fiches en cours), les comptes rendus (les sprints) et le journal (les
    lancements). Elle n'interprète rien de neuf.

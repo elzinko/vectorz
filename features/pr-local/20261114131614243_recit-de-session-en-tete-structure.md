@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261114131614243_recit-de-session-en-tete-structure.md](../20261114131614243_recit-de-session-en-tete-structure.md)
+> 🗎 Rendu de la fiche [features/20261114131614243_recit-de-session-en-tete-structure.md](../done/20261114131614243_recit-de-session-en-tete-structure.md)
 
 # 20261114131614243 — Le récit de session porte un en-tête structuré que `board show` publie
 

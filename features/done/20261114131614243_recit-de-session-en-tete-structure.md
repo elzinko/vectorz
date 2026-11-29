@@ -7,9 +7,9 @@ product: mega-city
 milestone: board
 version:
 labels: [sprint, contrat, theme:mission-control]
-status: ready
+status: shipped
 blocked:
-pr:
+pr: "local (02ac096e)"
 evidence: none # un en-tête de récit et un contrat, aucun écran modifié
 created: 2026-11-14
 ---
@@ -50,28 +50,28 @@ Rien de structuré, donc rien de publié.
 
 Un besoin déclaré trois fois, jamais livré.
 
-- [Vue « sprints réalisés » dans ezk:map](done/20260826072532452_vue-sprints-realises-ezk-map.md)
+- [Vue « sprints réalisés » dans ezk:map](20260826072532452_vue-sprints-realises-ezk-map.md)
   (26 août) — critère « front-matter structuré » écrit par `ezk-archive` (l. 66-69) ; la vue a été
-  retirée par l'[ADR-086](../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
+  retirée par l'[ADR-086](../../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
   le critère n'a jamais été réalisé.
-- [ezk-archive émet un compte-rendu de session structuré](done/20260826121429274_ezk-archive-compte-rendu-structure.md)
+- [ezk-archive émet un compte-rendu de session structuré](20260826121429274_ezk-archive-compte-rendu-structure.md)
   — le producteur, absorbé sans livraison par
-  [Journal des difficultés — artefact indépendant](done/20260904091853974_journal-difficultes-artefact-independant.md)
+  [Journal des difficultés — artefact indépendant](20260904091853974_journal-difficultes-artefact-independant.md)
   (4 septembre), qui range l'en-tête structuré en « Suite (hors POC) » (l. 134).
-- [« Labo de cuisine »](done/20260829123707100_labo-de-cuisine-journal-difficultes.md) a posé la
-  ligne `fiches:` ; [Les récits reviennent sur main](done/20261003201035260_recits-de-session-de-retour-sur-main.md)
-  les a rendus lisibles ; [Mission control montre le pilotage](done/20261102123552182_mission-control-montre-le-pilotage.md)
+- [« Labo de cuisine »](20260829123707100_labo-de-cuisine-journal-difficultes.md) a posé la
+  ligne `fiches:` ; [Les récits reviennent sur main](20261003201035260_recits-de-session-de-retour-sur-main.md)
+  les a rendus lisibles ; [Mission control montre le pilotage](20261102123552182_mission-control-montre-le-pilotage.md)
   publie `sessions[]` tel quel.
 
 ## Proposition
 
 1. **Un en-tête structuré à l'écriture.** `ezk-archive` écrit en tête de chaque nouveau récit un
    front-matter YAML : `fiches`, `branche`, `debut`, `fin`, `sprints` (les numéros continus de
-   [Le sprint se publie avec son numéro continu](done/20261114131612204_sprint-publie-numero-but-branche.md)),
+   [Le sprint se publie avec son numéro continu](20261114131612204_sprint-publie-numero-but-branche.md)),
    `comptesRendus` (les chemins `docs/sprints/…` des sprints de la session). La ligne `fiches:` des
    anciens récits reste lue.
 2. **Le trio lisible.** Le récit devient une instance de la règle
-   [`readable-deliverable-trio`](../products/mega-city/rules/documentation-guidelines/readable-deliverable-trio.md) :
+   [`readable-deliverable-trio`](../../products/mega-city/rules/documentation-guidelines/readable-deliverable-trio.md) :
    un gabarit dans `products/mega-city/skills/ezk-archive/references/`, un extracteur qui sort les
    faits (branche, période, sprints, comptes rendus) depuis le journal de branche et `docs/sprints/`,
    le rendu par la compétence. Le nom de l'extracteur se fixe au grooming.
@@ -82,13 +82,13 @@ Un besoin déclaré trois fois, jamais livré.
 4. **La source de la période**, à trancher : le journal de branche (`Ouvert:` et `Clos:`, au jour
    près, `sprint.sh:250` et `:399`) ou le journal de supervision (`run.started` / `run.finished`, horodatés,
    une fois la session nommée par
-   [L'émetteur nomme la session](20261114131612388_session-nommee-cle-de-chantier-derivee.md)).
+   [L'émetteur nomme la session](../20261114131612388_session-nommee-cle-de-chantier-derivee.md)).
    POC : le journal de branche, déjà copié par `ezk-archive`.
 5. **Un garde.** Le portier d'`ezk-archive` (`skills/ezk-archive/scripts/check.sh`) signale un
    récit neuf sans en-tête ; les 28 récits existants passent sans erreur.
 
 Hors périmètre : la page Session elle-même (côté mission control), la commande
-[`ezk board session`](20261114131614424_ezk-board-session-json.md) qui consommera cet en-tête, et
+[`ezk board session`](../20261114131614424_ezk-board-session-json.md) qui consommera cet en-tête, et
 le numéro continu des sprints (fiche liée au point 1).
 
 ## Critères d'acceptation
@@ -131,13 +131,13 @@ Le chargeur n'a pas de test aujourd'hui : en ajouter un sous `src/loaders/__test
 
 ## Notes / décisions
 
-- Origine : la [carte des écarts du 14 novembre](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
+- Origine : la [carte des écarts du 14 novembre](../../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
   écart A5.
 - Reprise d'un besoin déclaré le 26 août et le 4 septembre 2026, jamais livré (fiches citées dans
   le Contexte). La vue qui le portait a disparu avec l'ADR-086 ; le besoin, lui, revient par
   mission control.
-- Dépend de : [Le sprint se publie avec son numéro continu](done/20261114131612204_sprint-publie-numero-but-branche.md)
-  pour les numéros de `sprints`. Nourrit : [`ezk board session`](20261114131614424_ezk-board-session-json.md).
+- Dépend de : [Le sprint se publie avec son numéro continu](20261114131612204_sprint-publie-numero-but-branche.md)
+  pour les numéros de `sprints`. Nourrit : [`ezk board session`](../20261114131614424_ezk-board-session-json.md).
 - Décisions attendues au grooming : la source de `debut` et `fin` (journal de branche ou journal de
   supervision) ; le nom de l'extracteur du trio.
 - Risques : un récit écrit à la main hors `ezk-archive` n'aura pas d'en-tête (le portier le

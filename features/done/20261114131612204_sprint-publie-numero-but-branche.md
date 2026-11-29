@@ -95,7 +95,7 @@ Fiches livrées qui couvrent le besoin en partie :
 5. **Une seule source.** `board show` et `sprint show` lisent le `.json` quand il existe. La
    relecture du markdown ne sert plus qu'aux anciens comptes rendus.
 
-Hors périmètre : l'écran (fiche sœur côté mission control), le [récit de session](../20261114131614243_recit-de-session-en-tete-structure.md),
+Hors périmètre : l'écran (fiche sœur côté mission control), le [récit de session](20261114131614243_recit-de-session-en-tete-structure.md),
 la vue par session ([`ezk board session`](../20261114131614424_ezk-board-session-json.md)) et la
 [rétro par sprints nommés](../20261114131614801_retro-relit-une-liste-de-sprints-nommes.md).
 
