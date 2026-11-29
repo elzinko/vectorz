@@ -52,6 +52,11 @@ export interface VerdictHandler {
   execute(body: unknown): Promise<{ status: number; body: unknown }>;
 }
 
+/** fiche 20261126170000113 — la fermeture d'une alerte de la cloche, posée par la commande de la méthode. */
+export interface AlertCloseHandler {
+  execute(body: unknown): Promise<{ status: number; body: unknown }>;
+}
+
 /**
  * Une lecture par projet, servie depuis la mémoire du daemon (jamais d'attente) : la loi (fiche
  * 20260826222044335), l'annuaire (fiche 20261128093846629), les recettes (fiche 20261104090518109) et les étapes fines (fiche
@@ -111,6 +116,7 @@ export class HttpServer {
   private helpHandler: ProjectReadHandler | null = null;
   private glossaireHandler: ProjectReadHandler | null = null;
   private nowHandler: ProjectReadHandler | null = null;
+  private alertCloseHandler: AlertCloseHandler | null = null;
   private fileHandler: ProjectFileHandler | null = null;
   private objectHandler: ProjectObjectHandler | null = null;
   private eventBusWired = false;
@@ -203,6 +209,11 @@ export class HttpServer {
   /** fiche 20260826072532537 — GET /api/retros/<projet> : les rétros capturées et leurs propositions. */
   setRetrosHandler(handler: ProjectReadHandler): void {
     this.retrosHandler = handler;
+  }
+
+  /** fiche 20261126170000113 — POST /api/now/close : ferme une alerte de la cloche (`ezk now close`). */
+  setAlertCloseHandler(handler: AlertCloseHandler): void {
+    this.alertCloseHandler = handler;
   }
 
   /** fiche 20261126170000112 — GET /api/now/<projet> : les alertes de la cloche (`ezk now --json`). */
@@ -401,6 +412,12 @@ export class HttpServer {
     }
 
     // fiche 20261126170000112 — les alertes de la cloche, servies depuis la mémoire du daemon
+    // fiche 20261126170000113 — fermer une alerte de la cloche, par la commande de la méthode
+    if (req.method === 'POST' && req.url === '/api/now/close') {
+      this.handleAlertClose(req, res);
+      return;
+    }
+
     if (req.method === 'GET' && req.url?.startsWith('/api/now/')) {
       this.handleProjectRead('/api/now/', 'now_unavailable', this.nowHandler, req.url, res);
       return;
@@ -630,6 +647,27 @@ export class HttpServer {
         return;
       }
       void this.verdictHandler
+        .execute(parsed)
+        .then(({ status, body: responseBody }) => {
+          res.writeHead(status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(responseBody));
+        })
+        .catch((error: unknown) => {
+          const message = error instanceof Error ? error.message : String(error);
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: message }));
+        });
+    });
+  }
+
+  private handleAlertClose(req: IncomingMessage, res: ServerResponse): void {
+    this.readJsonBody(req, res, (parsed) => {
+      if (!this.alertCloseHandler) {
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'alert close handler not configured' }));
+        return;
+      }
+      void this.alertCloseHandler
         .execute(parsed)
         .then(({ status, body: responseBody }) => {
           res.writeHead(status, { 'Content-Type': 'application/json' });

@@ -38,6 +38,15 @@ describe('translateNow', () => {
     expect(translateNow(contrat({ alertes: [] })).alertes).toEqual([]);
   });
 
+  it('relaie le nombre d’alertes fermées ; absent ou mal formé = non publié (null), jamais 0', () => {
+    expect(translateNow(contrat({ fermees: { total: 3 } })).fermees).toBe(3);
+    expect(translateNow(contrat({ fermees: { total: 0 } })).fermees).toBe(0);
+    expect(translateNow(contrat()).fermees).toBeNull();
+    expect(translateNow(contrat({ fermees: { total: -1 } })).fermees).toBeNull();
+    expect(translateNow(contrat({ fermees: { total: '3' } })).fermees).toBeNull();
+    expect(translateNow(contrat({ fermees: 3 })).fermees).toBeNull();
+  });
+
   it('refuse un format inconnu ou mal formé', () => {
     expect(() => translateNow(null)).toThrow(/ezk now --json/);
     expect(() => translateNow(contrat({ schema_version: 2 }))).toThrow(/schema_version 2 inconnu/);

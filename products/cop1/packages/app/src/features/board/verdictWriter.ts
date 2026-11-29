@@ -28,7 +28,7 @@ const VALUES = ['up', 'down', 'none'] as const;
  * routeur `ezk` (« ezk : dépôt visé : … », « ezk : … s'est terminé avec le code 1 »). Ces avis sont
  * voulus côté terminal, mais ils cachaient la raison d'un refus (fiche 20261103191932067).
  */
-function methodMessage(stderr: string): string {
+export function methodMessage(stderr: string): string {
   return (
     stderr
       .split('\n')

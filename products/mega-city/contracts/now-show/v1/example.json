@@ -56,6 +56,9 @@
    "date": ""
   }
  ],
+ "fermees": {
+  "total": 0
+ },
  "non_mesure": [
   "Questions posées par la méthode dans une session (`question-session`) : pas encore calculées, aucune alerte de ce type n’est publiée.",
   "Sprints clos sans rétro (`sprint-sans-retro`) : pas encore calculables, le compte rendu d’un sprint ne dit pas s’il a eu sa rétro."

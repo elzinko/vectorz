@@ -13,6 +13,7 @@ import { suggestNow } from '../core/now.js';
 import { isRetroCaptureName, parseRetroCapture } from '../core/retro-capture.js';
 import { readField } from '../loaders/fiches.js';
 import { scrumPaths } from '../loaders/project-config.js';
+import { closedKeys } from './alertes-fermees.js';
 import { boardShowData } from './board-show.js';
 import { nowState } from './now-state.js';
 
@@ -37,15 +38,21 @@ function lastRetro(root: string): Pick<Parameters<typeof buildNowShow>[0], 'retr
   return capture === undefined ? { retro: null, retroIllisible: file } : { retro: capture };
 }
 
-/** Le contrat JSON de la boussole du projet `root`. */
-export function nowShowData(root: string): NowShow {
+/**
+ * Le contrat JSON de la boussole du projet `root`. Les alertes fermées par le PO n'y sont pas
+ * republiées ; `includeClosed` les rend toutes (pour que `ezk now close` sache ce qui est publié).
+ */
+export function nowShowData(root: string, options: { includeClosed?: boolean } = {}): NowShow {
   const board = boardShowData(root);
+  const closed = options.includeClosed ? undefined : closedKeys(root);
   const dates = createdDates(root, new Map(board.actives.map((f) => [f.id, f.file])));
   return buildNowShow({
     actives: board.actives,
     lots: board.versions.lots,
     dates,
     ...lastRetro(root),
+    ...(closed && 'keys' in closed ? { fermees: closed.keys } : {}),
+    ...(closed && 'illisible' in closed ? { fermeesIllisible: closed.illisible } : {}),
     suites: suggestNow(nowState(root)),
   });
 }

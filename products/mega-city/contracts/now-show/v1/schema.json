@@ -91,12 +91,28 @@
         ]
       },
       "description": "Les suites de la boussole, comme la sortie texte de `ezk now`."
+    },
+    "fermees": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Alertes que le PO a fermées et que cette sortie ne republie pas : seules comptent les fermetures qui masquent une alerte encore publiable."
+        }
+      },
+      "required": [
+        "total"
+      ],
+      "description": "La trace des alertes masquées : une alerte fermée ne disparaît jamais sans qu’on le dise."
     }
   },
   "required": [
     "schema_version",
     "alertes",
     "non_mesure",
-    "suites"
+    "suites",
+    "fermees"
   ]
 }

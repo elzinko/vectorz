@@ -51,6 +51,15 @@ export const NowShowSchema = z.strictObject({
     .array(z.string())
     .describe('Ce que la méthode ne calcule pas encore, en mots. Un type listé ici n’a aucune alerte, ce n’est pas un zéro.'),
   suites: z.array(SuiteSchema).describe('Les suites de la boussole, comme la sortie texte de `ezk now`.'),
+  fermees: z
+    .strictObject({
+      total: z
+        .number()
+        .int()
+        .min(0)
+        .describe('Alertes que le PO a fermées et que cette sortie ne republie pas : seules comptent les fermetures qui masquent une alerte encore publiable.'),
+    })
+    .describe('La trace des alertes masquées : une alerte fermée ne disparaît jamais sans qu’on le dise.'),
 });
 
 export type NowShow = z.infer<typeof NowShowSchema>;
@@ -72,7 +81,14 @@ export interface NowShowInput {
   retroIllisible?: string;
   /** Les suites de la boussole (`suggestNow`). */
   suites: readonly NowSuggestion[];
+  /** Les alertes fermées par le PO (clés `alertKey`) : elles ne sont pas republiées. */
+  fermees?: ReadonlySet<string>;
+  /** Le fichier des fermetures quand il est illisible : dit en mots, aucune alerte n'est alors masquée. */
+  fermeesIllisible?: string;
 }
+
+/** La clé d'une alerte : son type et son identifiant (un même id peut servir à deux types). */
+export const alertKey = (type: string, id: string): string => `${type}:${id}`;
 
 const NON_MESURE = [
   'Questions posées par la méthode dans une session (`question-session`) : pas encore calculées, aucune alerte de ce type n’est publiée.',
@@ -128,11 +144,18 @@ function retroAlerts(retro: RetroCapture | null): NowAlert[] {
 export function buildNowShow(input: NowShowInput): NowShow {
   const fiches = input.actives.flatMap((f) => ficheAlert(f, input.dates) ?? []);
   const versions = input.lots.filter((l) => l.etat === 'a-clore' && l.etiquette === null).map(versionAlert);
+  const closed = input.fermees ?? new Set<string>();
+  const published = [...fiches, ...retroAlerts(input.retro), ...versions];
+  const alertes = published.filter((a) => !closed.has(alertKey(a.type, a.id)));
   return {
     schema_version: NOW_SCHEMA_VERSION,
-    alertes: [...fiches, ...retroAlerts(input.retro), ...versions],
+    alertes,
+    fermees: { total: published.length - alertes.length },
     non_mesure: [
       ...NON_MESURE,
+      ...(input.fermeesIllisible === undefined
+        ? []
+        : [`Alertes fermées : le fichier ${input.fermeesIllisible} est illisible, aucune alerte n’est masquée.`]),
       ...(input.retroIllisible === undefined
         ? []
         : [`Propositions de rétro (\`proposition-retro\`) : la dernière capture, ${input.retroIllisible}, est illisible, aucune proposition n’est publiée.`]),

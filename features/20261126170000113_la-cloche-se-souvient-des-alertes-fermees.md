@@ -37,13 +37,14 @@ du 2026-11-26 a sorti la fermeture du périmètre, faute de geste d'écriture da
 
 ## Critères d'acceptation
 
-- [ ] Fermer une alerte l'enlève de `alertes[]` au prochain `ezk now --json`.
-- [ ] La fermeture survit à un redémarrage du daemon.
-- [ ] La croix de la cloche lance ce geste, et l'alerte disparaît de l'écran.
+- [x] Fermer une alerte l'enlève de `alertes[]` au prochain `ezk now --json`.
+- [x] La fermeture survit à un redémarrage du daemon.
+- [x] La croix de la cloche lance ce geste, et l'alerte disparaît de l'écran.
 
 ## Comment vérifier
 
 - vue Cloche : http://localhost:5273 → cloche de l'en-tête
+- preuves d'écran : `docs/pr-evidence/20261126170000113/` (cloche avant, confirmation, après)
 
 ## Hors périmètre
 
@@ -52,3 +53,4 @@ du 2026-11-26 a sorti la fermeture du périmètre, faute de geste d'écriture da
 ## Notes / décisions
 
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. La commande de fermeture est nommée au build. Une alerte fermée le reste tant que son identifiant existe. Le fichier des fermetures est local, hors git.
+- 2026-11-29 — Livrée. C'est la deuxième écriture de mission control, après le pouce de revue. Elle passe par `ezk now close <type> <id>`, montrée à l'écran puis confirmée ; rien ne part avant « Confirmer ». La fermeture est rangée hors de git, dans le dossier git commun du projet : jamais committée ni poussée, partagée par les dossiers de travail du projet. Elle se défait par `ezk now reopen`. Corrigé après revue : `ezk now` publie le nombre d'alertes fermées et la cloche le dit en pied ; deux fermetures simultanées ne se perdent plus (verrou) ; une fermeture ne compte qu'une fois. Limites : une alerte fermée reste masquée si son élément change de raison (hors périmètre de la fiche) ; une alerte rouverte ailleurs reste masquée dans une cloche déjà ouverte jusqu'au rechargement.

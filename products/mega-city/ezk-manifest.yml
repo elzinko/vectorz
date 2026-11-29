@@ -429,6 +429,20 @@ commands:
     run: bin/ezk-now.ts
     summary: Boussole de session, que faire maintenant ; --json = alertes de la cloche.
     project: true
+  - domain: now
+    verb: close
+    run: bin/ezk-now-close.ts close
+    summary: Ferme une alerte de la cloche (<type> <id>) ; fichier local, hors git.
+    root: cwd
+    project: true
+    writes: true
+  - domain: now
+    verb: reopen
+    run: bin/ezk-now-close.ts reopen
+    summary: Rouvre une alerte fermée de la cloche (<type> <id>).
+    root: cwd
+    project: true
+    writes: true
   - domain: scout
     verb: extract
     run: bin/ezk-scout-extract.ts

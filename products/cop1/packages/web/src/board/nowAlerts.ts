@@ -24,6 +24,8 @@ export interface NowAlert {
 export interface NowContract {
   alertes: NowAlert[];
   nonMesure: string[];
+  /** Les alertes fermées et masquées ; absent ou null = la méthode ne le publie pas. */
+  fermees?: number | null;
 }
 
 /** Le type d'alerte en mots, tel que la maquette le dit. */

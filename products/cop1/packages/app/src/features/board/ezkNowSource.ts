@@ -38,6 +38,8 @@ export interface NowViewData {
   alertes: AlertView[];
   /** Ce que la méthode ne calcule pas encore, en mots : ce n'est pas un zéro. */
   nonMesure: string[];
+  /** Les alertes fermées par le PO et masquées ; `null` si la méthode ne le publie pas (méthode plus ancienne). */
+  fermees: number | null;
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -66,6 +68,12 @@ function readAlert(v: Record<string, unknown>): AlertView {
   };
 }
 
+/** Le nombre d'alertes fermées, ou `null` : absent ou mal formé = non publié, jamais 0. */
+function readClosedTotal(value: unknown): number | null {
+  const total = isRecord(value) ? value.total : undefined;
+  return typeof total === 'number' && Number.isInteger(total) && total >= 0 ? total : null;
+}
+
 /** Le JSON publié, vérifié. */
 export function translateNow(json: unknown): NowViewData {
   if (!isRecord(json)) fail('réponse mal formée');
@@ -74,7 +82,7 @@ export function translateNow(json: unknown): NowViewData {
   const { alertes, non_mesure: nonMesure } = json;
   if (!Array.isArray(alertes) || !alertes.every(isRecord)) fail('champ alertes mal formé');
   if (!Array.isArray(nonMesure) || !nonMesure.every((x) => typeof x === 'string')) fail('champ non_mesure mal formé');
-  return { alertes: alertes.map(readAlert), nonMesure: [...nonMesure] };
+  return { alertes: alertes.map(readAlert), nonMesure: [...nonMesure], fermees: readClosedTotal(json.fermees) };
 }
 
 /**

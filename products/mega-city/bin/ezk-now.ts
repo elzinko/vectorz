@@ -34,7 +34,17 @@ function lastCommitSubject(repo: string): string | null {
   }
 }
 
-/** La sortie texte de la boussole, inchangée. */
+/** Une ligne quand des alertes sont fermées : ce qu'on masque se dit, avec la commande pour le rouvrir. */
+function printClosedAlerts(): void {
+  try {
+    const total = nowShowData(root).fermees.total;
+    if (total > 0) console.log(`  alertes fermées : ${total} (pour en rouvrir une : ezk now reopen <type> <id>)`);
+  } catch (error) {
+    console.log(`  alertes fermées : non lues (${(error as Error).message})`);
+  }
+}
+
+/** La sortie texte de la boussole. */
 function printCompass(): void {
   const state = nowState(root);
   const { sprintOpenIds, headReady, blockedAhead } = state;
@@ -46,6 +56,7 @@ function printCompass(): void {
   console.log(
     `  tête du plan   : ${headReady ? `${headReady} (tirable)` : blockedAhead.length > 0 ? `${blockedAhead[0]} (à groomer)` : 'rien de tirable'}`,
   );
+  printClosedAlerts();
   console.log('');
   console.log('Et maintenant ?');
   for (const s of suggestNow(state)) {

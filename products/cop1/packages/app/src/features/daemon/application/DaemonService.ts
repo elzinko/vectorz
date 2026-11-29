@@ -20,6 +20,7 @@ import { EzkRetroCapturesSource } from '../../board/ezkRetroCapturesSource.js';
 import { EzkProcessShowSource } from '../../board/ezkProcessShowSource.js';
 import { EzkProcessSource } from '../../board/ezkProcessSource.js';
 import { writeVerdictThroughEzk } from '../../board/verdictWriter.js';
+import { closeAlertThroughEzk } from '../../board/alertCloser.js';
 import { ConfigLoader } from '../../config/application/ConfigLoader.js';
 import { AbandonRunUseCase } from '../../supervision/application/AbandonRunUseCase.js';
 import { AnchorProjectUseCase } from '../../supervision/application/AnchorProjectUseCase.js';
@@ -239,6 +240,18 @@ export class DaemonService {
           return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
         return { status: 200, body: { state: 'loading' } };
       },
+    });
+    // fiche 20261126170000113 — fermer une alerte : le daemon lance `ezk now close`, puis oublie sa
+    // lecture des alertes : la prochaine demande relit la méthode au lieu de servir l'alerte fermée.
+    this.httpServer.setAlertCloseHandler({
+      execute: (body) =>
+        closeAlertThroughEzk(body, {
+          projects: () => this.boardProjects(projectPath),
+          run: execEzkRunner(this.ezkCommand),
+          onWritten: () => {
+            this.ezkNowSource = null;
+          },
+        }),
     });
     // fiche 20261128093846710 — un fichier Markdown du projet ou de la méthode : lecture gardée.
     this.httpServer.setFileHandler({
