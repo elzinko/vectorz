@@ -114,7 +114,7 @@ export function VersionsView({ project, onOpenFiche, initialOpen = null, onFocus
       )}
       <section className="card">
         <h3>Versions étiquetées — {tagged.length}</h3>
-        <table className="tbl">
+        <table className="tbl vtbl">
           <thead>
             <tr>
               <th>Version</th>

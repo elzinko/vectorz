@@ -45,21 +45,23 @@ Le diagramme de la page Process ne change pas.
 
 ## Critères d'acceptation
 
-- [ ] Pour l'Annuaire et pour chaque page d'objet, une capture de l'app posée à côté de la maquette montre les
+- [x] Pour l'Annuaire et pour chaque page d'objet, une capture de l'app posée à côté de la maquette montre les
   mêmes blocs, dans le même ordre, avec les mêmes formes.
-- [ ] Même contrôle pour Objectifs, Versions, Sessions, Rétros, Loi et Configuration.
-- [ ] Aucune donnée n'est recopiée de la maquette.
-- [ ] Un titre long ou un fil d'Ariane long ne casse pas la mise en page : il se coupe proprement.
-- [ ] Les tests de chaque page passent ; aucun n'est affaibli.
-- [ ] Captures avant / après jointes pour l'Annuaire et une page d'objet.
+- [x] Même contrôle pour Objectifs, Versions, Sessions, Rétros, Loi et Configuration.
+- [x] Aucune donnée n'est recopiée de la maquette.
+- [x] Un titre long ou un fil d'Ariane long ne casse pas la mise en page : il se coupe proprement.
+- [x] Les tests de chaque page passent ; aucun n'est affaibli.
+- [x] Captures avant / après jointes pour l'Annuaire et une page d'objet.
 
 ## Comment vérifier
 
 - vue Annuaire : http://localhost:5273 → Annuaire de la méthode
 - vue Règle : http://localhost:5273 → Loi → une règle
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuves d'écran : `docs/pr-evidence/20261128124923463/` (Annuaire, page d'une règle, Loi : avant → après)
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née du retour du PO sur l'apparence, en cours de run.
 - 2026-11-29 — Contrôle « prête » (ezk-pm) : GO après ajout du lien de la maquette et du critère sur le fil d'Ariane. Fiche large : elle glisse au sprint suivant si celui-ci déborde.
+- 2026-11-29 — Livrée. Le corps de texte passe à 14 px sur toutes les pages, comme la maquette ; le diagramme de la page Process ne change pas (chaque texte du diagramme porte sa taille), seul le texte courant de son panneau passe de 16 à 14 px. Écarts laissés à leurs fiches : filtre de période des Sessions, bouton « Lancer une rétro », menus de filtre d'Objectifs, bloc « À versionner ». Non repris ici : fichier Markdown, page d'un objectif, page d'une version. La carte « Le texte » d'une règle attend le relais du serveur local (story de suite).

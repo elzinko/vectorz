@@ -27,7 +27,7 @@ export function InfoButton({ text }: { text: string }): JSX.Element {
 }
 
 /** Titre de page : le titre, son « i » à droite, puis d'éventuelles données courtes. */
-export function PageHead({ title, info, children }: { title: string; info?: string; children?: ReactNode }): JSX.Element {
+export function PageHead({ title, info, children }: { title: ReactNode; info?: string; children?: ReactNode }): JSX.Element {
   return (
     <div className="vh">
       <h2>{title}</h2>
@@ -54,7 +54,7 @@ export function Crumb({ trail }: { trail: CrumbItem[] }): JSX.Element {
               {item.label}
             </button>
           ) : (
-            <span aria-current="page">{item.label}</span>
+            <span aria-current="page" title={item.label}>{item.label}</span>
           )}
         </span>
       ))}

@@ -62,7 +62,7 @@ function Cell({ value, label, title }: { value: number | null; label: string; ti
 /** Le nom d'une règle : un lien vers sa page. */
 function RuleLink({ rule, onOpen }: { rule: LawRule; onOpen: (ref: ObjetRef) => void }): JSX.Element {
   return (
-    <button type="button" className="doclink linkbtn" onClick={() => onOpen(regleRef(rule))}>
+    <button type="button" className="chip rg" onClick={() => onOpen(regleRef(rule))}>
       {titreClair(rule)}
     </button>
   );
@@ -216,7 +216,7 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
                     <RuleLink rule={row.rule} onOpen={onOpenObjet} />
                   </td>
                   <td>
-                    <span className={row.rule.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{row.rule.niveau}</span>
+                    <span className={row.rule.niveau === 'MUST' ? 'chip must' : 'chip should'}>{row.rule.niveau}</span>
                   </td>
                   <td title={row.origine === 'installee' ? 'La loi installée vient du profil lié au projet ; la méthode ne publie pas encore son nom' : undefined}>
                     {reglePar(row.origine)}
@@ -224,7 +224,7 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
                   <td className="faint">{dOu(row)}</td>
                   <td>
                     {row.rule.bundles.map((b) => (
-                      <span key={b} className="chip ms">
+                      <span key={b} className="chip pk">
                         {b}
                       </span>
                     ))}
@@ -262,7 +262,7 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
                 const row = (
                   <tr key={p.nom}>
                     <td>
-                      <span className="chip ms">{p.nom}</span>
+                      <span className="chip pk">{p.nom}</span>
                     </td>
                     <td>{p.total}</td>
                     <td>{p.par}</td>

@@ -28,8 +28,19 @@ const ANNUAIRE_INFO =
   "Les définitions de la méthode mega-city : ce qu'est chaque compétence, agent, règle, profil, commande, terme. Rien ne se règle ici : ce qui s'applique à un projet se lit sur la page Loi du projet.";
 const SANTE_INFO = 'Santé de la méthode, pour qui entretient la méthode. Un clic ouvre la liste.';
 
-/** Une fenêtre : fermée par Échap, par « Fermer » ou par un clic sur le fond. */
-function Dialog({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }): JSX.Element {
+interface DialogProps {
+  label: string;
+  /** La pastille de type, avant le titre (« commande »). */
+  kind?: string;
+  /** Une courte phrase grise après le titre. */
+  aside?: string;
+  onClose: () => void;
+  children: ReactNode;
+  foot?: ReactNode;
+}
+
+/** Une fenêtre à la façon de la maquette : fermée par Échap, par « × » ou par un clic sur le fond. */
+function Dialog({ label, kind, aside, onClose, children, foot }: DialogProps): JSX.Element {
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose();
@@ -39,22 +50,22 @@ function Dialog({ label, onClose, children }: { label: string; onClose: () => vo
   }, [onClose]);
   return (
     <div
-      className="modal"
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
+      className="ann-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="sheet2">
-        <div className="mh">
-          <h3>{label}</h3>
-          <button type="button" className="x" onClick={onClose}>
-            Fermer ✕
+      <div className="ann-modal" role="dialog" aria-modal="true" aria-label={label}>
+        <div className="ann-mh">
+          {kind && <span className="chip nt">{kind}</span>}
+          <h4>{label}</h4>
+          {aside && <span className="note">{aside}</span>}
+          <button type="button" className="ann-mclose" aria-label="Fermer" title="Fermer" onClick={onClose}>
+            ×
           </button>
         </div>
         {children}
+        {foot && <div className="ann-mf">{foot}</div>}
       </div>
     </div>
   );
@@ -62,15 +73,16 @@ function Dialog({ label, onClose, children }: { label: string; onClose: () => vo
 
 function CommandDialog({ command, onClose }: { command: HelpCommand; onClose: () => void }): JSX.Element {
   return (
-    <Dialog label={`ezk ${commandName(command)}`} onClose={onClose}>
-      <div className="lawdetail">
-      <dl>
+    <Dialog label={`ezk ${commandName(command)}`} kind="commande" onClose={onClose}>
+      <dl className="kv kvm">
         <dt>Domaine · verbe</dt>
         <dd>{command.verbe ? `${command.domaine} · ${command.verbe}` : command.domaine}</dd>
         <dt>Ce qu'elle fait</dt>
         <dd>{command.enClair}</dd>
         <dt>Script lancé</dt>
-        <dd>{command.script}</dd>
+        <dd>
+          <span className="cmd">{command.script}</span>
+        </dd>
         <dt>Écrit le projet</dt>
         <dd>{ecritTexte(command)}</dd>
         {command.deprecie && (
@@ -82,7 +94,6 @@ function CommandDialog({ command, onClose }: { command: HelpCommand; onClose: ()
         <dt>Citée par</dt>
         <dd>{NON_PUBLIE}</dd>
       </dl>
-      </div>
     </Dialog>
   );
 }
@@ -90,26 +101,32 @@ function CommandDialog({ command, onClose }: { command: HelpCommand; onClose: ()
 function HealthDialog({ law, onClose, onOpenRules }: { law: LawData | null; onClose: () => void; onOpenRules: () => void }): JSX.Element {
   const list = warnings(law);
   return (
-    <Dialog label="Santé de la méthode" onClose={onClose}>
-      <p className="faint">
-        {list.length} avertissement{list.length > 1 ? 's' : ''} · pour qui entretient la méthode
-      </p>
-      <ul>
+    <Dialog
+      label="Santé de la méthode"
+      aside={`${list.length} avertissement${list.length > 1 ? 's' : ''} · pour qui entretient la méthode`}
+      onClose={onClose}
+      foot={
+        <span className="note">
+          Contrôle du graphe de la méthode (ezk graph check) : {NON_PUBLIE}. Ces lignes se recalculent à chaque lecture, rien n'est écrit à la main.
+        </span>
+      }
+    >
+      <div className="ann-mb">
         {list.map((w) => (
-          <li key={w.id}>
-            <button type="button" className="doclink linkbtn" onClick={onOpenRules}>
+          <div key={w.id} className="check">
+            <i aria-hidden="true" />
+            <button type="button" className="cmdlink plain" onClick={onOpenRules}>
               {w.text}
             </button>
-          </li>
+          </div>
         ))}
-      </ul>
-      <p className="faint">Contrôle du graphe de la méthode (ezk graph check) : {NON_PUBLIE}. Ces lignes se recalculent à chaque lecture, rien n'est écrit à la main.</p>
+      </div>
     </Dialog>
   );
 }
 
 const waiting = (state: ContractState<unknown>, what: string): JSX.Element => (
-  <section className="card" aria-label={what}>
+  <section className="card tabpanel" aria-label={what}>
     <div className="row">
       <span className="ttl" role="status">
         {state.kind === 'unavailable' ? `${what} : ${NON_PUBLIE} (${state.reason})` : `${what} : en cours de lecture`}
@@ -159,17 +176,24 @@ export function AnnuaireView({ project, onOpenGraph, onOpenLaw, onOpenObjet }: A
   return (
     <>
       <PageHead title="Annuaire de la méthode mega-city" info={ANNUAIRE_INFO}>
-        {alerts.length > 0 && (
-          <button type="button" className="chip warn" title={SANTE_INFO} onClick={() => setHealthOpen(true)}>
-            {alerts.length} avertissement{alerts.length > 1 ? 's' : ''}
+        <div className="sp">
+          {alerts.length > 0 && (
+            <button type="button" className="warnpill" title={SANTE_INFO} onClick={() => setHealthOpen(true)}>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3 2.5 20h19z" />
+                <path d="M12 9v5" />
+                <path d="M12 17.5v.5" />
+              </svg>
+              <b>{alerts.length}</b> avertissement{alerts.length > 1 ? 's' : ''}
+            </button>
+          )}
+          <button type="button" className="btn ghost sm" onClick={onOpenGraph}>
+            Carte de la méthode
           </button>
-        )}
-        <button type="button" className="btn ghost sm" onClick={onOpenGraph}>
-          Carte de la méthode
-        </button>
+        </div>
       </PageHead>
 
-      <div className="seg" role="tablist" aria-label="Onglets de l'Annuaire">
+      <div className="tabs tabbar" role="tablist" aria-label="Onglets de l'Annuaire">
         {TABS.map((id) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : undefined} onClick={() => setTab(id)}>
             {counts[id] === null ? TAB_LABEL[id] : `${TAB_LABEL[id]} · ${counts[id]}`}

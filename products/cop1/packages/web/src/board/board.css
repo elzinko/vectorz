@@ -792,3 +792,120 @@ button.vig:hover { border-color: var(--accent); }
 .crit .box.on { background: var(--accent); border-color: var(--accent); }
 .card .bd .note { font-size: 13.5px; color: var(--muted); }
 .inl .note { font-size: 12px; color: var(--muted); }
+/* === Annuaire et pages d'objet à l'image de la maquette (fiche 20261128124923463) === */
+:root { --c-sk-bg: #d9eefa; --c-sk-fg: #135d8a; --c-ag-bg: #f1e7d8; --c-ag-fg: #6b4c1c; --c-rg-bg: #eef1d0; --c-rg-fg: #57600c; --c-pk-bg: #e2eac0; --c-pk-fg: #4b5410; --warnpill-bg: #fff7e6; --warnpill-bd: #e3c27a; --warnpill-fg: #8f4700; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --c-sk-bg: #17384a; --c-sk-fg: #8fd0f2; --c-ag-bg: #3a2f1c; --c-ag-fg: #e2c08a; --c-rg-bg: #2f3414; --c-rg-fg: #cdd68a; --c-pk-bg: #2c3412; --c-pk-fg: #c4d078; --warnpill-bg: #3a2f16; --warnpill-bd: #7a5a1c; --warnpill-fg: #f0a860; }
+}
+:root[data-theme="dark"] { --c-sk-bg: #17384a; --c-sk-fg: #8fd0f2; --c-ag-bg: #3a2f1c; --c-ag-fg: #e2c08a; --c-rg-bg: #2f3414; --c-rg-fg: #cdd68a; --c-pk-bg: #2c3412; --c-pk-fg: #c4d078; --warnpill-bg: #3a2f16; --warnpill-bd: #7a5a1c; --warnpill-fg: #f0a860; }
+.chip.sk, .chip.ag, .chip.rg, .chip.pk { font-family: var(--font-ui); font-size: 12px; }
+.chip.sk { background: var(--c-sk-bg); color: var(--c-sk-fg); }
+.chip.ag { background: var(--c-ag-bg); color: var(--c-ag-fg); }
+.chip.rg { background: var(--c-rg-bg); color: var(--c-rg-fg); text-align: left; }
+.chip.pk { background: var(--c-pk-bg); color: var(--c-pk-fg); }
+.chip.should { background: var(--surface); color: var(--fg); border-color: var(--faint); }
+.chip.nt { font-family: var(--font-ui); font-size: 12px; }
+.tbl .chip.rg { white-space: normal; border-radius: 14px; overflow-wrap: anywhere; }
+.chip.big { font-size: 15px; padding: 4px 13px; }
+.note { font-size: 12.5px; color: var(--muted); }
+.tbl td.n { font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabpanel > h3, .opage > h3 { color: var(--muted); flex-wrap: wrap; font-weight: 600; }
+.tabpanel > h3 .law-count { margin-left: auto; font-weight: 500; }
+.tabpanel .tbl th { color: var(--muted); font-weight: 600; font-size: 11px; letter-spacing: .07em; padding: 8px 14px; }
+.law-filters.left .search { margin-left: 0; min-width: 280px; }
+.tabpanel .tbl td { padding: 9px 14px; }
+.tabpanel .tbl td .chip { margin: 0 4px 4px 0; }
+
+/* La ligne de titre : avertissements au milieu, « i » tout à droite. */
+.vh { align-items: center; }
+.vh > .ibtn { order: 99; margin-left: auto; align-self: center; }
+.vh .sp { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.vh:has(.sp) > .ibtn { margin-left: 0; }
+.vh h2 { min-width: 0; overflow-wrap: anywhere; }
+.warnpill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--warnpill-bd); background: var(--warnpill-bg); color: var(--warnpill-fg); border-radius: 20px; padding: 5px 12px; font-size: 12.5px; }
+.warnpill:hover { filter: brightness(.97); }
+.warnpill b { font-family: var(--font-data); font-size: 12.5px; }
+
+/* Les onglets : une barre blanche, l'onglet actif souligné. */
+.tabbar { display: flex; gap: 4px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; }
+.tabs button { padding: 9px 12px; color: var(--muted); font-size: 13px; border: 0; border-bottom: 2px solid transparent; background: none; line-height: inherit; }
+.tabs button:hover { color: var(--fg); }
+.tabs button.on { color: var(--c-ver-fg); border-bottom-color: var(--accent); font-weight: 600; }
+
+/* Filtres en pastilles, liens de commande, pied « Afficher plus ». */
+.law-filters .tgl { border-radius: 20px; background: var(--surface); }
+.law-filters .tgl.on { background: var(--c-ver-bg); color: var(--c-ver-fg); border-color: var(--c-ver-bg); }
+.law-filters select { border-radius: 8px; padding: 5px 9px; background: var(--surface); }
+.cmdlink { border: 0; background: none; padding: 0; font-family: var(--font-data); font-size: 12.5px; color: var(--c-ver-fg); text-align: left; }
+.cmdlink:hover { text-decoration: underline; }
+.cmdlink.plain { font-family: inherit; font-size: 13.5px; color: var(--fg); }
+.tbl .cmd { white-space: nowrap; border: 1px solid var(--line); border-radius: 6px; margin: 0; }
+.more-row { display: flex; justify-content: center; align-items: center; position: relative; padding: 12px 16px; border-top: 1px solid var(--line); min-height: 52px; }
+.more-row .btn.ghost { border-color: transparent; }
+.more-row .note { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+@media (max-width: 620px) { .more-row { flex-direction: column; gap: 6px; } .more-row .note { position: static; transform: none; } }
+
+/* Les fenêtres de détail (commande, santé). */
+.ann-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(27, 34, 48, .38); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.ann-modal { background: var(--surface); border-radius: 12px; width: min(760px, 100%); max-height: 88vh; overflow: auto; box-shadow: 0 24px 64px rgba(0, 0, 0, .28); }
+.ann-mh { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.ann-mh h4 { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.ann-mclose { margin-left: auto; width: 30px; height: 30px; border: 1px solid transparent; border-radius: 8px; background: none; font-size: 20px; line-height: 1; color: var(--muted); padding: 0; }
+.ann-mclose:hover { border-color: var(--line); background: var(--bg); color: var(--fg); }
+.ann-mb { padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+.ann-mf { padding: 10px 18px 14px; border-top: 1px solid var(--surface-2); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; }
+.check i { width: 16px; height: 16px; border: 1.5px solid var(--faint); border-radius: 4px; flex: none; margin-top: 3px; display: inline-block; }
+.check .cmdlink { text-align: left; }
+
+/* Les lignes « libellé · valeur » : la liste de définitions de la maquette. */
+.kvm { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 7px 12px; padding: 12px 16px; margin: 0; }
+.kvm dt { color: var(--muted); font-size: 13px; }
+.kvm dd { margin: 0; font-size: 13.5px; font-family: var(--font-ui); overflow-wrap: anywhere; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-width: 0; }
+@media (max-width: 700px) { .kvm { grid-template-columns: 1fr; } }
+
+/* Pages d'objet : pastilles en ligne, lignes de règles cliquables, fichier, fil d'Ariane qui se coupe. */
+.inl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.inl-item { display: inline-flex; align-items: center; }
+.sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.opage .cardline { padding: 4px 16px 14px; }
+.opage .note-pad, .note-pad { padding: 4px 16px 14px; margin: 0; font-size: 13px; }
+.opage > .row { grid-template-columns: minmax(0, 190px) minmax(0, 1fr) auto; gap: 7px 12px; padding: 12px 16px; align-items: center; }
+.opage > .row > .meta { font-size: 13px; }
+.opage > .row > code { justify-self: start; font-family: var(--font-data); font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; overflow-wrap: anywhere; }
+.rowlist thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.rowlist td { padding: 11px 16px; vertical-align: middle; }
+.rowlist td.ttlcell { font-weight: 500; font-size: 14px; width: 60%; }
+.rowlist td.ttlcell .cmdlink { font-weight: 500; }
+.rowlist td.lvl { text-align: right; white-space: nowrap; }
+.rowlist .cmdlink.plain:hover { color: var(--c-ver-fg); text-decoration: none; }
+.opage .tbl th { color: var(--muted); font-weight: 600; font-size: 11px; letter-spacing: .07em; padding: 8px 14px; }
+.opage .tbl td { padding: 9px 14px; }
+.opage .tbl.rowlist td { padding: 11px 16px; }
+.opage .grid2 > .card, .grid2 > .card { min-width: 0; }
+.vh h2 .chip.big { white-space: normal; overflow-wrap: anywhere; }
+
+/* Un fil d'Ariane long se coupe par « … » au lieu d'élargir la page. */
+.crumb { min-width: 0; max-width: 100%; }
+.crumb-item { min-width: 0; max-width: 100%; }
+.crumb-item > [aria-current="page"], .crumb-item > .crumb-link { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(48ch, 100%); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 18px; align-items: start; }
+
+/* Pages de liste et de détail (Objectifs, Versions, Sessions, Rétros, Loi, Configuration) : le corps de texte de la maquette fait 14 px. */
+.bd .main { font-size: 14px; }
+.tbl th { color: var(--muted); font-weight: 600; }
+.card .tbl td.meta, .vtbl td.meta { font-family: var(--font-data); font-size: 12.5px; color: var(--fg); white-space: nowrap; }
+.vtbl td:nth-child(3) { font-variant-numeric: tabular-nums; }
+.bd .fchip { font-size: 12.5px; padding: 3px 6px 3px 10px; }
+.obj-filters select, .row.filters select, .law-filters select, .cfgrow select {
+  appearance: none; -webkit-appearance: none; font: inherit; font-size: 13px; padding: 6px 28px 6px 11px; border: 1px solid var(--line); border-radius: 8px; background-color: var(--surface); color: var(--fg);
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+.obj-search, .sprint-search { font-size: 13px; }
+.card > h3 { color: var(--muted); font-weight: 600; }
+
+.cmd { border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
+.cfgcol .srow .act { gap: 8px; }
+.cfgcol .srow .act .doclink { text-decoration: none; }

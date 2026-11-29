@@ -169,7 +169,7 @@ describe('LawView — les paquets', () => {
     serve({ state: 'ok', law });
     render(<LawView project={project} onOpenObjet={onOpenObjet} />);
     const table = await screen.findByRole('table', { name: 'Paquets' });
-    const dodRow = within(table).getAllByRole('row').find((r) => r.querySelector('.chip.ms')?.textContent === 'dod') as HTMLElement;
+    const dodRow = within(table).getAllByRole('row').find((r) => r.querySelector('.chip.pk')?.textContent === 'dod') as HTMLElement;
     await userEvent.click(within(dodRow).getByRole('button', { name: 'Ouvrir' }));
     expect(onOpenObjet).toHaveBeenCalledWith({ kind: 'dod', id: 'dod', label: 'DoD' });
     expect(within(table).queryByRole('table', { name: 'Règles du paquet dod' })).toBeNull();

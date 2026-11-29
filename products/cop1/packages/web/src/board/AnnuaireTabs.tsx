@@ -45,21 +45,18 @@ const SOURCE_PROFILS =
 const SOURCE_COMMANDES =
   'Les commandes de terminal ezk <domaine> <verbe>. Source : ezk help --json (commandes[]). Non publié par la méthode : les scripts internes et qui cite chaque commande.';
 
-const Tag = ({ children, kind = 'idea' }: { children: string; kind?: string }): JSX.Element => <span className={`chip ${kind}`}>{children}</span>;
+const Tag = ({ children, kind }: { children: string; kind: 'ag' | 'sk' }): JSX.Element => <span className={`chip ${kind}`}>{children}</span>;
 
-/** Le pied de liste commun : « Afficher plus » et le compte affiché sur le compte total. */
+/** Le pied de liste commun : « Afficher plus » au centre, le compte affiché sur le compte total à droite. */
 function MoreFoot({ shown, total, onMore, noun }: { shown: number; total: number; onMore: () => void; noun: string }): JSX.Element {
   return (
-    <div className="sessions-foot">
-      <span />
-      {total > shown ? (
-        <button type="button" className="btn ghost sm more-btn" onClick={onMore}>
+    <div className="more-row">
+      {total > shown && (
+        <button type="button" className="btn ghost sm" onClick={onMore}>
           Afficher plus
         </button>
-      ) : (
-        <span />
       )}
-      <span className="meta">{total > shown ? `${shown} ${noun} affichées sur ${total}` : `${total} ${noun}`}</span>
+      <span className="note">{total > shown ? `${shown} ${noun} affichées sur ${total}` : `${total} ${noun}`}</span>
     </div>
   );
 }
@@ -71,12 +68,12 @@ export function SkillsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
   const q = query.trim().toLowerCase();
   const rows = skillRows(help, law).filter((r) => q === '' || r.id.toLowerCase().includes(q) || r.description.toLowerCase().includes(q));
   return (
-    <section className="card" aria-label="Compétences">
+    <section className="card tabpanel" aria-label="Compétences">
       <h3>
         Compétences <span className="law-count">{help.skills.length} commandes de chat</span>
         <InfoButton text={SOURCE_COMPETENCES} />
       </h3>
-      <div className="law-filters">
+      <div className="law-filters left">
         <div className="search">
           <input type="search" aria-label="Rechercher une compétence" placeholder="Rechercher une compétence…" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
@@ -98,14 +95,14 @@ export function SkillsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
             {rows.map((r) => (
               <tr key={r.id} {...openable(() => onOpenObjet(skillRef(r.id)))}>
                 <td>
-                  <button type="button" className="doclink linkbtn cmd" title="Ouvre la page de la compétence" onClick={() => onOpenObjet(skillRef(r.id))}>
+                  <button type="button" className="chip sk" title="Ouvre la page de la compétence" onClick={() => onOpenObjet(skillRef(r.id))}>
                     /{r.id}
                   </button>{' '}
-                  {r.aussiAgent && <Tag>aussi un agent</Tag>}
+                  {r.aussiAgent && <Tag kind="ag">aussi un agent</Tag>}
                 </td>
                 <td><span className="clamp2" title={r.description}>{r.description}</span></td>
-                <td>{r.litSesRegles === null ? NON_PUBLIE : r.litSesRegles ? 'oui' : 'non'}</td>
-                <td>{r.nbRegles === null ? NON_PUBLIE : r.nbRegles || '—'}</td>
+                <td>{r.litSesRegles === null ? NON_PUBLIE : r.litSesRegles ? 'oui' : <span className="note">non</span>}</td>
+                <td className="n">{r.nbRegles === null ? NON_PUBLIE : r.nbRegles || '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -118,7 +115,7 @@ export function SkillsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
 export function AgentsTab({ help, law, onOpenObjet }: { help: HelpData; law: LawData | null; onOpenObjet: OpenObjet }): JSX.Element {
   const rows = agentRows(help, law);
   return (
-    <section className="card" aria-label="Agents">
+    <section className="card tabpanel" aria-label="Agents">
       <h3>
         Agents <span className="law-count">{rows.length}</span>
         <InfoButton text={SOURCE_AGENTS} />
@@ -137,14 +134,14 @@ export function AgentsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
             {rows.map((r) => (
               <tr key={r.id} {...openable(() => onOpenObjet(agentRef(r.id)))}>
                 <td>
-                  <button type="button" className="doclink linkbtn cmd" title="Ouvre la page de l'agent" onClick={() => onOpenObjet(agentRef(r.id))}>
+                  <button type="button" className="chip ag" title="Ouvre la page de l'agent" onClick={() => onOpenObjet(agentRef(r.id))}>
                     {r.id}
                   </button>{' '}
-                  {r.aussiSkill && <Tag>aussi un skill</Tag>}
+                  {r.aussiSkill && <Tag kind="sk">aussi un skill</Tag>}
                 </td>
                 <td><span className="clamp2" title={r.description}>{r.description}</span></td>
                 <td>{litSesReglesTexte(r.litSesRegles, r.nbRegles)}</td>
-                <td>{NON_PUBLIE}</td>
+                <td className="note">{NON_PUBLIE}</td>
               </tr>
             ))}
           </tbody>
@@ -168,7 +165,7 @@ export function RulesTab({ law, projectName, onOpenLaw, onOpenObjet }: { law: La
     setLimit(RULES_PAGE);
   };
   return (
-    <section className="card" aria-label="Règles">
+    <section className="card tabpanel" aria-label="Règles">
       <h3>
         Toutes les règles de la méthode
         <span className="law-count" aria-label="Comptes des règles">
@@ -240,25 +237,25 @@ export function RulesTab({ law, projectName, onOpenLaw, onOpenObjet }: { law: La
               return (
                 <tr key={r.id} {...openable(() => onOpenObjet(regleRef(r)))}>
                   <td title={r.id}>
-                    <button type="button" className="doclink linkbtn" onClick={() => onOpenObjet(regleRef(r))}>
+                    <button type="button" className="chip rg" onClick={() => onOpenObjet(regleRef(r))}>
                       {titreClair(r)}
                     </button>
                   </td>
                   <td>
-                    <span className={r.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{r.niveau}</span>
+                    <span className={r.niveau === 'MUST' ? 'chip must' : 'chip should'}>{r.niveau}</span>
                   </td>
-                  <td>{r.categorie}</td>
+                  <td className="note">{r.categorie}</td>
                   <td>{EFFET_LABEL[r.portee]}</td>
                   <td>
                     {r.bundles.length === 0
                       ? '—'
                       : r.bundles.map((b) => (
-                          <span key={b} className="chip ms">
+                          <span key={b} className="chip pk">
                             {b}
                           </span>
                         ))}
                   </td>
-                  <td title={par.join(', ') || undefined}>{par.length || '—'}</td>
+                  <td className="n" title={par.join(', ') || undefined}>{par.length || '—'}</td>
                   <td>{verifieePar(r).join(', ') || '—'}</td>
                 </tr>
               );
@@ -274,7 +271,7 @@ export function RulesTab({ law, projectName, onOpenLaw, onOpenObjet }: { law: La
 export function ProfilesTab({ law }: { law: LawData }): JSX.Element {
   const rows = profileRows(law);
   return (
-    <section className="card" aria-label="Profils">
+    <section className="card tabpanel" aria-label="Profils">
       <h3>
         Profils <span className="law-count">{rows.length}</span>
         <InfoButton text={SOURCE_PROFILS} />
@@ -294,12 +291,12 @@ export function ProfilesTab({ law }: { law: LawData }): JSX.Element {
             {rows.map((r) => (
               <tr key={r.nom}>
                 <td>
-                  <span className="chip ms">{r.nom}</span>
+                  <span className="chip nt">{r.nom}</span>
                 </td>
-                <td>{NON_PUBLIE}</td>
-                <td>{r.nbRegles}</td>
-                <td>{NON_PUBLIE}</td>
-                <td>{NON_PUBLIE}</td>
+                <td className="note">{NON_PUBLIE}</td>
+                <td className="n">{r.nbRegles}</td>
+                <td className="note">{NON_PUBLIE}</td>
+                <td className="note">{NON_PUBLIE}</td>
               </tr>
             ))}
           </tbody>
@@ -316,7 +313,7 @@ export function CommandsTab({ help, onOpen }: { help: HelpData; onOpen: (c: Help
   const cmds = filterCommands(help.commandes, domaine, query);
   const shown = cmds.slice(0, limit);
   return (
-    <section className="card" aria-label="Commandes">
+    <section className="card tabpanel" aria-label="Commandes">
       <h3>
         Commandes <span className="law-count">un clic sur une commande ouvre son détail</span>
         <InfoButton text={SOURCE_COMMANDES} />
@@ -367,13 +364,19 @@ export function CommandsTab({ help, onOpen }: { help: HelpData; onOpen: (c: Help
             {shown.map((c) => (
               <tr key={`${commandName(c)} ${c.script}`} {...openable(() => onOpen(c))}>
                 <td>
-                  <button type="button" className="doclink linkbtn" title="Ouvre le détail de la commande" onClick={() => onOpen(c)}>
+                  <button type="button" className="cmdlink" title="Ouvre le détail de la commande" onClick={() => onOpen(c)}>
                     {commandName(c)}
                   </button>
                 </td>
-                <td>{c.enClair}</td>
+                <td>
+                  <span className="clamp2" title={c.enClair}>
+                    {c.enClair}
+                  </span>
+                </td>
                 <td>{ecritTexte(c)}</td>
-                <td className="faint">{c.script}</td>
+                <td>
+                  <span className="cmd">{c.script}</span>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -386,7 +389,7 @@ export function CommandsTab({ help, onOpen }: { help: HelpData; onOpen: (c: Help
 
 export function GlossaryTab(): JSX.Element {
   return (
-    <section className="card" aria-label="Glossaire">
+    <section className="card tabpanel" aria-label="Glossaire">
       <h3>
         Glossaire <InfoButton text="La méthode ne publie pas encore son glossaire. À publier : le champ enClair de chaque objet." />
       </h3>

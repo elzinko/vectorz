@@ -7,6 +7,7 @@
 import type { ReactNode } from 'react';
 import { HELP_READING, type HelpData, LAW_READING, NON_PUBLIE, EFFET_LABEL, litSesReglesTexte } from './annuaireModel.js';
 import { InfoButton, PageHead } from './Chrome.js';
+import { openable } from './clickable.js';
 import { FileRow, type OpenFile } from './FileView.js';
 import { TIERS, effortLabel, tierLabel } from './configModel.js';
 import { type LawData, type LawRule, titreClair } from './lawModel.js';
@@ -43,7 +44,7 @@ type Open = (ref: ObjetRef) => void;
 
 export function Card({ title, info, children }: { title: string; info: string; children: ReactNode }): JSX.Element {
   return (
-    <section className="card" aria-label={title}>
+    <section className="card opage" aria-label={title}>
       <h3>
         {title} <InfoButton text={info} />
       </h3>
@@ -52,6 +53,7 @@ export function Card({ title, info, children }: { title: string; info: string; c
   );
 }
 
+/** Une ligne « libellé · valeur » à bordure, comme dans Configuration (DoD, DoR). */
 function Fact({ lab, children }: { lab: string; children: ReactNode }): JSX.Element {
   return (
     <div className="srow">
@@ -61,42 +63,60 @@ function Fact({ lab, children }: { lab: string; children: ReactNode }): JSX.Elem
   );
 }
 
+/** La liste « libellé · valeur » de la maquette (compétence, agent, règle) : un `dl` à deux colonnes. */
+function Facts({ children }: { children: ReactNode }): JSX.Element {
+  return <dl className="kv kvm">{children}</dl>;
+}
+
+function KvFact({ lab, children }: { lab: string; children: ReactNode }): JSX.Element {
+  return (
+    <>
+      <dt>{lab}</dt>
+      <dd>{children}</dd>
+    </>
+  );
+}
+
 export const NonPublie = (): JSX.Element => <span className="note">{NON_PUBLIE}</span>;
+
+/** La couleur de pastille d'un objet : bleu clair pour une compétence, sable pour un agent, vert pour une règle. */
+const CHIP_OF: Record<string, string> = { skill: 'sk', agent: 'ag', regle: 'rg' };
 
 function Link({ to, onOpen, children }: { to: ObjetRef; onOpen: Open; children: ReactNode }): JSX.Element {
   return (
-    <button type="button" className="doclink linkbtn" onClick={() => onOpen(to)}>
+    <button type="button" className={`chip ${CHIP_OF[to.kind] ?? 'nt'}`} onClick={() => onOpen(to)}>
       {children}
     </button>
   );
 }
 
-/** Une liste de liens séparés par des virgules ; « — » quand la liste est vide. */
+/** Une liste de pastilles ; « — » quand la liste est vide. La virgule reste dans le texte, invisible, pour la lecture à voix haute. */
 function LinkList({ items }: { items: { key: string; node: ReactNode }[] }): JSX.Element {
   if (items.length === 0) return <>—</>;
   return (
-    <>
+    <span className="inl">
       {items.map((it, i) => (
-        <span key={it.key}>
-          {i > 0 && ', '}
+        <span key={it.key} className="inl-item">
+          {i > 0 && <span className="sep">, </span>}
           {it.node}
         </span>
       ))}
-    </>
+    </span>
   );
 }
 
-/** Un skill ou un agent cité par `skill:<id>` / `agent:<id>` : un lien, ou son nom nu sans préfixe connu. */
+/** Un skill ou un agent cité par `skill:<id>` / `agent:<id>` : une pastille, ou son nom nu sans préfixe connu. */
 function acteurLink(objet: string, onOpen: Open): { key: string; node: ReactNode } {
   const ref = acteurRef(objet);
   return { key: objet, node: ref ? <Link to={ref} onOpen={onOpen}>{ref.label}</Link> : objet };
 }
 
+/** Les règles en lignes cliquables, la pastille de niveau à droite : toute la ligne ouvre la règle. */
 function RulesTable({ rules, label, onOpen }: { rules: LawRule[]; label: string; onOpen: Open }): JSX.Element {
-  if (rules.length === 0) return <p className="faint">Aucune règle.</p>;
+  if (rules.length === 0) return <p className="faint note-pad">Aucune règle.</p>;
   return (
     <div className="tblwrap">
-      <table className="tbl" aria-label={label}>
+      <table className="tbl rowlist" aria-label={label}>
         <thead>
           <tr>
             <th>Règle</th>
@@ -106,15 +126,15 @@ function RulesTable({ rules, label, onOpen }: { rules: LawRule[]; label: string;
         </thead>
         <tbody>
           {rules.map((r) => (
-            <tr key={r.id}>
-              <td>
-                <Link to={regleRef(r)} onOpen={onOpen}>
+            <tr key={r.id} {...openable(() => onOpen(regleRef(r)))}>
+              <td className="ttlcell">
+                <button type="button" className="cmdlink plain" onClick={() => onOpen(regleRef(r))}>
                   {titreClair(r)}
-                </Link>
+                </button>
               </td>
-              <td>{EFFET_LABEL[r.portee]}</td>
-              <td>
-                <span className={r.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{r.niveau}</span>
+              <td className="note">{EFFET_LABEL[r.portee]}</td>
+              <td className="lvl">
+                <span className={r.niveau === 'MUST' ? 'chip must' : 'chip should'}>{r.niveau}</span>
               </td>
             </tr>
           ))}
@@ -142,19 +162,21 @@ function SkillPage({ id, help, law, onOpen, onOpenFile }: { id: string; help: He
   const aussiAgent = agentDe(help, id) !== undefined;
   return (
     <>
-      <PageHead title={`/${id}`}>
-        <span className="chip idea">compétence · commande de chat</span>
+      <PageHead title={<span className="chip sk big">/{id}</span>}>
+        <span className="chip nt">compétence · commande de chat</span>
       </PageHead>
       <Card title="Carte d'identité" info="Source : ezk help --json (skills[].description) et ezk law show --json (objets[] : litSesRegles).">
-        <Fact lab="Ce qu'elle fait">{skill ? skill.description : <NonPublie />}</Fact>
-        <Fact lab="Lit ses règles au démarrage">{objet ? (objet.litSesRegles ? 'oui' : 'non') : <NonPublie />}</Fact>
-        {aussiAgent && (
-          <Fact lab="Aussi un agent">
-            <Link to={agentRef(id)} onOpen={onOpen}>
-              {id}
-            </Link>
-          </Fact>
-        )}
+        <Facts>
+          <KvFact lab="Ce qu'elle fait">{skill ? skill.description : <NonPublie />}</KvFact>
+          <KvFact lab="Lit ses règles au démarrage">{objet ? (objet.litSesRegles ? 'oui' : 'non') : <NonPublie />}</KvFact>
+          {aussiAgent && (
+            <KvFact lab="Aussi un agent">
+              <Link to={agentRef(id)} onOpen={onOpen}>
+                {id}
+              </Link>
+            </KvFact>
+          )}
+        </Facts>
         <FileRow path={skill?.fichier} base="methode" onOpenFile={onOpenFile} />
       </Card>
       <Card title="Sa rangée du process" info={PROCESS_INFO}>
@@ -183,15 +205,17 @@ function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string;
   const verifiees = reglesVerifiees(law, id);
   return (
     <>
-      <PageHead title={id}>
-        <span className="chip idea">agent</span>
+      <PageHead title={<span className="chip ag big">{id}</span>}>
+        <span className="chip nt">agent</span>
       </PageHead>
       <Card title="Carte d'identité" info="Source : ezk help --json (agents[]), ezk config show --json (agents[]) et ezk law show --json (objets[] : litSesRegles).">
-        <Fact lab="Rôle">{agent ? agent.description : <NonPublie />}</Fact>
-        <Fact lab={`Sur ${project.name}`}>{modeleDansLeProjet(project, id)}</Fact>
-        <Fact lab="Lit ses règles au démarrage">
-          {objet ? litSesReglesTexte(objet.litSesRegles, (reglesAppliquees(law, 'agent', id) ?? []).length) : <NonPublie />}
-        </Fact>
+        <Facts>
+          <KvFact lab="Rôle">{agent ? agent.description : <NonPublie />}</KvFact>
+          <KvFact lab={`Sur ${project.name}`}>{modeleDansLeProjet(project, id)}</KvFact>
+          <KvFact lab="Lit ses règles au démarrage">
+            {objet ? litSesReglesTexte(objet.litSesRegles, (reglesAppliquees(law, 'agent', id) ?? []).length) : <NonPublie />}
+          </KvFact>
+        </Facts>
         <FileRow path={agent?.fichier} base="methode" onOpenFile={onOpenFile} />
       </Card>
       <Card title="Où il intervient dans le process" info={PROCESS_INFO}>
@@ -203,7 +227,7 @@ function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string;
           <NonPublie />
         ) : (
           <>
-            <p className="faint">
+            <p className="note note-pad">
               {verifiees.length} règle{verifiees.length > 1 ? 's' : ''} le nomm{verifiees.length > 1 ? 'ent' : 'e'} « vérifiée par »
             </p>
             <RulesTable rules={verifiees} label="Règles qu'il vérifie" onOpen={onOpen} />
@@ -232,43 +256,51 @@ function RulePage({ id, law, onOpen }: { id: string; law: LawData | null; onOpen
   return (
     <>
       <PageHead title={titreClair(rule)}>
-        <span className={rule.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{rule.niveau}</span>
-        <span className="cmd">{rule.id}</span>
+        <span className={rule.niveau === 'MUST' ? 'chip must' : 'chip should'}>{rule.niveau}</span>
+        <span className="chip nt">
+          règle · <span>{rule.id}</span>
+        </span>
       </PageHead>
       <Card title="En-tête" info="Source : ezk law show --json (regles[] : id, titre, niveau, categorie, portee, fichier, bundles, profils ; lois).">
-        <Fact lab="Portée">{EFFET_LABEL[rule.portee]}</Fact>
-        <Fact lab="Lois qui la portent">
-          <NonPublie />
-          {loiProjet && <span className="note"> · loi du projet : {loiProjet}</span>}
-        </Fact>
-        <Fact lab="Paquets">
-          {rule.bundles.length === 0
-            ? '—'
-            : rule.bundles.map((b) => (
-                <span key={b} className="chip ms">
-                  {b}
-                </span>
-              ))}
-        </Fact>
-        <Fact lab="Profils">{rule.profils.join(', ') || '—'}</Fact>
-        <Fact lab="Catégorie">{rule.categorie}</Fact>
-        <Fact lab="Fichier">
-          <span className="cmd">{rule.fichier}</span>
-        </Fact>
+        <Facts>
+          <KvFact lab="Portée">
+            <span className={rule.portee === 'partout' ? 'chip done' : 'chip idea'}>{EFFET_LABEL[rule.portee]}</span>
+          </KvFact>
+          <KvFact lab="Lois qui la portent">
+            <NonPublie />
+            {loiProjet && <span className="note"> · loi du projet : {loiProjet}</span>}
+          </KvFact>
+          <KvFact lab="Paquets">
+            {rule.bundles.length === 0
+              ? '—'
+              : rule.bundles.map((b) => (
+                  <span key={b} className="chip pk">
+                    {b}
+                  </span>
+                ))}
+          </KvFact>
+          <KvFact lab="Profils">{rule.profils.join(', ') || '—'}</KvFact>
+          <KvFact lab="Catégorie">{rule.categorie}</KvFact>
+          <KvFact lab="Fichier">
+            <span className="cmd">{rule.fichier}</span>
+          </KvFact>
+        </Facts>
       </Card>
       <Card title="Le texte" info="La méthode ne publie pas encore le texte d'une règle (à publier : ezk law show, un objet de la loi).">
         <NonPublie />
       </Card>
-      <Card title="Appliquée par" info="Source : ezk law show --json (regles[].appliqueePar).">
-        <div className="cardline">
-          <LinkList items={appliqueursDe(rule).map((o) => acteurLink(o, onOpen))} />
-        </div>
-      </Card>
-      <Card title="Vérifiée par" info="Source : ezk law show --json (regles[].verifieePar).">
-        <div className="cardline">
-          <LinkList items={verificateursDe(rule).map((a) => acteurLink(`agent:${a}`, onOpen))} />
-        </div>
-      </Card>
+      <div className="grid2">
+        <Card title="Appliquée par" info="Source : ezk law show --json (regles[].appliqueePar).">
+          <div className="cardline">
+            <LinkList items={appliqueursDe(rule).map((o) => acteurLink(o, onOpen))} />
+          </div>
+        </Card>
+        <Card title="Vérifiée par" info="Source : ezk law show --json (regles[].verifieePar).">
+          <div className="cardline">
+            <LinkList items={verificateursDe(rule).map((a) => acteurLink(`agent:${a}`, onOpen))} />
+          </div>
+        </Card>
+      </div>
       <Card title="Où elle joue dans le process" info={PROCESS_INFO}>
         <NonPublie />
       </Card>
@@ -281,7 +313,7 @@ function DodPage({ project, law, onOpen }: { project: BoardProject; law: LawData
   const revue = revueAdverseTexte(project.config?.adverseReview);
   return (
     <>
-      <PageHead title="DoD — ce que « fini » veut dire">{regles && <span className="law-count">{comptesDod(regles)}</span>}</PageHead>
+      <PageHead title="DoD — ce que « fini » veut dire">{regles && <span className="note">{comptesDod(regles)}</span>}</PageHead>
       <Card title="Les règles" info="Source : ezk law show --json (regles[] dont bundles contient dod : niveau, portée, verifieePar).">
         {regles === null ? (
           <NonPublie />
@@ -307,7 +339,7 @@ function DodPage({ project, law, onOpen }: { project: BoardProject; law: LawData
                       </Link>
                     </td>
                     <td>
-                      <span className={r.niveau === 'MUST' ? 'chip must' : 'chip idea'}>{r.niveau}</span>
+                      <span className={r.niveau === 'MUST' ? 'chip must' : 'chip should'}>{r.niveau}</span>
                     </td>
                     <td>{EFFET_LABEL[r.portee]}</td>
                     <td>
@@ -320,6 +352,7 @@ function DodPage({ project, law, onOpen }: { project: BoardProject; law: LawData
           </div>
         )}
       </Card>
+      <div className="grid2">
       <Card title="Qui l'applique, qui la contrôle" info="Source : ezk law show --json (regles[] : appliqueePar, verifieePar). L'étape du process n'est pas publiée.">
         <Fact lab="Appliquée par">{regles ? <LinkList items={appliqueursDeToutes(regles).map((o) => acteurLink(o, onOpen))} /> : <NonPublie />}</Fact>
         <Fact lab="Contrôlée par">{regles ? <LinkList items={verificateursDeToutes(regles).map((a) => acteurLink(`agent:${a}`, onOpen))} /> : <NonPublie />}</Fact>
@@ -334,6 +367,7 @@ function DodPage({ project, law, onOpen }: { project: BoardProject; law: LawData
         </Fact>
         <Fact lab="Modifiable ici">non : cette page lit, une règle change par une rétro</Fact>
       </Card>
+      </div>
     </>
   );
 }
@@ -349,6 +383,7 @@ function DorPage({ project }: { project: BoardProject }): JSX.Element {
       <Card title="Le socle de la méthode" info="La méthode ne publie pas encore le socle de la DoR en JSON (ezk dor show n'a pas de sortie JSON).">
         <NonPublie />
       </Card>
+      <div className="grid2">
       <Card title="Ajouts de ce projet" info="La méthode ne publie pas encore les critères ajoutés par le projet, ni son seuil de lot.">
         <Fact lab="Critères ajoutés">
           <NonPublie />
@@ -367,6 +402,7 @@ function DorPage({ project }: { project: BoardProject }): JSX.Element {
           <NonPublie />
         </Fact>
       </Card>
+      </div>
     </>
   );
 }
