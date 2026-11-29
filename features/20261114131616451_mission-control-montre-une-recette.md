@@ -96,21 +96,21 @@ POC d'abord : une route, une page, les comptes. La méthode publie d'abord
 
 ## Critères d'acceptation
 
-- [ ] Depuis la vue Recettes, chaque recette s'ouvre en page Recette : titre, ce qu'elle fabrique,
+- [x] Depuis la vue Recettes, chaque recette s'ouvre en page Recette : titre, ce qu'elle fabrique,
       statut, source résolue, dates, et ses sections rendues dans l'ordre du gabarit, titres et
       listes compris.
-- [ ] Les recettes qu'elle compose sont des liens vers leur page ; une recette composée inconnue
+- [x] Les recettes qu'elle compose sont des liens vers leur page ; une recette composée inconnue
       s'affiche en texte, sans lien cassé.
-- [ ] La page affiche « Implémentée dans » avec le nom de chaque projet inscrit dont la racine
+- [x] La page affiche « Implémentée dans » avec le nom de chaque projet inscrit dont la racine
       contient la source résolue, projet affiché compris ; sans aucun, elle le dit.
-- [ ] Le Catalogue affiche les comptes par statut (total, par statut, complètes, incomplètes) depuis
+- [x] Le Catalogue affiche les comptes par statut (total, par statut, complètes, incomplètes) depuis
       le bloc `comptes` publié ; la page ne calcule plus aucun total elle-même.
-- [ ] Toutes les données viennent de `ezk recipes show <id> --json` et `ezk recipes --json`, par le
+- [x] Toutes les données viennent de `ezk recipes show <id> --json` et `ezk recipes --json`, par le
       daemon ; la page ne lit jamais `recipes/*.md`. Sans réponse, ou avec un `schema_version`
       inconnu, la page dit pourquoi.
-- [ ] Les tests de cop1 lisent un exemple JSON rangé dans le dépôt, à jour du contrat `recipes`
+- [x] Les tests de cop1 lisent un exemple JSON rangé dans le dépôt, à jour du contrat `recipes`
       enrichi ; la page Recette est déclarée au carnet de tests.
-- [ ] La décision « la recette devient-elle un nœud du graphe ? » est journalisée dans cette fiche
+- [x] La décision « la recette devient-elle un nœud du graphe ? » est journalisée dans cette fiche
       avant le build, en reprise du point 8 de l'ADR-0040, jamais tranchée en silence.
 
 ## Comment vérifier
@@ -132,6 +132,7 @@ Puis ouvrir mission control lancé depuis le dossier principal, vue Recettes du 
 
 Preuve avant/après dans `docs/pr-evidence/20261114131616451/` : la liste sans page (avant), la page
 Recette et les comptes du Catalogue (après), sur le modèle de `docs/pr-evidence/20261104090518109/`.
+- preuves d'écran : `docs/pr-evidence/20261114131616451/recettes-before.jpg` → `recette-after.jpg`
 
 ## Glossaire
 
@@ -158,3 +159,4 @@ Recette et les comptes du Catalogue (après), sur le modèle de `docs/pr-evidenc
   renvoie à cette paire (son blocage `design` porte sur la suggestion, pas sur ces pages) ; le test
   écran ↔ JSON de la vue Recettes s'ajoute à la fiche du contrôle des écrans, pas dans un test neuf.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. « La recette est-elle un nœud du graphe ? » : oui, depuis le sprint du 17 novembre « les recettes entrent dans le graphe et sur la carte ». La page marche avec ou sans ce nœud.
+- 2026-11-29 — Livrée. La route lit UNE recette par `ezk recipes show <id> --json`, sans shell, identifiant en liste blanche. Les cases d'une liste Markdown s'affichent en cases, en lecture seule. Écarts avec la maquette : pas de bouton « Vérifier la recette » (c'est une compétence, pas une commande vérifiable), sections empilées au lieu de deux colonnes, pas de carte « Qui en répond » (non publié). Dette : la recette valide son identifiant par sa propre règle, plus stricte que celle des objets de la loi.

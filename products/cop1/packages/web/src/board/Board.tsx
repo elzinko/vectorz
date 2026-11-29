@@ -195,6 +195,8 @@ export function Board(): JSX.Element {
   // La session close ouverte, retrouvée au retour du détail d'un lancement.
   const [sessionFocus, setSessionFocus] = useState<number | null>(null);
   const [retroFocus, setRetroFocus] = useState<RetroFocus | null>(null);
+  // La recette ouverte dans la vue Recettes (fiche 20261114131616451) : son id pour la rouvrir, son titre pour le fil d'Ariane.
+  const [recipeFocus, setRecipeFocus] = useState<{ id: string; title: string } | null>(null);
   // La page du plugin GitHub, ouverte depuis Configuration.
   const [pluginOpen, setPluginOpen] = useState(false);
   // Les pages d'un objet de la loi : les objets ouverts de proche en proche, et la vue d'où l'on vient.
@@ -308,6 +310,7 @@ export function Board(): JSX.Element {
     setObjectifFocus(null);
     setSessionFocus(null);
     setRetroFocus(null);
+    setRecipeFocus(null);
     setPluginOpen(false);
     setObjetStack([]);
     setFileOpen(null);
@@ -426,6 +429,7 @@ export function Board(): JSX.Element {
     const sessionTitle = view === 'sessions' && sessionFocus !== null ? project.pilotage?.sessions[sessionFocus]?.title : undefined;
     if (sessionTitle) return [home, proj(false), page(() => setSessionFocus(null)), { label: sessionTitle }];
     if (view === 'retros' && retroFocus) return [home, proj(false), page(() => go('retros')), { label: retroFocus.title }];
+    if (view === 'recipes' && recipeFocus) return [home, proj(false), page(() => go('recipes')), { label: recipeFocus.title }];
     if (view === 'config' && pluginOpen) return [home, proj(false), page(() => go('config')), { label: 'Plugins' }, { label: 'GitHub' }];
     return [home, proj(false), page()];
   }
@@ -599,7 +603,7 @@ export function Board(): JSX.Element {
           ) : view === 'objet' && objet ? (
             <ObjetView project={project} objet={objet} onOpen={openObjet} onOpenFile={showFile} />
           ) : view === 'recipes' ? (
-            <RecipesView project={project} />
+            <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} />
           ) : view === 'tool' ? (
             <ToolConfigView tool={toolConfig} onChange={setToolConfig} />
           ) : (

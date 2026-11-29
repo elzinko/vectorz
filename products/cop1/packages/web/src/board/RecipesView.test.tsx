@@ -3,6 +3,7 @@
  * de la méthode et les recettes du projet, avec recherche, filtres, état en français et « Afficher plus » ;
  * sans données, la vue dit pourquoi.
  */
+import type { ComponentProps } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RecipesView, type Recipe } from './RecipesView.js';
@@ -27,6 +28,10 @@ const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
   ...over,
 });
 
+const view = (over: Partial<ComponentProps<typeof RecipesView>> = {}) => (
+  <RecipesView project={project} initialOpen={null} onFocusChange={() => undefined} {...over} />
+);
+
 const serve = (body: unknown) => {
   const fetchMock = vi.fn(async () => ({ status: 200, json: async () => body }));
   vi.stubGlobal('fetch', fetchMock);
@@ -34,7 +39,14 @@ const serve = (body: unknown) => {
 };
 
 describe('RecipesView', () => {
-  const ok = (catalogue: Recipe[], projet: Recipe[] = []) => serve({ state: 'ok', recipes: { catalogue, projet } });
+  const counts = (total: number, parStatut: Record<string, number>, completes = total, incompletes = 0) => ({
+    total,
+    par_statut: parStatut,
+    completes,
+    incompletes,
+  });
+  const ok = (catalogue: Recipe[], projet: Recipe[] = [], comptes: unknown = null) =>
+    serve({ state: 'ok', recipes: { catalogue, projet, comptes } });
   const rows = (): HTMLElement[] => within(screen.getByRole('list', { name: 'Recettes' })).getAllByRole('listitem');
 
   it('réunit catalogue et recettes du projet en une ligne chacune, avec état en français et marque', async () => {
@@ -47,7 +59,7 @@ describe('RecipesView', () => {
       ],
       [recipe('z', { title: 'Recette du projet seul', dir: 'apps/outil' })],
     );
-    render(<RecipesView project={project} />);
+    render(view());
     await screen.findByRole('list', { name: 'Recettes' });
     expect(fetchMock).toHaveBeenCalledWith('/api/recipes/samplerz');
     expect(rows()).toHaveLength(5);
@@ -67,7 +79,7 @@ describe('RecipesView', () => {
 
   it('à l’image de la maquette : titre en texte gras, « Ajoutée » avec sa coche, « Incomplète » en bouton grisé', async () => {
     ok([recipe('a', { ici: true }), recipe('c', { complete: false, missing: ['source'] })]);
-    render(<RecipesView project={project} />);
+    render(view());
     await screen.findByRole('list', { name: 'Recettes' });
     const [a, c] = rows().map((r) => within(r));
     expect(a.queryByRole('link')).toBeNull();
@@ -81,23 +93,66 @@ describe('RecipesView', () => {
 
   it('une recette du projet déjà au catalogue ne compte qu’une fois, et ajoutée', async () => {
     ok([recipe('a')], [recipe('a', { dir: 'apps/outil' })]);
-    render(<RecipesView project={project} />);
+    render(view());
     await screen.findByRole('list', { name: 'Recettes' });
     expect(rows()).toHaveLength(1);
     expect(within(rows()[0]!).getByText('Ajoutée')).toBeTruthy();
   });
 
-  it('le titre porte le compteur « total · N ajoutées » et un « i »', async () => {
-    ok([recipe('a', { ici: true }), recipe('b'), recipe('c')]);
-    render(<RecipesView project={project} />);
+  it('le titre porte un « i » ; les comptes viennent de la méthode, jamais recalculés par la page', async () => {
+    // Des comptes volontairement différents de la liste : la page affiche ceux de la méthode.
+    ok([recipe('a', { ici: true }), recipe('b')], [], {
+      catalogue: counts(16, { ready: 3, draft: 12, sans_statut: 1 }, 11, 5),
+      projet: counts(3, { ready: 3 }),
+    });
+    render(view());
     const head = await screen.findByRole('heading', { name: /Recettes disponibles/ });
-    expect(head.textContent).toContain('3 · 1 ajoutées');
     expect(within(head).getByRole('button', { name: /Aide/ })).toBeTruthy();
+    const counted = screen.getByLabelText('Comptes').textContent ?? '';
+    expect(counted).toContain('Catalogue : 16');
+    expect(counted).toContain('3 prêtes · 12 brouillons · 1 sans statut');
+    expect(counted).toContain('11 complètes · 5 incomplètes');
+    expect(counted).toContain('Dans ce projet : 3');
+  });
+
+  it('sans comptes publiés, la page dit « comptes non publiés » au lieu de les calculer', async () => {
+    ok([recipe('a'), recipe('b')]);
+    render(view());
+    await screen.findByRole('list', { name: 'Recettes' });
+    expect(screen.getByLabelText('Comptes').textContent).toContain('comptes non publiés');
+  });
+
+  it('une ligne ouvre la page de sa recette ; le retour de la vue rend la liste', async () => {
+    ok([recipe('a'), recipe('b', { title: 'Domaine Vercel' })]);
+    const onFocusChange = vi.fn();
+    render(view({ onFocusChange }));
+    await screen.findByRole('list', { name: 'Recettes' });
+    fireEvent.click(within(rows()[1]!).getByText('Domaine Vercel'));
+    expect(onFocusChange).toHaveBeenCalledWith({ id: 'b', title: 'Domaine Vercel' });
+    expect(screen.getByRole('heading', { name: 'Domaine Vercel' })).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Recettes' })).toBeNull();
+  });
+
+  it('au clavier, Entrée sur une ligne l’ouvre ; « Incomplète » garde son action propre', async () => {
+    ok([recipe('a', { complete: false, missing: ['source'] })]);
+    const onFocusChange = vi.fn();
+    render(view({ onFocusChange }));
+    await screen.findByRole('list', { name: 'Recettes' });
+    fireEvent.click(within(rows()[0]!).getByRole('button', { name: 'Incomplète' }));
+    expect(onFocusChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(rows()[0]!, { key: 'Enter' });
+    expect(onFocusChange).toHaveBeenCalledWith({ id: 'a', title: 'Recette a' });
+  });
+
+  it('ouverte d’emblée sur une recette (retour de navigation), la vue montre sa page', async () => {
+    ok([recipe('a', { title: 'Recette a' })]);
+    render(view({ initialOpen: 'a' }));
+    expect(await screen.findByRole('heading', { name: 'Recette a' })).toBeTruthy();
   });
 
   it('les filtres prêtes et ajoutées restreignent la liste ; toutes la rend', async () => {
     ok([recipe('a', { status: 'ready', ici: true }), recipe('b', { status: 'ready' }), recipe('c', { status: 'draft', ici: true })]);
-    render(<RecipesView project={project} />);
+    render(view());
     await screen.findByRole('list', { name: 'Recettes' });
     fireEvent.click(screen.getByRole('button', { name: 'prêtes' }));
     expect(rows().map((r) => r.textContent)).toEqual([expect.stringContaining('Recette a'), expect.stringContaining('Recette b')]);
@@ -109,7 +164,7 @@ describe('RecipesView', () => {
 
   it('la recherche filtre sur le titre et le résumé', async () => {
     ok([recipe('a', { makes: 'un trousseau' }), recipe('b', { title: 'Domaine Vercel' })]);
-    render(<RecipesView project={project} />);
+    render(view());
     await screen.findByRole('list', { name: 'Recettes' });
     fireEvent.change(screen.getByRole('searchbox', { name: 'Rechercher une recette' }), { target: { value: 'TROUSSEAU' } });
     expect(rows()).toHaveLength(1);
@@ -121,7 +176,7 @@ describe('RecipesView', () => {
 
   it('« Afficher plus » ajoute des lignes ; le compteur à droite compte ce qui est affiché', async () => {
     ok(Array.from({ length: 10 }, (_, i) => recipe(`r${i}`)));
-    render(<RecipesView project={project} />);
+    render(view());
     await screen.findByRole('list', { name: 'Recettes' });
     expect(rows()).toHaveLength(7);
     expect(screen.getByRole('status').textContent).toBe('7 sur 10 recettes');
@@ -133,29 +188,29 @@ describe('RecipesView', () => {
 
   it('jamais de faux vide : un résumé non publié s’écrit « non publié »', async () => {
     ok([recipe('a', { makes: '' })]);
-    render(<RecipesView project={project} />);
+    render(view());
     await screen.findByRole('list', { name: 'Recettes' });
     expect(within(rows()[0]!).getByText('non publié')).toBeTruthy();
   });
 
   it('aucun bouton « Ajouter » : la méthode n’offre pas ce geste', async () => {
     ok([recipe('a'), recipe('b', { ici: true })]);
-    render(<RecipesView project={project} />);
+    render(view());
     await screen.findByRole('list', { name: 'Recettes' });
     expect(screen.queryByRole('button', { name: /Ajouter/ })).toBeNull();
   });
 
   it('changer de projet relit les recettes de ce projet', async () => {
     const fetchMock = ok([]);
-    const { rerender } = render(<RecipesView project={project} />);
+    const { rerender } = render(view());
     await screen.findByText('aucune recette publiée');
-    rerender(<RecipesView project={{ ...project, name: 'muti' }} />);
+    rerender(view({ project: { ...project, name: 'muti' } }));
     await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith('/api/recipes/muti'));
   });
 
   it('sans données, la vue dit pourquoi au lieu d’une page vide', async () => {
     serve({ state: 'unavailable', reason: 'ezk introuvable' });
-    render(<RecipesView project={project} />);
+    render(view());
     expect(await screen.findByText('recettes indisponibles : ezk introuvable')).toBeTruthy();
   });
 });

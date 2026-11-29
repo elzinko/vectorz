@@ -17,6 +17,7 @@ const SAFE_URL = /^(https?:\/\/|mailto:)/i;
 const HEADING = /^(#{1,4}) +(\S.*?)\s*#*\s*$/;
 const FENCE = /^\s*```(.*)$/;
 const BULLET = /^\s*[-*+] +(\S.*)$/;
+const TASK = /^\[([ xX])\] +(\S.*)$/;
 const ORDERED = /^\s*\d+[.)] +(\S.*)$/;
 const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const QUOTE = /^\s*> ?(.*)$/;
@@ -61,6 +62,19 @@ function splitFrontMatter(lines: string[]): { meta: string | null; body: string[
   const end = lines.findIndex((l, i) => i > 0 && l.trim() === '---');
   if (end < 0) return { meta: null, body: lines };
   return { meta: lines.slice(1, end).join('\n'), body: lines.slice(end + 1) };
+}
+
+/** Un item de liste ; « [ ] » et « [x] » en tête d'une puce deviennent une case en lecture seule (aucun champ actif). */
+function listItem(item: string, bullet: boolean): ReactNode {
+  const task = bullet ? TASK.exec(item) : null;
+  if (!task) return inline(item);
+  const checked = task[1] !== ' ';
+  return (
+    <>
+      <span className={checked ? 'md-check on' : 'md-check'} role="checkbox" aria-checked={checked} aria-readonly="true" />
+      {inline(task[2] ?? '')}
+    </>
+  );
 }
 
 export function markdownDocument(text: string): ReactNode[] {
@@ -139,7 +153,7 @@ export function markdownDocument(text: string): ReactNode[] {
       push(
         <List key={key}>
           {items.map((item, n) => (
-            <li key={n}>{inline(item)}</li>
+            <li key={n}>{listItem(item, !ordered)}</li>
           ))}
         </List>,
       );

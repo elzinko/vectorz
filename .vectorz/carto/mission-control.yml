@@ -112,6 +112,8 @@ screens:
     actions:
       - id: lire-recettes-projet
         title: Lire les recettes du projet et le dossier qui implémente chacune
+      - id: ouvrir-recette
+        title: Ouvrir la page d'une recette — son corps en sections, ses recettes composées, les projets qui l'implémentent
   - id: tool
     title: Réglages de l'outil
     actions:

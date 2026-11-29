@@ -936,3 +936,14 @@ button.vig:hover { border-color: var(--accent); }
 .retro-faits { max-height: 420px; overflow: auto; }
 /* Le texte d une regle (fiche 20261129134050107) */
 .md-doc.in-card { padding: 0 16px 14px; }
+/* Page Recette et comptes de la vue Recettes (fiche 20261114131616451) */
+.rcp-counts { margin: 0; padding: 0 0 10px; }
+.rcp-sections, .rcp-where { display: flex; flex-direction: column; gap: 14px; padding: 4px 16px 14px; }
+.rcp-sections .sec.md-doc { padding: 0; }
+.rcp-kv dd { font-family: var(--font-ui); }
+
+
+/* Cases à cocher en lecture seule d'un document Markdown (fiche 20261114131616451) */
+.md-doc li:has(> .md-check) { list-style: none; margin-left: -20px; }
+.md-check { display: inline-block; width: 14px; height: 14px; margin: 0 8px -2px 0; border: 1.5px solid var(--faint); border-radius: 4px; }
+.md-check.on { background: var(--c-done-fg); border-color: var(--c-done-fg); }

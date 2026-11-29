@@ -1,14 +1,17 @@
 /**
- * Board unifié cop1 — vue Recettes (fiches 20261104090518109 et 20261126170000111).
+ * Board unifié cop1 — vue Recettes (fiches 20261104090518109, 20261126170000111 et 20261114131616451).
  *
  * Une liste compacte : le catalogue de la méthode et les recettes du projet réunis, avec recherche, filtres
  * (toutes, prêtes, ajoutées), une ligne par recette et « Afficher plus ». Tout vient de `ezk recipes --json`,
- * servi par le daemon (`/api/recipes/<projet>`) : la vue ne devine rien. Pas de bouton « Ajouter » : la
- * méthode n'offre aucun geste d'ajout de recette que le daemon relaie.
+ * servi par le daemon (`/api/recipes/<projet>`) : la vue ne devine rien, ses comptes sont ceux de la méthode.
+ * Une ligne ouvre la page de la recette (`RecipePage`). Pas de bouton « Ajouter » : la méthode n'offre aucun
+ * geste d'ajout de recette que le daemon relaie.
  */
 import { useEffect, useState } from 'react';
 import type { BoardProject } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
+import { openable } from './clickable.js';
+import { RecipePage, statusLabel } from './RecipePage.js';
 
 /** Une recette telle que la méthode la publie. */
 export interface Recipe {
@@ -24,9 +27,19 @@ export interface Recipe {
   ici?: boolean;
 }
 
-interface RecipesData {
+/** Les comptes d'une liste, tels que la méthode les publie. */
+interface Counts {
+  total: number;
+  par_statut: Record<string, number>;
+  completes: number;
+  incompletes: number;
+}
+
+export interface RecipesData {
   catalogue: Recipe[];
   projet: Recipe[];
+  /** `null` quand la méthode ne les publie pas. */
+  comptes: { catalogue: Counts; projet: Counts } | null;
 }
 
 type RecipesState = { kind: 'loading' } | { kind: 'ok'; recipes: RecipesData } | { kind: 'unavailable'; reason: string };
@@ -52,7 +65,7 @@ interface Row {
 }
 
 /** Catalogue + recettes du projet, sans doublon ; ajoutée = déclarée par le projet ou implémentée ici. */
-function mergeRecipes({ catalogue, projet }: RecipesData): Row[] {
+function mergeRecipes({ catalogue, projet }: Pick<RecipesData, 'catalogue' | 'projet'>): Row[] {
   const declared = new Set(projet.map((r) => r.id));
   const known = new Set(catalogue.map((r) => r.id));
   const fromCatalogue = catalogue.map((recipe) => ({ recipe, added: recipe.ici === true || declared.has(recipe.id) }));
@@ -60,11 +73,33 @@ function mergeRecipes({ catalogue, projet }: RecipesData): Row[] {
   return [...fromCatalogue, ...projectOnly];
 }
 
-/** L'état tel que la méthode le publie, écrit en français. */
-function statusLabel(status: string): string {
-  if (status === 'ready') return 'prête';
-  if (status === 'draft') return 'brouillon';
-  return status || NOT_PUBLISHED;
+/** Les statuts comptés, dans l'ordre de lecture, avec leur pluriel ; un statut inconnu garde son nom. */
+const STATUS_COUNT_LABEL: Record<string, string> = { ready: 'prêtes', draft: 'brouillons', sans_statut: 'sans statut' };
+
+/** « 3 prêtes · 13 brouillons », dans l'ordre des statuts connus puis des autres. */
+function byStatus(parStatut: Record<string, number>): string {
+  const known = Object.keys(STATUS_COUNT_LABEL).filter((k) => k in parStatut);
+  const others = Object.keys(parStatut).filter((k) => !(k in STATUS_COUNT_LABEL));
+  return [...known, ...others].map((k) => `${parStatut[k]} ${STATUS_COUNT_LABEL[k] ?? k}`).join(' · ');
+}
+
+/** Les comptes de la méthode : jamais recalculés ici ; absents, la page le dit. */
+function CountsLine({ comptes }: { comptes: RecipesData['comptes'] }): JSX.Element {
+  if (comptes === null)
+    return (
+      <p className="note rcp-counts" aria-label="Comptes">
+        comptes non publiés
+      </p>
+    );
+  const { catalogue: c, projet: p } = comptes;
+  return (
+    <p className="note rcp-counts" aria-label="Comptes">
+      <b>Catalogue : {c.total}</b>
+      {byStatus(c.par_statut) && ` · ${byStatus(c.par_statut)}`}
+      {` · ${c.completes} complètes · ${c.incompletes} incomplètes`}
+      {` — Dans ce projet : ${p.total}`}
+    </p>
+  );
 }
 
 function CheckIcon(): JSX.Element {
@@ -75,10 +110,10 @@ function CheckIcon(): JSX.Element {
   );
 }
 
-function RecipeRow({ row }: { row: Row }): JSX.Element {
+function RecipeRow({ row, onOpen }: { row: Row; onOpen: (r: Recipe) => void }): JSX.Element {
   const { recipe: r, added } = row;
   return (
-    <li className="rcp">
+    <li className="rcp" {...openable(() => onOpen(r))}>
       <div className="rcp-b">
         <b className="rcp-t">{r.title || r.id}</b>
         <span className="rcp-d">{r.makes || NOT_PUBLISHED}</span>
@@ -107,12 +142,11 @@ function RecipeRow({ row }: { row: Row }): JSX.Element {
   );
 }
 
-function RecipesList({ data }: { data: RecipesData }): JSX.Element {
+function RecipesList({ data, onOpen }: { data: RecipesData; onOpen: (r: Recipe) => void }): JSX.Element {
   const [filter, setFilter] = useState<FilterId>('all');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE_SIZE);
   const rows = mergeRecipes(data);
-  const addedCount = rows.filter((r) => r.added).length;
   const needle = query.trim().toLowerCase();
   const filtered = rows.filter(
     ({ recipe: r, added }) =>
@@ -126,12 +160,10 @@ function RecipesList({ data }: { data: RecipesData }): JSX.Element {
       <section className="card" aria-label="Recettes disponibles">
         <h3>
           <span>Recettes disponibles</span>
-          <span className="lnk cnt">
-            {rows.length} · {addedCount} ajoutées
-          </span>
           <InfoButton text={INFO} />
         </h3>
         <div className="rcp-body">
+          <CountsLine comptes={data.comptes} />
           <div className="rcp-filters">
             <input
               type="search"
@@ -166,7 +198,7 @@ function RecipesList({ data }: { data: RecipesData }): JSX.Element {
           ) : (
             <ul className="rcp-list" aria-label="Recettes">
               {visible.map((row) => (
-                <RecipeRow key={`${row.recipe.dir}:${row.recipe.id}`} row={row} />
+                <RecipeRow key={`${row.recipe.dir}:${row.recipe.id}`} row={row} onOpen={onOpen} />
               ))}
             </ul>
           )}
@@ -189,8 +221,20 @@ function RecipesList({ data }: { data: RecipesData }): JSX.Element {
   );
 }
 
-export function RecipesView({ project }: { project: BoardProject }): JSX.Element {
+interface ViewProps {
+  project: BoardProject;
+  /** La recette à ouvrir d'emblée (retour de navigation) ; `null` = la liste. */
+  initialOpen: string | null;
+  onFocusChange: (focus: { id: string; title: string } | null) => void;
+}
+
+export function RecipesView({ project, initialOpen, onFocusChange }: ViewProps): JSX.Element {
   const [state, setState] = useState<RecipesState>({ kind: 'loading' });
+  const [openId, setOpenId] = useState<string | null>(initialOpen);
+  const openRecipe = (id: string, title: string): void => {
+    setOpenId(id);
+    onFocusChange({ id, title });
+  };
 
   useEffect(() => {
     let alive = true;
@@ -218,7 +262,19 @@ export function RecipesView({ project }: { project: BoardProject }): JSX.Element
     };
   }, [project.name]);
 
-  if (state.kind === 'ok') return <RecipesList data={state.recipes} />;
+  if (state.kind === 'ok' && openId !== null) {
+    const all = [...state.recipes.catalogue, ...state.recipes.projet];
+    return (
+      <RecipePage
+        project={project}
+        id={openId}
+        fallbackTitle={all.find((r) => r.id === openId)?.title || openId}
+        known={state.recipes}
+        onOpenRecipe={openRecipe}
+      />
+    );
+  }
+  if (state.kind === 'ok') return <RecipesList data={state.recipes} onOpen={(r) => openRecipe(r.id, r.title || r.id)} />;
   return (
     <>
       <PageHead title="Recettes" />

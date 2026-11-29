@@ -22,6 +22,15 @@ describe('translateRecipes', () => {
     expect(catalogue.every((r) => r.ici === false)).toBe(true);
   });
 
+  it('relaie les comptes que la méthode publie, sans les recalculer ; absents, ils restent « non publiés »', () => {
+    const { comptes } = translateRecipes(example());
+    expect(comptes?.catalogue).toEqual({ total: 2, par_statut: { sans_statut: 1, draft: 1 }, completes: 1, incompletes: 1 });
+    expect(comptes?.projet).toMatchObject({ total: 1, par_statut: { ready: 1 } });
+    const { comptes: _omitted, ...withoutComptes } = example();
+    expect(translateRecipes(withoutComptes).comptes).toBeNull();
+    expect(() => translateRecipes({ ...example(), comptes: { catalogue: { total: 'x' }, projet: {} } })).toThrow(/comptes/);
+  });
+
   it('refuse un schema_version inconnu ou une recette mal formée', () => {
     expect(() => translateRecipes({ ...example(), schema_version: 2 })).toThrow(/schema_version 2 inconnu/);
     expect(() => translateRecipes({ ...example(), projet: [{ id: 'x' }] })).toThrow(/ezk recipes --json/);

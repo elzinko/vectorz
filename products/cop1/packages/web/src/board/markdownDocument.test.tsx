@@ -112,6 +112,23 @@ describe('markdownDocument', () => {
     expect(doc.querySelector('a')?.getAttribute('href')).toBe('https://exemple.test');
   });
 
+  it('rend « - [ ] » et « - [x] » comme des cases en lecture seule, suivies du texte', () => {
+    const doc = show('- [ ] à faire\n- [x] fait\n- [X] fait aussi\n- simple');
+    const items = Array.from(doc.querySelectorAll('li'));
+    expect(items).toHaveLength(4);
+    const boxes = Array.from(doc.querySelectorAll('[role="checkbox"]'));
+    expect(boxes.map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'true', 'true']);
+    expect(doc.querySelector('input')).toBeNull();
+    expect(items.map((li) => li.textContent)).toEqual(['à faire', 'fait', 'fait aussi', 'simple']);
+    expect(items[3]?.querySelector('[role="checkbox"]')).toBeNull();
+  });
+
+  it('une case n’est reconnue qu’en tête d’item : « [ ] » au milieu du texte reste du texte', () => {
+    const doc = show('- voir [ ] ici');
+    expect(doc.querySelector('[role="checkbox"]')).toBeNull();
+    expect(doc.textContent).toBe('voir [ ] ici');
+  });
+
   it('un texte vide ne donne rien', () => {
     expect(show('').childElementCount).toBe(0);
   });

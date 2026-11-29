@@ -70,6 +70,11 @@ export interface ProjectFileHandler {
   ): Promise<{ status: number; body: unknown }>;
 }
 
+/** fiche 20261114131616451 — UNE recette d'un projet (`ezk recipes show <id> --json`). */
+export interface RecipeShowHandler {
+  read(projet: string, id: string): { status: number; body: unknown };
+}
+
 /** fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande, un par un. */
 export interface ProjectObjectHandler {
   lawObject(projet: string, genre: string | null, id: string | null): Promise<{ status: number; body: unknown }>;
@@ -99,6 +104,7 @@ export class HttpServer {
   private verdictHandler: VerdictHandler | null = null;
   private lawHandler: LawHandler | null = null;
   private recipesHandler: ProjectReadHandler | null = null;
+  private recipeShowHandler: RecipeShowHandler | null = null;
   private processShowHandler: ProjectReadHandler | null = null;
   private graphHandler: ProjectReadHandler | null = null;
   private retrosHandler: ProjectReadHandler | null = null;
@@ -171,6 +177,11 @@ export class HttpServer {
   /** fiche 20261104090518109 — GET /api/recipes/<projet>. */
   setRecipesHandler(handler: ProjectReadHandler): void {
     this.recipesHandler = handler;
+  }
+
+  /** fiche 20261114131616451 — GET /api/recipes/<projet>/<id> : le corps d'une recette. */
+  setRecipeShowHandler(handler: RecipeShowHandler): void {
+    this.recipeShowHandler = handler;
   }
 
   /** fiche 20261110191135802 — GET /api/process/<projet> : les étapes fines de chaque skill. */
@@ -351,6 +362,10 @@ export class HttpServer {
 
     // fiche 20261104090518109 — les recettes d'un projet, servies depuis la mémoire du daemon
     if (req.method === 'GET' && req.url?.startsWith('/api/recipes/')) {
+      if ((req.url.split('?')[0] ?? '').includes('/', '/api/recipes/'.length)) {
+        this.handleRecipeShow(req.url, res);
+        return;
+      }
       this.handleProjectRead('/api/recipes/', 'recipes_unavailable', this.recipesHandler, req.url, res);
       return;
     }
@@ -460,6 +475,26 @@ export class HttpServer {
       projet && !projet.includes('/') ? handler.read(projet) : { status: 404, body: { error: 'not_found' } };
     res.writeHead(status, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(body));
+  }
+
+  /** fiche 20261114131616451 — `/api/recipes/<projet>/<id>` : deux segments décodés, rien d'autre. */
+  private handleRecipeShow(url: string, res: ServerResponse): void {
+    const reply = (status: number, body: unknown): void => {
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(body));
+    };
+    if (!this.recipeShowHandler) return reply(503, { error: 'recipes_unavailable' });
+    let segments: string[] = [];
+    try {
+      segments = (url.split('?')[0] ?? '').slice('/api/recipes/'.length).split('/').map(decodeURIComponent);
+    } catch {
+      segments = [];
+    }
+    const [projet, id] = segments;
+    if (segments.length !== 2 || !projet || !id || projet.includes('/') || id.includes('/'))
+      return reply(404, { error: 'not_found' });
+    const { status, body } = this.recipeShowHandler.read(projet, id);
+    reply(status, body);
   }
 
   private async handleFileRead(url: string, res: ServerResponse): Promise<void> {

@@ -7,9 +7,11 @@ import { EzkConfigSource } from '../../board/ezkConfigSource.js';
 import { execEzkRunner } from '../../board/ezkExec.js';
 import { EzkHelpSource } from '../../board/ezkHelpSource.js';
 import { EzkLawSource } from '../../board/ezkLawSource.js';
+import { EzkRecipeShowSource } from '../../board/ezkRecipeShowSource.js';
 import { readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
 import { RelayCache } from '../../board/ezkRelayCache.js';
 import { EzkRecipesSource } from '../../board/ezkRecipesSource.js';
+import { recipeShowReply } from '../../board/recipeImplementations.js';
 import { EzkPlanSource } from '../../board/ezkPlanSource.js';
 import { EzkGraphSource } from '../../board/ezkGraphSource.js';
 import { EzkNowSource } from '../../board/ezkNowSource.js';
@@ -59,6 +61,7 @@ export class DaemonService {
   private readonly relayCache = new RelayCache();
   private ezkHelpSource: EzkHelpSource | null = null;
   private ezkRecipesSource: EzkRecipesSource | null = null;
+  private ezkRecipeShowSource: EzkRecipeShowSource | null = null;
   private ezkProcessShowSource: EzkProcessShowSource | null = null;
   private ezkRetroCapturesSource: EzkRetroCapturesSource | null = null;
   private ezkGraphSource: EzkGraphSource | null = null;
@@ -175,6 +178,15 @@ export class DaemonService {
         if (snap.state === 'unavailable')
           return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
         return { status: 200, body: { state: 'loading' } };
+      },
+    });
+    // fiche 20261114131616451 — UNE recette : lue par `ezk recipes show`, croisée avec les racines des projets inscrits.
+    this.httpServer.setRecipeShowHandler({
+      read: (projet, id) => {
+        const projects = this.boardProjects(projectPath);
+        const root = projects.find((p) => p.name === projet)?.root;
+        if (!root) return { status: 404, body: { error: `projet inconnu : ${projet}` } };
+        return recipeShowReply(id, () => this.recipeShowSource().get(root, id), projects);
       },
     });
     // fiche 20261110191135802 — les étapes fines : servies depuis la mémoire, relues en arrière-plan.
@@ -373,6 +385,11 @@ export class DaemonService {
   }
 
   /** La source des recettes (`ezk recipes --json`), créée au premier besoin comme les autres. */
+  private recipeShowSource(): EzkRecipeShowSource {
+    this.ezkRecipeShowSource ??= new EzkRecipeShowSource({ command: this.ezkCommand });
+    return this.ezkRecipeShowSource;
+  }
+
   private recipesSource(): EzkRecipesSource {
     this.ezkRecipesSource ??= new EzkRecipesSource({ command: this.ezkCommand });
     return this.ezkRecipesSource;
