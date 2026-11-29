@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175145693_fenetre-lancer-une-retro-tous-les-sprints.md](../20261129175145693_fenetre-lancer-une-retro-tous-les-sprints.md)
+> 🗎 Rendu de la fiche [features/20261129175145693_fenetre-lancer-une-retro-tous-les-sprints.md](../done/20261129175145693_fenetre-lancer-une-retro-tous-les-sprints.md)
 
 # 20261129175145693 — La fenêtre « Lancer une rétro » montre tous les sprints
 

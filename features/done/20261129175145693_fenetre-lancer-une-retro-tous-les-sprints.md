@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, retros]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (7792b420)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -69,7 +69,7 @@ Le défaut réel : rien ne dit qu'il existe des sprints déjà relus, ni lesquel
 - vue Rétros : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Rétros → « Lancer une rétro », puis la même fenêtre depuis la page d'un sprint
 - `ezk board show --json` donne `sprints[].retro` à comparer
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : fenêtre [avant](../docs/pr-evidence/20261129175145693/fenetre-avant.png) / [après, un sprint coché](../docs/pr-evidence/20261129175145693/fenetre-apres.png) · [filtre « déjà relus »](../docs/pr-evidence/20261129175145693/fenetre-filtre-relus.png) · [recherche](../docs/pr-evidence/20261129175145693/fenetre-recherche.png)
+- Preuves d'écran : fenêtre [avant](../../docs/pr-evidence/20261129175145693/fenetre-avant.png) / [après, un sprint coché](../../docs/pr-evidence/20261129175145693/fenetre-apres.png) · [filtre « déjà relus »](../../docs/pr-evidence/20261129175145693/fenetre-filtre-relus.png) · [recherche](../../docs/pr-evidence/20261129175145693/fenetre-recherche.png)
 
 ## Notes / décisions
 
