@@ -71,4 +71,4 @@ l'Annuaire, les listes des pages de détail, les tuiles de Projets et de la Vue 
 |---|---|
 | Gate locale | ✅ écran : typecheck 0, 885 tests (après fusion de main) |
 | Revue adverse | ✅ ezk-reviewer GO (13 vues relues, mutation rejouée : un bouton de titre remis fait rougir le test) |
-| Before / after (UI) | [page d'un objectif, avant](../docs/pr-evidence/20261129160038195/objectif-avant.png) · [après](../docs/pr-evidence/20261129160038195/objectif-apres.png) · [Fiches, avant](../docs/pr-evidence/20261129160038195/fiches-avant.png) · [après](../docs/pr-evidence/20261129160038195/fiches-apres.png) |
+| Before / after (UI) | [page d'un objectif, avant](../../docs/pr-evidence/20261129160038195/objectif-avant.png) · [après](../../docs/pr-evidence/20261129160038195/objectif-apres.png) · [Fiches, avant](../../docs/pr-evidence/20261129160038195/fiches-avant.png) · [après](../../docs/pr-evidence/20261129160038195/fiches-apres.png) |

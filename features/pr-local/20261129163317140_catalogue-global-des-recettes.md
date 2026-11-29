@@ -59,4 +59,4 @@ n'a pas de filtre « incomplètes ». La méthode publie déjà tous ces comptes
 |---|---|
 | Gate locale | ✅ écran : typecheck 0, 901 tests (après fusion de main) |
 | Revue adverse | ✅ ezk-reviewer GO (tuile et grille comptées sur la même liste, prouvé par lecture et par test) |
-| Before / after (UI) | [Recettes, avant](../docs/pr-evidence/20261129163317140/recettes-avant.png) · [Recettes, après](../docs/pr-evidence/20261129163317140/recettes-apres.png) · [catalogue](../docs/pr-evidence/20261129163317140/catalogue.png) · [catalogue, filtre incomplètes](../docs/pr-evidence/20261129163317140/catalogue-incompletes.png) |
+| Before / after (UI) | [Recettes, avant](../../docs/pr-evidence/20261129163317140/recettes-avant.png) · [Recettes, après](../../docs/pr-evidence/20261129163317140/recettes-apres.png) · [catalogue](../../docs/pr-evidence/20261129163317140/catalogue.png) · [catalogue, filtre incomplètes](../../docs/pr-evidence/20261129163317140/catalogue-incompletes.png) |

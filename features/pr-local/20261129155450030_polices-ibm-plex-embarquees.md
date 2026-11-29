@@ -62,4 +62,4 @@ système : les pastilles, les chiffres et les titres n'ont pas la forme de la ma
 |---|---|
 | Gate locale | ✅ écran : typecheck 0, 871 tests ; build de production : 14 fichiers woff2, aucun autre |
 | Revue adverse | ✅ ezk-reviewer GO (2 passes : code, puis preuves d'écran rejouées sur le build de production) |
-| Before / after (UI) | [liste Fiches](../docs/pr-evidence/20261129155450030/liste-fiches.png) · [une fiche](../docs/pr-evidence/20261129155450030/detail-fiche.png) · [Process](../docs/pr-evidence/20261129155450030/process.png) |
+| Before / after (UI) | [liste Fiches](../../docs/pr-evidence/20261129155450030/liste-fiches.png) · [une fiche](../../docs/pr-evidence/20261129155450030/detail-fiche.png) · [Process](../../docs/pr-evidence/20261129155450030/process.png) |
