@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128124923433_habillage-de-la-maquette-socle.md](../20261128124923433_habillage-de-la-maquette-socle.md)
+> 🗎 Rendu de la fiche [features/20261128124923433_habillage-de-la-maquette-socle.md](../done/20261128124923433_habillage-de-la-maquette-socle.md)
 
 # 20261128124923433 — Mission control reprend l'habillage de la maquette : pastilles, boutons, lignes et tuiles cliquables
 

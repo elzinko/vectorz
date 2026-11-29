@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, design]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (7b0bdb6b)"
 evidence: before-after
 created: 2026-11-28
 ---
@@ -79,7 +79,7 @@ page propre à chaque page fait l'objet de deux fiches sœurs.
 - vue Fiches : http://localhost:5273 → Fiches
 - vue Sprints : http://localhost:5273 → Sprints
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuve avant / après : Projets [avant](../docs/pr-evidence/20261128124923433/projets-before.jpg) → [après](../docs/pr-evidence/20261128124923433/projets-after.jpg) · Fiches [avant](../docs/pr-evidence/20261128124923433/fiches-before.jpg) → [après](../docs/pr-evidence/20261128124923433/fiches-after.jpg) · Sprints [avant](../docs/pr-evidence/20261128124923433/sprints-before.jpg) → [après](../docs/pr-evidence/20261128124923433/sprints-after.jpg)
+- Preuve avant / après : Projets [avant](../../docs/pr-evidence/20261128124923433/projets-before.jpg) → [après](../../docs/pr-evidence/20261128124923433/projets-after.jpg) · Fiches [avant](../../docs/pr-evidence/20261128124923433/fiches-before.jpg) → [après](../../docs/pr-evidence/20261128124923433/fiches-after.jpg) · Sprints [avant](../../docs/pr-evidence/20261128124923433/sprints-before.jpg) → [après](../../docs/pr-evidence/20261128124923433/sprints-after.jpg)
 
 ## Notes / décisions
 
