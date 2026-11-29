@@ -115,9 +115,9 @@ function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law },
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
-const renderAnnuaire = async (served: Served = {}, props: { onOpenGraph?: () => void; onOpenLaw?: () => void; onOpenObjet?: (ref: ObjetRef) => void } = {}) => {
+const renderAnnuaire = async (served: Served = {}, props: { onOpenGraph?: () => void; onOpenCatalogue?: () => void; onOpenLaw?: () => void; onOpenObjet?: (ref: ObjetRef) => void } = {}) => {
   const fetchMock = serve(served);
-  render(<AnnuaireView project={project} onOpenGraph={props.onOpenGraph ?? (() => {})} onOpenLaw={props.onOpenLaw ?? (() => {})} onOpenObjet={props.onOpenObjet ?? (() => {})} />);
+  render(<AnnuaireView project={project} onOpenGraph={props.onOpenGraph ?? (() => {})} onOpenCatalogue={props.onOpenCatalogue ?? (() => {})} onOpenLaw={props.onOpenLaw ?? (() => {})} onOpenObjet={props.onOpenObjet ?? (() => {})} />);
   await screen.findByRole('tab', { name: /^Compétences/ });
   return fetchMock;
 };
@@ -305,7 +305,7 @@ describe('AnnuaireView — Profils et Glossaire', () => {
       base: { genre: 'profile', id: 'base', extends: [], bundles: ['base'], agents: [], skills: [], regles: [] },
     };
     const fetchMock = serve({ objet: (url) => ({ state: 'ok', objet: contenus[new URL(url, 'http://x').searchParams.get('id') ?? ''] }) });
-    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
+    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenCatalogue={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
     await screen.findByRole('tab', { name: 'Profils · 2' });
     await openTab(/^Profils/);
     const table = screen.getByRole('table', { name: 'Profils' });
@@ -319,7 +319,7 @@ describe('AnnuaireView — Profils et Glossaire', () => {
 
   it('un profil vide dit « — » ; une réponse mal formée dit « non publié » et pourquoi', async () => {
     serve({ objet: (url) => (url.endsWith('id=base') ? { state: 'ok', objet: { genre: 'profile', bundles: [], agents: [], skills: [] } } : { state: 'ok', objet: { bundles: 3 } }) });
-    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
+    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenCatalogue={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
     await screen.findByRole('tab', { name: 'Profils · 2' });
     await openTab(/^Profils/);
     const table = screen.getByRole('table', { name: 'Profils' });
@@ -552,6 +552,13 @@ describe('AnnuaireView — chaque ligne ouvre sa page (fiches 20261128093846655 
 });
 
 describe('AnnuaireView — la carte de la méthode et les données absentes', () => {
+  it('le bouton « Catalogue des recettes » ouvre la page du catalogue', async () => {
+    const onOpenCatalogue = vi.fn();
+    await renderAnnuaire({}, { onOpenCatalogue });
+    await userEvent.click(screen.getByRole('button', { name: 'Catalogue des recettes' }));
+    expect(onOpenCatalogue).toHaveBeenCalledTimes(1);
+  });
+
   it('le lien « Carte de la méthode » ouvre la carte zoomable', async () => {
     const onOpenGraph = vi.fn();
     await renderAnnuaire({}, { onOpenGraph });

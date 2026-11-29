@@ -139,11 +139,12 @@ const waiting = (state: ContractState<unknown>, what: string): JSX.Element => (
 interface AnnuaireViewProps {
   project: BoardProject;
   onOpenGraph: () => void;
+  onOpenCatalogue: () => void;
   onOpenLaw: () => void;
   onOpenObjet: (ref: ObjetRef) => void;
 }
 
-export function AnnuaireView({ project, onOpenGraph, onOpenLaw, onOpenObjet }: AnnuaireViewProps): JSX.Element {
+export function AnnuaireView({ project, onOpenGraph, onOpenCatalogue, onOpenLaw, onOpenObjet }: AnnuaireViewProps): JSX.Element {
   const helpState = useDaemonContract<HelpData>(project.name, HELP_READING);
   const lawState = useDaemonContract<LawData>(project.name, LAW_READING);
   const glossaireState = useDaemonContract<GlossaireData>(project.name, GLOSSAIRE_READING);
@@ -192,6 +193,9 @@ export function AnnuaireView({ project, onOpenGraph, onOpenLaw, onOpenObjet }: A
           )}
           <button type="button" className="btn ghost sm" onClick={onOpenGraph}>
             Carte de la méthode
+          </button>
+          <button type="button" className="btn ghost sm" onClick={onOpenCatalogue}>
+            Catalogue des recettes
           </button>
         </div>
       </PageHead>

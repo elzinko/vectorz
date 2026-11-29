@@ -48,8 +48,8 @@ type RecipesState = { kind: 'loading' } | { kind: 'ok'; recipes: RecipesData } |
 
 /** Délai avant de redemander les recettes quand le daemon les lit encore. */
 const LOADING_RETRY_MS = 2000;
-const NOT_PUBLISHED = 'non publié';
-/** Lignes montrées d'emblée, et ajoutées à chaque « Afficher plus » (comme la maquette). */
+export const NOT_PUBLISHED = 'non publié';
+/** Lignes montrées sur la page ; « Afficher plus » ouvre le catalogue entier (comme la maquette). */
 const PAGE_SIZE = 7;
 const INFO =
   'Le catalogue de la méthode réuni aux recettes du projet. « Ajoutée » = implémentée dans ce projet. Une recette incomplète (champ requis manquant) est signalée. Source : ezk recipes --json.';
@@ -61,16 +61,21 @@ const FILTERS = [
 type FilterId = (typeof FILTERS)[number]['id'];
 
 /** Une recette de la liste, avec sa marque « ajoutée » (calculée depuis `ici` et les recettes du projet). */
-interface Row {
+export interface Row {
   recipe: Recipe;
   added: boolean;
 }
 
-/** Catalogue + recettes du projet, sans doublon ; ajoutée = déclarée par le projet ou implémentée ici. */
-function mergeRecipes({ catalogue, projet }: Pick<RecipesData, 'catalogue' | 'projet'>): Row[] {
+/** Les recettes du catalogue de la méthode ; ajoutée = déclarée par le projet ou implémentée ici. */
+export function catalogueRows({ catalogue, projet }: Pick<RecipesData, 'catalogue' | 'projet'>): Row[] {
   const declared = new Set(projet.map((r) => r.id));
+  return catalogue.map((recipe) => ({ recipe, added: recipe.ici === true || declared.has(recipe.id) }));
+}
+
+/** Catalogue + recettes du projet, sans doublon. */
+function mergeRecipes({ catalogue, projet }: Pick<RecipesData, 'catalogue' | 'projet'>): Row[] {
   const known = new Set(catalogue.map((r) => r.id));
-  const fromCatalogue = catalogue.map((recipe) => ({ recipe, added: recipe.ici === true || declared.has(recipe.id) }));
+  const fromCatalogue = catalogueRows({ catalogue, projet });
   const projectOnly = projet.filter((r) => !known.has(r.id)).map((recipe) => ({ recipe, added: true }));
   return [...fromCatalogue, ...projectOnly];
 }
@@ -105,7 +110,7 @@ function CheckIcon(): JSX.Element {
 }
 
 /** `ezk recipes add` n'accepte qu'une recette prête (et donc complète) ; ailleurs il refuse avec le code 1. */
-const canAdd = (r: Recipe, added: boolean): boolean => r.status === 'ready' && r.complete && !added;
+export const canAdd = (r: Recipe, added: boolean): boolean => r.status === 'ready' && r.complete && !added;
 
 function RecipeRow({ row, onOpen }: { row: Row; onOpen: (r: Recipe) => void }): JSX.Element {
   const { recipe: r, added } = row;
@@ -140,10 +145,9 @@ function RecipeRow({ row, onOpen }: { row: Row; onOpen: (r: Recipe) => void }): 
   );
 }
 
-function RecipesList({ data, onOpen }: { data: RecipesData; onOpen: (r: Recipe) => void }): JSX.Element {
+function RecipesList({ data, onOpen, onOpenCatalogue }: { data: RecipesData; onOpen: (r: Recipe) => void; onOpenCatalogue: () => void }): JSX.Element {
   const [filter, setFilter] = useState<FilterId>('all');
   const [query, setQuery] = useState('');
-  const [limit, setLimit] = useState(PAGE_SIZE);
   const rows = mergeRecipes(data);
   // Le compte du titre vient de la même liste que les lignes et le filtre « ajoutées ».
   const addedCount = rows.filter((r) => r.added).length;
@@ -153,7 +157,7 @@ function RecipesList({ data, onOpen }: { data: RecipesData; onOpen: (r: Recipe) 
       (filter === 'all' || (filter === 'ready' ? r.status === 'ready' : added)) &&
       (needle === '' || `${r.title || r.id} ${r.makes}`.toLowerCase().includes(needle)),
   );
-  const visible = filtered.slice(0, limit);
+  const visible = filtered.slice(0, PAGE_SIZE);
   return (
     <>
       <PageHead title="Recettes" />
@@ -172,10 +176,7 @@ function RecipesList({ data, onOpen }: { data: RecipesData; onOpen: (r: Recipe) 
               placeholder="Rechercher une recette…"
               aria-label="Rechercher une recette"
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setLimit(PAGE_SIZE);
-              }}
+              onChange={(e) => setQuery(e.target.value)}
             />
             <span className="rcp-group" role="group" aria-label="Filtre">
               {FILTERS.map((f) => (
@@ -184,10 +185,7 @@ function RecipesList({ data, onOpen }: { data: RecipesData; onOpen: (r: Recipe) 
                   type="button"
                   className={filter === f.id ? 'tgl on' : 'tgl'}
                   aria-pressed={filter === f.id}
-                  onClick={() => {
-                    setFilter(f.id);
-                    setLimit(PAGE_SIZE);
-                  }}
+                  onClick={() => setFilter(f.id)}
                 >
                   {f.label}
                 </button>
@@ -206,7 +204,7 @@ function RecipesList({ data, onOpen }: { data: RecipesData; onOpen: (r: Recipe) 
           <div className="rcp-foot">
             <span />
             {visible.length < filtered.length ? (
-              <button type="button" className="btn ghost sm more-btn" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+              <button type="button" className="btn ghost sm more-btn" onClick={onOpenCatalogue}>
                 Afficher plus
               </button>
             ) : (
@@ -227,21 +225,18 @@ interface ViewProps {
   /** La recette à ouvrir d'emblée (retour de navigation) ; `null` = la liste. */
   initialOpen: string | null;
   onFocusChange: (focus: { id: string; title: string } | null) => void;
+  /** Ouvre la page du catalogue entier de la méthode. */
+  onOpenCatalogue: () => void;
 }
 
-export function RecipesView({ project, initialOpen, onFocusChange }: ViewProps): JSX.Element {
+/** Les recettes du projet, lues auprès du serveur local ; il redemande tant que le serveur lit encore. */
+export function useRecipes(projectName: string): RecipesState {
   const [state, setState] = useState<RecipesState>({ kind: 'loading' });
-  const [openId, setOpenId] = useState<string | null>(initialOpen);
-  const openRecipe = (id: string, title: string): void => {
-    setOpenId(id);
-    onFocusChange({ id, title });
-  };
-
   useEffect(() => {
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const load = (): void => {
-      fetch(`/api/recipes/${encodeURIComponent(project.name)}`)
+      fetch(`/api/recipes/${encodeURIComponent(projectName)}`)
         .then(async (res) => {
           const body = (await res.json()) as { state?: string; recipes?: RecipesData; reason?: string; error?: string };
           if (!alive) return;
@@ -261,7 +256,17 @@ export function RecipesView({ project, initialOpen, onFocusChange }: ViewProps):
       alive = false;
       if (timer) clearTimeout(timer);
     };
-  }, [project.name]);
+  }, [projectName]);
+  return state;
+}
+
+export function RecipesView({ project, initialOpen, onFocusChange, onOpenCatalogue }: ViewProps): JSX.Element {
+  const state = useRecipes(project.name);
+  const [openId, setOpenId] = useState<string | null>(initialOpen);
+  const openRecipe = (id: string, title: string): void => {
+    setOpenId(id);
+    onFocusChange({ id, title });
+  };
 
   if (state.kind === 'ok' && openId !== null) {
     const all = [...state.recipes.catalogue, ...state.recipes.projet];
@@ -275,7 +280,7 @@ export function RecipesView({ project, initialOpen, onFocusChange }: ViewProps):
       />
     );
   }
-  if (state.kind === 'ok') return <RecipesList data={state.recipes} onOpen={(r) => openRecipe(r.id, r.title || r.id)} />;
+  if (state.kind === 'ok') return <RecipesList data={state.recipes} onOpen={(r) => openRecipe(r.id, r.title || r.id)} onOpenCatalogue={onOpenCatalogue} />;
   return (
     <>
       <PageHead title="Recettes" />

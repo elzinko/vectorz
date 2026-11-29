@@ -29,7 +29,7 @@ const recipe = (id: string, over: Partial<Recipe> = {}): Recipe => ({
 });
 
 const view = (over: Partial<ComponentProps<typeof RecipesView>> = {}) => (
-  <RecipesView project={project} initialOpen={null} onFocusChange={() => undefined} {...over} />
+  <RecipesView project={project} initialOpen={null} onFocusChange={() => undefined} onOpenCatalogue={() => undefined} {...over} />
 );
 
 const serve = (body: unknown) => {
@@ -181,15 +181,22 @@ describe('RecipesView', () => {
     expect(screen.getByText('aucune recette ne correspond')).toBeTruthy();
   });
 
-  it('« Afficher plus » ajoute des lignes ; le compteur à droite compte ce qui est affiché', async () => {
+  it('la page montre 7 lignes ; « Afficher plus » ouvre le catalogue entier, sans ajouter de lignes', async () => {
     ok(Array.from({ length: 10 }, (_, i) => recipe(`r${i}`)));
-    render(view());
+    const onOpenCatalogue = vi.fn();
+    render(view({ onOpenCatalogue }));
     await screen.findByRole('list', { name: 'Recettes' });
     expect(rows()).toHaveLength(7);
     expect(screen.getByRole('status').textContent).toBe('7 sur 10 recettes');
     fireEvent.click(screen.getByRole('button', { name: 'Afficher plus' }));
-    expect(rows()).toHaveLength(10);
-    expect(screen.getByRole('status').textContent).toBe('10 sur 10 recettes');
+    expect(onOpenCatalogue).toHaveBeenCalledTimes(1);
+    expect(rows()).toHaveLength(7);
+  });
+
+  it('sans recette au-delà des 7, « Afficher plus » n’est pas offert', async () => {
+    ok(Array.from({ length: 7 }, (_, i) => recipe(`r${i}`)));
+    render(view());
+    await screen.findByRole('list', { name: 'Recettes' });
     expect(screen.queryByRole('button', { name: 'Afficher plus' })).toBeNull();
   });
 

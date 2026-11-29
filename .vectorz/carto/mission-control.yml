@@ -98,6 +98,13 @@ screens:
     actions:
       - id: selectionner-brique
         title: Sélectionner une brique, et voir ses voisins
+  - id: catalogue
+    title: Catalogue des recettes — toutes les recettes de la méthode, en cartes
+    actions:
+      - id: filtrer-par-chiffre
+        title: Cliquer un chiffre ou un filtre pour ne garder que ces recettes
+      - id: ouvrir-recette
+        title: Ouvrir la page d'une recette depuis sa carte
   - id: law
     title: Loi — comptes, règles et liens
     actions:

@@ -25,6 +25,7 @@ import { OverviewView } from './OverviewView.js';
 import { ObjectifsView } from './ObjectifsView.js';
 import { VersionsView } from './VersionsView.js';
 import { LawView } from './LawView.js';
+import { CatalogueView } from './CatalogueView.js';
 import { RecipesView } from './RecipesView.js';
 import { AnnuaireView } from './AnnuaireView.js';
 import { GraphMap } from './GraphMap.js';
@@ -321,6 +322,12 @@ export function Board(): JSX.Element {
     setView(v);
   }
 
+  /** Ouvre la page d'une recette, dans la vue Recettes, d'où qu'on vienne. */
+  function openRecipePage(id: string, title: string): void {
+    go('recipes');
+    setRecipeFocus({ id, title });
+  }
+
   /** Ouvre la liste des fiches, déjà filtrée. */
   function seeFiches(open: { filters?: Partial<Filters>; scope?: FichesScope }): void {
     go('fiches');
@@ -424,6 +431,7 @@ export function Board(): JSX.Element {
     const home: CrumbItem = { label: 'Projets', onClick: () => go('fleet') };
     if (view === 'annuaire') return [home, { label: 'Annuaire de la méthode' }];
     if (view === 'graph') return [home, { label: 'Annuaire de la méthode', onClick: () => go('annuaire') }, { label: 'Carte de la méthode' }];
+    if (view === 'catalogue') return [home, { label: 'Annuaire de la méthode', onClick: () => go('annuaire') }, { label: 'Catalogue des recettes' }];
     return null;
   }
 
@@ -605,15 +613,17 @@ export function Board(): JSX.Element {
               onOpenProcess={() => go('process')}
             />
           ) : view === 'annuaire' ? (
-            <AnnuaireView project={project} onOpenGraph={() => go('graph')} onOpenLaw={() => go('law')} onOpenObjet={openObjet} />
+            <AnnuaireView project={project} onOpenGraph={() => go('graph')} onOpenCatalogue={() => go('catalogue')} onOpenLaw={() => go('law')} onOpenObjet={openObjet} />
           ) : view === 'graph' ? (
             <GraphMap project={project} />
+          ) : view === 'catalogue' ? (
+            <CatalogueView project={project} onOpenRecipe={openRecipePage} />
           ) : view === 'law' ? (
             <LawView project={project} onOpenObjet={openObjet} />
           ) : view === 'objet' && objet ? (
             <ObjetView project={project} objet={objet} onOpen={openObjet} onOpenFile={showFile} />
           ) : view === 'recipes' ? (
-            <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} />
+            <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} onOpenCatalogue={() => go('catalogue')} />
           ) : view === 'tool' ? (
             <ToolConfigView tool={toolConfig} onChange={setToolConfig} />
           ) : (

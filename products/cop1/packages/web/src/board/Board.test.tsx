@@ -119,6 +119,57 @@ describe('Board — la coque', () => {
     expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
   });
 
+  describe('le Catalogue des recettes (fiche 20261129163317140)', () => {
+    const rec = (id: string, over: Record<string, unknown> = {}) => ({
+      id,
+      title: `Recette ${id}`,
+      makes: `fabrique ${id}`,
+      status: 'ready',
+      source: 's',
+      dir: `recipes/${id}.md`,
+      complete: true,
+      missing: [],
+      ...over,
+    });
+    const serveRecipes = () =>
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string) => ({
+          ok: true,
+          status: 200,
+          json: async () => {
+            if (!url.startsWith('/api/recipes/')) return BOARD_DATA;
+            if (url.split('/').length > 4) return { state: 'unavailable', reason: 'page non servie ici' };
+            return { state: 'ok', recipes: { catalogue: Array.from({ length: 9 }, (_, i) => rec(`r${i}`)), projet: [], comptes: null } };
+          },
+        })),
+      );
+    const crumb = () => screen.getByRole('navigation', { name: "Fil d'Ariane" });
+
+    it('s’ouvre depuis l’Annuaire, et son fil d’Ariane y ramène', async () => {
+      await renderBoardOn();
+      serveRecipes();
+      await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Catalogue des recettes' }));
+      expect(await screen.findByRole('list', { name: 'Cartes des recettes' })).toBeTruthy();
+      expect(crumb().textContent).toBe('Projets › Annuaire de la méthode › Catalogue des recettes');
+      await userEvent.click(within(crumb()).getByRole('button', { name: 'Annuaire de la méthode' }));
+      expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
+    });
+
+    it('s’ouvre depuis « Afficher plus » de la page Recettes, et une carte ouvre la page de la recette', async () => {
+      await renderBoardOn();
+      serveRecipes();
+      await userEvent.click(screen.getByRole('button', { name: 'Recettes' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Afficher plus' }));
+      const grid = await screen.findByRole('list', { name: 'Cartes des recettes' });
+      expect(within(grid).getAllByRole('listitem')).toHaveLength(9);
+      await userEvent.click(within(grid).getByText('Recette r3'));
+      expect(crumb().textContent).toBe('Projets › vectorz › Recettes › Recette r3');
+      expect(screen.queryByRole('list', { name: 'Cartes des recettes' })).toBeNull();
+    });
+  });
+
   it('le lien « sa page Loi » de l’Annuaire ouvre la page Loi', async () => {
     await renderBoardOn();
     const law = {
