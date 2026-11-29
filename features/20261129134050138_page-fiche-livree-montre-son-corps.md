@@ -1,0 +1,62 @@
+---
+id: "20261129134050138"
+title: "La page d'une fiche livrée montre son corps et ouvre son fichier"
+type: feature
+priority: P2
+product: cop1
+milestone: board
+version:
+labels: [theme:mission-control, fiches]
+status: idea
+blocked:
+depends: ["20261128093846696"]
+pr:
+evidence: before-after
+created: 2026-11-29
+---
+
+# 20261129134050138 — La page d'une fiche livrée montre son corps et ouvre son fichier
+
+**En clair.** La page d'une fiche en cours montre tout : « En clair », contexte, critères, fichier. La page
+d'une fiche déjà livrée dit « non publié » sur ces cartes, et « Ouvrir le fichier » reste inactif. La
+méthode sait pourtant rendre une fiche livrée, une par une. On va la chercher à l'ouverture de la page.
+
+**Si tu arrives frais.** Une fiche décrit un travail. Livrée, elle est rangée dans `features/done/`.
+Mission control n'invente rien (ADR-086) : il lit ce que la méthode publie. La liste publiée par
+`ezk backlog show --json` ne porte que les fiches en cours. La maquette est la référence d'écran du PO :
+page « Une fiche ».
+
+## Contexte / Problème
+
+`ezk backlog show --json` rend les fiches hors `done/`. La commande `ezk backlog show <id> --json` rend
+une fiche, livrée ou non, avec son « En clair », ses critères et son fichier. Le serveur local n'appelle
+que la première. Sur 150 fiches livrées, la page ne montre donc que l'en-tête.
+
+## Proposition
+
+1. **Relais à la demande** : une route de lecture du serveur local rend UNE fiche par
+   `ezk backlog show <id> --json`. L'identifiant est validé avant d'être passé à la commande.
+2. **Page d'une fiche** : quand la liste ne porte pas le corps, la page le demande à cette route. Elle
+   affiche les mêmes cartes que pour une fiche en cours. « Ouvrir le fichier » devient actif.
+3. Pendant la lecture, les cartes disent « lecture… ». En cas d'échec, elles disent « non publié » et
+   pourquoi.
+
+## Critères d'acceptation
+
+- [ ] La page d'une fiche livrée montre les mêmes cartes qu'une fiche en cours : « En clair », contexte,
+  critères avec leurs cases, « Comment vérifier ».
+- [ ] « Ouvrir le fichier » ouvre le fichier de la fiche livrée dans le lecteur gardé.
+- [ ] Un identifiant mal formé rend un refus clair, sans lancer de commande.
+- [ ] Une fiche en cours ne déclenche aucun appel de plus.
+- [ ] Capture avant / après jointe.
+
+## Comment vérifier
+
+- vue Fiche : http://localhost:5274 → Fiches → filtre « livrée » → une fiche
+- `pnpm build` puis `npx vitest run products/cop1/packages/app`
+- `pnpm --dir products/cop1/packages/web exec vitest run`
+
+## Notes / décisions
+
+- 2026-11-29 — Fiche née de la revue de « La fiche s'ouvre en page » : le relecteur a relevé que les cartes
+  d'une fiche livrée restent vides.
