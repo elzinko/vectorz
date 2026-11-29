@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261114131617010_demander-une-retro-depuis-mission-control.md](../20261114131617010_demander-une-retro-depuis-mission-control.md)
+> 🗎 Rendu de la fiche [features/20261114131617010_demander-une-retro-depuis-mission-control.md](../done/20261114131617010_demander-une-retro-depuis-mission-control.md)
 
 # 20261114131617010 — Demander une rétro sur des sprints cochés depuis mission control
 

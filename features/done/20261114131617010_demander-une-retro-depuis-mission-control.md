@@ -7,9 +7,9 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, sprint]
-status: ready
+status: shipped
 blocked:
-pr:
+pr: "local (97f096ea)"
 evidence: before-after
 created: 2026-11-14
 ---
@@ -54,22 +54,22 @@ Ce qui existe aujourd'hui.
   `products/cop1/packages/web/src/board/board198.test.tsx:98`
 - Le déclencheur réel d'une rétro aujourd'hui est le pilote du lancement autonome
   (`ezk-product-build --retro`), pas l'écran :
-  [Rétro systématique en fin d'itération](done/20260911224102584_retro-systematique-fin-iteration-multi-sprint.md).
+  [Rétro systématique en fin d'itération](20260911224102584_retro-systematique-fin-iteration-multi-sprint.md).
 
 ## Proposition
 
 Patron « la commande, puis le bouton », comme
-[Mission control pose le pouce de revue](done/20261102151630248_mission-control-pose-le-pouce-de-revue.md).
+[Mission control pose le pouce de revue](20261102151630248_mission-control-pose-le-pouce-de-revue.md).
 
 1. Côté méthode (mega-city), le minimum : un type `demande` s'ajoute à `ezk retro note`.
    `ezk --root <projet> retro note "Rétro demandée : <sprints>" --type demande`, corps = un slug de
    compte rendu par ligne. La commande refuse un slug sans compte rendu. Elle refuse un sprint déjà
    relu dès que
-   [Une rétro relit une liste de sprints nommés](done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
+   [Une rétro relit une liste de sprints nommés](20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
    est livrée. Elle imprime le chemin de la demande. Pas de nouveau verbe `retro request` tant que
    `retro note` suffit.
 2. La demande se publie une seule fois : un type d'alerte `retro-demandee` dans `ezk now --json`
-   ([`ezk now --json` publie les alertes de la cloche](done/20261114131612944_ezk-now-json-alertes-de-la-cloche.md)).
+   ([`ezk now --json` publie les alertes de la cloche](20261114131612944_ezk-now-json-alertes-de-la-cloche.md)).
    Pas de doublon dans `board show`.
 3. La prochaine rétro la joue : `/ezk-retro run` sans option prend d'abord les demandes en attente
    comme périmètre, avant le défaut de la fiche sur les sprints nommés (les comptes rendus qu'aucune
@@ -84,7 +84,7 @@ Patron « la commande, puis le bouton », comme
    préférer le brancher plus tard sur un vrai lanceur.
 
 Hors périmètre : lancer une vraie session depuis l'écran. Cela change l'ADR-086 point 5 et rejoint
-[Un siège automatique qui joue une vraie session](20260821210633457_explorateur-llm-pilote-siege-exploration-pr.md),
+[Un siège automatique qui joue une vraie session](../20260821210633457_explorateur-llm-pilote-siege-exploration-pr.md),
 différée.
 
 ## Critères d'acceptation
@@ -137,27 +137,27 @@ pnpm --dir products/cop1/packages/web test -- src/board/
 
 ## Notes / décisions
 
-- Origine : [la carte des écarts du 14 novembre](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
+- Origine : [la carte des écarts du 14 novembre](../../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
   écart F3. État corrigé à la contestation : « absent » devient « partiel », car une demande est déjà
   faisable avec `ezk retro note --type idée` ; il manque le typage, la publication, le bouton et le
   sort du lanceur simulé.
 - Dépend de :
-  [`ezk now --json` publie les alertes de la cloche](done/20261114131612944_ezk-now-json-alertes-de-la-cloche.md),
+  [`ezk now --json` publie les alertes de la cloche](20261114131612944_ezk-now-json-alertes-de-la-cloche.md),
   le canal d'alerte ;
-  [Une rétro relit une liste de sprints nommés](done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md),
+  [Une rétro relit une liste de sprints nommés](20261114131614801_retro-relit-une-liste-de-sprints-nommes.md),
   les slugs et les sprints déjà relus.
 - Décisions à prendre par le PO : une demande déposée suffit-elle, ou veut-il un vrai lancement de
   session (changement de l'ADR-086 point 5) ? Le verbe mega-city et le bouton cop1 : une fiche ou
   deux fiches sœurs, comme pour le pouce ? Le lanceur simulé de la vue Développement : retirer ou
   brancher ?
-- Fiches voisines : [Carnet de préparation de rétro](done/0081-carnet-preparation-retro.md), le canal
+- Fiches voisines : [Carnet de préparation de rétro](0081-carnet-preparation-retro.md), le canal
   « déposer, la rétro lit » ;
-  [La note de passation et le carnet survivent à la suppression d'un worktree](done/20261003105820077_handoff-carnet-hors-worktree-app.md),
+  [La note de passation et le carnet survivent à la suppression d'un worktree](20261003105820077_handoff-carnet-hors-worktree-app.md),
   le dossier hors git ;
-  [Board : vue Cadrage et vue Développement](done/20261012231419198_board-cadrage-developpement.md), le configurateur simulé.
+  [Board : vue Cadrage et vue Développement](20261012231419198_board-cadrage-developpement.md), le configurateur simulé.
 - Risque : la note vit hors git et ne survit pas à un nouveau clone, revers accepté du carnet. Une
   demande doit donc rester rejouable depuis l'écran.
-- Références : [ADR-086](../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md), les points 4 et 5 ;
-  [ADR-0057](../products/mega-city/docs/adr/0057-le-tableau-de-bord-ecrit-un-seul-dossier.md), le pouce de revue, seule écriture depuis l'écran aujourd'hui.
+- Références : [ADR-086](../../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md), les points 4 et 5 ;
+  [ADR-0057](../../products/mega-city/docs/adr/0057-le-tableau-de-bord-ecrit-un-seul-dossier.md), le pouce de revue, seule écriture depuis l'écran aujourd'hui.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. Une demande déposée suffit ; mission control ne lance pas la cérémonie. Le configurateur simulé est retiré. À tirer après la fiche des sprints nommés.
 - 2026-11-29 — Livrée. C'est la troisième écriture de mission control. « Lancer la rétro » dépose une demande par `ezk retro note --type demande`, montrée puis confirmée ; mission control ne joue jamais la rétro, une session la jouera par `/ezk-retro run`. La demande est rangée hors de git. Décisions du pilote : la commande refuse un sprint déjà demandé, comme l'écran le grise ; une demande de rétro ne se ferme pas depuis la cloche (méthode, serveur local et écran la refusent). Un défaut attrapé par la gate finale et corrigé : le script des notes relisait un en-tête à la main ; le contrôle « déjà demandé » vit maintenant dans la méthode (`retro reports --sprints … --demande`). Limite : aucune commande n'annule une demande déposée. Un sprint plus ancien qu'une capture non tracée reste demandable.

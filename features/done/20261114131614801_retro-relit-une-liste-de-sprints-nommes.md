@@ -83,7 +83,7 @@ il sert à l'affichage, le slug reste la clé (voir Notes).
    renseigner `sprints:` à la main pour elles. Les autres restent « non tracées ».
 
 Hors périmètre : la page Rétros de cop1, qui consomme ; le bouton « Lancer la rétro »
-([Demander une rétro depuis mission control](../20261114131617010_demander-une-retro-depuis-mission-control.md)) ;
+([Demander une rétro depuis mission control](20261114131617010_demander-une-retro-depuis-mission-control.md)) ;
 la profondeur de la cérémonie ([ezk-retro : un mode light](../20261013131625303_ezk-retro-mode-light.md)).
 
 ## Critères d'acceptation
@@ -144,7 +144,7 @@ Pas de preuve d'écran : la fiche livre une option de compétence, un en-tête e
   préfère le numéro comme clé, la fiche sur le numéro continu passe devant celle-ci.
 - Dépend de : [Le sprint se publie avec son numéro continu](20261114131612204_sprint-publie-numero-but-branche.md).
 - Nourrit : l'alerte « sprint clos sans rétro » de [`ezk now --json` publie les alertes de la cloche](20261114131612944_ezk-now-json-alertes-de-la-cloche.md) ;
-  le bouton de [Demander une rétro depuis mission control](../20261114131617010_demander-une-retro-depuis-mission-control.md) ;
+  le bouton de [Demander une rétro depuis mission control](20261114131617010_demander-une-retro-depuis-mission-control.md) ;
   la colonne « sprints relus » de [Une page qui liste les rétros passées](20260826072532537_vue-retros-actions-ezk-map.md).
 - Fiches livrées voisines : [La rétro et l'archive lisent les comptes rendus](20261008072306360_retro-et-archive-lisent-les-comptes-rendus.md), la borne de date (ADR-0068) ;
   [La Vue d'ensemble résume le dernier sprint](20261104090517904_vue-ensemble-dernier-sprint-et-kpi.md) ;

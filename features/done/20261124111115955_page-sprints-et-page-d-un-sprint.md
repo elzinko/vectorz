@@ -64,7 +64,7 @@ porte ces données. Cette fiche-ci en dépend pour être complète. C'est l'éca
    sprints. Des jetons non mesurés s'écrivent « non mesuré », jamais « 0 ».
 4. **Lancer une rétro reste une commande.** Le bouton « Lancer une rétro » de la maquette n'écrit
    rien ; il montre la commande. Le geste depuis l'écran est porté par la fiche
-   [Demander une rétro depuis mission control](../20261114131617010_demander-une-retro-depuis-mission-control.md).
+   [Demander une rétro depuis mission control](20261114131617010_demander-une-retro-depuis-mission-control.md).
 
 ## Critères d'acceptation
 

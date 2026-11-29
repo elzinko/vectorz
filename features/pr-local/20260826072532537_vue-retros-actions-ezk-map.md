@@ -191,7 +191,7 @@ n'est pas livrée.
    (écartée, en attente, adoptée), Les faits de départ, Déroulé, Sprints relus, Capture (fichier, « Afficher »).
 4. « Précédente » mène à la rétro d'avant. Sans lien rétro → sprints, la page dit « sprints non tracés ».
 5. Le bouton « Lancer une rétro » de la maquette ne figure que si un geste existe côté méthode.
-   La fiche [Demander une rétro depuis mission control](../20261114131617010_demander-une-retro-depuis-mission-control.md) le porte.
+   La fiche [Demander une rétro depuis mission control](../done/20261114131617010_demander-une-retro-depuis-mission-control.md) le porte.
 
 ### Critères d'acceptation (mission control)
 
