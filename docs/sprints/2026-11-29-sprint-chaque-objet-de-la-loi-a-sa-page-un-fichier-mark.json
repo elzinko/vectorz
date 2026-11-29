@@ -1,0 +1,95 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "chaque-objet-de-la-loi-a-sa-page-un-fichier-mark",
+    "product": "mega-city",
+    "numero": 94,
+    "but": "Chaque objet de la loi a sa page, un fichier Markdown se lit, tous les sprints se listent",
+    "branche": "claude/run-carte-methode-1117"
+  },
+  "generatedAt": "2026-11-29T12:53:15.178Z",
+  "window": {
+    "startTs": "2026-11-28T11:12:34.147Z",
+    "endTs": "2026-11-29T12:53:02.821Z"
+  },
+  "duration": {
+    "ms": 92428674,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "note": "fenêtrage sprint vide (aucun message.usage dans la fenêtre) — repli au grain session (total du run).",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 7,
+      "ids": [
+        "20261114131616266",
+        "20261128093846655",
+        "20261128093846669",
+        "20261128093846710",
+        "20261128094701615",
+        "20261128094701629",
+        "20261128111349515"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261128111349515",
+        "result": "shipped",
+        "title": "Le test du numéro continu de sprint échoue une fois sur cinq (local 494a440f)"
+      },
+      {
+        "id": "20261128093846655",
+        "result": "shipped",
+        "title": "Chaque compétence, agent et règle a sa page dans mission control (local 21effe87)"
+      },
+      {
+        "id": "20261128093846669",
+        "result": "shipped",
+        "title": "Les pages DoD et DoR disent ce que « fini » et « prête » veulent dire pour le projet (local 96aacacd)"
+      },
+      {
+        "id": "20261128093846710",
+        "result": "shipped",
+        "title": "Un fichier Markdown du projet ou de la méthode se lit dans mission control (local ec7c0c12)"
+      },
+      {
+        "id": "20261128094701629",
+        "result": "shipped",
+        "title": "La page Sprints liste tous les sprints, avec leur numéro, leur but, leur session et leur rétro (local 79e96b45)"
+      },
+      {
+        "id": "20261128094701615",
+        "result": "shipped",
+        "title": "Les tuiles « Dernière rétro » et « Dernier sprint » disent leur titre, leur date et leur contenu (local c5c2640f)"
+      },
+      {
+        "id": "20261114131616266",
+        "result": "shipped",
+        "title": "`ezk recipes show <id> --json` publie le corps d'une recette (local 258d9024)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
