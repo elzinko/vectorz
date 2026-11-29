@@ -83,7 +83,7 @@ Fiches livrées qui couvrent le besoin en partie :
 
 Hors périmètre : l'écran (fiche sœur côté mission control), le [récit de session](../done/20261114131614243_recit-de-session-en-tete-structure.md),
 la vue par session ([`ezk board session`](../20261114131614424_ezk-board-session-json.md)) et la
-[rétro par sprints nommés](../20261114131614801_retro-relit-une-liste-de-sprints-nommes.md).
+[rétro par sprints nommés](../done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md).
 
 ## Critères d'acceptation
 

@@ -65,7 +65,7 @@ Patron « la commande, puis le bouton », comme
    `ezk --root <projet> retro note "Rétro demandée : <sprints>" --type demande`, corps = un slug de
    compte rendu par ligne. La commande refuse un slug sans compte rendu. Elle refuse un sprint déjà
    relu dès que
-   [Une rétro relit une liste de sprints nommés](20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
+   [Une rétro relit une liste de sprints nommés](done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
    est livrée. Elle imprime le chemin de la demande. Pas de nouveau verbe `retro request` tant que
    `retro note` suffit.
 2. La demande se publie une seule fois : un type d'alerte `retro-demandee` dans `ezk now --json`
@@ -143,7 +143,7 @@ pnpm --dir products/cop1/packages/web test -- src/board/
 - Dépend de :
   [`ezk now --json` publie les alertes de la cloche](done/20261114131612944_ezk-now-json-alertes-de-la-cloche.md),
   le canal d'alerte ;
-  [Une rétro relit une liste de sprints nommés](20261114131614801_retro-relit-une-liste-de-sprints-nommes.md),
+  [Une rétro relit une liste de sprints nommés](done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md),
   les slugs et les sprints déjà relus.
 - Décisions à prendre par le PO : une demande déposée suffit-elle, ou veut-il un vrai lancement de
   session (changement de l'ADR-086 point 5) ? Le verbe mega-city et le bouton cop1 : une fiche ou

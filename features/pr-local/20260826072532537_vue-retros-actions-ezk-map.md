@@ -158,7 +158,7 @@ Depuis la [carte des écarts maquette ↔ code ↔ backlog](../../docs/maquettes
   méthode, le contrat `contracts/retro-captures/v1` (schéma, exemple rangé, test « exemple ≡
   commande ») ; côté cop1, la page Rétros (liste, décisions avec leur statut, lien vers la capture et
   vers les sprints relus). Le champ `sprints[]` reste `[]` et la page dit « sprints non tracés » tant
-  que [Une rétro relit une liste de sprints nommés](../20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
+  que [Une rétro relit une liste de sprints nommés](../done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
   n'est pas livrée. Les critères `pnpm ezk:map retros` et `bin/regen-retros-data.ts` ci-dessus sont
   périmés : à réécrire au grooming sur le reliquat réel.
 - **Priorité** P2 confirmée : la donnée tourne déjà, il reste le contrat et la page.
@@ -179,7 +179,7 @@ améliorations. Le PO tranche chaque proposition. Mission control affiche ce que
 Le menu n'a pas d'entrée « Rétros ». La maquette en pose une entre Sessions et Versions (captures
 `19-retros-maquette.png`, dossier `comparaison/` du run). Donnée : `ezk retro captures --json`, **sans
 contrat versionné** ; le champ `sprints[]` reste vide tant que la fiche
-[Une rétro relit une liste de sprints nommés](../20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
+[Une rétro relit une liste de sprints nommés](../done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
 n'est pas livrée.
 
 ### Écran visé

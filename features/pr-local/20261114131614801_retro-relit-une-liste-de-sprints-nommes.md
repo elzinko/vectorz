@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md](../20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
+> 🗎 Rendu de la fiche [features/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md](../done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md)
 
 # 20261114131614801 — Une rétro relit une liste de sprints nommés et refuse un sprint déjà relu
 

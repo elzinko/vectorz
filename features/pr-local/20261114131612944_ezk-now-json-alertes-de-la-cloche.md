@@ -63,7 +63,7 @@ POC d'abord : la commande et son contrat. L'écran suit dans une fiche cop1, éc
    - `question-session` : un `gate.reached` sans `gate.resumed` dans le dernier lancement ; rien ne le calcule encore.
    - `version-a-poser` : la projection des lots `a-clore` sans étiquette.
    - `sprint-sans-retro` attend le lien rétro → sprints de
-     [Une rétro relit une liste de sprints nommés](../20261114131614801_retro-relit-une-liste-de-sprints-nommes.md) ; en attendant, `non_mesure[]`.
+     [Une rétro relit une liste de sprints nommés](../done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md) ; en attendant, `non_mesure[]`.
 3. Ce que la méthode ne mesure pas encore va dans `non_mesure[]`, en mots, jamais dans un faux zéro.
 4. La sortie texte de `ezk now` ne change pas. Ses suites sortent aussi dans le JSON, dans `suites[]`.
 5. Fermer une alerte passe par une commande, proposée sous la forme `ezk now close <type>:<id>`. Elle
@@ -132,7 +132,7 @@ Pas de preuve d'écran : la fiche livre une commande et un contrat. L'écran vie
 - Dépend de : [Trancher la coupe](../done/20261114131613874_trancher-la-coupe-dossier-panel-adr-0088.md) et
   [Amendements d'ADR du 12 novembre](../done/20261114131614058_amendements-adr-du-12-novembre.md), où vivent les
   décisions en attente que la cloche affichera comme propositions de rétro ; elle les cite sans les recopier.
-  Pour `sprint-sans-retro` : [Une rétro relit une liste de sprints nommés](../20261114131614801_retro-relit-une-liste-de-sprints-nommes.md).
+  Pour `sprint-sans-retro` : [Une rétro relit une liste de sprints nommés](../done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md).
 - Fiches voisines : [Boussole de session](../done/20261010091118580_boussole-session-quoi-faire-maintenant.md), livrée, la commande que cette fiche étend ;
   [Le board range une version « à clore »](../done/20261102100505774_board-version-a-clore-rangee-a-venir.md), livrée, l'état que `version-a-poser` projette ;
   [Rétro systématique en fin d'itération](../done/20260911224102584_retro-systematique-fin-iteration-multi-sprint.md), livrée, la « rétro due » dont `sprint-sans-retro` descend ;

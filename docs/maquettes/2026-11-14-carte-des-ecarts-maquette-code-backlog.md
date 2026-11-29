@@ -271,7 +271,7 @@ d'être écrites en ADR. Les fiches les portent comme décisions du PO à confir
 | 12 | [Le récit de session porte un en-tête structuré que `board show` publie](../../features/done/20261114131614243_recit-de-session-en-tete-structure.md) | P2 | mega-city | A5 |
 | 13 | [`ezk board session <branche> --json` : une session avec ses sprints, ses lancements et ses fiches](../../features/20261114131614424_ezk-board-session-json.md) | P2 | mega-city | A4 |
 | 14 | [« parked » n'est plus un pseudo-objectif ; `ezk backlog park` garde l'objectif d'origine](../../features/20261114131614612_parked-n-est-plus-un-pseudo-objectif.md) | P2 | mega-city | A6 |
-| 15 | [Une rétro relit une liste de sprints nommés et refuse un sprint déjà relu](../../features/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md) | P2 | mega-city | F2 |
+| 15 | [Une rétro relit une liste de sprints nommés et refuse un sprint déjà relu](../../features/done/20261114131614801_retro-relit-une-liste-de-sprints-nommes.md) | P2 | mega-city | F2 |
 | 16 | [Le graphe de la méthode en un contrat compilé : nœuds, arêtes typées, trous nommés](../../features/20261114131614982_graphe-de-la-methode-en-contrat-compile.md) | P2 | mega-city | C2, C3 |
 | 17 | [`ezk law status` : le profil lié et la fraîcheur de la loi d'un projet](../../features/20261114131615164_ezk-law-status-profil-et-fraicheur.md) | P2 | mega-city | D1 |
 | 18 | [`ezk law show` sert chaque objet de la loi : règle, paquet, profil](../../features/done/20261114131615350_ezk-law-show-regle-paquet-profil.md) | P2 | mega-city | D2 |
