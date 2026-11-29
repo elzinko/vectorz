@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129163317024_liens-manquants-entre-les-pages.md](../20261129163317024_liens-manquants-entre-les-pages.md)
+> 🗎 Rendu de la fiche [features/20261129163317024_liens-manquants-entre-les-pages.md](../done/20261129163317024_liens-manquants-entre-les-pages.md)
 
 # 20261129163317024 — Les liens de la maquette qui manquent entre les pages
 

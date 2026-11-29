@@ -76,7 +76,7 @@ un AUTRE objet est permis : la rétro ou la session, dans une ligne de sprint. L
 
 - 2026-11-29 — Fiche née du contrôle final des 18 pages.
 - 2026-11-29 — Pas de doublon avec
-  [Les liens de la maquette qui manquent entre les pages](20261129163317024_liens-manquants-entre-les-pages.md) :
+  [Les liens de la maquette qui manquent entre les pages](done/20261129163317024_liens-manquants-entre-les-pages.md) :
   elle traite Version, Loi, DoD, DoR, Vue d'ensemble, Fichier et Agent. Celle-ci traite Sprints, Sessions,
   Rétros et la cloche.
 - 2026-11-29 — Limite de la donnée, vue dans `ezk board show --json` : aucune des 28 sessions publiées ne

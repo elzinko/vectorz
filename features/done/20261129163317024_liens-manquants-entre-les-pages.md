@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, habillage]
-status: ready
+status: shipped
 blocked:
 depends: ["20261128124923463"]
-pr:
+pr: "local (759d9dee)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -34,15 +34,15 @@ Relevé page par page (rapport du contrôle final, 29 novembre) :
   filtre « Paquet » est une liste déroulante, la maquette a des pastilles.
 - **DoD** : pas de lien « Le paquet dod dans la Loi → ».
 - **DoR** : pas de lien « voir → » après « Fiches prêtes » (la ligne d'en-tête qui compte les critères relève de
-  [La page DoR montre le socle de la méthode et les ajouts du projet](done/20261129163317180_dor-son-socle-et-ses-ajouts.md)).
+  [La page DoR montre le socle de la méthode et les ajouts du projet](20261129163317180_dor-son-socle-et-ses-ajouts.md)).
 - **Vue d'ensemble** : le pied « Documentation » n'est pas un lien. La pastille « N décisions PO » de la carte
   « Dernière rétro » relève de
-  [La pastille « décisions PO » dit la même chose partout](20261129175143477_pastille-decisions-po-une-seule-regle.md) :
+  [La pastille « décisions PO » dit la même chose partout](../20261129175143477_pastille-decisions-po-une-seule-regle.md) :
   pas de doublon.
 - **Un fichier Markdown** : pas de bouton retour vers la page d'où l'on vient.
 - **Un agent** : pas de lien « Réglé dans Configuration » à côté de son niveau.
 - **Une fiche** : la pastille de l'objectif n'est pas cliquable (traitée dans
-  [La page d'une fiche rend son Markdown](done/20261129163317060_fiche-rend-son-markdown-et-ses-sections.md), point 4 : pas de doublon).
+  [La page d'une fiche rend son Markdown](20261129163317060_fiche-rend-son-markdown-et-ses-sections.md), point 4 : pas de doublon).
 
 ## Proposition
 
@@ -67,7 +67,7 @@ Relevé page par page (rapport du contrôle final, 29 novembre) :
 - vue Version : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Versions → une version → une tuile d'objectif
 - vue Loi : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Loi
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : version [avant](../docs/pr-evidence/20261129163317024/version-avant.png) / [après](../docs/pr-evidence/20261129163317024/version-apres.png) · Loi [avant](../docs/pr-evidence/20261129163317024/loi-avant.png) / [après](../docs/pr-evidence/20261129163317024/loi-apres.png) · [DoD](../docs/pr-evidence/20261129163317024/dod-apres.png)
+- Preuves d'écran : version [avant](../../docs/pr-evidence/20261129163317024/version-avant.png) / [après](../../docs/pr-evidence/20261129163317024/version-apres.png) · Loi [avant](../../docs/pr-evidence/20261129163317024/loi-avant.png) / [après](../../docs/pr-evidence/20261129163317024/loi-apres.png) · [DoD](../../docs/pr-evidence/20261129163317024/dod-apres.png)
 
 ## Notes / décisions
 

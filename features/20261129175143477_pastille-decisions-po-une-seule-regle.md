@@ -71,7 +71,7 @@ proposition. Aujourd'hui : 64 captures, 28 avec au moins une proposition en atte
 - 2026-11-29 — La maquette met la pastille aussi sur les rétros tranchées. Le tri du contrôle retient une
   règle plus simple : la pastille appelle une décision, elle ne s'affiche que s'il en reste une.
 - 2026-11-29 — Recouvrement à lever : la fiche
-  [Les liens de la maquette qui manquent entre les pages](20261129163317024_liens-manquants-entre-les-pages.md)
+  [Les liens de la maquette qui manquent entre les pages](done/20261129163317024_liens-manquants-entre-les-pages.md)
   cite « la carte Dernière rétro n'a pas sa pastille » sur la Vue d'ensemble. Le code la pose déjà quand la
   dernière rétro attend le PO. La présente fiche prend ce point ; à retirer de l'autre au grooming.
 - 2026-11-29 — La carte ne regarde que la dernière rétro, toute tranchée aujourd'hui. 28 rétros plus anciennes
