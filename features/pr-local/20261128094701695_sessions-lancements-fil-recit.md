@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128094701695_sessions-lancements-fil-recit.md](../20261128094701695_sessions-lancements-fil-recit.md)
+> 🗎 Rendu de la fiche [features/20261128094701695_sessions-lancements-fil-recit.md](../done/20261128094701695_sessions-lancements-fil-recit.md)
 
 # 20261128094701695 — La page d'une session montre ses lancements, son fil, ses sprints et son récit
 

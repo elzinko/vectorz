@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, sessions]
-status: ready
+status: shipped
 blocked:
 depends: ["20261128093846710", "20261128094701629", "20261114131614243"]
-pr:
+pr: "local (4512477a)"
 evidence: before-after
 created: 2026-11-28
 ---
