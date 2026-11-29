@@ -119,6 +119,10 @@ export function RetrosView({ project, openFile, onOpenChange, onOpenFile, onOpen
           initial={[]}
           onClose={() => setAsking(false)}
           onRequested={(slugs) => setRequested((now) => [...new Set([...now, ...slugs])])}
+          onOpenRetro={(file, title) => {
+            setAsking(false);
+            onOpenChange({ file, title });
+          }}
         />
       )}
     </>

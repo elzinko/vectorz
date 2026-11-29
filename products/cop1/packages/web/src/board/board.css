@@ -1078,3 +1078,7 @@ button.chip.ms:hover { border-color: currentColor; }
 /* Fiche 20261129175150122 : « rétro : faite » de la liste Sprints est une pastille cliquable vers la rétro. */
 button.chip.sprint-retro-link { font: inherit; font-size: 12px; cursor: pointer; border-style: solid; color: var(--accent); }
 button.chip.sprint-retro-link:hover { border-color: currentColor; }
+/* Fiche 20261129175145693 : la fenêtre « Lancer une rétro » compte ses sprints, se filtre et montre la commande avant le clic. */
+.retro-count { font-size: 14px; }
+.retro-pick .linkbtn { margin-left: 0; font-size: inherit; }
+.retro-foot > .retro-cmdline { flex: 1 1 100%; }

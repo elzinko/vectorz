@@ -526,6 +526,7 @@ function RetroBlock({ sprint, project, state, onOpenRetro }: { sprint: SprintSum
           initial={[sprint.slug]}
           onClose={() => setAsking(false)}
           onRequested={() => setRequested(true)}
+          onOpenRetro={onOpenRetro ? (file, title) => onOpenRetro({ file, title }) : undefined}
         />
       )}
     </Block>

@@ -51,6 +51,16 @@ describe('requestRetroThroughEzk — la demande passe par la méthode', () => {
     expect(d.onWritten).toHaveBeenCalledWith('/repos/vectorz');
   });
 
+  it('lance la ligne que la fenêtre « Lancer une rétro » montre avant le clic (même ligne en dur dans RetroDemande.test.tsx)', async () => {
+    const SHOWN_BY_THE_SCREEN = 'ezk retro note "Rétro demandée : a, b" --type demande a b';
+    const d = deps({ code: 0 });
+    await requestRetroThroughEzk({ projet: 'vectorz', sprints: ['a', 'b'] }, d.deps);
+    const [, , ...args] = d.run.mock.calls[0]?.[0] ?? [];
+    // Les arguments qui contiennent une espace s'écrivent entre guillemets, comme à l'écran.
+    const line = ['ezk', ...args.map((a: string) => (/\s/.test(a) ? `"${a}"` : a))].join(' ');
+    expect(line).toBe(SHOWN_BY_THE_SCREEN);
+  });
+
   it('le dossier vient du registre, par le nom du projet : jamais un chemin de la requête', async () => {
     const d = deps({ code: 0 });
     const res = await requestRetroThroughEzk({ projet: '/etc', sprints: ['a'] }, d.deps);

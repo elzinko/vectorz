@@ -55,20 +55,21 @@ Le défaut réel : rien ne dit qu'il existe des sprints déjà relus, ni lesquel
 
 ## Critères d'acceptation
 
-- [ ] La fenêtre affiche le compte « N sprints · X sans rétro · Y déjà relus », égal au nombre de lignes de
+- [x] La fenêtre affiche le compte « N sprints · X sans rétro · Y déjà relus », égal au nombre de lignes de
   chaque sorte. Un test le vérifie.
-- [ ] Un sprint déjà relu est grisé, ne se coche pas, et affiche le thème de sa rétro. Un test le vérifie.
-- [ ] Le filtre « déjà relus » ne laisse que ces sprints ; « Afficher plus » annonce le bon reste.
-- [ ] La commande `ezk retro note … --type demande <sprints>` est visible dès qu'une case est cochée, avant
+- [x] Un sprint déjà relu est grisé, ne se coche pas, et affiche le thème de sa rétro. Un test le vérifie.
+- [x] Le filtre « déjà relus » ne laisse que ces sprints ; « Afficher plus » annonce le bon reste.
+- [x] La commande `ezk retro note … --type demande <sprints>` est visible dès qu'une case est cochée, avant
   tout clic sur « Lancer ». Elle est la même que celle de l'étape de confirmation.
-- [ ] Rien n'est envoyé au serveur local avant « Confirmer ». Le test existant le garde.
-- [ ] Capture avant / après jointe de la fenêtre.
+- [x] Rien n'est envoyé au serveur local avant « Confirmer ». Le test existant le garde.
+- [x] Capture avant / après jointe de la fenêtre.
 
 ## Comment vérifier
 
 - vue Rétros : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Rétros → « Lancer une rétro », puis la même fenêtre depuis la page d'un sprint
 - `ezk board show --json` donne `sprints[].retro` à comparer
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : fenêtre [avant](../docs/pr-evidence/20261129175145693/fenetre-avant.png) / [après, un sprint coché](../docs/pr-evidence/20261129175145693/fenetre-apres.png) · [filtre « déjà relus »](../docs/pr-evidence/20261129175145693/fenetre-filtre-relus.png) · [recherche](../docs/pr-evidence/20261129175145693/fenetre-recherche.png)
 
 ## Notes / décisions
 
@@ -79,4 +80,23 @@ Le défaut réel : rien ne dit qu'il existe des sprints déjà relus, ni lesquel
 - 2026-11-29 — Limite de la donnée : 63 captures sur 64 ne nomment pas leurs sprints. Un vieux sprint peut
   donc avoir été relu sans que la méthode le sache. Il s'affiche « sans rétro » et se coche. La fenêtre doit le
   dire en une phrase, comme le fait déjà l'infobulle de la page d'un sprint.
+- 2026-11-29 — Livré (sprint 35). Compte en tête (`countPhrase`, même liste que les lignes), filtre par état avec
+  son compte et recherche, nom de la rétro en lien vers elle (depuis la page Rétros ; la fenêtre ouverte depuis la
+  page d'un sprint écrit le nom sans lien tant que `SprintsView` ne passe pas `onOpenRetro`), commande visible dès
+  qu'une case est cochée. Les demandes en attente se lisent dans les alertes `retro-demandee` : pendant la lecture,
+  le compte dit « demandes en attente : lecture… ». Compte sur l'instance du pilote : 98 sprints, 96 sans rétro,
+  2 déjà relus, 0 demandé, 0 non publié.
+- 2026-11-29 — Commande montrée = commande lancée. L'écran (`retroRequestCommand`) et le serveur local
+  (`retroRequestWriter.ts`) la composent chacun ; un test de chaque côté pose la même ligne en dur. Essais avec
+  le `ezk` de la branche, sur un clone jetable, ligne montrée par l'écran + `--root <clone>` :
+
+  | État du sprint à l'écran | Cochable ? | Code de sortie | Réponse de la méthode |
+  |---|---|---|---|
+  | un sprint sans rétro | oui | 0 | note déposée dans `.git/ezk/retro-notes/` |
+  | deux sprints sans rétro | oui | 0 | une note nomme les deux |
+  | déjà relu (retro = capture) | non | 1 | « sprint déjà relu … cité par docs/captures/… » |
+  | sans rétro + déjà relu, cochés ensemble | impossible à l'écran | 1 | refusé en bloc, rien écrit |
+  | déjà demandé (même sprint reposé) | non | 1 | « sprint déjà demandé … demande en attente » |
+  | slug sans compte rendu | n'est jamais listé | 1 | « sprint inconnu » |
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE. Vague 3, voie « Rétros » (après la fiche sur la page d'une rétro). Elle ne touche `RetrosView.tsx` que pour passer le lien vers la page de la rétro.
+2026-11-29 — Livrée. Sur l'instance du pilote : 98 sprints, 96 sans rétro, 2 déjà relus (les sprints 50 et 51), 0 déjà demandé. La commande montrée dès qu'une case est cochée est celle que le serveur local lance après confirmation ; un test de chaque côté la compare au même texte. Ajout du pilote à l'intégration : depuis la page d'un sprint aussi, le nom de la rétro qui a relu un sprint ouvre cette rétro. Limites notées par la revue : un sprint coché puis masqué par le filtre reste dans la demande, visible dans la commande mais sans phrase dédiée ; si la lecture des demandes en attente échoue, un sprint déjà demandé redevient cochable, l'en-tête le dit et la méthode refuse à l'envoi ; l'écran et le serveur composent chacun la commande, la garantie tient par deux tests et non par un code partagé.
