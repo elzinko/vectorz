@@ -214,14 +214,14 @@ describe('ProjectCard — les trois vignettes', () => {
     expect(v.getByText('ok')).toBeTruthy();
   });
 
-  it('Dernier sprint : sans numéro ni but publié, le nom du compte rendu', () => {
-    render(<ProjectCard project={project({ lastSprints: [sprint()] })} />);
+  it('Dernier sprint : sans numéro, but ni fiche livrée, le nom du compte rendu', () => {
+    render(<ProjectCard project={project({ lastSprints: [sprint({ livrees: [] })] })} />);
     expect(within(vignette('Dernier sprint')).getByText('le-menu-suit-la-maquette')).toBeTruthy();
   });
 
-  it('Dernier sprint : un numéro sans but publié donne « Sprint N — nom », jamais un numéro seul', () => {
+  it('Dernier sprint : un numéro sans but publié donne « Sprint N — titre de sa première fiche », jamais le nom de fichier', () => {
     render(<ProjectCard project={project({ lastSprints: [sprint({ numero: 92 })] })} />);
-    expect(within(vignette('Dernier sprint')).getByText('Sprint 92 — le-menu-suit-la-maquette')).toBeTruthy();
+    expect(within(vignette('Dernier sprint')).getByText('Sprint 92 — a')).toBeTruthy();
   });
 
   it('Dernier sprint : des blocages donnent un badge d’attention, des blocages non dits aucun badge', () => {

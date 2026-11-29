@@ -16,7 +16,7 @@ import { fmtDuree } from './helpers.js';
 import { momentPhrase } from './momentPhrase.js';
 import type { FichesScope } from './FichesView.js';
 import { type Launch, attach, branchGroup, branchOfLabel, citedInFiches, recitExcerpt, sprintRange, stageCounts } from './sessionsModel.js';
-import { heure, sprintTitle } from './SprintsView.js';
+import { SprintTitle, andOthers, heure, sprintTitle } from './SprintsView.js';
 import type { BoardChantier, BoardProject, PilotageSession, SessionState, SprintSummary } from './types.js';
 
 const NOT_PUBLISHED = 'non publié';
@@ -68,6 +68,8 @@ type Period = 'all' | '7';
 const PAGE = 20;
 /** Les tuiles montrées d'entrée dans une carte de la page d'une session ; la suite se montre à la demande. */
 const TILES = 6;
+/** Les titres de fiches qu'une carte de sprint montre ; les suivantes se résument en « et N autres ». */
+const TILE_FICHES = 2;
 const PERIODS: { id: Period; label: string }[] = [
   { id: '7', label: '7 jours' },
   { id: 'all', label: 'tout' },
@@ -444,7 +446,15 @@ function SessionPage({
           <div className="sess-tiles">
             {sprintsRecent.slice(0, sprintLimit).map((sp) => (
               <div key={sp.slug} className="sess-tile" {...openable(() => onOpenSprint(sp.slug), sprintTitle(sp))}>
-                <span className="sess-tile-title">{sprintTitle(sp)}</span>
+                <span className="sess-tile-title">
+                  <SprintTitle s={sp} withoutFiches />
+                </span>
+                {sp.livrees.slice(0, TILE_FICHES).map((l) => (
+                  <span key={l.id} className="sess-tile-fiche">
+                    {l.title}
+                  </span>
+                ))}
+                {sp.livrees.length > TILE_FICHES && <span className="meta">{andOthers(sp.livrees.length - TILE_FICHES).trim()}</span>}
                 <span className="meta">
                   {sp.jour} · {plural(sp.livrees.length, 'fiche', 'fiches')}
                 </span>

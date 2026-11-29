@@ -50,11 +50,64 @@ export function inPeriod(jour: string, period: Period, now: Date): boolean {
   return now.getTime() - t <= Number(period) * DAY_MS;
 }
 
-/** Le titre d'un sprint : « Sprint N — but » ; sans but publié, son nom (slug) reste, jamais un numéro seul. */
+/** D'où vient le nom d'un sprint : son but publié, les titres de ses fiches livrées, ou à défaut son nom de fichier. */
+export type SprintNameKind = 'but' | 'fiches' | 'fichier';
+
+export interface SprintName {
+  kind: SprintNameKind;
+  /** Le but, le titre de la première fiche livrée (tel que publié), ou le nom de fichier. */
+  text: string;
+  /** Les fiches livrées au-delà de la première ; 0 hors du cas `fiches`. */
+  others: number;
+}
+
+/** La source du nom d'un sprint, dans l'ordre : le but publié, la première fiche livrée, le nom de fichier. */
+export function sprintName(s: SprintSummary): SprintName {
+  if (s.but) return { kind: 'but', text: s.but, others: 0 };
+  const [first] = s.livrees;
+  if (first) return { kind: 'fiches', text: first.title, others: s.livrees.length - 1 };
+  return { kind: 'fichier', text: s.slug, others: 0 };
+}
+
+export const andOthers = (n: number): string => (n > 0 ? ` et ${n} ${n > 1 ? 'autres' : 'autre'}` : '');
+
+/**
+ * Le titre d'un sprint, en texte : « Sprint N — but » ; sans but publié, le titre de sa première fiche livrée
+ * (« et N autres » s'il y en a d'autres) ; sans fiche non plus, son nom de fichier. Aucune devinette : un but
+ * absent n'est jamais reconstitué depuis le nom de fichier.
+ */
 export function sprintTitle(s: SprintSummary): string {
-  const name = s.but ?? s.slug;
+  const { text, others } = sprintName(s);
+  const name = `${text}${andOthers(others)}`;
   return s.numero !== undefined ? `Sprint ${s.numero} — ${name}` : name;
 }
+
+/** Ce que dit l'infobulle d'un sprint : le titre en entier, et, sans but publié, que le but manque. */
+export function sprintTooltip(s: SprintSummary): string {
+  const title = sprintTitle(s);
+  return sprintName(s).kind === 'but' ? title : `${title} — but non publié (compte rendu ${s.fichier})`;
+}
+
+/**
+ * Le titre d'un sprint à l'écran : comme `sprintTitle`, le nom de fichier en caractères de code. `withoutFiches`
+ * retire du titre les fiches livrées quand le lieu les liste juste dessous : il reste « Sprint N ».
+ */
+export function SprintTitle({ s, withoutFiches = false }: { s: SprintSummary; withoutFiches?: boolean }): JSX.Element {
+  const { kind, text, others } = sprintName(s);
+  const numbered = s.numero !== undefined;
+  if (withoutFiches && kind === 'fiches' && numbered) return <span className="sprint-name" title={sprintTooltip(s)}>Sprint {s.numero}</span>;
+  return (
+    <span className="sprint-name" title={sprintTooltip(s)}>
+      {numbered && `Sprint ${s.numero} — `}
+      {kind === 'fichier' ? <code>{text}</code> : text}
+      {andOthers(others)}
+    </span>
+  );
+}
+
+/** Ce que la recherche lit d'un sprint : son titre, les titres de toutes ses fiches, son nom de fichier et sa branche. */
+const searchText = (s: SprintSummary): string =>
+  [sprintTitle(s), ...s.livrees.map((l) => l.title), s.slug, s.branche ?? ''].join(' ').toLowerCase();
 
 /** Le titre du sprint de ce slug dans le projet ; le slug si la méthode ne le publie plus. */
 export function sprintLabel(project: BoardProject, slug: string): string {
@@ -188,7 +241,7 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
     (s) =>
       inPeriod(s.jour, period, now) &&
       (state === 'all' || sprintState(s) === state) &&
-      (needle === '' || `${sprintTitle(s)} ${s.branche ?? ''}`.toLowerCase().includes(needle)),
+      (needle === '' || searchText(s).includes(needle)),
   );
   const visible = filtered.slice(0, limit);
   return (
@@ -240,7 +293,7 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
               <div className="sprint-main">
                 <div className="sprint-head">
                   <span className="chip spr">sprint</span>
-                  <span className="sprint-title">{sprintTitle(s)}</span>
+                  <span className="sprint-title"><SprintTitle s={s} /></span>
                 </div>
                 <div className="sprint-meta meta">
                   <Dotted
@@ -378,7 +431,7 @@ function SprintPage({
   ];
   return (
     <>
-      <PageHead title={sprintTitle(s)} info="Le compte rendu d’un sprint : ce que la méthode a publié à sa clôture. Une donnée absente s’affiche « non publié » ou « non mesuré ».">
+      <PageHead title={<SprintTitle s={s} />} info="Le compte rendu d’un sprint : ce que la méthode a publié à sa clôture. Une donnée absente s’affiche « non publié » ou « non mesuré ».">
         <StateTag s={s} />
       </PageHead>
       <p className="sprint-summary" aria-label="Résumé du sprint">

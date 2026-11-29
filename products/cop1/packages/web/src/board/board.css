@@ -1082,3 +1082,8 @@ button.chip.sprint-retro-link:hover { border-color: currentColor; }
 .retro-count { font-size: 14px; }
 .retro-pick .linkbtn { margin-left: 0; font-size: inherit; }
 .retro-foot > .retro-cmdline { flex: 1 1 100%; }
+
+/* Fiche 20261129175153442 : un sprint montre son but ou ses fiches ; le nom de fichier n'est jamais un titre, il s'écrit en code. */
+.sprint-title .sprint-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sprint-name code { font-size: 13px; font-weight: 500; }
+.sess-tile-fiche { font-size: 12px; line-height: 1.4; color: var(--fg); overflow-wrap: anywhere; }

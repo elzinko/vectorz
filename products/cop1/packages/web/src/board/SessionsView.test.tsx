@@ -245,6 +245,25 @@ describe('SessionsView — la page d’une session', () => {
     expect([...block.querySelectorAll('.sess-tile')].map((t) => t.getAttribute('aria-label'))).toEqual(['Ouvrir Sprint 4 — b', 'Ouvrir Sprint 3 — a']);
   });
 
+  it('une carte de sprint montre les titres de ses fiches : deux au plus, puis « et N autres » ; le compte vient de la même liste', async () => {
+    stubFile(200, { name: 'r.md', text: recit });
+    const fiches = ['A', 'B', 'C', 'D'].map((t, i) => ({ id: `f${i}`, title: `Fiche ${t} (local 00${i}0afbe)` }));
+    const withFiches: BoardProject = {
+      ...withHeader,
+      lastSprints: [sprint('sans-but', '2026-11-17', { numero: 4, livrees: fiches }), sprint('avec-but', '2026-11-17', { numero: 3, but: 'Un but', livrees: fiches.slice(0, 2) })],
+    };
+    render(<SessionsView project={withFiches} {...handlers} now={now} />);
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 17 au 19 novembre' }));
+    const [sansBut, avecBut] = [...(screen.getByText(/^Sprints — /).closest('section') as HTMLElement).querySelectorAll('.sess-tile')] as HTMLElement[];
+    expect(sansBut?.querySelector('.sess-tile-title')?.textContent).toBe('Sprint 4');
+    expect([...(sansBut?.querySelectorAll('.sess-tile-fiche') ?? [])].map((e) => e.textContent)).toEqual(['Fiche A (local 0000afbe)', 'Fiche B (local 0010afbe)']);
+    expect(sansBut?.textContent).toContain('et 2 autres');
+    expect(sansBut?.textContent).toContain('4 fiches');
+    expect(avecBut?.querySelector('.sess-tile-title')?.textContent).toBe('Sprint 3 — Un but');
+    expect(avecBut?.textContent).not.toContain('autre');
+    expect(avecBut?.textContent).toContain('2 fiches');
+  });
+
   it('le récit est le fichier de la session, rendu en sections sans Markdown brut, avec « Ouvrir le récit complet »', async () => {
     stubFile(200, { name: 'r.md', text: recit });
     const onOpenFile = vi.fn();

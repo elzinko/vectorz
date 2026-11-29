@@ -58,21 +58,22 @@ qui présente un nom de fichier comme un but.
 
 ## Critères d'acceptation
 
-- [ ] Un sprint avec un but publié affiche « Sprint N — but ». Un test le vérifie.
-- [ ] Un sprint sans but affiche « Sprint N » et le titre de sa première fiche livrée, avec « et N autres » au
+- [x] Un sprint avec un but publié affiche « Sprint N — but ». Un test le vérifie.
+- [x] Un sprint sans but affiche « Sprint N » et le titre de sa première fiche livrée, avec « et N autres » au
   besoin. Aucun nom de fichier coupé ne sert de titre. Un test le vérifie.
-- [ ] L'infobulle d'un sprint sans but dit « but non publié » et nomme le compte rendu.
-- [ ] Sur la page d'une session, une carte de sprint montre les titres de ses fiches ; le compte affiché
+- [x] L'infobulle d'un sprint sans but dit « but non publié » et nomme le compte rendu.
+- [x] Sur la page d'une session, une carte de sprint montre les titres de ses fiches ; le compte affiché
   égale la longueur de la liste publiée.
-- [ ] La recherche de la liste Sprints trouve un sprint par le titre d'une de ses fiches, et toujours par son
+- [x] La recherche de la liste Sprints trouve un sprint par le titre d'une de ses fiches, et toujours par son
   nom de fichier.
-- [ ] Capture avant / après jointe de la liste Sprints, sur les sprints 87 à 92.
+- [x] Capture avant / après jointe de la liste Sprints, sur les sprints 87 à 92.
 
 ## Comment vérifier
 
 - vue Sprints : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Sprints → « Afficher plus » jusqu'au sprint 92, puis Sessions → une session du 4 novembre
 - `ezk board show --json` : `sprints[].but` et `sprints[].livrees`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : liste Sprints [avant](../docs/pr-evidence/20261129175153442/sprints-avant.png) / [après](../docs/pr-evidence/20261129175153442/sprints-apres.png) · [page d'une session, après](../docs/pr-evidence/20261129175153442/session-apres.png)
 
 ## Notes / décisions
 
@@ -88,3 +89,4 @@ qui présente un nom de fichier comme un but.
   titres de sessions et de rétros.
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE. Décision : écran seul, la référence « (local 0010afbe) » s'affiche telle quelle ; l'écran ne la découpe pas à la regex (il n'invente pas de champ). À CONFIRMER PAR LE PO. Suite : le pilote crée une fiche sœur d'idée « `board show` sépare le titre d'une fiche livrée de sa référence d'intégration » (hors sprint 35) ; l'écran la lira quand elle sera livrée.
 - 2026-11-29 — [ezk-pm] La fonction `sprintTitle` garde sa signature (`SprintSummary` vers texte) : la fenêtre « Lancer une rétro » et la page Rétros l'importent déjà. Vague 4, après la fiche des liens entre pages d'activité (mêmes fichiers).
+2026-11-29 — Livrée. Sur l'instance du pilote : 99 sprints, 7 publient un but, 92 n'en publient pas et affichent le titre de leur première fiche livrée puis « et N autres » ; 2 n'ont ni but ni fiche et gardent leur nom de fichier, en caractères de code. À CONFIRMER PAR LE PO : afficher le titre d'une fiche à la place du but n'invente aucune donnée, mais seule l'infobulle dit « but non publié » ; dans le fil d'Ariane, la fenêtre « Lancer une rétro » et la carte Projets, il ne reste que « Sprint N — ». Limite notée par la revue : un sprint sans numéro, sans but et avec des fiches afficherait un titre de fiche sans le mot « Sprint » (aucun cas aujourd'hui). Pas de vraie capture « avant » de la page d'une session : celle prise montrait une session sans sprint ; le critère de capture porte sur la liste Sprints.

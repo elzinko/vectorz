@@ -32,8 +32,10 @@ const serveRetros = (captures: RetroCapture[]): void => {
   vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ state: 'ok', retros: { captures, problems: [] } }) })));
 };
 
+/** Par défaut un sprint publie son but (le slug) : les titres des lignes restent lisibles dans les tests. */
 const sprint = (slug: string, jour: string, extra: Partial<SprintSummary> = {}): SprintSummary => ({
   slug,
+  but: slug,
   fichier: `docs/sprints/${jour}-sprint-${slug}.md`,
   jour,
   fin: `${jour}T17:50:00.000Z`,
@@ -179,10 +181,40 @@ describe('SprintsView — la liste', () => {
     expect(within(rows()[1] as HTMLElement).getByText('session non publiée')).toBeTruthy();
   });
 
-  it('un ancien sprint sans but garde son nom : « Sprint N — nom », jamais un numéro seul', () => {
-    const p = { ...project, lastSprints: [sprint('menu-par-portee', '2026-10-01', { numero: 92 })] };
+  it('un sprint sans but montre le titre de sa première fiche livrée, jamais son nom de fichier coupé', () => {
+    const p = { ...project, lastSprints: [sprint('menu-par-portee', '2026-10-01', { numero: 92, but: undefined })] };
     renderView(p);
-    expect(titles()).toEqual(['Sprint 92 — menu-par-portee']);
+    expect(titles()).toEqual(['Sprint 92 — Une fiche livrée']);
+    const name = rows()[0]?.querySelector('.sprint-name') as HTMLElement;
+    expect(name.title).toBe('Sprint 92 — Une fiche livrée — but non publié (compte rendu docs/sprints/2026-10-01-sprint-menu-par-portee.md)');
+  });
+
+  it('plusieurs fiches : la première, puis « et N autres » ; un seul autre s’écrit « et 1 autre »', () => {
+    const livrees = [{ id: 'a', title: 'Première (local 0010afbe)' }, { id: 'b', title: 'Deuxième' }, { id: 'c', title: 'Troisième' }];
+    renderView({ ...project, lastSprints: [sprint('x', '2026-10-01', { numero: 7, but: undefined, livrees }), sprint('y', '2026-10-01', { numero: 6, but: undefined, livrees: livrees.slice(0, 2) })] });
+    expect(titles()).toEqual(['Sprint 7 — Première (local 0010afbe) et 2 autres', 'Sprint 6 — Première (local 0010afbe) et 1 autre']);
+  });
+
+  it('un sprint sans but ni fiche livrée garde son nom de fichier, écrit en code', () => {
+    renderView({ ...project, lastSprints: [sprint('gate-durcie', '2026-10-01', { numero: 57, but: undefined, livrees: [] })] });
+    expect(titles()).toEqual(['Sprint 57 — gate-durcie']);
+    expect(rows()[0]?.querySelector('.sprint-name code')?.textContent).toBe('gate-durcie');
+  });
+
+  it('un sprint avec but publié : le but seul, sans mention « non publié »', () => {
+    renderView({ ...project, lastSprints: [sprint('s', '2026-10-01', { numero: 95, but: 'Le but' })] });
+    expect((rows()[0]?.querySelector('.sprint-name') as HTMLElement).title).toBe('Sprint 95 — Le but');
+  });
+
+  it('la recherche trouve un sprint sans but par le titre d’une de ses fiches, et toujours par son nom de fichier', async () => {
+    const livrees = [{ id: 'a', title: 'Alpha' }, { id: 'b', title: 'Zébulon' }];
+    renderView({ ...project, lastSprints: [sprint('premier-nom', '2026-10-01', { numero: 2, but: undefined, livrees }), sprint('autre', '2026-10-01', { numero: 1, but: undefined })] });
+    const box = screen.getByRole('searchbox', { name: 'Rechercher un sprint' });
+    await userEvent.type(box, 'zébulon');
+    expect(titles()).toEqual(['Sprint 2 — Alpha et 1 autre']);
+    await userEvent.clear(box);
+    await userEvent.type(box, 'premier-nom');
+    expect(titles()).toEqual(['Sprint 2 — Alpha et 1 autre']);
   });
 
   it('la liste complète : plus de phrase « ne publie que », la recherche porte sur tous les sprints', async () => {
