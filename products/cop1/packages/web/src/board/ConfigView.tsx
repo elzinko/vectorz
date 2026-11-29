@@ -3,8 +3,10 @@
  *
  * La page « Configuration » d'un projet, en lecture, rangée en quatre blocs : Projet, Process (dans
  * l'ordre du flux), Niveaux (performant / standard / économe → modèle → effort) et Plugins. Un seul
- * « i » par ligne de réglage, à droite. Aucune commande n'est écrite en texte ; aucun geste n'est
- * dessiné tant que le démon n'en offre pas (pas de crayon, d'« Ajouter » ni d'« Installer »).
+ * « i » par ligne de réglage, à droite. Un réglage que la méthode sait écrire (niveaux) porte un geste
+ * qui MONTRE sa commande (`CommandHint`, fiche 20261128093846682) ; les autres disent dans leur « i »
+ * le fichier et la clé où les changer, sans bouton ni commande inventée. La ligne GitHub ouvre la
+ * page du plugin (`PluginView`).
  *
  * Pour un projet surveillé, la config vient de la méthode (`ezk config show --json`, ADR-086).
  * Tant qu'elle n'est pas arrivée, la page dit pourquoi : elle ne conclut jamais que le fichier
@@ -30,6 +32,8 @@ import {
 import { DOD_REF, DOR_REF, type ObjetRef } from './objetModel.js';
 import type { BoardProject, PlanState } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
+import { CommandHint } from './PlanBits.js';
+import { FILE_SETTINGS, fileSettingText, githubSettingCount, githubState, levelGeste } from './pluginModel.js';
 
 interface ConfigViewProps {
   project: BoardProject;
@@ -40,6 +44,10 @@ interface ConfigViewProps {
   onGotoTool: () => void;
   /** Ouvre la page DoD ou DoR depuis les lignes du process. */
   onOpenObjet: (ref: ObjetRef) => void;
+  /** Ouvre la page du plugin GitHub depuis le bloc Plugins. */
+  onOpenPlugin: () => void;
+  /** Ouvre la vue Process depuis l'en-tête de la carte Process. */
+  onOpenProcess: () => void;
 }
 
 const NOT_PUBLISHED = 'non publié';
@@ -97,15 +105,15 @@ function YesNo({ value }: { value: boolean | undefined }): JSX.Element {
 }
 
 /** Une ligne de réglage : le nom, la valeur, et un seul « i » à droite. */
-function SettingRow({ lab, info, onOpen, children }: { lab: string; info: string; onOpen?: () => void; children: ReactNode }): JSX.Element {
+export function SettingRow({ lab, info, onOpen, children }: { lab: string; info: string; onOpen?: () => void; children: ReactNode }): JSX.Element {
   return (
     <div className="srow">
       <span className="lab">{lab}</span>
       <span className="val">{children}</span>
       <span className="act">
         {onOpen && (
-          <button type="button" className="doclink linkbtn" aria-label={`Ouvrir la page ${lab}`} onClick={onOpen}>
-            Ouvrir →
+          <button type="button" className="icnb" aria-label={`Ouvrir ${lab}`} title={`Ouvrir ${lab}`} onClick={onOpen}>
+            ›
           </button>
         )}
         <InfoButton text={info} />
@@ -130,14 +138,18 @@ function ProjectBlock({ config, name }: { config: ProjectConfig; name: string })
   );
 }
 
-function ProcessBlock({ config, onOpenObjet }: { config: ProjectConfig; onOpenObjet: (ref: ObjetRef) => void }): JSX.Element {
+function ProcessBlock({ config, onOpenObjet, onOpenProcess }: { config: ProjectConfig; onOpenObjet: (ref: ObjetRef) => void; onOpenProcess: () => void }): JSX.Element {
   return (
     <section className="card">
       <h3>
-        Process <InfoButton text="Les étapes de la méthode que ce projet peut régler, dans l'ordre du process. Source : ezk config show --json." />
+        Process{' '}
+        <button type="button" className="doclink linkbtn cfg-tool" onClick={onOpenProcess}>
+          Voir le process →
+        </button>
+        <InfoButton text="Les étapes de la méthode que ce projet peut régler, dans l'ordre du process. Source : ezk config show --json." />
       </h3>
       <div className="psub">Préparer les fiches</div>
-      <SettingRow lab="Grooming" info="Les techniques que l'agent applique quand il groome une fiche, telles que la config les pré-règle.">
+      <SettingRow lab="Grooming" info={`Les techniques que l'agent applique quand il groome une fiche, telles que la config les pré-règle. ${fileSettingText(FILE_SETTINGS.grooming)}`}>
         {groomingText(config.groomingTechniques)}
       </SettingRow>
       <SettingRow lab="DoR" onOpen={() => onOpenObjet(DOR_REF)} info="Ce que « prête » veut dire pour une fiche : un socle de la méthode, sans champ ajouté par le projet.">
@@ -149,11 +161,14 @@ function ProcessBlock({ config, onOpenObjet }: { config: ProjectConfig; onOpenOb
         <span className="chip ok">oui</span>
         <span className="note"> · règles : {NOT_PUBLISHED}</span>
       </SettingRow>
-      <SettingRow lab="Revue adverse" info="Un second agent cherche à casser le travail avant la livraison. « non » = mode POC, posé par un humain.">
+      <SettingRow
+        lab="Revue adverse"
+        info={`Un second agent cherche à casser le travail avant la livraison. « non » = mode POC, posé par un humain. ${fileSettingText(FILE_SETTINGS.adverseReview)}`}
+      >
         <YesNo value={config.adverseReview === undefined ? undefined : config.adverseReview === 'run'} />
       </SettingRow>
       <div className="psub">Livrer une version</div>
-      <SettingRow lab="Gate de release" info="La porte qui bloque l'étiquette d'une version tant qu'un contrôle échoue.">
+      <SettingRow lab="Gate de release" info={`La porte qui bloque l'étiquette d'une version tant qu'un contrôle échoue. ${fileSettingText(FILE_SETTINGS.releaseGate)}`}>
         <YesNo value={config.releaseGate} />
       </SettingRow>
       <SettingRow lab="Cohérence du lot" info="Le contrôle de cohérence des fiches d'une version. La méthode ne publie pas son réglage.">
@@ -207,7 +222,7 @@ function levelsFromTool(tool: ToolConfig): LevelRow[] {
   });
 }
 
-function LevelsBlock({ rows, errors, onGotoTool }: { rows: LevelRow[]; errors: string[]; onGotoTool?: () => void }): JSX.Element {
+function LevelsBlock({ rows, errors, onGotoTool, gestes }: { rows: LevelRow[]; errors: string[]; onGotoTool?: () => void; gestes: boolean }): JSX.Element {
   return (
     <section className="card">
       <h3>
@@ -236,6 +251,7 @@ function LevelsBlock({ rows, errors, onGotoTool }: { rows: LevelRow[]; errors: s
                 <td>{r.models === NOT_PUBLISHED ? <span className="note">{r.models}</span> : <span className="cmd">{r.models}</span>}</td>
                 <td>{r.efforts}</td>
                 <td className="cfg-i">
+                  {gestes && <CommandHint {...levelGeste(r.tier)} />}
                   <InfoButton text={r.who} />
                 </td>
               </tr>
@@ -252,23 +268,18 @@ function LevelsBlock({ rows, errors, onGotoTool }: { rows: LevelRow[]; errors: s
   );
 }
 
-/** Le plugin GitHub, en mots : activé (tout branché), coupé (100 % local) ou partiel. */
-function githubState(github: string): { tag: string; cls: string; detail?: string } {
-  if (github.startsWith('coupé')) return { tag: 'coupé', cls: 'idea' };
-  if (github.startsWith('branché')) return { tag: 'activé', cls: 'ok' };
-  return { tag: 'partiel', cls: 'warn', detail: github };
-}
-
-function PluginsBlock({ github }: { github: string }): JSX.Element {
-  const g = githubState(github);
+function PluginsBlock({ config, onOpenPlugin }: { config: ProjectConfig; onOpenPlugin: () => void }): JSX.Element {
+  const g = githubState(config.github);
+  const count = githubSettingCount(config);
   return (
     <section className="card">
       <h3>
         Plugins <InfoButton text="Les plugins que ce projet branche. Source : ezk config show --json." />
       </h3>
-      <SettingRow lab="GitHub" info="Pull requests, CI et revue Codex. « coupé » = 100 % local.">
+      <SettingRow lab="GitHub" onOpen={onOpenPlugin} info="Pull requests, CI et revue Codex. « coupé » = 100 % local.">
         <span className={`chip ${g.cls}`}>{g.tag}</span>
         {g.detail && <span className="note"> {g.detail}</span>}
+        {count > 0 && <span className="note">{count === 1 ? '1 réglage' : `${count} réglages`}</span>}
       </SettingRow>
     </section>
   );
@@ -297,7 +308,7 @@ function RolesCard({ roles, tool, onSetRole }: Pick<ConfigViewProps, 'roles' | '
   );
 }
 
-export function ConfigView({ project, tool, roles, onSetRole, onGotoTool, onOpenObjet }: ConfigViewProps): JSX.Element {
+export function ConfigView({ project, tool, roles, onSetRole, onGotoTool, onOpenObjet, onOpenPlugin, onOpenProcess }: ConfigViewProps): JSX.Element {
   const c = project.config;
 
   if (!c) {
@@ -324,10 +335,10 @@ export function ConfigView({ project, tool, roles, onSetRole, onGotoTool, onOpen
       />
       <div className="cfgcol">
         <ProjectBlock config={c} name={project.name} />
-        <ProcessBlock config={c} onOpenObjet={onOpenObjet} />
-        <LevelsBlock rows={levels} errors={agentErrors} onGotoTool={c.agents ? undefined : onGotoTool} />
+        <ProcessBlock config={c} onOpenObjet={onOpenObjet} onOpenProcess={onOpenProcess} />
+        <LevelsBlock rows={levels} errors={agentErrors} onGotoTool={c.agents ? undefined : onGotoTool} gestes={Boolean(c.agents)} />
         {!c.agents && <RolesCard roles={roles} tool={tool} onSetRole={onSetRole} />}
-        <PluginsBlock github={c.github} />
+        <PluginsBlock config={c} onOpenPlugin={onOpenPlugin} />
       </div>
     </>
   );

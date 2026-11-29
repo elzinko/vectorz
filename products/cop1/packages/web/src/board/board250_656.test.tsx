@@ -64,6 +64,8 @@ function renderConfig(over?: { roles?: Partial<Record<Role, Tier>>; onSetRole?: 
       roles={roles}
       onSetRole={over?.onSetRole ?? (() => {})}
       onGotoTool={over?.onGotoTool ?? (() => {})}
+      onOpenPlugin={() => {}}
+      onOpenProcess={() => {}}
       onOpenObjet={() => {}}
     />,
   );

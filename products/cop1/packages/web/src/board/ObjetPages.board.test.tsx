@@ -105,11 +105,11 @@ describe('Board — les pages d’objet', () => {
   it('Configuration › DoD et DoR : les deux pages, fil d’Ariane Configuration › …', async () => {
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Configuration' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir la page DoD' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir DoD' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'DoD — ce que « fini » veut dire' })).toBeTruthy();
     expect(crumb()).toBe('Projets › vectorz › Configuration › DoD');
     await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Configuration' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir la page DoR' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir DoR' }));
     expect(screen.getByRole('heading', { level: 2, name: "DoR — ce qu'une fiche doit avoir pour être tirée" })).toBeTruthy();
     expect(crumb()).toBe('Projets › vectorz › Configuration › DoR');
   });

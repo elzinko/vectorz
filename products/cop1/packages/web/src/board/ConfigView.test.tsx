@@ -45,9 +45,18 @@ function withConfig(patch: Partial<Config>): BoardProject {
   return { ...base, config: { ...base.config!, ...patch } };
 }
 
-function renderProject(project: BoardProject, onOpenObjet: (ref: ObjetRef) => void = () => {}) {
+function renderProject(project: BoardProject, onOpenObjet: (ref: ObjetRef) => void = () => {}, onOpenPlugin: () => void = () => {}, onOpenProcess: () => void = () => {}) {
   return render(
-    <ConfigView project={project} tool={defaultToolConfig()} roles={{}} onSetRole={() => {}} onGotoTool={() => {}} onOpenObjet={onOpenObjet} />,
+    <ConfigView
+      project={project}
+      tool={defaultToolConfig()}
+      roles={{}}
+      onSetRole={() => {}}
+      onGotoTool={() => {}}
+      onOpenObjet={onOpenObjet}
+      onOpenPlugin={onOpenPlugin}
+      onOpenProcess={onOpenProcess}
+    />,
   );
 }
 
@@ -131,9 +140,9 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
   it('Process : les lignes DoD et DoR ouvrent leur page (fiche 20261128093846669)', async () => {
     const onOpenObjet = vi.fn();
     renderProject(liveProject(), onOpenObjet);
-    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir la page DoD' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir DoD' }));
     expect(onOpenObjet).toHaveBeenLastCalledWith(DOD_REF);
-    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir la page DoR' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir DoR' }));
     expect(onOpenObjet).toHaveBeenLastCalledWith(DOR_REF);
   });
 
@@ -164,9 +173,9 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
   it('Niveaux : performant, standard, économe, avec le modèle et l’effort en français', () => {
     renderProject(liveProject());
     expect(tableRows(card(/^Niveaux/))).toEqual([
-      ['performant', 'claude-opus-4-8', 'élevé', 'i'],
-      ['standard', 'sonnet', 'moyen', 'i'],
-      ['économe', 'haiku', 'faible', 'i'],
+      ['performant', 'claude-opus-4-8', 'élevé', 'Modifieri'],
+      ['standard', 'sonnet', 'moyen', 'Modifieri'],
+      ['économe', 'haiku', 'faible', 'Modifieri'],
     ]);
   });
 
@@ -175,8 +184,8 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
       withConfig({ agents: [{ agent: 'ezk-dev', tier: 'middle', model: 'sonnet', effort: 'medium', source: 'defaut' }] }),
     );
     const rows = tableRows(card(/^Niveaux/));
-    expect(rows[0]).toEqual(['performant', 'non publié', 'non publié', 'i']);
-    expect(rows[2]).toEqual(['économe', 'non publié', 'non publié', 'i']);
+    expect(rows[0]).toEqual(['performant', 'non publié', 'non publié', 'Modifieri']);
+    expect(rows[2]).toEqual(['économe', 'non publié', 'non publié', 'Modifieri']);
   });
 
   it('Niveaux : les agents d’un niveau sont dans l’infobulle, un agent mal configuré donne sa raison', () => {
@@ -242,6 +251,61 @@ describe('ConfigView — la config pas encore là', () => {
   it('ni config ni état (serveur plus ancien que la page) : la page dit de le relancer', () => {
     renderProject(liveProject({ config: undefined, configState: undefined }));
     expect(screen.getByText(/il tourne sur un code plus ancien que la page\. Relance-le/)).toBeTruthy();
+  });
+});
+
+describe('ConfigView — gestes (fiche 20261128093846682)', () => {
+  it('la ligne GitHub du bloc Plugins ouvre la page du plugin', async () => {
+    const onOpenPlugin = vi.fn();
+    renderProject(liveProject(), () => {}, onOpenPlugin);
+    await userEvent.click(within(card(/^Plugins/)).getByRole('button', { name: 'Ouvrir GitHub' }));
+    expect(onOpenPlugin).toHaveBeenCalledOnce();
+  });
+
+  it('la carte Process a son lien « Voir le process → » qui ouvre la vue Process', async () => {
+    const onOpenProcess = vi.fn();
+    renderProject(liveProject(), () => {}, () => {}, onOpenProcess);
+    await userEvent.click(within(card(/^Process/)).getByRole('button', { name: 'Voir le process →' }));
+    expect(onOpenProcess).toHaveBeenCalledOnce();
+  });
+
+  it('la ligne GitHub dit « 4 réglages » : le compte de la page du plugin, rien si non publié', () => {
+    renderProject(liveProject());
+    expect(val('GitHub')).toContain('4 réglages');
+    cleanup();
+    renderProject(withConfig({ github: 'à définir', integration: undefined }));
+    expect(val('GitHub')).not.toContain('réglages');
+  });
+
+  it('chaque niveau porte un geste ; le clic montre la commande `modeles set` sans rien lancer', async () => {
+    renderProject(liveProject());
+    const rows = Array.from(card(/^Niveaux/).querySelectorAll('tbody tr'));
+    expect(rows.map((r) => r.querySelector('button.btn')?.textContent)).toEqual(['Modifier', 'Modifier', 'Modifier']);
+    await userEvent.click(rows[1]!.querySelector('button.btn') as HTMLElement);
+    expect(rows[1]!.textContent).toContain('ezk config modeles set middle <modèle> <high|medium|low>');
+  });
+
+  it('un projet d’exemple n’a aucun geste de niveau : sa config ne vient pas de la méthode', () => {
+    renderProject({ ...liveProject(), live: false, config: { releaseGate: true, github: 'à définir', root: '~/demo', roles: {} } });
+    expect(card(/^Niveaux/).querySelector('button.btn')).toBeNull();
+  });
+
+  it('un réglage sans commande n’a aucun bouton : son « i » dit le fichier et la clé', () => {
+    renderProject(liveProject());
+    const info = (lab: string): string => {
+      const row = screen.getByText(lab, { selector: '.lab' }).closest('.srow') as HTMLElement;
+      expect(row.querySelector('button.btn')).toBeNull();
+      return row.querySelector('.ibtn')?.getAttribute('title') ?? '';
+    };
+    expect(info('Revue adverse')).toContain('.vectorz/config.yml, clé review.adverse');
+    expect(info('Gate de release')).toContain('clé release.gate');
+    expect(info('Grooming')).toContain('clé grooming.techniques');
+  });
+
+  it('aucun geste dans Projet ni Process : la méthode n’y offre aucune commande', () => {
+    renderProject(liveProject());
+    expect(card(/^Projet/).querySelector('button.btn')).toBeNull();
+    expect(card(/^Process/).querySelector('button.btn')).toBeNull();
   });
 });
 

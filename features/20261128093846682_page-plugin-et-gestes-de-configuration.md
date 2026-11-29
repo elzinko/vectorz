@@ -53,21 +53,23 @@ grooming (aucune commande n'existe pour cela).
 
 ## Critères d'acceptation
 
-- [ ] La ligne « GitHub » de Configuration ouvre la page du plugin, avec ses réglages publiés.
-- [ ] Chaque réglage dont une commande d'écriture existe porte un geste ; le clic montre cette commande,
+- [x] La ligne « GitHub » de Configuration ouvre la page du plugin, avec ses réglages publiés.
+- [x] Chaque réglage dont une commande d'écriture existe porte un geste ; le clic montre cette commande,
   sans rien exécuter.
-- [ ] Aucun geste n'apparaît pour un réglage sans commande.
-- [ ] Un test vérifie que chaque commande montrée existe dans la liste publiée par la méthode.
-- [ ] Capture avant / après jointe.
+- [x] Aucun geste n'apparaît pour un réglage sans commande.
+- [x] Un test vérifie que chaque commande montrée existe dans la liste publiée par la méthode.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Configuration : http://localhost:5274 → Configuration
 - vue Plugin : http://localhost:5274 → Configuration → GitHub
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuves d'écran : `docs/pr-evidence/20261128093846682/` (Configuration avant → après, page du plugin)
 
 ## Notes / décisions
 
 - 2026-11-28 — La maquette dessine des champs « Enregistrer ». Tant que mission control n'écrit pas les
   réglages d'un projet, le geste montre la commande. Voir la fiche « Régler un projet ne change que ce
   projet, et le réglage est enregistré ».
+- 2026-11-29 — Livrée. Chaque commande montrée a été rejouée sur une copie jetable du dépôt, par le développeur puis par le relecteur. Sans commande côté méthode (intégration sans PR, revue adverse, gate de release, grooming), l'écran nomme le fichier et la clé, sans bouton. La commande d'un niveau montre le modèle et l'effort entre chevrons, à choisir. Écarts avec la maquette : pas de champ « Enregistrer », pas de « Ajouter », pas de « Installer » — mission control n'écrit rien et la méthode ne publie pas de liste de plugins. Dette notée par la revue : les trois valeurs GitHub sont relues dans un texte du serveur local ; un champ structuré serait plus sûr.

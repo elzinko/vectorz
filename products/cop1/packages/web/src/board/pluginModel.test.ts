@@ -1,0 +1,158 @@
+/**
+ * Les gestes de réglage (fiche 20261128093846682) : chaque commande montrée existe côté méthode.
+ * La référence n'est pas un extrait écrit à la main : c'est l'usage que `ezk config --help` imprime,
+ * lu dans le source de la commande (`products/mega-city/bin/ezk-config.ts`), et les listes fermées
+ * (capacités GitHub, niveaux) lues dans leurs sources.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  FILE_SETTINGS,
+  GITHUB_CAPS,
+  githubAllGestes,
+  githubCapGeste,
+  githubCaps,
+  githubSettingCount,
+  LEVEL_EFFORTS,
+  levelGeste,
+  type ConfigGeste,
+} from './pluginModel.js';
+import { TIERS } from './configModel.js';
+
+// `__dirname` plutôt que `import.meta.url` : sous jsdom, cette URL n'est pas un chemin `file:`.
+const METHOD = join(__dirname, '..', '..', '..', '..', '..', 'mega-city');
+const read = (relative: string): string => readFileSync(join(METHOD, relative), 'utf8');
+
+/**
+ * Les formes de commande que la méthode publie : les lignes d'usage de `ezk config --help` (celles qui
+ * ne finissent pas par « … »), et la ligne `<portée> set …` que le commentaire de `handleModels` décrit.
+ */
+function usageCommands(): string[] {
+  const source = read('bin/ezk-config.ts');
+  const body = source.slice(source.indexOf('function usage()'), source.indexOf('function printStatus'));
+  const usage = [...body.matchAll(/'\s{2}(ezk config [^']*?)\s{2,}[^']*'/g)].map((m) => m[1] as string).filter((u) => !u.endsWith('…'));
+  const scoped = [...source.matchAll(/`(modeles set [^`]*)`/g)].map((m) => `ezk config ${m[1] as string}`);
+  return [...usage, ...scoped];
+}
+
+/** Les mots d'une liste fermée du source : `['pr', 'ci', 'codex-review']` → pr, ci, codex-review. */
+function closedList(relative: string, name: string): string[] {
+  const match = new RegExp(`${name}[^=]*=\\s*\\[([^\\]]*)\\]`).exec(read(relative));
+  if (!match) throw new Error(`liste ${name} introuvable dans ${relative}`);
+  return [...(match[1] as string).matchAll(/'([^']+)'/g)].map((m) => m[1] as string);
+}
+
+const isPlaceholder = (word: string): boolean => /^<[^>]*>$/.test(word);
+
+/** Les valeurs qu'un joker de l'usage accepte ; un joker non listé accepte un mot à choisir (`<modèle>`). */
+function jokerValues(): Record<string, string[]> {
+  return { '<cap>': closedList('bin/ezk-config.ts', 'CAP_KEYS'), '<tier>': closedList('src/core/model-config.ts', 'TIERS') };
+}
+
+/** Un mot de l'usage accepte le mot montré : choix `a|b`, joker `<x>`, ou le mot lui-même. */
+function wordMatches(pattern: string, word: string): boolean {
+  if (pattern.startsWith('[')) return true;
+  if (isPlaceholder(pattern)) {
+    const allowed = jokerValues()[pattern];
+    return allowed ? allowed.includes(word) : true;
+  }
+  return pattern.split('|').includes(word);
+}
+
+/** La commande montrée est une forme de l'usage publié (un mot entre `[ ]` est un joker facultatif, en queue). */
+function isPublished(command: string): boolean {
+  const words = command.split(' ');
+  return usageCommands().some((usage) => {
+    const patterns = usage.split(' ');
+    const required = patterns.filter((p) => !p.startsWith('['));
+    if (words.length < required.length || words.length > patterns.length) return false;
+    return words.every((w, i) => wordMatches(patterns[i] as string, w));
+  });
+}
+
+const allGestes = (): ConfigGeste[] => [
+  ...githubAllGestes({ pr: true, ci: true, 'codex-review': true }),
+  ...githubAllGestes({ pr: false, ci: false, 'codex-review': false }),
+  ...GITHUB_CAPS.flatMap((cap) => [githubCapGeste(cap, true), githubCapGeste(cap, false)]),
+  ...TIERS.map(levelGeste),
+];
+
+describe('les sources de référence sont lues', () => {
+  it('l’usage de la méthode publie les commandes de réglage', () => {
+    expect(usageCommands()).toContain('ezk config github on|off');
+    expect(usageCommands()).toContain('ezk config github <cap> on|off');
+  });
+
+  it('les capacités et les niveaux de l’écran sont ceux de la méthode', () => {
+    expect([...GITHUB_CAPS]).toEqual(closedList('bin/ezk-config.ts', 'CAP_KEYS'));
+    expect([...TIERS]).toEqual(closedList('src/core/model-config.ts', 'TIERS'));
+  });
+});
+
+describe('chaque commande montrée existe côté méthode', () => {
+  it('toutes les commandes proposées sont des formes de l’usage publié', () => {
+    for (const g of allGestes()) expect(isPublished(g.command), g.command).toBe(true);
+  });
+
+  it('le contrôle détecte une commande que la méthode ne publie pas', () => {
+    expect(isPublished('ezk config integration push-ff')).toBe(false);
+    expect(isPublished('ezk config github cd on')).toBe(false);
+    expect(isPublished('ezk config github pr maybe')).toBe(false);
+  });
+});
+
+describe('githubCaps — ce que la méthode publie', () => {
+  it('coupé : tout à non ; branché : tout à oui ; partiel : lu mot à mot', () => {
+    expect(githubCaps('coupé (100 % local)')).toEqual({ pr: false, ci: false, 'codex-review': false });
+    expect(githubCaps('branché (PR, CI, revue Codex)')).toEqual({ pr: true, ci: true, 'codex-review': true });
+    expect(githubCaps('PR on · CI off · revue Codex on')).toEqual({ pr: true, ci: false, 'codex-review': true });
+  });
+
+  it('un texte illisible n’invente rien', () => {
+    expect(githubCaps('à définir')).toBeUndefined();
+  });
+});
+
+describe('githubSettingCount — compté sur la liste de la page du plugin', () => {
+  it('trois capacités et l’intégration : 4 ; sans intégration : 3 ; rien de publié : 0', () => {
+    expect(githubSettingCount({ github: 'coupé (100 % local)', integration: 'local-squash' })).toBe(4);
+    expect(githubSettingCount({ github: 'PR on · CI off · revue Codex on' })).toBe(3);
+    expect(githubSettingCount({ github: 'à définir' })).toBe(0);
+  });
+});
+
+describe('les gestes de GitHub', () => {
+  it('une capacité allumée propose « non », une capacité coupée « oui » : la valeur à poser', () => {
+    expect(githubCapGeste('pr', true)).toEqual({ label: 'non', command: 'ezk config github pr off' });
+    expect(githubCapGeste('codex-review', false)).toEqual({ label: 'oui', command: 'ezk config github codex-review on' });
+  });
+
+  it('le plugin entier : Désactiver s’il reste une capacité, Activer s’il en manque une', () => {
+    const tout = { pr: true, ci: true, 'codex-review': true };
+    expect(githubAllGestes(tout)).toEqual([{ label: 'Désactiver', command: 'ezk config github off' }]);
+    expect(githubAllGestes({ pr: false, ci: false, 'codex-review': false })).toEqual([
+      { label: 'Activer', command: 'ezk config github on' },
+    ]);
+    expect(githubAllGestes({ ...tout, ci: false }).map((g) => g.label)).toEqual(['Activer', 'Désactiver']);
+  });
+});
+
+describe('les niveaux', () => {
+  it('un niveau se règle par `modeles set`, avec le nom que la méthode accepte', () => {
+    expect(levelGeste('high')).toEqual({ label: 'Modifier', command: 'ezk config modeles set high <modèle> <high|medium|low>' });
+  });
+
+  it('les efforts montrés entre chevrons sont ceux que la méthode accepte', () => {
+    expect([...LEVEL_EFFORTS]).toEqual(closedList('src/core/model-config.ts', 'EFFORTS'));
+  });
+});
+
+describe('les réglages qui se changent dans le fichier', () => {
+  it('chacun nomme le fichier et la clé, sans commande ni geste', () => {
+    expect(FILE_SETTINGS.integration).toEqual({ file: '.vectorz/config.yml', key: 'integration', values: 'local-squash · push-ff' });
+    expect(FILE_SETTINGS.adverseReview.key).toBe('review.adverse');
+    expect(FILE_SETTINGS.releaseGate.key).toBe('release.gate');
+    expect(FILE_SETTINGS.grooming.key).toBe('grooming.techniques');
+  });
+});

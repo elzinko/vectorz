@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AddProjectModal } from './AddProjectModal.js';
 import { Crumb, Footer, latestTaggedVersion, type CrumbItem } from './Chrome.js';
 import { ConfigView } from './ConfigView.js';
+import { PluginView } from './PluginView.js';
 import { defaultToolConfig, type Role, type Tier } from './configModel.js';
 import { ToolConfigView } from './ToolConfigView.js';
 import type { BoardData, BoardProject, FicheDetail, PlanState } from './types.js';
@@ -194,6 +195,8 @@ export function Board(): JSX.Element {
   // La session close ouverte, retrouvée au retour du détail d'un lancement.
   const [sessionFocus, setSessionFocus] = useState<number | null>(null);
   const [retroFocus, setRetroFocus] = useState<RetroFocus | null>(null);
+  // La page du plugin GitHub, ouverte depuis Configuration.
+  const [pluginOpen, setPluginOpen] = useState(false);
   // Les pages d'un objet de la loi : les objets ouverts de proche en proche, et la vue d'où l'on vient.
   const [objetStack, setObjetStack] = useState<ObjetRef[]>([]);
   const [objetRoot, setObjetRoot] = useState<ViewId>('annuaire');
@@ -305,6 +308,7 @@ export function Board(): JSX.Element {
     setObjectifFocus(null);
     setSessionFocus(null);
     setRetroFocus(null);
+    setPluginOpen(false);
     setObjetStack([]);
     setFileOpen(null);
     setView(v);
@@ -416,6 +420,7 @@ export function Board(): JSX.Element {
     const sessionTitle = view === 'sessions' && sessionFocus !== null ? project.pilotage?.sessions[sessionFocus]?.title : undefined;
     if (sessionTitle) return [home, proj(false), page(() => setSessionFocus(null)), { label: sessionTitle }];
     if (view === 'retros' && retroFocus) return [home, proj(false), page(() => go('retros')), { label: retroFocus.title }];
+    if (view === 'config' && pluginOpen) return [home, proj(false), page(() => go('config')), { label: 'Plugins' }, { label: 'GitHub' }];
     return [home, proj(false), page()];
   }
 
@@ -552,6 +557,8 @@ export function Board(): JSX.Element {
             <RetrosView project={project} openFile={retroFocus?.file ?? null} onOpenChange={setRetroFocus} onOpenFile={showFile} />
           ) : view === 'fiches' ? (
             <FichesView project={project} onOpenFiche={openFiche} query={query} />
+          ) : view === 'config' && pluginOpen && project.config ? (
+            <PluginView config={project.config} />
           ) : view === 'config' ? (
             <ConfigView
               project={project}
@@ -565,6 +572,8 @@ export function Board(): JSX.Element {
               }
               onGotoTool={() => go('tool')}
               onOpenObjet={openObjet}
+              onOpenPlugin={() => setPluginOpen(true)}
+              onOpenProcess={() => go('process')}
             />
           ) : view === 'annuaire' ? (
             <AnnuaireView project={project} onOpenGraph={() => go('graph')} onOpenLaw={() => go('law')} onOpenObjet={openObjet} />

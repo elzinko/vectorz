@@ -918,3 +918,10 @@ button.vig:hover { border-color: var(--accent); }
 .fpop .cmdhint > .cmd { white-space: normal; text-align: left; margin: 0 6px 4px; padding: 4px 6px; }
 .fpop .cmdhint > .cmd code { display: block; margin-top: 3px; white-space: nowrap; overflow-x: auto; }
 .fpop hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+
+/* La page du plugin GitHub et les gestes de réglage (fiche 20261128093846682) : la commande montrée flotte sous le bouton, sans élargir la ligne du tableau. */
+.cfgcol .cfg-i { white-space: nowrap; }
+.cfgcol .cfg-i > .cmdhint { position: relative; display: inline-block; margin-right: 8px; }
+.cfgcol .cfg-i > .cmdhint > .cmd { position: absolute; z-index: 7; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; box-shadow: 0 6px 20px rgba(27, 34, 48, 0.12); }
+.cfgcol .card > h3 .cfg-tool { margin-right: auto; text-decoration: none; }
+.cfgcol .srow .act .icnb { font-size: 16px; line-height: 1; }
