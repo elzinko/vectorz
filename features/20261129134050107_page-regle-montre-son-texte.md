@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, loi, annuaire]
-status: idea
+status: ready
 blocked:
 depends: ["20261114131615350", "20261128124923463"]
 pr:
@@ -61,3 +61,4 @@ donc « non publié » sur « Le texte ». L'onglet Profils de l'Annuaire dit «
 
 - 2026-11-29 — Suite de « `ezk law show` par objet », livrée côté méthode le 29 novembre. Fiche née pendant
   le run « maquette en totalité ».
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. Le serveur local lance la commande sans shell ; l'identifiant passe par une liste blanche de caractères, le genre par une liste fermée.

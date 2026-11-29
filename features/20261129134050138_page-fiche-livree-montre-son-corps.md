@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, fiches]
-status: idea
+status: ready
 blocked:
 depends: ["20261128093846696"]
 pr:
@@ -60,3 +60,4 @@ que la première. Sur 150 fiches livrées, la page ne montre donc que l'en-tête
 
 - 2026-11-29 — Fiche née de la revue de « La fiche s'ouvre en page » : le relecteur a relevé que les cartes
   d'une fiche livrée restent vides.
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. Même validation de l'identifiant que pour les objets de la loi, une seule fonction. « Une fiche en cours ne déclenche aucun appel de plus » se prouve par un test.
