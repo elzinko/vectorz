@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, navigation]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (e0d82a71)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -55,7 +55,7 @@ sprints par la branche quand elle est publiée, sinon par la période (`sessions
 
 Rappel de forme : dans une ligne déjà cliquable, on n'ajoute pas un titre-lien vers le même objet. Un lien vers
 un AUTRE objet est permis : la rétro ou la session, dans une ligne de sprint. La règle est livrée, voir
-[Dans une ligne ou une tuile cliquable, le titre n'est plus un lien en plus](done/20261129160038195_ligne-cliquable-sans-texte-lien.md).
+[Dans une ligne ou une tuile cliquable, le titre n'est plus un lien en plus](20261129160038195_ligne-cliquable-sans-texte-lien.md).
 
 ## Critères d'acceptation
 
@@ -71,20 +71,20 @@ un AUTRE objet est permis : la rétro ou la session, dans une ligne de sprint. L
 
 - vue Sprints : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Sprints → le sprint 51, « rétro : faite » ; puis Sessions → une session → « fiches citées »
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : liste Sprints [avant](../docs/pr-evidence/20261129175150122/sprints-avant.png) / [après](../docs/pr-evidence/20261129175150122/sprints-apres.png) · au clic : [la rétro](../docs/pr-evidence/20261129175150122/arrivee-retro.png) · [la session](../docs/pr-evidence/20261129175150122/arrivee-session.png) · [les fiches citées](../docs/pr-evidence/20261129175150122/arrivee-fiches.png)
+- Preuves d'écran : liste Sprints [avant](../../docs/pr-evidence/20261129175150122/sprints-avant.png) / [après](../../docs/pr-evidence/20261129175150122/sprints-apres.png) · au clic : [la rétro](../../docs/pr-evidence/20261129175150122/arrivee-retro.png) · [la session](../../docs/pr-evidence/20261129175150122/arrivee-session.png) · [les fiches citées](../../docs/pr-evidence/20261129175150122/arrivee-fiches.png)
 
 ## Notes / décisions
 
 - 2026-11-29 — Fiche née du contrôle final des 18 pages.
 - 2026-11-29 — Pas de doublon avec
-  [Les liens de la maquette qui manquent entre les pages](done/20261129163317024_liens-manquants-entre-les-pages.md) :
+  [Les liens de la maquette qui manquent entre les pages](20261129163317024_liens-manquants-entre-les-pages.md) :
   elle traite Version, Loi, DoD, DoR, Vue d'ensemble, Fichier et Agent. Celle-ci traite Sprints, Sessions,
   Rétros et la cloche.
 - 2026-11-29 — Limite de la donnée, vue dans `ezk board show --json` : aucune des 28 sessions publiées ne
   porte sa branche ni la liste de ses sprints, et 92 sprints sur 97 n'ont pas de branche. Le rattachement se
   fait donc par la période. Les cinq derniers sprints appartiennent à une session encore ouverte, que le
   journal ne publie pas : leur session restera du texte. La fiche
-  [`ezk board session <branche> --json`](20261114131614424_ezk-board-session-json.md) comblerait ce trou.
+  [`ezk board session <branche> --json`](../20261114131614424_ezk-board-session-json.md) comblerait ce trou.
 - 2026-11-29 — Seuls 2 sprints sur 97 ont « rétro : faite » aujourd'hui (sprints 50 et 51) : c'est là que le
   lien se teste.
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE, après retrait de « Échap ferme la cloche » (point 5 et son critère), passé à la fiche « La cloche range ses alertes par type et nomme le projet » : même fichier (`AlertsBell.tsx`), évite un conflit. Reste quatre liens.

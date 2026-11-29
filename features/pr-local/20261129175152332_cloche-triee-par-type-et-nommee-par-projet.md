@@ -71,7 +71,7 @@ Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
   Cette fiche garde le panneau du projet ouvert et y ajoute le nom. Passer à « tous les projets » demande une
   lecture par projet inscrit et grossit le panneau : c'est une décision du PO, à prendre avant de lancer.
 - 2026-11-29 — Échap pour fermer le panneau était dans
-  [Les pages d'activité se relient entre elles](../20261129175150122_pages-d-activite-reliees-entre-elles.md) ;
+  [Les pages d'activité se relient entre elles](../done/20261129175150122_pages-d-activite-reliees-entre-elles.md) ;
   il est maintenant dans la présente fiche (même fichier `AlertsBell.tsx`).
 - 2026-11-29 — L'ordre exact de la maquette se lit sur le canevas ; le développeur le note ici s'il diffère
   de celui de la proposition.

@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175150122_pages-d-activite-reliees-entre-elles.md](../20261129175150122_pages-d-activite-reliees-entre-elles.md)
+> 🗎 Rendu de la fiche [features/20261129175150122_pages-d-activite-reliees-entre-elles.md](../done/20261129175150122_pages-d-activite-reliees-entre-elles.md)
 
 # 20261129175150122 — Les pages d'activité se relient entre elles
 
