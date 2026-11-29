@@ -62,3 +62,4 @@ objectif, les fiches à faire n'ont pas de geste, alors que la maquette propose 
 - 2026-11-28 — Fiche née de la comparaison maquette ↔ app demandée par le PO.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. Un geste sans commande publiée par la méthode est masqué.
 - 2026-11-29 — Livrée. Décision du pilote : le menu « ⋯ » reste sur chaque ligne, comme dans la maquette ; il porte les trois gestes en mots. Les fiches à faire d'un objectif lisent la même règle de gestes que la vue Fiches (« Parker » seulement sur une fiche bloquée). « Voir ses fiches » ouvre Fiches déjà filtrée, avec une puce à retirer. Dette notée par la revue : l'extrait des commandes publiées reste écrit à la main ; en vue Colonnes, le filtre d'ouverture ne s'applique pas.
+- 2026-11-29 — Recette (ezk-pm) : le menu « ⋯ » reste, comme la maquette ; il ne porte que des gestes qui ont une vraie commande. Cette note corrige la proposition, qui disait de le retirer.

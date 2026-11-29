@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, annuaire, glossaire]
-status: idea
+status: ready
 blocked:
 depends: ["20261114131616634", "20261128124923463"]
 pr:
@@ -60,3 +60,4 @@ titre n'a pas de compte. La maquette montre « Glossaire · 16 » et une liste �
 
 - 2026-11-29 — Suite de « `ezk glossaire show --json` », livrée côté méthode le 29 novembre. Les boutons
   « i » des autres pages gardent leur texte d'écran : les brancher sur le glossaire est une autre fiche.
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. Les six critères se cochent dans la PR ; les deux dépendances sont livrées.
