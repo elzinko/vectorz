@@ -22,7 +22,7 @@ Relevé page par page (rapport du contrôle final, 29 novembre) :
   [La page DoR montre le socle de la méthode et les ajouts du projet](../done/20261129163317180_dor-son-socle-et-ses-ajouts.md)).
 - **Vue d'ensemble** : le pied « Documentation » n'est pas un lien. La pastille « N décisions PO » de la carte
   « Dernière rétro » relève de
-  [La pastille « décisions PO » dit la même chose partout](../20261129175143477_pastille-decisions-po-une-seule-regle.md) :
+  [La pastille « décisions PO » dit la même chose partout](../done/20261129175143477_pastille-decisions-po-une-seule-regle.md) :
   pas de doublon.
 - **Un fichier Markdown** : pas de bouton retour vers la page d'où l'on vient.
 - **Un agent** : pas de lien « Réglé dans Configuration » à côté de son niveau.

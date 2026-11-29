@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, retros]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (e21eccce)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -64,7 +64,7 @@ proposition. Aujourd'hui : 64 captures, 28 avec au moins une proposition en atte
 - vue Rétros : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Rétros, puis Projets et Vue d'ensemble
 - `ezk retro captures --json` donne les statuts à comparer
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : liste Rétros [avant](../docs/pr-evidence/20261129175143477/retros-avant.png) / [après](../docs/pr-evidence/20261129175143477/retros-apres.png) · page d'une rétro [avant](../docs/pr-evidence/20261129175143477/retro-avant.png) / [après](../docs/pr-evidence/20261129175143477/retro-apres.png) · [carte, page Projets](../docs/pr-evidence/20261129175143477/projets-apres.png)
+- Preuves d'écran : liste Rétros [avant](../../docs/pr-evidence/20261129175143477/retros-avant.png) / [après](../../docs/pr-evidence/20261129175143477/retros-apres.png) · page d'une rétro [avant](../../docs/pr-evidence/20261129175143477/retro-avant.png) / [après](../../docs/pr-evidence/20261129175143477/retro-apres.png) · [carte, page Projets](../../docs/pr-evidence/20261129175143477/projets-apres.png)
 
 ## Notes / décisions
 
@@ -72,7 +72,7 @@ proposition. Aujourd'hui : 64 captures, 28 avec au moins une proposition en atte
 - 2026-11-29 — La maquette met la pastille aussi sur les rétros tranchées. Le tri du contrôle retient une
   règle plus simple : la pastille appelle une décision, elle ne s'affiche que s'il en reste une.
 - 2026-11-29 — Recouvrement à lever : la fiche
-  [Les liens de la maquette qui manquent entre les pages](done/20261129163317024_liens-manquants-entre-les-pages.md)
+  [Les liens de la maquette qui manquent entre les pages](20261129163317024_liens-manquants-entre-les-pages.md)
   cite « la carte Dernière rétro n'a pas sa pastille » sur la Vue d'ensemble. Le code la pose déjà quand la
   dernière rétro attend le PO. La présente fiche prend ce point ; à retirer de l'autre au grooming.
 - 2026-11-29 — La carte ne regarde que la dernière rétro, toute tranchée aujourd'hui. 28 rétros plus anciennes

@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175143477_pastille-decisions-po-une-seule-regle.md](../20261129175143477_pastille-decisions-po-une-seule-regle.md)
+> 🗎 Rendu de la fiche [features/20261129175143477_pastille-decisions-po-une-seule-regle.md](../done/20261129175143477_pastille-decisions-po-une-seule-regle.md)
 
 # 20261129175143477 — La pastille « décisions PO » dit la même chose partout
 
