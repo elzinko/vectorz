@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, projets]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (26b00f57)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -73,7 +73,7 @@ réglages à l'inscription.
 - vue Projets : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Projets → « + »
 - `ezk help supervision` montre la commande `registry-add`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : [avant](../docs/pr-evidence/20261129175142367/avant.png) · [après, champs vides](../docs/pr-evidence/20261129175142367/apres-vide.png) · [après, champs remplis](../docs/pr-evidence/20261129175142367/apres-rempli.png)
+- Preuves d'écran : [avant](../../docs/pr-evidence/20261129175142367/avant.png) · [après, champs vides](../../docs/pr-evidence/20261129175142367/apres-vide.png) · [après, champs remplis](../../docs/pr-evidence/20261129175142367/apres-rempli.png)
 
 ## Notes / décisions
 
