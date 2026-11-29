@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, fiches]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -50,9 +50,10 @@ commande par cœur.
 
 ## Comment vérifier
 
-- vue Fiches : http://localhost:5274 → Fiches → le menu « ⋯ » d'une idée
+- vue Fiches : http://localhost:5273 → Fiches → le menu « ⋯ » d'une idée
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née de la comparaison maquette ↔ app demandée par le PO.
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. La carte « Gestes selon l'étape » se livre avec la page d'une fiche, si elle n'existe pas encore.
