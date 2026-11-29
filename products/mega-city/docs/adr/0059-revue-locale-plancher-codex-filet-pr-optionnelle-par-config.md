@@ -131,3 +131,19 @@ aucun agent ne le décide à sa place, et la gate locale ne se saute jamais.
   dérogation de la méthode, c'est retirer ce paragraphe d'`ezk-sprint`, le résolveur
   `resolveAdverseReview` et le champ du contrat.
 
+## Amendement du 2026-11-29 — l'archive structurée est construite (D4)
+
+**En clair.** La « suite » que D4 annonçait existe. Chaque revue laisse un pack dont l'en-tête dit GO ou
+NO-GO, par qui, quand, et critère par critère. Mission control le lit dans `ezk backlog show --json`.
+
+- **Le pack.** `method-review@0.2` ([fiche 20261114131615719](../../../../features/20261114131615719_verdict-de-revue-adverse-structure-et-publie.md)) :
+  l'en-tête YAML gagne `verdict` (GO | NO-GO), `relecteur`, `date` et `criteres` ({n, prouve, preuve}).
+  `approved` va avec GO, `changes-requested` avec NO-GO ; `ezk review emit` refuse l'incohérence et n'écrit rien.
+- **Sans écrasement.** Chaque lancement écrit `REVIEW-<relecteur>-<AAAAMMJJ-HHMMSS>.md` dans le dossier de
+  la fiche ; `REVIEW.md` reste la dernière revue, pour les lecteurs qui ne connaissent pas les entrées.
+- **La publication.** `ezk backlog show --json` publie par fiche `revue` {verdict, status, date, relecteur,
+  fichier} ou nul (contrat `backlog-show` toujours en version 1 : un champ ajouté). Un pack `0.1` donne
+  `verdict: null` et son `status` : rien n'est déduit.
+- **Deux champs.** `revue` (le relecteur) et `verdicts` du board (le pouce du PO) ne se remplacent pas.
+- **Ce qui reste.** L'index agrégé des verdicts, le coût et la durée dans l'en-tête, et la re-mesure D5.
+

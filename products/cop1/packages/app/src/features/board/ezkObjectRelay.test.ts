@@ -165,6 +165,14 @@ describe('readFiche', () => {
     });
   });
 
+  it('rend la revue adverse de la fiche quand la méthode la publie, sans la deviner sinon', async () => {
+    const revue = { verdict: 'GO', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
+    const withRevue = await readFiche(ok({ ...published, revue }), ROOT, '20261129134050138');
+    expect(withRevue.body).toMatchObject({ state: 'ok', fiche: { revue } });
+    const sans = await readFiche(ok({ ...published, revue: null }), ROOT, '20261129134050138');
+    expect(sans.body).not.toHaveProperty('fiche.revue');
+  });
+
   it.each(['', '--help', '../x', 'a b', '1;2', 'x'.repeat(121)])('refuse l’identifiant « %s » : 400, sans commande', async (id) => {
     const run = ok(published);
     const reply = await readFiche(run, ROOT, id);

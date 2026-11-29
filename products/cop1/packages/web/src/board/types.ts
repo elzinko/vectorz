@@ -214,8 +214,22 @@ export interface FicheDetail {
   file?: string;
   /** Une case par critère de `crit`, dans le même ordre : cochée dans la fiche ou non. */
   cochees?: boolean[];
-  /** Le chemin du fichier de revue adverse de la fiche, quand la méthode le publie. */
-  revue?: string;
+  /** La revue adverse de la fiche, quand la méthode en publie une ; absente sinon (« non publié »). */
+  revue?: RevueData;
+}
+
+/**
+ * La revue adverse d'une fiche, publiée par la méthode (fiche 20261114131615719). Le verdict est celui du
+ * RELECTEUR ; le pouce du PO reste `verdict` de la fiche. Un pack d'avant le verdict structuré a
+ * `verdict: null` et son `status` : l'écran n'en déduit rien.
+ */
+export interface RevueData {
+  verdict: 'GO' | 'NO-GO' | null;
+  status: string | null;
+  date: string | null;
+  relecteur: string | null;
+  /** Le fichier de la dernière revue, relatif à la racine du projet. */
+  fichier: string;
 }
 
 /** Où en est le plan d'un projet : reçu de la méthode, en chargement, ou indisponible (avec la raison).

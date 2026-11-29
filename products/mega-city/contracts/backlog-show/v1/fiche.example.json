@@ -28,5 +28,12 @@
    "coche": false
   }
  ],
- "commentVerifier": "```bash\npnpm test\n```"
+ "commentVerifier": "```bash\npnpm test\n```",
+ "revue": {
+  "verdict": "NO-GO",
+  "status": "changes-requested",
+  "date": "2026-11-20",
+  "relecteur": "ezk-reviewer",
+  "fichier": "features/reviews/20990101000000002-deux-points/REVIEW.md"
+ }
 }

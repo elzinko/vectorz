@@ -104,7 +104,8 @@ describe('depuis un projet hôte, sans --root', () => {
     const existedBefore = existsSync(monorepoReviews);
     const r = ezk(join(repo, 'apps', 'web'), [
       'review', 'emit', '--fiche', FICHE, '--branch', `feat/${FICHE}-x`, '--product', 'hote',
-      '--method-name', 'ezk-sprint', '--method-version', 'test', '--status', 'approved', '--resume', 'GO',
+      '--method-name', 'ezk-sprint', '--method-version', 'test', '--status', 'approved',
+      '--verdict', 'GO', '--relecteur', 'ezk-reviewer', '--resume', 'GO',
       '--matrice', 'Gate=✅', '--a-tester', 'rien', '--provisioning', 'aucun',
     ]);
     expect(r.err).toContain(`dépôt visé : ${repo}`);

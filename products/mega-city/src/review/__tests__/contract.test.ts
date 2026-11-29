@@ -15,6 +15,9 @@ function buildValidPack(): ReviewPack {
       product: 'mega-city',
       method: { name: 'ezk-sprint', version: '0.1.0' },
       status: 'ready-for-review',
+      verdict: null,
+      date: '2026-08-17',
+      criteres: [],
       created: '2026-08-17',
     },
     sections: {
@@ -27,9 +30,9 @@ function buildValidPack(): ReviewPack {
   };
 }
 
-describe('contract method-review@0.1', () => {
+describe('contract method-review@0.2', () => {
   it('expose une URI de contrat versionnée stable', () => {
-    expect(CONTRACT_URI).toBe('method-review@0.1');
+    expect(CONTRACT_URI).toBe('method-review@0.2');
   });
 
   it('accepte un pack valide sans lancer', () => {

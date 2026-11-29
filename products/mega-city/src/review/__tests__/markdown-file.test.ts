@@ -15,6 +15,9 @@ function buildPack(): ReviewPack {
       product: 'mega-city',
       method: { name: 'ezk-sprint', version: '0.1.0' },
       status: 'ready-for-review',
+      verdict: null,
+      date: '2026-08-17',
+      criteres: [],
       created: '2026-08-17',
     },
     sections: {

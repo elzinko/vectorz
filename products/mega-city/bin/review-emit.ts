@@ -4,9 +4,15 @@
  *   pnpm --dir products/mega-city review:emit \
  *     --fiche 0183 --branch feat/0183-pack-review-markdown-first \
  *     --product mega-city --method-name ezk-sprint --method-version 0.1.0 \
- *     --status ready-for-review --resume "..." --matrice "..." \
- *     --a-tester "..." --provisioning "..." [--qualite "..."] [--pr <url>] \
- *     [--run-id <id>] [--reviews-root features/reviews] [--github]
+ *     --status approved|changes-requested|ready-for-review \
+ *     [--verdict GO|NO-GO --relecteur <id> [--criteres '[{"n":1,"prouve":true,"preuve":"..."}]']] \
+ *     --resume "..." --matrice "..." --a-tester "..." --provisioning "..." \
+ *     [--qualite "..."] [--pr <url>] [--run-id <id>] [--date AAAA-MM-JJ] \
+ *     [--reviews-root features/reviews] [--github]
+ *
+ * Un verdict (`method-review@0.2`) écrit une entrée `REVIEW-<relecteur>-<AAAAMMJJ-HHMMSS>.md` qui
+ * n'écrase aucune autre, et `REVIEW.md` reprend la dernière. `approved` va avec GO, `changes-requested`
+ * avec NO-GO : l'incohérence sort en 1 et n'écrit rien.
  *
  * Construit un `ReviewPack` (couture `ReviewSource`, une seule implémentation
  * en MVP — YAGNI, ADR-038 §5) depuis les arguments CLI, l'écrit toujours via
@@ -15,8 +21,7 @@
  * frontière CLI — ce script ne l'exécute jamais lui-même.
  */
 import { join, resolve } from 'node:path';
-import type { ReviewPack, ReviewStatus } from '../src/review/contract.js';
-import { REVIEW_STATUSES, validateReviewPack } from '../src/review/contract.js';
+import { buildPackFromArgs, UsageError } from '../src/review/pack-from-args.js';
 import { createMarkdownFileEmitter } from '../src/review/emitters/markdown-file.js';
 import { createGithubCommentEmitter } from '../src/review/emitters/github-comment.js';
 import { projectRootOrExit } from '../src/io/project-root.js';
@@ -29,6 +34,17 @@ function fail(message: string): never {
 interface ParsedArgs {
   values: Record<string, string>;
   github: boolean;
+}
+
+/** Un usage faux sort en 2 ; un pack incohérent (`approved` avec NO-GO…) sort en 1, sans rien écrire. */
+function buildPack(values: Record<string, string>) {
+  try {
+    return buildPackFromArgs(values);
+  } catch (err) {
+    if (err instanceof UsageError) fail(err.message);
+    console.error(`✗ ${(err as Error).message}`);
+    process.exit(1);
+  }
 }
 
 function parseArgs(argv: readonly string[]): ParsedArgs {
@@ -52,48 +68,6 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
   return { values, github };
 }
 
-function requireValue(values: Record<string, string>, key: string): string {
-  const value = values[key];
-  if (!value) fail(`option --${key} est requise`);
-  return value;
-}
-
-function buildPackFromArgs(values: Record<string, string>): ReviewPack {
-  const status = requireValue(values, 'status');
-  if (!REVIEW_STATUSES.includes(status as ReviewStatus)) {
-    fail(`--status doit être l'un de ${REVIEW_STATUSES.join(', ')} (reçu "${status}")`);
-  }
-
-  const pack: ReviewPack = {
-    frontMatter: {
-      schema: 'method-review@0.1',
-      fiche: requireValue(values, 'fiche'),
-      branch: requireValue(values, 'branch'),
-      product: requireValue(values, 'product'),
-      method: {
-        name: requireValue(values, 'method-name'),
-        version: requireValue(values, 'method-version'),
-      },
-      status: status as ReviewStatus,
-      created: values.created ?? new Date().toISOString().slice(0, 10),
-      run_id: values['run-id'],
-      pr: values.pr,
-    },
-    sections: {
-      resume: requireValue(values, 'resume'),
-      rendus: values.rendus ? values.rendus.split(',').map((s) => s.trim()) : [],
-      matriceValidation: requireValue(values, 'matrice'),
-      aTester: requireValue(values, 'a-tester'),
-      qualite: values.qualite,
-      provisioning: requireValue(values, 'provisioning'),
-      trouvailles: values.trouvailles ? values.trouvailles.split(',').map((s) => s.trim()) : undefined,
-    },
-  };
-
-  validateReviewPack(pack);
-  return pack;
-}
-
 // `pnpm --dir products/mega-city …` place le cwd dans products/mega-city ; `INIT_CWD`
 // conserve le répertoire d'invocation. Le dossier des reviews vit dans le PROJET : celui que désigne
 // `ezk` (`--root`, ou le dépôt du dossier courant — fiche 20261003200945204), sinon `INIT_CWD`.
@@ -102,11 +76,22 @@ function buildPackFromArgs(values: Record<string, string>): ReviewPack {
 // absolu, il est pris tel quel.
 const project = projectRootOrExit(process.env.INIT_CWD ?? process.cwd());
 const { values, github } = parseArgs(project.rest);
-const pack = buildPackFromArgs(values);
+const pack = buildPack(values);
 const reviewsRoot = resolve(project.root, values['reviews-root'] ?? join('features', 'reviews'));
 const markdownEmitter = createMarkdownFileEmitter({ reviewsRoot });
-const writtenPath = markdownEmitter.emit(pack);
+// Un chemin de fiche qui sortirait du dossier des reviews est refusé par l'émetteur : on le dit en une
+// ligne, comme les autres refus, au lieu de laisser monter une trace d'exécution.
+let writtenPath: ReturnType<typeof markdownEmitter.emit>;
+try {
+  writtenPath = markdownEmitter.emit(pack);
+} catch (err) {
+  console.error(`✗ ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+}
 console.log(`✓ review écrite : ${writtenPath}`);
+if (pack.frontMatter.relecteur !== undefined) {
+  console.log(`  (REVIEW.md, dans le même dossier, reprend cette dernière revue)`);
+}
 
 if (github) {
   const body = createGithubCommentEmitter().emit(pack);

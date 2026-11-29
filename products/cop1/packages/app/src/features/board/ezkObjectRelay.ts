@@ -8,6 +8,8 @@
 import type { EzkExecRunner } from './ezkExec.js';
 import { type LawGenre, isLawGenre, validateIdentifier } from './ezkIdentifier.js';
 import type { RelayCache } from './ezkRelayCache.js';
+import { readRevue } from './ezkRevue.js';
+import type { RevueData } from './planTypes.js';
 
 export interface RelayReply {
   status: number;
@@ -27,6 +29,8 @@ export interface FicheBodyView {
   contexte: string;
   criteres: { texte: string; coche: boolean }[];
   commentVerifier: string;
+  /** La revue adverse de la fiche, quand la méthode en publie une (fiche 20261114131615719). */
+  revue?: RevueData;
 }
 
 const REASON_MAX = 300;
@@ -90,6 +94,7 @@ export async function readLawObject(run: EzkExecRunner, root: string, genre: str
 function readFicheBody(id: string, json: unknown): FicheBodyView | string {
   if (!isRecord(json) || json.id !== id) return MALFORMED;
   const { file, enClair, contexte, commentVerifier, criteres } = json;
+  const revue = readRevue(json.revue);
   if (typeof file !== 'string' || typeof enClair !== 'string' || typeof contexte !== 'string' || typeof commentVerifier !== 'string') return MALFORMED;
   if (!Array.isArray(criteres) || !criteres.every((c) => isRecord(c) && typeof c.texte === 'string')) return MALFORMED;
   return {
@@ -99,6 +104,7 @@ function readFicheBody(id: string, json: unknown): FicheBodyView | string {
     contexte,
     criteres: criteres.map((c: { texte: string; coche?: unknown }) => ({ texte: c.texte, coche: c.coche === true })),
     commentVerifier,
+    ...(revue ? { revue } : {}),
   };
 }
 

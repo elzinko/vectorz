@@ -14,6 +14,7 @@ import { blockedLibelle } from '../backlog/run-eligibility.js';
 import type { Fiche } from '../loaders/fiches.js';
 import { isParked } from './fiche-schema.js';
 import { ficheBodyText, sectionLines } from './fiche-sections.js';
+import { type Revue, RevueSchema } from './revue.js';
 
 /** La version du format. Un consommateur qui lit une autre valeur le dit, et n'affiche rien de faux. */
 export const BACKLOG_SCHEMA_VERSION = 1;
@@ -48,6 +49,9 @@ const FicheDetailShape = {
   contexte: z.string().describe('Section dont le titre commence par « Contexte » ; vide si absente.'),
   criteres: z.array(CritereSchema).describe('Cases à cocher de la section « Critères… », dans l’ordre.'),
   commentVerifier: z.string().describe('Section « Comment vérifier », blocs de code compris ; vide si absente.'),
+  revue: RevueSchema.nullable().describe(
+    "La revue adverse de la fiche (fiche 20261114131615719) : le verdict du relecteur, distinct du pouce du PO (`verdicts` du board). null si la fiche n'a pas de pack de revue.",
+  ),
 };
 
 /** Le détail d'une fiche, tel qu'il sort dans la liste. */
@@ -130,7 +134,7 @@ function criteresOf(lines: readonly string[]): FicheDetail['criteres'] {
 }
 
 /** Le détail d'une fiche, depuis la fiche lue (`loaders/fiches.ts`) et son texte complet. */
-export function buildFicheDetail(fiche: Fiche, text: string, enCours: boolean): FicheDetail {
+export function buildFicheDetail(fiche: Fiche, text: string, enCours: boolean, revue: Revue | null): FicheDetail {
   const body = ficheBodyText(text);
   return {
     id: fiche.id,
@@ -153,5 +157,6 @@ export function buildFicheDetail(fiche: Fiche, text: string, enCours: boolean): 
     contexte: sectionText(body, (t) => t.startsWith('contexte')),
     criteres: criteresOf(sectionLines(body, (t) => t.startsWith('criteres')) ?? []),
     commentVerifier: sectionText(body, (t) => t.startsWith('comment verifier')),
+    revue,
   };
 }

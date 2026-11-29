@@ -47,3 +47,23 @@ describe('avecCorps', () => {
     expect(avecCorps({ ...liste, file: 'x.md' }, { ...corps, file: '' }).file).toBe('x.md');
   });
 });
+
+describe('la revue adverse relayée avec le corps (fiche 20261114131615719)', () => {
+  const revue = { verdict: 'GO', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/1/REVIEW.md' } as const;
+
+  it('un corps qui porte une revue valide passe la garde, une revue mal formée la refuse', () => {
+    expect(isFicheCorps({ ...corps, revue })).toBe(true);
+    expect(isFicheCorps({ ...corps, revue: { ...revue, verdict: 'up' } })).toBe(false);
+    expect(isFicheCorps({ ...corps, revue: { ...revue, fichier: '' } })).toBe(false);
+    expect(isFicheCorps({ ...corps, revue: 'features/reviews/1/REVIEW.md' })).toBe(false);
+  });
+
+  it('un pack sans verdict reste valide : verdict nul, statut publié', () => {
+    expect(isFicheCorps({ ...corps, revue: { verdict: null, status: 'approved', date: null, relecteur: null, fichier: 'f.md' } })).toBe(true);
+  });
+
+  it('la fiche reçoit la revue du corps, et reste sans revue quand la méthode n’en publie pas', () => {
+    expect(avecCorps(liste, { ...corps, revue }).revue).toEqual(revue);
+    expect(avecCorps(liste, corps)).not.toHaveProperty('revue');
+  });
+});

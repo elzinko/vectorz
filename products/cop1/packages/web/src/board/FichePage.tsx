@@ -17,7 +17,7 @@ import { inlineMarkdown, markdownBlocks } from './inlineMarkdown.js';
 import { Card, NonPublie, NonPublieParce } from './ObjetView.js';
 import { avecCorps, corpsAChercher, isFicheCorps } from './onDemandModel.js';
 import { sprintTitle } from './SprintsView.js';
-import type { BoardProject, FicheDetail, SprintSummary } from './types.js';
+import type { BoardProject, FicheDetail, RevueData, SprintSummary } from './types.js';
 import { type OnDemandState, ficheUrl, useOnDemand } from './useOnDemand.js';
 
 export type Pouce = 'up' | 'down' | 'none';
@@ -110,6 +110,33 @@ function VerdictBar({ fiche, onVerdict }: { fiche: FicheDetail; onVerdict?: (fid
 /** Un texte de la fiche en paragraphes, ou « non publié » quand la méthode n'en donne pas. */
 const prose = (text: string): JSX.Element => (text.trim() === '' ? <NonPublie /> : <div className="sec">{markdownBlocks(text)}</div>);
 
+/**
+ * La pastille du verdict du RELECTEUR (fiche 20261114131615719) : GO, NO-GO, ou « non publié » quand le
+ * pack n'a pas de verdict structuré. Distincte du pouce du PO, qui garde sa ligne et ses boutons.
+ */
+function VerdictChip({ revue }: { revue: RevueData }): JSX.Element {
+  if (revue.verdict === null) return <span className="chip nt">verdict : {NON_PUBLIE}</span>;
+  return (
+    <span className={`chip ${revue.verdict === 'GO' ? 'ok' : 'crit'}`} title="Verdict du relecteur">
+      {revue.verdict}
+    </span>
+  );
+}
+
+/** Le statut du pack quand il n'y a pas de verdict : ce que le fichier dit, sans en tirer un GO. */
+const StatutDuPack = ({ revue }: { revue: RevueData }): JSX.Element | null =>
+  revue.verdict === null && revue.status ? <span className="chip nt">statut du pack : {revue.status}</span> : null;
+
+/** Le relecteur et la date du verdict, quand la méthode les publie. */
+function RevuePar({ revue }: { revue: RevueData }): JSX.Element {
+  return (
+    <>
+      {revue.relecteur && <span className="chip ag">{revue.relecteur}</span>}
+      {revue.date && <span className="note">{revue.date}</span>}
+    </>
+  );
+}
+
 function Vignette({ title, meta, onOpen }: { title: string; meta: JSX.Element; onOpen?: () => void }): JSX.Element {
   const body = (
     <>
@@ -185,7 +212,7 @@ export function FichePage({ project, fiche: listed, onOpenSprint, onOpenRevue, o
         <span className="note mono">id {fiche.id}</span>
       </div>
 
-      <Card title="Livrée par" info="Source : ezk board show --json (derniersSprints[].livrees[]). Le verdict de revue adverse par fiche n'est pas encore publié.">
+      <Card title="Livrée par" info="Source : ezk board show --json (derniersSprints[].livrees[]) · revue adverse : ezk backlog show --json (revue : verdict du relecteur, relecteur, date, fichier).">
         <div className="bd fp-vigs">
           {sprint ? (
             <Vignette title={sprintTitle(sprint)} meta={<span>{sprint.jour}</span>} onOpen={() => onOpenSprint(sprint.slug)} />
@@ -197,7 +224,22 @@ export function FichePage({ project, fiche: listed, onOpenSprint, onOpenRevue, o
               </span>
             </div>
           )}
-          <Vignette title="Revue adverse" meta={fiche.revue ? <code>{fiche.revue}</code> : <NonPublie />} onOpen={onOpenRevue} />
+          <Vignette
+            title="Revue adverse"
+            meta={
+              fiche.revue ? (
+                <>
+                  <RevuePar revue={fiche.revue} />
+                  <VerdictChip revue={fiche.revue} />
+                  <StatutDuPack revue={fiche.revue} />
+                  <code>{fiche.revue.fichier}</code>
+                </>
+              ) : (
+                <NonPublie />
+              )
+            }
+            onOpen={onOpenRevue}
+          />
         </div>
       </Card>
 
@@ -273,18 +315,31 @@ function RevueDocument({ projet, path }: { projet: string; path: string }): JSX.
 }
 
 export function RevuePage({ project, fiche }: { project: BoardProject; fiche: FicheDetail }): JSX.Element {
+  const { revue } = fiche;
   return (
     <>
-      <PageHead title="Revue adverse" info="La revue adverse est écrite par un agent relecteur dans un fichier Markdown versionné, un par fiche ; cette page en fait le rendu." />
+      <PageHead title="Revue adverse" info="La revue adverse est écrite par un agent relecteur dans un fichier Markdown versionné, un par fiche ; cette page en fait le rendu. Le verdict, le relecteur et la date viennent de l'en-tête que la méthode publie (ezk backlog show --json, revue).">
+        {revue ? (
+          <>
+            <VerdictChip revue={revue} />
+            <StatutDuPack revue={revue} />
+            <div className="sp">
+              <RevuePar revue={revue} />
+            </div>
+          </>
+        ) : (
+          <span className="chip nt">verdict : {NON_PUBLIE}</span>
+        )}
+      </PageHead>
       <div className="inl">
-        <span className="chip nt">verdict : {NON_PUBLIE}</span>
-        <span className="chip nt">relecteur : {NON_PUBLIE}</span>
+        {!revue?.relecteur && <span className="chip nt">relecteur : {NON_PUBLIE}</span>}
+        {revue && !revue.date && <span className="note">date : {NON_PUBLIE}</span>}
         <span className="note">
-          fichier : {fiche.revue ? <code>{fiche.revue}</code> : NON_PUBLIE}
+          fichier : {revue ? <code>{revue.fichier}</code> : NON_PUBLIE}
         </span>
       </div>
-      {fiche.revue ? (
-        <RevueDocument projet={project.name} path={fiche.revue} />
+      {revue ? (
+        <RevueDocument projet={project.name} path={revue.fichier} />
       ) : (
         <Card title="Revue adverse" info="Le fichier de revue d'une fiche n'est publié que si la méthode en donne le chemin.">
           <div className="bd">

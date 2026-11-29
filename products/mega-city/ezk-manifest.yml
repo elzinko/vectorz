@@ -275,7 +275,7 @@ commands:
   - domain: review
     verb: emit
     run: bin/review-emit.ts
-    summary: Écrit une revue de PR au format markdown (dépôt où tu es, ou --root <projet>).
+    summary: Écrit la revue adverse d'une fiche, avec son verdict GO ou NO-GO et son relecteur.
     root: cwd
     project: true
     writes: true

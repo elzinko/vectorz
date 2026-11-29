@@ -1,4 +1,4 @@
-# Pack de review markdown-first (contrat `method-review@0.1`)
+# Pack de review markdown-first (contrat `method-review@0.2`)
 
 Implémentation du contrat de review posé par [ADR-038](../../../../docs/adr/ADR-038-pack-review-markdown-first-reporting-vs-monitoring.md).
 Fiche : `features/0183-pack-review-markdown-first.md`. Calqué sur `src/supervision/`
@@ -7,7 +7,10 @@ colocalisés) — même patron de forme, appliqué au **reporting post-hoc** («
 livré la méthode ? ») plutôt qu'au monitoring live.
 
 - `contract.ts` — types `ReviewPack` + front-matter, `CONTRACT_URI =
-  'method-review@0.1'`, `validateReviewPack()` (champs requis + énum `status`).
+  'method-review@0.2'`, `validateReviewPack()` (champs requis, énum `status`, et le verdict qui dit la
+  même chose que le statut : `approved` ↔ GO, `changes-requested` ↔ NO-GO). Le 0.2 ajoute `verdict`,
+  `relecteur`, `date`, `criteres` à l'en-tête ; un pack 0.1 reste lisible (`core/revue.ts`), il ne s'écrit plus.
+- `pack-from-args.ts` — les options de `ezk review emit` → un pack validé (pur, sans `process.exit`).
 - `render.ts` — `render(pack): string`, **fonction pure, zéro IO**. Sérialise le
   front-matter puis les **7 sections obligatoires** (Résumé, Rendus, Matrice de
   validation, À tester, Qualité, Provisioning / preview, Trouvailles) **par
@@ -19,8 +22,8 @@ livré la méthode ? ») plutôt qu'au monitoring live.
   AC4).
 - `emitters/markdown-file.ts` — **toujours actif**. Écrit
   `features/reviews/<id>-slug/REVIEW.md` (+ `assets/`), chemin dérivé de
-  `fiche`/`branch`, **idempotent** (ré-émettre le même pack ré-écrit le même
-  fichier, ne duplique rien). Le fichier in-repo **est** le substrat durable
+  `fiche`/`branch`. Un pack avec relecteur écrit aussi son entrée
+  `REVIEW-<relecteur>-<AAAAMMJJ-HHMMSS>.md` sans jamais en écraser une ; `REVIEW.md` reprend la dernière. Le fichier in-repo **est** le substrat durable
   (SoT).
 - `emitters/github-comment.ts` — **opt-in**. Projette le même `ReviewPack` en
   corps de commentaire. Aucune I/O, aucun appel `gh` : l'acte `gh pr comment`
@@ -39,7 +42,8 @@ n'invalide jamais le pack (push-only, best-effort, ADR-032/036).
 pnpm --dir products/mega-city review:emit \
   --fiche 0183 --branch feat/0183-pack-review-markdown-first \
   --product mega-city --method-name ezk-sprint --method-version 0.1.0 \
-  --status ready-for-review \
+  --status approved --verdict GO --relecteur ezk-reviewer \
+  [--criteres '[{"n":1,"prouve":true,"preuve":"test vert"}]'] \
   --resume "Pack de review markdown-first implémenté." \
   --matrice "Voir docs/PR_VALIDATION.md — CI ✅ · Tests unitaires ✅" \
   --a-tester "pnpm --dir products/mega-city test" \
@@ -50,7 +54,8 @@ pnpm --dir products/mega-city review:emit \
 ```
 
 Écrit toujours `features/reviews/<fiche>-<slug>/REVIEW.md` (+ `assets/`) via
-`markdown-file`. `--github` projette en plus le corps de commentaire sur
+`markdown-file`. `--status approved` exige `--verdict GO`, `changes-requested` exige `--verdict NO-GO`
+(sinon code 1, rien d'écrit) ; `ready-for-review` n'a pas de verdict. `--github` projette en plus le corps de commentaire sur
 stdout — poster ce texte avec `gh pr comment` reste un geste **hors du cœur**,
 à la frontière CLI/opérateur.
 

@@ -165,21 +165,47 @@ describe('translatePlan — même détail', () => {
       cochees: [true, false],
       // L'exemple du contrat porte un pouce 👍 sur cette fiche (fiche 20261102151630248).
       verdict: 'up',
+      // Et la revue adverse du relecteur, un champ à part (fiche 20261114131615719).
+      revue: {
+        verdict: 'NO-GO',
+        status: 'changes-requested',
+        date: '2026-11-20',
+        relecteur: 'ezk-reviewer',
+        fichier: 'features/reviews/20990101000000002-deux-points/REVIEW.md',
+      },
     });
   });
 
-  it("la page d'une fiche lit objectif, étiquettes et fichier de revue quand la méthode les publie", () => {
+  it("la page d'une fiche lit objectif, étiquettes et revue adverse quand la méthode les publie", () => {
     const b = backlog();
-    Object.assign(b.fiches[1], { milestone: 'board', labels: ['a', 'b', 3], revue: 'features/reviews/x/REVIEW.md' });
+    const revue = { verdict: 'GO', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
+    Object.assign(b.fiches[1], { milestone: 'board', labels: ['a', 'b', 3], revue });
     const fiche = translatePlan(board(), b).fiches['20990101000000002'];
     expect(fiche?.objectif).toBe('board');
     expect(fiche?.labels).toEqual(['a', 'b']);
-    expect(fiche?.revue).toBe('features/reviews/x/REVIEW.md');
+    expect(fiche?.revue).toEqual(revue);
+  });
+
+  it("l'exemple du contrat publie la revue de la fiche au corps complet : un NO-GO du relecteur, et le pouce du PO reste à part", () => {
+    const fiche = translatePlan(board(), backlog()).fiches['20990101000000002'];
+    expect(fiche?.revue).toMatchObject({ verdict: 'NO-GO', status: 'changes-requested', relecteur: 'ezk-reviewer', date: '2026-11-20' });
+    expect(fiche?.verdict).toBe('up');
+  });
+
+  it("un pack d'avant le verdict structuré garde son statut, sans verdict ni relecteur", () => {
+    const fiche = translatePlan(board(), backlog()).fiches['20990101000000001'];
+    expect(fiche?.revue).toEqual({
+      verdict: null,
+      status: 'approved',
+      date: null,
+      relecteur: null,
+      fichier: 'features/reviews/20990101000000001-en-cours/REVIEW.md',
+    });
   });
 
   it("sans ces champs, ou vides, la page n'en reçoit aucun : jamais de valeur devinée", () => {
     const b = backlog();
-    Object.assign(b.fiches[1], { milestone: '', labels: [], revue: 42 });
+    Object.assign(b.fiches[1], { milestone: '', labels: [], revue: 'features/reviews/x/REVIEW.md' });
     const fiche = translatePlan(board(), b).fiches['20990101000000002'];
     expect(fiche).not.toHaveProperty('objectif');
     expect(fiche).not.toHaveProperty('labels');

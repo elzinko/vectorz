@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import Board from './Board.js';
 import { FichePage, type FichePageProps, RevuePage, sprintLivrant } from './FichePage.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
-import type { BoardData, BoardProject, FicheDetail, SprintSummary } from './types.js';
+import type { BoardData, BoardProject, FicheDetail, RevueData, SprintSummary } from './types.js';
 
 afterEach(() => {
   cleanup();
@@ -245,7 +245,80 @@ describe('FichePage — le pouce de revue', () => {
   });
 });
 
+// La revue adverse publiée par la méthode (fiche 20261114131615719) : le verdict du relecteur, pas le pouce du PO.
+const GO: RevueData = { verdict: 'GO', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
+const NO_GO: RevueData = { ...GO, verdict: 'NO-GO', status: 'changes-requested', relecteur: 'codex', date: '2026-11-20' };
+const SANS_VERDICT: RevueData = { verdict: null, status: 'approved', date: null, relecteur: null, fichier: 'features/reviews/old/REVIEW.md' };
+
+function vignetteRevue(): HTMLElement {
+  return within(screen.getByRole('region', { name: 'Livrée par' })).getByRole('button', { name: /Revue adverse/ });
+}
+
+describe('FichePage — la carte « Revue adverse »', () => {
+  it('sans revue publiée, dit « non publié » : jamais un verdict deviné', () => {
+    page();
+    expect(within(vignetteRevue()).getByText('non publié')).toBeTruthy();
+    expect(within(vignetteRevue()).queryByText('GO')).toBeNull();
+  });
+
+  it('un GO : la pastille GO, le relecteur, la date et le fichier', () => {
+    page({ revue: GO });
+    const vignette = within(vignetteRevue());
+    expect(vignette.getByText('GO').className).toContain('ok');
+    expect(vignette.getByText('ezk-reviewer')).toBeTruthy();
+    expect(vignette.getByText('2026-11-29')).toBeTruthy();
+    expect(vignette.getByText('features/reviews/x/REVIEW.md')).toBeTruthy();
+  });
+
+  it('un NO-GO : la pastille NO-GO, en alerte', () => {
+    page({ revue: NO_GO });
+    const vignette = within(vignetteRevue());
+    expect(vignette.getByText('NO-GO').className).toContain('crit');
+    expect(vignette.getByText('codex')).toBeTruthy();
+  });
+
+  it('un pack sans verdict structuré : le statut du pack tel que publié, et aucune pastille GO', () => {
+    page({ revue: SANS_VERDICT });
+    const vignette = within(vignetteRevue());
+    expect(vignette.getByText('statut du pack : approved')).toBeTruthy();
+    expect(vignette.getByText('verdict : non publié')).toBeTruthy();
+    expect(vignette.queryByText('GO')).toBeNull();
+  });
+
+  it('le pouce du PO et le verdict du relecteur sont deux affichages distincts', () => {
+    page({ revue: NO_GO, verdict: 'up' });
+    expect(screen.getByText('Pouce de revue')).toBeTruthy();
+    expect(within(vignetteRevue()).queryByText('👍')).toBeNull();
+  });
+});
+
 describe('RevuePage', () => {
+  it('un GO publié : la pastille, le relecteur, la date et le fichier dans l’en-tête', () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'REVIEW.md', text: 'x' }) })));
+    render(<RevuePage project={project} fiche={{ ...fiche, revue: GO }} />);
+    const tete = within(screen.getByRole('heading', { name: 'Revue adverse', level: 2 }).parentElement as HTMLElement);
+    expect(tete.getByText('GO').className).toContain('ok');
+    expect(tete.getByText('ezk-reviewer')).toBeTruthy();
+    expect(tete.getByText('2026-11-29')).toBeTruthy();
+    expect(screen.queryByText(/verdict : non publié/)).toBeNull();
+  });
+
+  it('un NO-GO publié : la pastille NO-GO', () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'REVIEW.md', text: 'x' }) })));
+    render(<RevuePage project={project} fiche={{ ...fiche, revue: NO_GO }} />);
+    expect(screen.getByText('NO-GO').className).toContain('crit');
+  });
+
+  it('un pack sans verdict : « verdict : non publié » et le statut du pack, jamais un GO', () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'REVIEW.md', text: 'x' }) })));
+    render(<RevuePage project={project} fiche={{ ...fiche, revue: SANS_VERDICT }} />);
+    expect(screen.getByText('verdict : non publié')).toBeTruthy();
+    expect(screen.getByText('statut du pack : approved')).toBeTruthy();
+    expect(screen.getByText('relecteur : non publié')).toBeTruthy();
+    expect(screen.getByText('date : non publié')).toBeTruthy();
+    expect(screen.queryByText('GO')).toBeNull();
+  });
+
   it('sans fichier de revue publié, dit « aucune revue publiée pour cette fiche »', () => {
     render(<RevuePage project={project} fiche={fiche} />);
     expect(screen.getByText('aucune revue publiée pour cette fiche')).toBeTruthy();
@@ -259,7 +332,7 @@ describe('RevuePage', () => {
       json: async () => ({ name: 'REVIEW.md', text: '## Périmètre\n\nCe que j’ai lu.\n\n## Conclusion\n\nGO.' }),
     }));
     vi.stubGlobal('fetch', fetchMock);
-    render(<RevuePage project={project} fiche={{ ...fiche, revue: 'features/reviews/x/REVIEW.md' }} />);
+    render(<RevuePage project={project} fiche={{ ...fiche, revue: { ...GO, fichier: 'features/reviews/x/REVIEW.md' } }} />);
     expect(await screen.findByRole('heading', { name: 'Périmètre' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Conclusion' })).toBeTruthy();
     expect(screen.getByText('features/reviews/x/REVIEW.md')).toBeTruthy();

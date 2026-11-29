@@ -14,6 +14,30 @@ import { render } from '../render.js';
 export interface MarkdownFileEmitterOptions {
   /** Racine sous laquelle écrire `<id>-slug/REVIEW.md` (ex. `features/reviews`). */
   reviewsRoot: string;
+  /** L'heure du lancement, pour nommer l'entrée ; `new Date()` par défaut. */
+  now?: () => Date;
+}
+
+/** `AAAAMMJJ-HHMMSS` en UTC : trie dans l'ordre des lancements. */
+function stampOf(date: Date): string {
+  return date.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
+}
+
+/**
+ * Écrit l'entrée `REVIEW-<relecteur>-<AAAAMMJJ-HHMMSS>.md` sans jamais en écraser une : si le nom
+ * existe déjà (deux lancements dans la même seconde), un compteur le départage.
+ */
+function writeEntry(dir: string, relecteur: string, stamp: string, text: string): string {
+  for (let attempt = 1; ; attempt++) {
+    const suffix = attempt === 1 ? '' : `-${attempt}`;
+    const file = path.join(dir, `REVIEW-${relecteur}-${stamp}${suffix}.md`);
+    try {
+      fs.writeFileSync(file, text, { encoding: 'utf-8', flag: 'wx' });
+      return file;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+    }
+  }
 }
 
 /**
@@ -60,9 +84,14 @@ export function createMarkdownFileEmitter(options: MarkdownFileEmitterOptions): 
       assertConfined(options.reviewsRoot, dir);
       fs.mkdirSync(path.join(dir, 'assets'), { recursive: true });
 
+      const text = render(pack);
+      const { relecteur } = pack.frontMatter;
+      const entry =
+        relecteur === undefined ? undefined : writeEntry(dir, relecteur, stampOf((options.now ?? (() => new Date()))()), text);
+      // `REVIEW.md` reste la dernière revue, pour les lecteurs qui ne connaissent pas les entrées.
       const filePath = path.join(dir, 'REVIEW.md');
-      fs.writeFileSync(filePath, render(pack), 'utf-8');
-      return filePath;
+      fs.writeFileSync(filePath, text, 'utf-8');
+      return entry ?? filePath;
     },
   };
 }

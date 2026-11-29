@@ -18,6 +18,14 @@ function yamlQuoted(value: string): string {
     .replace(/\n/g, '\\n')}"`;
 }
 
+function renderCriteres(criteres: ReviewPack['frontMatter']['criteres']): string[] {
+  if (criteres.length === 0) return ['criteres: []'];
+  return [
+    'criteres:',
+    ...criteres.flatMap((c) => [`  - n: ${c.n}`, `    prouve: ${c.prouve}`, `    preuve: ${yamlQuoted(c.preuve)}`]),
+  ];
+}
+
 function renderFrontMatter(pack: ReviewPack): string {
   const fm = pack.frontMatter;
   const lines = [
@@ -29,6 +37,10 @@ function renderFrontMatter(pack: ReviewPack): string {
     `  name: ${yamlQuoted(fm.method.name)}`,
     `  version: ${yamlQuoted(fm.method.version)}`,
     `status: ${fm.status}`,
+    `verdict: ${fm.verdict ?? 'null'}`,
+    ...(fm.relecteur ? [`relecteur: ${yamlQuoted(fm.relecteur)}`] : []),
+    `date: ${yamlQuoted(fm.date)}`,
+    ...renderCriteres(fm.criteres),
     `created: ${yamlQuoted(fm.created)}`,
   ];
   if (fm.run_id) lines.push(`run_id: ${yamlQuoted(fm.run_id)}`);

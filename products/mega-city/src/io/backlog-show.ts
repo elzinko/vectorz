@@ -16,17 +16,18 @@ import {
 } from '../core/fiche-detail.js';
 import { sprintOfFiches } from '../core/sprint-report-summary.js';
 import { type Fiche, loadFiches } from '../loaders/fiches.js';
+import { reviewPackLookup, type RevueLookup } from './review-packs.js';
 import { collectInProgressIds } from './sessions-collect.js';
 import { SPRINTS_DIR, sprintReports } from './sprint-reports.js';
 
-const detailOf = (root: string, fiche: Fiche, inProgressIds: ReadonlySet<string>) =>
-  buildFicheDetail(fiche, readFileSync(join(root, fiche.file), 'utf8'), inProgressIds.has(fiche.id));
+const detailOf = (root: string, fiche: Fiche, inProgressIds: ReadonlySet<string>, revueOf: RevueLookup) =>
+  buildFicheDetail(fiche, readFileSync(join(root, fiche.file), 'utf8'), inProgressIds.has(fiche.id), revueOf(fiche.id));
 
 /** Le détail d'UNE fiche (dans `features/` ou `done/`), ou `undefined` si l'id n'existe pas. */
 export function backlogShowFiche(root: string, id: string): BacklogShowFiche | undefined {
   const fiche = loadFiches(root).find((f) => f.id === id);
   if (fiche === undefined) return undefined;
-  return { schema_version: BACKLOG_SCHEMA_VERSION, ...detailOf(root, fiche, collectInProgressIds(root)) };
+  return { schema_version: BACKLOG_SCHEMA_VERSION, ...detailOf(root, fiche, collectInProgressIds(root), reviewPackLookup(root)) };
 }
 
 /**
@@ -37,10 +38,11 @@ export function backlogShowFiche(root: string, id: string): BacklogShowFiche | u
 export function backlogShowListe(root: string): BacklogShowListe {
   const inProgressIds = collectInProgressIds(root);
   const fiches = loadFiches(root);
+  const revueOf = reviewPackLookup(root);
   const sprints = sprintOfFiches(SPRINTS_DIR, sprintReports(root));
   return {
     schema_version: BACKLOG_SCHEMA_VERSION,
-    fiches: fiches.filter((f) => !f.done).map((f) => detailOf(root, f, inProgressIds)),
+    fiches: fiches.filter((f) => !f.done).map((f) => detailOf(root, f, inProgressIds, revueOf)),
     livrees: fiches
       .filter((f) => f.done && f.status === 'shipped')
       .map(

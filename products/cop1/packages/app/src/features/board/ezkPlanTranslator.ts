@@ -3,6 +3,7 @@
  * (`ezk board show --json`, `ezk backlog show --json`, ADR-086) vers la forme que la page du board
  * attend déjà. Il TRADUIT, il ne recalcule rien : les comptes viennent tels quels du contrat.
  */
+import { readRevue } from './ezkRevue.js';
 import type {
   FicheDetailData,
   FicheDetailStatus,
@@ -193,7 +194,7 @@ function pageExtras(f: Pick<BacklogFiche, 'type' | 'milestone' | 'labels' | 'fil
   const objectif = f.parkee === true ? undefined : optionalText(f.milestone);
   const labels = optionalLabels(f.labels);
   const file = optionalText(f.file);
-  const revue = optionalText(f.revue);
+  const revue = readRevue(f.revue);
   return {
     ...(type ? { type } : {}),
     ...(objectif ? { objectif } : {}),

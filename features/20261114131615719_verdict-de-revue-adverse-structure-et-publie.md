@@ -88,18 +88,18 @@ l'en-tête, qui attendent cette re-mesure.
 
 ## Critères d'acceptation
 
-- [ ] Un pack émis avec `--verdict` porte en en-tête `verdict`, `relecteur`, `date` et `criteres`
+- [x] Un pack émis avec `--verdict` porte en en-tête `verdict`, `relecteur`, `date` et `criteres`
   (n, prouvé, preuve) ; `approved` avec NO-GO, ou `changes-requested` avec GO, est refusé et rien
   n'est écrit.
-- [ ] Un NO-GO écrit un pack comme un GO ; deux lancements ou deux relecteurs sur la même fiche donnent deux
+- [x] Un NO-GO écrit un pack comme un GO ; deux lancements ou deux relecteurs sur la même fiche donnent deux
   entrées, aucune n'écrase l'autre.
-- [ ] `ezk backlog show --json` publie par fiche `revue` (verdict, date, relecteur, fichier) ou nul ;
+- [x] `ezk backlog show --json` publie par fiche `revue` (verdict, date, relecteur, fichier) ou nul ;
   le contrat `backlog-show` reste en version 1 et son schéma et son exemple décrivent `revue`.
-- [ ] Un `REVIEW.md` au contrat `method-review@0.1` est publié avec `verdict` nul et son `status` ;
+- [x] Un `REVIEW.md` au contrat `method-review@0.1` est publié avec `verdict` nul et son `status` ;
   les 75 packs existants passent ainsi, sans rien inventer.
-- [ ] Le pouce du PO et le verdict du relecteur sont deux champs distincts, nommés sans ambiguïté dans
+- [x] Le pouce du PO et le verdict du relecteur sont deux champs distincts, nommés sans ambiguïté dans
   les contrats.
-- [ ] La compétence `ezk-sprint` écrit le pack par `ezk review emit` en `pr: on` comme en `pr: off`.
+- [x] La compétence `ezk-sprint` écrit le pack par `ezk review emit` en `pr: on` comme en `pr: off`.
 
 **Mesure de suivi** — sur les cinq sprints qui suivent la livraison : chaque fiche livrée a un pack
 avec un verdict structuré, et au moins un NO-GO a laissé un pack au lieu de disparaître en prose.
@@ -126,6 +126,7 @@ pnpm --dir products/mega-city test -- src/review/__tests__ src/__tests__/review-
 ```
 
 Aucun écran ne change : pas de preuve avant / après.
+- preuves d'écran : `docs/pr-evidence/20261114131615719/fiche-revue-before.jpg` → `fiche-revue-after.jpg`
 
 ## Glossaire
 
@@ -159,3 +160,4 @@ Aucun écran ne change : pas de preuve avant / après.
 - Risque : le pouce du PO n'a jamais servi (0 posé) ; deux verdicts côte à côte peuvent se confondre.
   Les noms distincts et le « i » de l'écran y répondent.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. Les revues ne s'écrasent pas : `REVIEW-<relecteur>-<date-heure>.md` dans le dossier de la fiche, `REVIEW.md` restant la dernière. La publication passe par `backlog show`.
+- 2026-11-29 — Livrée, méthode et mission control dans la même story. `backlog show` publie `revue` avec un champ de plus que prévu : `status`, pour dire le statut d'un pack ancien. Les 96 packs existants sont à l'ancien contrat : verdict, relecteur et date restent « non publié » pour eux ; rien n'est deviné depuis leur texte. Changement cassant, voulu : `ezk review emit` refuse un statut « approved » ou « changes-requested » sans `--verdict`, et dit quoi passer. Corrigé après revue : un chemin de fiche refusé s'annonce en une ligne. Reste : `ezk help review` ne liste pas les nouvelles options ; la maquette cite encore l'ancienne référence d'ADR ; la page « Revue adverse » rend le fichier tel quel, sans les sections de la maquette.

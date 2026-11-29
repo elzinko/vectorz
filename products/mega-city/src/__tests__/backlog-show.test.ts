@@ -42,7 +42,7 @@ const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
 function detail(text: string, filename = '0123_une-fiche.md'): FicheDetail {
   const fiche = ficheFromText(filename, text, false);
   if (fiche === undefined) throw new Error(`nom de fiche invalide : ${filename}`);
-  return buildFicheDetail(fiche, text, false);
+  return buildFicheDetail(fiche, text, false, null);
 }
 
 // Le cas de référence du découpeur de cop1 (ficheDetail.test.ts), repris tel quel.

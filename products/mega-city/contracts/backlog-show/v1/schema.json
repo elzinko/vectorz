@@ -102,6 +102,75 @@
           "commentVerifier": {
             "type": "string",
             "description": "Section « Comment vérifier », blocs de code compris ; vide si absente."
+          },
+          "revue": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "verdict": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "GO",
+                          "NO-GO"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Le verdict du RELECTEUR (`method-review@0.2`) ; null pour un pack au contrat 0.1 ou pas encore jugé. Ce n'est pas le pouce du PO."
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "ready-for-review",
+                          "changes-requested",
+                          "approved"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Le `status` écrit en tête du pack ; null s'il manque ou n'est pas l'un des trois."
+                  },
+                  "date": {
+                    "description": "Jour du verdict (`AAAA-MM-JJ`), null sans verdict.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "relecteur": {
+                    "description": "Qui a rendu le verdict (`ezk-reviewer`, `codex`, `po`…), null sans verdict.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fichier": {
+                    "type": "string",
+                    "description": "La dernière revue de la fiche (`REVIEW.md`), relatif à la racine du projet."
+                  }
+                },
+                "required": [
+                  "verdict",
+                  "status",
+                  "date",
+                  "relecteur",
+                  "fichier"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "La revue adverse de la fiche (fiche 20261114131615719) : le verdict du relecteur, distinct du pouce du PO (`verdicts` du board). null si la fiche n'a pas de pack de revue."
           }
         },
         "required": [
@@ -124,7 +193,8 @@
           "enClair",
           "contexte",
           "criteres",
-          "commentVerifier"
+          "commentVerifier",
+          "revue"
         ]
       },
       "description": "Les fiches de features/, hors done/, triées par id."

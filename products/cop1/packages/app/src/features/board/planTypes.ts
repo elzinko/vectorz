@@ -158,6 +158,20 @@ export interface PlanPilotage {
 /** Les quatre états du board (identiques au type `FicheStatus` du web). */
 export type FicheDetailStatus = 'idea' | 'ready' | 'wip' | 'done' | 'parked';
 
+/**
+ * La revue adverse d'une fiche, publiée par la méthode (`revue` de `ezk backlog show --json`, fiche
+ * 20261114131615719). Le verdict est celui du RELECTEUR : le pouce du PO reste `verdict` de la fiche.
+ * Un pack d'avant le verdict structuré a `verdict: null` et son `status` ; rien n'est déduit.
+ */
+export interface RevueData {
+  verdict: 'GO' | 'NO-GO' | null;
+  status: string | null;
+  date: string | null;
+  relecteur: string | null;
+  /** Le fichier de la dernière revue, relatif à la racine du projet. */
+  fichier: string;
+}
+
 /** Le détail d'une fiche tel que la modale du board le montre (forme `FicheDetail` du web, ADR-074). */
 export interface FicheDetailData {
   id: string;
@@ -181,8 +195,8 @@ export interface FicheDetailData {
   file?: string;
   /** Une case par critère de `crit`, dans le même ordre : cochée dans la fiche ou non. */
   cochees?: boolean[];
-  /** Le chemin du fichier de revue adverse de la fiche, quand la méthode le publie. */
-  revue?: string;
+  /** La revue adverse de la fiche, quand la méthode en publie une. */
+  revue?: RevueData;
 }
 
 /** Un sprint résumé par la méthode. `null` = non mesuré par son compte rendu, jamais un faux zéro. */

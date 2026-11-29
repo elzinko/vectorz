@@ -11,6 +11,9 @@ function buildFullPack(): ReviewPack {
       product: 'mega-city',
       method: { name: 'ezk-sprint', version: '0.1.0' },
       status: 'ready-for-review',
+      verdict: null,
+      date: '2026-08-17',
+      criteres: [],
       created: '2026-08-17',
       run_id: 'run-123',
       pr: 'https://github.com/example/pr/1',
@@ -51,7 +54,7 @@ describe('render(pack) — sérialisation pure du pack en markdown', () => {
   it('sérialise le front-matter en tête de document (YAML entre ---)', () => {
     const markdown = render(buildFullPack());
     expect(markdown.startsWith('---\n')).toBe(true);
-    expect(markdown).toContain('schema: method-review@0.1');
+    expect(markdown).toContain('schema: method-review@0.2');
     expect(markdown).toContain('fiche: "0183"');
     expect(markdown).toContain('status: ready-for-review');
   });

@@ -39,6 +39,9 @@ import { GLOSSAIRE_SCHEMA_VERSION, GlossaireShowSchema, buildGlossaireShow, vali
 import { NOW_SCHEMA_VERSION, NowShowSchema } from '../core/now-contract.js';
 import { SPRINT_SHOW_SCHEMA_VERSION, SprintShowSchema } from '../core/sprint-show-contract.js';
 import { BACKLOG_SCHEMA_VERSION, BacklogShowFicheSchema, BacklogShowListeSchema } from '../core/fiche-detail.js';
+import { REVIEWS_DIR } from '../core/revue.js';
+import { CONTRACT_URI, type ReviewPack } from '../review/contract.js';
+import { render } from '../review/render.js';
 import { RECIPES_SCHEMA_VERSION, RecipesContractSchema, discover, recipesContract } from '../core/recipe-discovery.js';
 import { RecipeShowSchema, recipeShow } from '../core/recipe-show.js';
 import { backlogShowFiche, backlogShowListe } from './backlog-show.js';
@@ -273,6 +276,45 @@ const FIXTURE_RELEASE_VERDICT = {
   at: '2026-11-16T10:00:00.000Z',
 };
 
+/** Le pack de revue de la fiche au corps complet : un NO-GO jugé par `ezk-reviewer`. */
+const FIXTURE_REVIEW_PACK: ReviewPack = {
+  frontMatter: {
+    schema: CONTRACT_URI,
+    fiche: FIXTURE_DETAIL,
+    branch: `feat/${FIXTURE_DETAIL}-deux-points`,
+    product: 'fixture',
+    method: { name: 'ezk-sprint', version: 'fixture' },
+    status: 'changes-requested',
+    verdict: 'NO-GO',
+    relecteur: 'ezk-reviewer',
+    date: '2026-11-20',
+    criteres: [
+      { n: 1, prouve: true, preuve: 'le premier critère est rejoué' },
+      { n: 2, prouve: false, preuve: 'le second critère ne tient pas sur deux lignes' },
+    ],
+    created: '2026-11-20',
+  },
+  sections: {
+    resume: 'Fixture.',
+    rendus: [],
+    matriceValidation: 'N.A.',
+    aTester: 'N.A.',
+    provisioning: 'N.A.',
+  },
+};
+
+/** Un pack d'avant le verdict structuré (`method-review@0.1`) : un `status`, aucun verdict. */
+const FIXTURE_REVIEW_PACK_V01 = [
+  '---',
+  'schema: method-review@0.1',
+  `fiche: "${FIXTURE_EN_COURS}"`,
+  'status: approved',
+  'created: "2026-10-01"',
+  '---',
+  '# Review — fixture',
+  '',
+].join('\n');
+
 const FIXTURE_FICHES: readonly FixtureFiche[] = [
   { file: 'features/20990101000000001_en-cours.md', frontMatter: 'id: "20990101000000001"\ntitle: En cours\npriority: P1\nstatus: ready\nversion: v1.0.0' },
   { file: 'features/20990101000000002_deux-points.md', frontMatter: 'id: "20990101000000002"\ntitle: Tour Driver.js : tracking\npriority: P2\nstatus: idea\nversion: v2.0.0', body: DETAIL_BODY },
@@ -303,6 +345,10 @@ export function makeContractFixture(): string {
   write('features/reviews/verdicts/20990101000000002.json', '{\n  "verdict": "up",\n  "date": "2026-11-01"\n}\n');
   write('features/reviews/verdicts/20990101000000003.json', '{ illisible\n');
   write('.vectorz/config.yml', FIXTURE_CONFIG);
+  // La revue adverse (fiche 20261114131615719) : un NO-GO au contrat 0.2 pour la fiche au corps complet,
+  // un pack 0.1 (sans verdict) pour la fiche « en cours » ; les autres fiches n'ont pas de revue.
+  write(`${REVIEWS_DIR}/${FIXTURE_DETAIL}-deux-points/REVIEW.md`, render(FIXTURE_REVIEW_PACK));
+  write(`${REVIEWS_DIR}/${FIXTURE_EN_COURS}-en-cours/REVIEW.md`, FIXTURE_REVIEW_PACK_V01);
   // Ce que la méthode a mené (fiche 20261102104443762) : 2 comptes rendus, 1 rétro, et un intrus par dossier.
   // La déclaration d'un objectif (ADR-0088 §7) : son nom en clair. `parked` n'en a pas.
   write('features/milestones/board.md', '---\nmilestone: board\nnom: Le board dit vrai\ncreated: 2026-11-17\n---\n');
