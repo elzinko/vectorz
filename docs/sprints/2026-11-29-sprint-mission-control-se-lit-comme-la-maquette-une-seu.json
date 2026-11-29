@@ -1,0 +1,95 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "mission-control-se-lit-comme-la-maquette-une-seu",
+    "product": "mega-city",
+    "numero": 98,
+    "but": "Mission control se lit comme la maquette : une seule cible par ligne, ses polices, et des pages qui montrent ce que la méthode publie",
+    "branche": "claude/run-carte-methode-1117"
+  },
+  "generatedAt": "2026-11-29T19:44:00.193Z",
+  "window": {
+    "startTs": "2026-11-29T17:15:59.950Z",
+    "endTs": "2026-11-29T19:43:51.817Z"
+  },
+  "duration": {
+    "ms": 8871867,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "note": "fenêtrage sprint vide (aucun message.usage dans la fenêtre) — repli au grain session (total du run).",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 7,
+      "ids": [
+        "20261129155450030",
+        "20261129160038195",
+        "20261129163317024",
+        "20261129163317060",
+        "20261129163317100",
+        "20261129163317140",
+        "20261129163317180"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261129160038195",
+        "result": "shipped",
+        "title": "Dans une ligne ou une tuile cliquable, le titre n'est plus un lien en plus (local 2aa97516)"
+      },
+      {
+        "id": "20261129155450030",
+        "result": "shipped",
+        "title": "Mission control embarque les polices IBM Plex de la maquette (local 9bf957de)"
+      },
+      {
+        "id": "20261129163317180",
+        "result": "shipped",
+        "title": "La page DoR montre le socle de la méthode et les ajouts du projet (local 9534b297)"
+      },
+      {
+        "id": "20261129163317060",
+        "result": "shipped",
+        "title": "La page d'une fiche rend son Markdown, ses preuves d'écran et toutes ses sections (local 3929fa4e)"
+      },
+      {
+        "id": "20261129163317140",
+        "result": "shipped",
+        "title": "Le catalogue des recettes a sa page, avec ses chiffres et ses cartes (local e12e06ef)"
+      },
+      {
+        "id": "20261129163317100",
+        "result": "shipped",
+        "title": "Les pages d'une compétence et d'un agent montrent leur place dans le graphe de la méthode (local 341e2b9c)"
+      },
+      {
+        "id": "20261129163317024",
+        "result": "shipped",
+        "title": "Les liens de la maquette qui manquent entre les pages (local 759d9dee)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
