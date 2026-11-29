@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, fiches]
-status: ready
+status: shipped
 blocked:
 depends: ["20261128093846696", "20261129134050138"]
-pr:
+pr: "local (3929fa4e)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -67,7 +67,7 @@ carte « Comment vérifier » n'emploie pas. Les preuves d'écran d'une fiche vi
 - `pnpm --dir products/mega-city gate`
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : fiche livrée [avant](../docs/pr-evidence/20261129163317060/fiche-livree-avant.png) / [après](../docs/pr-evidence/20261129163317060/fiche-livree-apres.png) · idée [avant](../docs/pr-evidence/20261129163317060/fiche-idee-avant.png) / [après](../docs/pr-evidence/20261129163317060/fiche-idee-apres.png)
+- Preuves d'écran : fiche livrée [avant](../../docs/pr-evidence/20261129163317060/fiche-livree-avant.png) / [après](../../docs/pr-evidence/20261129163317060/fiche-livree-apres.png) · idée [avant](../../docs/pr-evidence/20261129163317060/fiche-idee-avant.png) / [après](../../docs/pr-evidence/20261129163317060/fiche-idee-apres.png)
 
 ## Notes / décisions
 

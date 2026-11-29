@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129163317060_fiche-rend-son-markdown-et-ses-sections.md](../20261129163317060_fiche-rend-son-markdown-et-ses-sections.md)
+> 🗎 Rendu de la fiche [features/20261129163317060_fiche-rend-son-markdown-et-ses-sections.md](../done/20261129163317060_fiche-rend-son-markdown-et-ses-sections.md)
 
 # 20261129163317060 — La page d'une fiche rend son Markdown, ses preuves d'écran et toutes ses sections
 

@@ -42,7 +42,7 @@ Relevé page par page (rapport du contrôle final, 29 novembre) :
 - **Un fichier Markdown** : pas de bouton retour vers la page d'où l'on vient.
 - **Un agent** : pas de lien « Réglé dans Configuration » à côté de son niveau.
 - **Une fiche** : la pastille de l'objectif n'est pas cliquable (traitée dans
-  [La page d'une fiche rend son Markdown](20261129163317060_fiche-rend-son-markdown-et-ses-sections.md), point 4 : pas de doublon).
+  [La page d'une fiche rend son Markdown](done/20261129163317060_fiche-rend-son-markdown-et-ses-sections.md), point 4 : pas de doublon).
 
 ## Proposition
 
