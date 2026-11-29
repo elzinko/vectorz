@@ -13,15 +13,20 @@ function startedOnOwnAction(event: { target: EventTarget; currentTarget: Element
   return hit !== null && event.currentTarget.contains(hit);
 }
 
-/** Les props à poser sur une ligne ou une tuile pour qu'elle ouvre `onOpen`. */
-export function openable(onOpen: () => void): {
+/**
+ * Les props à poser sur une ligne ou une tuile pour qu'elle ouvre `onOpen`. `title` est le titre de l'objet
+ * ouvert : la ligne n'a pas de bouton de titre, c'est son nom accessible qui dit ce qu'elle ouvre.
+ */
+export function openable(onOpen: () => void, title: string): {
   tabIndex: 0;
+  'aria-label': string;
   'data-openable': '';
   onClick: (e: MouseEvent<HTMLElement>) => void;
   onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
 } {
   return {
     tabIndex: 0,
+    'aria-label': `Ouvrir ${title}`,
     'data-openable': '',
     onClick: (e) => {
       // Sélectionner du texte dans la ligne pour le copier n'est pas un clic : on n'ouvre rien.

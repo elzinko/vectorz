@@ -449,7 +449,7 @@ a.chip:hover { border-color: currentColor; }
 .cmdhint { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .cmdhint .cmd { font-size: 12px; color: var(--muted); }
 .cmdhint code { font-family: var(--font-data); background: var(--surface-2); padding: 2px 6px; border-radius: 5px; color: var(--fg); }
-.row.ficherow .linkbtn, .tbl .linkbtn { text-align: left; }
+.tbl .linkbtn { text-align: left; }
 .tbl td.nowrap { white-space: nowrap; }
 
 /* --- Carte de projet partagée par Projets et Vue d'ensemble (fiche 20261126170000102) --- */
@@ -485,7 +485,7 @@ button.pname-btn:hover { color: var(--accent); }
 .achip .x { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--surface); color: var(--accent); font-size: 12px; padding: 0; }
 .lnkb { background: none; border: 0; color: var(--accent); font-size: 12.5px; padding: 0; }
 .ftbl .ftitle { max-width: 360px; }
-.ftbl .ftitle .linkbtn { color: var(--fg); font-size: 13px; font-weight: 500; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ftbl .ftitle .rowtitle { color: var(--fg); font-size: 13px; font-weight: 500; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ftbl td.rowact { white-space: nowrap; text-align: right; }
 .rmore { width: 30px; height: 30px; border-radius: 7px; border: 1px solid transparent; background: none; color: var(--muted); font-size: 16px; }
 .rmore:hover { background: var(--surface-2); border-color: var(--line); }
@@ -514,7 +514,7 @@ button.pname-btn:hover { color: var(--accent); }
 .sprint-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .sprint-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .sprint-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
-.sprint-title { font-weight: 600; font-size: 14px; margin-left: 0; color: var(--fg); text-align: left; }
+.sprint-title { font-weight: 600; font-size: 14px; color: var(--fg); }
 .sprint-meta { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
 .sprint-link { margin-left: 0; text-decoration: underline; }
 .sprint-tags { display: flex; gap: 6px; flex: none; }
@@ -530,7 +530,6 @@ button.pname-btn:hover { color: var(--accent); }
 .sprint-grid .sprint-block.wide { grid-column: 1 / -1; }
 .sprint-grid .row code { overflow-wrap: anywhere; }
 @media (max-width: 800px) { .sprint-grid { grid-template-columns: 1fr; } }
-.sprint-title { text-decoration: none; }
 .sprint-note { font-size: 11px; color: var(--faint); margin: 0; }
 .sprint-block .row.ficherow { grid-template-columns: auto 1fr auto; }
 /* Sessions (fiche 20261126170000105) */
@@ -542,8 +541,7 @@ button.pname-btn:hover { color: var(--accent); }
 .sess-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 11px 16px; border-top: 1px solid var(--line); }
 .sess-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sess-main .meta { font-size: 12px; color: var(--muted); }
-.sess-link { margin-left: 0; align-self: flex-start; text-align: left; color: var(--fg); font-weight: 600; text-decoration: none; }
-.sess-link:hover { color: var(--accent); }
+.sess-link { align-self: flex-start; color: var(--fg); font-weight: 600; }
 .sess-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .sess-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 18px; align-items: start; }
 
@@ -643,8 +641,6 @@ button.pname-btn:hover { color: var(--accent); }
 .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Le titre d'une tuile est un lien vers sa page : il garde l'allure du titre (gras, à gauche, coupé par « … »), souligné au survol. */
-.t3 button.ttl { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.t3 button.ttl:hover, .t3 button.ttl:focus-visible { text-decoration: underline; color: var(--accent); }
 
 /* Pages d'objet (compétence, agent, règle, DoD, DoR) : les lignes « libellé · valeur » d'une carte, comme
    dans Configuration. `:where` garde ces règles plus faibles que celles de `.cfgcol`. */
@@ -684,7 +680,7 @@ button.pname-btn:hover { color: var(--accent); }
 .icnb svg { width: 14px; height: 14px; }
 .vsw { display: inline-flex; gap: 4px; margin-left: 8px; }
 .ftbl .note { text-transform: none; letter-spacing: 0; font-weight: 400; }
-.ftbl .ftitle .linkbtn.rowtitle { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; text-align: left; line-height: 1.4; color: var(--fg); }
+.ftbl .ftitle .rowtitle { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; line-height: 1.4; color: var(--fg); }
 .ftbl td { vertical-align: middle; }
 .ftbl th:nth-child(1) { width: 25%; }
 .ftbl th:nth-child(3) { width: 9%; }
@@ -722,8 +718,7 @@ button.chip.ver:hover { border-color: currentColor; }
 .sprint-item:last-child { border-bottom: 0; }
 .sprint-item:hover { background: var(--surface-2); }
 .sprint-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.bd .sprint-title { font-weight: 600; font-size: 14px; line-height: 1.4; color: var(--fg); text-decoration: none; text-align: left; }
-.bd .sprint-title:hover { color: var(--accent); }
+.bd .sprint-title { font-weight: 600; font-size: 14px; line-height: 1.4; color: var(--fg); }
 .sprint-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 2px; }
 .dotted { display: inline-flex; align-items: baseline; gap: 8px; }
 .bd .sprint-meta .linkbtn, .bd .sprint-summary .linkbtn { margin-left: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 2px; }
@@ -737,8 +732,6 @@ button.chip.ver:hover { border-color: currentColor; }
 .sprint-block .vig { display: block; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; }
 .sprint-block .vig[data-openable]:hover { background: var(--surface-2); }
 .sprint-block .vig .t { font-size: 13px; font-weight: 500; margin-bottom: 5px; overflow-wrap: anywhere; }
-.bd .sprint-block .vig .t .linkbtn { margin-left: 0; font-size: 13px; font-weight: 500; text-align: left; color: var(--fg); text-decoration: none; }
-.bd .sprint-block .vig .t .linkbtn:hover { color: var(--accent); }
 .sprint-block .vig .m { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .sprint-block > .srow { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 9px 16px; border-top: 1px solid var(--line); font-size: 13.5px; }
 .sprint-block > .srow .lab { color: var(--muted); font-size: 13px; }
@@ -856,9 +849,7 @@ button.vig:hover { border-color: var(--accent); }
 .rowlist thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .rowlist td { padding: 11px 16px; vertical-align: middle; }
 .rowlist td.ttlcell { font-weight: 500; font-size: 14px; width: 60%; }
-.rowlist td.ttlcell .cmdlink { font-weight: 500; }
 .rowlist td.lvl { text-align: right; white-space: nowrap; }
-.rowlist .cmdlink.plain:hover { color: var(--c-ver-fg); text-decoration: none; }
 .opage .tbl th { color: var(--muted); font-weight: 600; font-size: 11px; letter-spacing: .07em; padding: 8px 14px; }
 .opage .tbl td { padding: 9px 14px; }
 .opage .tbl.rowlist td { padding: 11px 16px; }
@@ -956,8 +947,7 @@ button.vig:hover { border-color: var(--accent); }
 .sess-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; padding: 4px 16px 14px; }
 .sess-tile { display: flex; flex-direction: column; gap: 4px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-width: 0; }
 .sess-tile[data-openable]:hover { background: var(--surface-2); }
-.sess-tile .linkbtn { margin-left: 0; text-align: left; font-size: 13px; font-weight: 600; color: var(--fg); text-decoration: none; }
-.sess-tile .linkbtn:hover { color: var(--accent); }
+.sess-tile-title { font-size: 13px; font-weight: 600; color: var(--fg); }
 .sess-tile .meta { font-size: 12px; color: var(--muted); }
 .sess-recit > .md-doc { border: 0; box-shadow: none; }
 .sess-recit-more { padding: 0 16px; }
@@ -1000,3 +990,7 @@ button.vig:hover { border-color: var(--accent); }
 .retro-asked { margin: 0; padding-left: 18px; font-size: 13.5px; }
 .retro-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .retro-etat { white-space: normal; text-align: left; }
+
+/* Une ligne ou une tuile cliquable n'a qu'une cible (fiche 20261129160038195) : son titre est du texte, la ligne s'ouvre. */
+.chip.ver.vernum { font-family: var(--font-data); font-size: 11.5px; }
+.cmdname { font-family: var(--font-data); font-size: 12.5px; color: var(--fg); }

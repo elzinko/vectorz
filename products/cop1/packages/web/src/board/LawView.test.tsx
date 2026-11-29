@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LawView } from './LawView.js';
 import type { LawData, LawRule } from './lawModel.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
+import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import type { BoardProject } from './types.js';
 
 afterEach(() => {
@@ -175,11 +176,20 @@ describe('LawView — les paquets', () => {
     expect(within(table).queryByRole('table', { name: 'Règles du paquet dod' })).toBeNull();
   });
 
-  it('le nom d’une règle ouvre sa page, dans la liste comme dans le détail d’un paquet', async () => {
+  it('le nom d’une règle est du texte dans la liste : la ligne est la seule cible (fiche 20261129160038195)', async () => {
+    serve({ state: 'ok', law });
+    render(<LawView project={project} onOpenObjet={vi.fn()} />);
+    const table = within(await screen.findByRole('table', { name: 'Règles en vigueur' }));
+    const row = table.getByRole('row', { name: 'Ouvrir Testing Philosophy' });
+    expectRowIsTheOnlyTarget(row, 'Testing Philosophy');
+    expect(within(row).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('la ligne d’une règle ouvre sa page ; dans le détail d’un paquet, son nom est un lien', async () => {
     const onOpenObjet = vi.fn();
     serve({ state: 'ok', law });
     render(<LawView project={project} onOpenObjet={onOpenObjet} />);
-    await userEvent.click(await within(await screen.findByRole('table', { name: 'Règles en vigueur' })).findByRole('button', { name: 'Testing Philosophy' }));
+    await userEvent.click(await within(await screen.findByRole('table', { name: 'Règles en vigueur' })).findByRole('row', { name: 'Ouvrir Testing Philosophy' }));
     expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'regle', id: 'testing/philosophy', label: 'Testing Philosophy' });
     await userEvent.click(within(screen.getByRole('table', { name: 'Paquets' })).getAllByRole('button', { name: 'Ouvrir' })[0] as HTMLElement);
     await userEvent.click(within(screen.getByRole('table', { name: 'Paquets' })).getByRole('button', { name: 'no dead code' }));

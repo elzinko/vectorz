@@ -5,6 +5,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FichesView } from './FichesView.js';
+import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import type { BoardProject, FicheDetail, FicheStatus } from './types.js';
 
 afterEach(cleanup);
@@ -57,7 +58,10 @@ const setup = (over: Partial<Parameters<typeof FichesView>[0]> = {}) =>
   render(<FichesView project={makeProject()} onOpenFiche={() => {}} {...over} />);
 
 const list = () => screen.getByRole('table', { name: 'Fiches' });
-const titles = () => within(list()).getAllByRole('button', { name: /^(Idée|Prête|En revue|Livrée)/ }).map((b) => b.textContent);
+const titles = () =>
+  within(list())
+    .getAllByRole('row', { name: /^Ouvrir (Idée|Prête|En revue|Livrée)/ })
+    .map((r) => r.getAttribute('aria-label')?.replace(/^Ouvrir /, ''));
 
 describe('FichesView — la liste', () => {
   it('la colonne Objectif montre l\'identifiant en pastille, le nom au survol, et rien pour une fiche libre', () => {
@@ -116,7 +120,7 @@ describe('FichesView — la liste', () => {
 
   it('place chaque fiche sur son étape (process publié, sinon statut)', () => {
     setup();
-    const row = (t: string) => screen.getByRole('button', { name: t }).closest('tr') as HTMLElement;
+    const row = (t: string) => screen.getByRole('row', { name: `Ouvrir ${t}` });
     expect(within(row('En revue maintenant')).getByText('en revue')).toBeTruthy();
     expect(within(row('Prête à tirer')).getByText('prête')).toBeTruthy();
     expect(within(row('Livrée avec avis')).getByText('livrée')).toBeTruthy();
@@ -184,7 +188,7 @@ describe('FichesView — la liste', () => {
 
   it('avis : pouce publié sur une livrée, « avis non publié » sinon, rien ailleurs', () => {
     setup();
-    const row = (t: string) => screen.getByRole('button', { name: t }).closest('tr') as HTMLElement;
+    const row = (t: string) => screen.getByRole('row', { name: `Ouvrir ${t}` });
     expect(within(row('Livrée avec avis')).getByLabelText('pouce levé')).toBeTruthy();
     expect(within(row('Livrée avec avis')).getByLabelText('pouce levé').classList.contains('on')).toBe(true);
     expect(within(row('Livrée sans avis')).getByTitle('avis non publié').querySelector('.thumb.on')).toBeNull();
@@ -194,7 +198,7 @@ describe('FichesView — la liste', () => {
   it('le menu « ⋯ » ouvre la fiche', async () => {
     const onOpenFiche = vi.fn();
     setup({ onOpenFiche });
-    const row = screen.getByRole('button', { name: 'Prête à tirer' }).closest('tr') as HTMLElement;
+    const row = screen.getByRole('row', { name: 'Ouvrir Prête à tirer' });
     await userEvent.click(within(row).getByRole('button', { name: 'Actions de la fiche' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Ouvrir la fiche' }));
     expect(onOpenFiche).toHaveBeenCalledWith('c');
@@ -214,13 +218,13 @@ describe('FichesView — l’habillage de la maquette (fiche 20261128124923433)'
   it('un clic n’importe où sur la ligne ouvre la fiche', async () => {
     const onOpenFiche = vi.fn();
     setup({ onOpenFiche });
-    const row = screen.getByRole('button', { name: 'Prête à tirer' }).closest('tr') as HTMLElement;
+    const row = screen.getByRole('row', { name: 'Ouvrir Prête à tirer' });
     await userEvent.click(within(row).getByText('prête'));
     expect(onOpenFiche).toHaveBeenCalledWith('c');
   });
 
   const menuOf = async (title: string) => {
-    const row = screen.getByRole('button', { name: title }).closest('tr') as HTMLElement;
+    const row = screen.getByRole('row', { name: `Ouvrir ${title}` });
     await userEvent.click(within(row).getByRole('button', { name: 'Actions de la fiche' }));
     return within(screen.getByRole('menu'));
   };
@@ -276,7 +280,7 @@ describe('FichesView — l’habillage de la maquette (fiche 20261128124923433)'
   it('la ligne s’atteint au clavier et s’ouvre avec Entrée', async () => {
     const onOpenFiche = vi.fn();
     setup({ onOpenFiche });
-    const row = screen.getByRole('button', { name: 'Prête à tirer' }).closest('tr') as HTMLElement;
+    const row = screen.getByRole('row', { name: 'Ouvrir Prête à tirer' });
     row.focus();
     await userEvent.keyboard('{Enter}');
     expect(onOpenFiche).toHaveBeenCalledWith('c');
@@ -297,9 +301,20 @@ describe('FichesView — l’habillage de la maquette (fiche 20261128124923433)'
 
   it('l’étape, la priorité et la version sont des pastilles', () => {
     setup();
-    const row = screen.getByRole('button', { name: 'Livrée avec avis' }).closest('tr') as HTMLElement;
+    const row = screen.getByRole('row', { name: 'Ouvrir Livrée avec avis' });
     expect(within(row).getByText('v1.0.0').className).toContain('ver');
     expect(within(row).getByText('P2').className).toContain('prio');
     expect(within(row).getByText('livrée').className).toContain('done');
+  });
+
+  it('le titre d’une ligne est du texte : la ligne est l’unique cible, ni lien ni bouton de titre (fiche 20261129160038195)', async () => {
+    setup();
+    for (const title of ['Idée libre', 'Prête à tirer', 'En revue maintenant', 'Livrée avec avis']) {
+      expectRowIsTheOnlyTarget(screen.getByRole('row', { name: `Ouvrir ${title}` }), title);
+    }
+    // Un seul arrêt de Tab pour la ligne : le suivant est son menu « ⋯ », pas un titre.
+    screen.getByRole('row', { name: 'Ouvrir Prête à tirer' }).focus();
+    await userEvent.tab();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Actions de la fiche');
   });
 });

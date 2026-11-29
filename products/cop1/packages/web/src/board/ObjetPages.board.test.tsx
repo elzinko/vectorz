@@ -59,7 +59,7 @@ describe('Board — les pages d’objet', () => {
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
     await userEvent.click(await screen.findByRole('tab', { name: 'Règles · 1' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Une règle' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir Une règle' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Une règle' })).toBeTruthy();
     expect(crumb()).toBe('Projets › Annuaire de la méthode › Une règle');
 
@@ -78,16 +78,16 @@ describe('Board — les pages d’objet', () => {
   it('Annuaire › une compétence : sa page, avec ses règles', async () => {
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
-    await userEvent.click(await screen.findByRole('button', { name: '/ezk-sprint' }));
+    await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir /ezk-sprint' }));
     expect(await screen.findByRole('heading', { level: 2, name: '/ezk-sprint' })).toBeTruthy();
-    expect(within(await screen.findByRole('region', { name: 'Règles appliquées' })).getByRole('button', { name: 'Une règle' })).toBeTruthy();
+    expect(within(await screen.findByRole('region', { name: 'Règles appliquées' })).getByRole('row', { name: 'Ouvrir Une règle' })).toBeTruthy();
   });
 
   it('Annuaire › un agent : sa page', async () => {
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
     await userEvent.click(await screen.findByRole('tab', { name: /^Agents/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'ezk-reviewer' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir ezk-reviewer' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'ezk-reviewer' })).toBeTruthy();
     expect(screen.getByText('agent')).toBeTruthy();
   });
@@ -117,7 +117,7 @@ describe('Board — les pages d’objet', () => {
   it('Loi › une règle : le fil d’Ariane passe par le projet et la Loi', async () => {
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Une règle' }));
+    await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir Une règle' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Une règle' })).toBeTruthy();
     expect(crumb()).toBe('Projets › vectorz › Loi › Une règle');
     await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Loi' }));

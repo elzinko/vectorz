@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VersionsView } from './VersionsView.js';
 import { isPublished } from './testing/methodPublished.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
+import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import type { BoardProject, FicheDetail, VersionLot, VersionsPage } from './types.js';
 
 afterEach(cleanup);
@@ -227,7 +228,7 @@ describe('VersionsView — la page d’une version', () => {
   it('s’ouvre au clic, signale la version ouverte à Board et n’a pas de fil d’Ariane propre', async () => {
     const onFocusChange = vi.fn();
     render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} onFocusChange={onFocusChange} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: 'v0.2.0' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir v0.2.0' }));
     expect(onFocusChange).toHaveBeenCalledWith('v0.2.0');
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.getByRole('heading', { name: 'v0.2.0' })).toBeTruthy();
@@ -265,11 +266,11 @@ describe('VersionsView — la page d’une version', () => {
     const onOpenFiche = vi.fn();
     render(<VersionsView project={many} onOpenFiche={onOpenFiche} onSeeLivrees={() => {}} initialOpen="v0.9.0" now={now} onFocusChange={() => {}} />);
     expect(screen.getByText('8 sur 12 fiches')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Fiche g8' })).toBeNull();
+    expect(screen.queryByLabelText('Ouvrir Fiche g8')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Afficher plus' }));
     expect(screen.getByText('12 sur 12 fiches')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Afficher plus' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Fiche g11' }));
+    await userEvent.click(screen.getByLabelText('Ouvrir Fiche g11'));
     expect(onOpenFiche).toHaveBeenCalledWith('g11');
   });
 
@@ -304,8 +305,17 @@ describe('VersionsView — la ligne entière ouvre la version (fiche 20261128124
   it('un clic sur une autre cellule de la ligne ouvre la version', async () => {
     const onFocusChange = vi.fn();
     render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} onFocusChange={onFocusChange} now={now} />);
-    const row = screen.getByRole('button', { name: 'v0.2.0' }).closest('tr') as HTMLElement;
+    const row = screen.getByRole('row', { name: 'Ouvrir v0.2.0' });
     await userEvent.click(within(row).getAllByRole('cell')[1] as HTMLElement);
     expect(onFocusChange).toHaveBeenCalledWith('v0.2.0');
+  });
+
+  it('le numéro de version est une pastille de texte : la ligne est la seule cible, en construction comme étiquetée (fiche 20261129160038195)', () => {
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} onFocusChange={() => {}} now={now} />);
+    const tagged = screen.getByRole('row', { name: 'Ouvrir v0.2.0' });
+    expectRowIsTheOnlyTarget(tagged, 'v0.2.0');
+    expect(within(tagged).queryAllByRole('button')).toHaveLength(0);
+    const building = screen.getByLabelText('Ouvrir v0.3.0');
+    expectRowIsTheOnlyTarget(building, 'v0.3.0');
   });
 });

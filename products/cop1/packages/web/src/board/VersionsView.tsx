@@ -105,10 +105,8 @@ export function VersionsView({ project, onOpenFiche, onSeeLivrees, initialOpen =
       <section className="card">
         <h3>En construction — {building.length}</h3>
         {building.map((l) => (
-            <div key={l.version} className="row" {...openable(() => openVersion(l.version))}>
-              <button type="button" className="chip ver" onClick={() => openVersion(l.version)}>
-                {l.version}
-              </button>
+            <div key={l.version} className="row" {...openable(() => openVersion(l.version), l.version)}>
+              <span className="chip ver vernum">{l.version}</span>
               <span>
                 <span className="ttl">{l.nom ?? NOT_PUBLISHED}</span>{' '}
                 <span className="chip nt">{etatWords(l.etat)}</span>
@@ -132,11 +130,9 @@ export function VersionsView({ project, onOpenFiche, onSeeLivrees, initialOpen =
           </thead>
           <tbody>
             {tagged.map((l) => (
-              <tr key={l.version} {...openable(() => openVersion(l.version))}>
+              <tr key={l.version} {...openable(() => openVersion(l.version), l.version)}>
                 <td>
-                  <button type="button" className="chip ver" onClick={() => openVersion(l.version)}>
-                    {l.version}
-                  </button>
+                  <span className="chip ver vernum">{l.version}</span>
                 </td>
                 <td className={l.nom ? undefined : 'meta'}>{l.nom ?? NOT_PUBLISHED}</td>
                 <td>{l.livrees.length}</td>

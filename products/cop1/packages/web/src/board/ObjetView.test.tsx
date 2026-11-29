@@ -10,6 +10,7 @@ import type { LawData, LawRule } from './lawModel.js';
 import { ObjetView } from './ObjetView.js';
 import { DOD_REF, DOR_REF, type ObjetRef, agentRef, skillRef } from './objetModel.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
+import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import type { BoardProject } from './types.js';
 
 afterEach(() => {
@@ -221,19 +222,26 @@ describe('page d’un agent', () => {
     expect(card("Carte d'identité").textContent).toContain(`Sur ${project.name}non publié`);
   });
 
-  it('règles qu’il applique : un lien par règle, avec portée et niveau', async () => {
+  it('règles qu’il applique : une ligne par règle, avec portée et niveau', async () => {
     const onOpen = await ouvrir();
     const applique = within(card("Règles qu'il applique"));
     expect(applique.getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual(['Pas de code mortlue partoutMUST']);
-    await userEvent.click(applique.getByRole('button', { name: 'Pas de code mort' }));
+    await userEvent.click(applique.getByRole('row', { name: 'Ouvrir Pas de code mort' }));
     expect(onOpen).toHaveBeenCalledWith({ kind: 'regle', id: 'clean-code/no-dead-code', label: 'Pas de code mort' });
+  });
+
+  it('le titre d’une règle est du texte : la ligne est la seule cible (fiche 20261129160038195)', async () => {
+    await ouvrir();
+    const row = within(card("Règles qu'il applique")).getByRole('row', { name: 'Ouvrir Pas de code mort' });
+    expectRowIsTheOnlyTarget(row, 'Pas de code mort');
+    expect(within(row).queryAllByRole('button')).toHaveLength(0);
   });
 
   it('règles qu’il vérifie : le compte et les règles qui le nomment', async () => {
     await ouvrir();
     const verifie = card("Règles qu'il vérifie");
     expect(verifie.textContent).toContain('1 règle le nomme « vérifiée par »');
-    expect(within(verifie).getByRole('button', { name: 'Pas de code mort' })).toBeTruthy();
+    expect(within(verifie).getByRole('row', { name: 'Ouvrir Pas de code mort' })).toBeTruthy();
   });
 
   it('« où il intervient dans le process » dit « non publié »', async () => {
@@ -269,11 +277,11 @@ describe('page d’une compétence', () => {
     expect(card('Convoque · compose · lance').textContent).toContain('non publié');
   });
 
-  it('règles appliquées : un lien vers chacune', async () => {
+  it('règles appliquées : une ligne ouvre chacune', async () => {
     const onOpen = await ouvrir();
     const regles = within(card('Règles appliquées'));
     expect(regles.getAllByRole('row').slice(1)).toHaveLength(2);
-    await userEvent.click(regles.getByRole('button', { name: 'Testing Philosophy' }));
+    await userEvent.click(regles.getByRole('row', { name: 'Ouvrir Testing Philosophy' }));
     expect(onOpen).toHaveBeenCalledWith({ kind: 'regle', id: 'testing/philosophy', label: 'Testing Philosophy' });
   });
 

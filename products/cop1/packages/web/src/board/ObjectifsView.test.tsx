@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ObjectifsView, activesInWords } from './ObjectifsView.js';
 import { isPublished } from './testing/methodPublished.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
+import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import type { BoardProject, FicheDetail, Objectif } from './types.js';
 
 afterEach(cleanup);
@@ -70,7 +71,7 @@ const rowSlugs = (): string[] =>
   screen
     .getAllByRole('row')
     .slice(1)
-    .map((r) => within(r).getAllByRole('cell')[1]?.querySelector('button')?.textContent ?? '');
+    .map((r) => within(r).getAllByRole('cell')[1]?.querySelector('.chip.ms')?.textContent ?? '');
 
 const NO_VERSION = 'aucune version posée';
 
@@ -119,7 +120,8 @@ describe('ObjectifsView — le tableau', () => {
   it('montre le compteur de l’en-tête, le slug en pastille et le nom en infobulle', () => {
     render(<ObjectifsView project={project} onOpenFiche={() => {}} onSeeFiches={() => {}} onFocusChange={() => {}} />);
     expect(screen.getByText('2 · dans l’ordre du plan')).toBeTruthy();
-    const slug = screen.getByRole('button', { name: 'board' });
+    const slug = within(screen.getByRole('row', { name: 'Ouvrir Mission control lisible' })).getByText('board');
+    expect(slug.closest('button, a')).toBeNull();
     expect(slug.className).toContain('chip');
     expect(slug.className).toContain('ms');
     expect(slug.getAttribute('title')).toBe('Mission control lisible');
@@ -241,7 +243,7 @@ describe('ObjectifsView — la page d’un objectif', () => {
   it('s’ouvre au clic et le dit à la page parente, qui porte le fil d’Ariane', async () => {
     const onFocusChange = vi.fn();
     render(<ObjectifsView project={project} onOpenFiche={() => {}} onSeeFiches={() => {}} onFocusChange={onFocusChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'board' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir Mission control lisible' }));
     expect(onFocusChange).toHaveBeenCalledWith('board');
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toContain('board');
@@ -280,7 +282,7 @@ describe('ObjectifsView — la page d’un objectif', () => {
     render(<ObjectifsView project={project} onOpenFiche={onOpenFiche} onSeeFiches={() => {}} initialOpen="board" onFocusChange={() => {}} />);
     expect(screen.getByText('attend un panel')).toBeTruthy();
     expect(screen.getByText(/à étiqueter/)).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Une fiche prête' }));
+    await userEvent.click(screen.getByLabelText('Ouvrir Une fiche prête'));
     expect(onOpenFiche).toHaveBeenCalledWith('a2');
   });
 
@@ -299,7 +301,7 @@ describe('ObjectifsView — la page d’un objectif', () => {
 
   it('chaque fiche à faire porte le geste que la méthode accepte : Groomer pour une idée, Parker pour une fiche bloquée, rien pour une prête', async () => {
     render(<ObjectifsView project={project} onOpenFiche={() => {}} onSeeFiches={() => {}} initialOpen="board" onFocusChange={() => {}} />);
-    const line = (title: string): HTMLElement => screen.getByRole('button', { name: title }).closest('.frow') as HTMLElement;
+    const line = (title: string): HTMLElement => screen.getByLabelText(`Ouvrir ${title}`);
     expect(within(line('Une idée libre')).getByRole('button', { name: 'Groomer' })).toBeTruthy();
     expect(within(line('Une idée bloquée')).getByRole('button', { name: 'Parker' })).toBeTruthy();
     expect(within(line('Une idée bloquée')).queryByRole('button', { name: 'Groomer' })).toBeNull();
@@ -383,5 +385,26 @@ describe('ObjectifsView — la ligne entière ouvre l’objectif (fiche 20261128
     row.focus();
     await userEvent.keyboard('{Enter}');
     expect(onFocusChange).toHaveBeenCalledWith('board');
+  });
+});
+
+describe('ObjectifsView — une seule cible par ligne (fiche 20261129160038195)', () => {
+  it('le tableau : le slug est une pastille de texte, la ligne est la seule cible, le menu « ⋯ » garde la sienne', async () => {
+    render(<ObjectifsView project={project} onOpenFiche={() => {}} onSeeFiches={() => {}} onFocusChange={() => {}} />);
+    await clearState();
+    const row = screen.getByRole('row', { name: 'Ouvrir Mission control lisible' });
+    expectRowIsTheOnlyTarget(row, 'Mission control lisible');
+    expect(within(row).getByText('board').closest('button, a')).toBeNull();
+    expect(within(row).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Actions de l’objectif board']);
+    row.focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(within(row).getByRole('button', { name: 'Actions de l’objectif board' }));
+  });
+
+  it('la page d’un objectif : chaque fiche, à faire comme livrée, est une ligne dont le titre est du texte', () => {
+    render(<ObjectifsView project={project} onOpenFiche={() => {}} onSeeFiches={() => {}} initialOpen="board" onFocusChange={() => {}} />);
+    for (const title of ['Une idée libre', 'Une idée bloquée', 'Une fiche prête', 'Une livrée étiquetée']) {
+      expectRowIsTheOnlyTarget(screen.getByLabelText(`Ouvrir ${title}`), title);
+    }
   });
 });

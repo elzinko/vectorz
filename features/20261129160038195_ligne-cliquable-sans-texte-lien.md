@@ -50,19 +50,20 @@ l'Annuaire, les listes des pages de détail, les tuiles de Projets et de la Vue 
 
 ## Critères d'acceptation
 
-- [ ] Sur chaque page listée, le titre d'une ligne ou d'une tuile cliquable est du texte : ni lien, ni
+- [x] Sur chaque page listée, le titre d'une ligne ou d'une tuile cliquable est du texte : ni lien, ni
   bouton, ni soulignement. Un test par page le vérifie (aucun `a` ni `button` ne porte le titre).
-- [ ] Un clic n'importe où sur la ligne l'ouvre ; sélectionner du texte pour le copier n'ouvre rien.
-- [ ] Au clavier : un seul arrêt de Tab par ligne ; Entrée et Espace l'ouvrent ; un lecteur d'écran lit
+- [x] Un clic n'importe où sur la ligne l'ouvre ; sélectionner du texte pour le copier n'ouvre rien.
+- [x] Au clavier : un seul arrêt de Tab par ligne ; Entrée et Espace l'ouvrent ; un lecteur d'écran lit
   le titre de l'objet. Le fond de la ligne change au survol et au focus. Un test le vérifie.
-- [ ] Les boutons, menus et liens vers un autre objet posés dans la ligne gardent leur action.
-- [ ] Les tests de chaque page passent ; aucun n'est affaibli.
-- [ ] Capture avant / après jointe pour Fiches et pour la page d'un objectif.
+- [x] Les boutons, menus et liens vers un autre objet posés dans la ligne gardent leur action.
+- [x] Les tests de chaque page passent ; aucun n'est affaibli.
+- [x] Capture avant / après jointe pour Fiches et pour la page d'un objectif.
 
 ## Comment vérifier
 
 - vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches, puis Objectifs → un objectif
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : page d'un objectif [avant](../docs/pr-evidence/20261129160038195/objectif-avant.png) / [après](../docs/pr-evidence/20261129160038195/objectif-apres.png) · Fiches [avant](../docs/pr-evidence/20261129160038195/fiches-avant.png) / [après](../docs/pr-evidence/20261129160038195/fiches-apres.png)
 
 ## Notes / décisions
 
@@ -76,3 +77,4 @@ l'Annuaire, les listes des pages de détail, les tuiles de Projets et de la Vue 
 
 - 2026-11-29 — Demande du PO pendant le sprint 33. Elle rejoint un écart du contrôle final : sur la page
   d'un objectif, les titres de fiche étaient des liens bleus soulignés, la maquette les met en texte sombre.
+2026-11-29 — Livrée. Le titre d'une ligne ou d'une tuile cliquable est du texte sur treize vues ; la ligne porte le nom « Ouvrir <titre> ». Décision du pilote : les deux boutons « Voir le lancement » de la page Sessions faisaient le même geste que leur ligne, la maquette ne les a pas, ils sont retirés. Les listes dont la ligne ne s'ouvre pas gardent leurs liens (détail d'un paquet de la Loi, table DoD). Compromis connu, relevé par la revue : un lecteur d'écran qui tabule entend « Ouvrir <titre> » et pas les pastilles de la ligne ; deux fiches de même titre portent le même nom.

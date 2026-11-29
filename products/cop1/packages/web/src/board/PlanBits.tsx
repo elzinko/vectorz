@@ -124,11 +124,9 @@ export function FicheLine({
   const f = project.fiches?.[id];
   if (tile && f) {
     return (
-      <div className="vig" {...openable(() => onOpenFiche(id))}>
+      <div className="vig" {...openable(() => onOpenFiche(id), f.title)}>
         <div className="t">
-          <button type="button" className="doclink linkbtn ttl" onClick={() => onOpenFiche(id)}>
-            {f.title}
-          </button>
+          <span className="ttl">{f.title}</span>
           {f.blocked ? <BlockedChip reason={f.blocked} /> : null}
         </div>
         <div className="m">
@@ -140,16 +138,10 @@ export function FicheLine({
     );
   }
   return (
-    <div className="row ficherow" {...(f ? openable(() => onOpenFiche(id)) : {})}>
+    <div className="row ficherow" {...(f ? openable(() => onOpenFiche(id), f.title) : {})}>
       {f?.prio ? <span className={`chip prio ${f.prio}`}>{f.prio}</span> : <span className="meta">—</span>}
       <span>
-        {f ? (
-          <button type="button" className="doclink linkbtn ttl" onClick={() => onOpenFiche(id)}>
-            {f.title}
-          </button>
-        ) : (
-          <span className="ttl">{id} (titre indisponible)</span>
-        )}
+        <span className="ttl">{f ? f.title : `${id} (titre indisponible)`}</span>
         {f?.blocked ? <BlockedChip reason={f.blocked} /> : null}
       </span>
       <span className="meta">
@@ -177,16 +169,10 @@ export function FicheRow({
 }): JSX.Element {
   const f = project.fiches?.[id];
   return (
-    <div className="row frow" {...(f ? openable(() => onOpenFiche(id)) : {})}>
+    <div className="row frow" {...(f ? openable(() => onOpenFiche(id), f.title) : {})}>
       <div>
         <div className="ttl">
-          {f ? (
-            <button type="button" className="doclink linkbtn ttl" onClick={() => onOpenFiche(id)}>
-              {f.title}
-            </button>
-          ) : (
-            `${id} (titre indisponible)`
-          )}
+          {f ? f.title : `${id} (titre indisponible)`}
         </div>
         {f && (
           <div className="meta">

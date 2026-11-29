@@ -73,6 +73,17 @@ describe('OverviewView — Objectifs en cours', () => {
     expect(within(block).queryByText('fini')).toBeNull();
   });
 
+  it('une vignette d’objectif ouverte est la seule cible : la pastille est du texte, la tuile dit ce qu’elle ouvre (fiche 20261129160038195)', async () => {
+    const onOpenTile = vi.fn();
+    render(<OverviewView project={PROJECT} onOpenObjectifs={() => {}} onOpenTile={onOpenTile} />);
+    const tile = screen.getByLabelText('Ouvrir La carte');
+    expect(tile.getAttribute('tabindex')).toBe('0');
+    expect(within(tile).queryAllByRole('button')).toHaveLength(0);
+    expect(within(tile).getByText('carte').closest('a, button')).toBeNull();
+    await userEvent.click(within(tile).getByText('carte'));
+    expect(onOpenTile).toHaveBeenCalledWith({ kind: 'objectif', slug: 'carte' });
+  });
+
   it('le lien « Tous les objectifs (N) » compte tous les objectifs et ouvre la page Objectifs', async () => {
     const onOpenObjectifs = vi.fn();
     show({}, onOpenObjectifs);

@@ -40,7 +40,7 @@ function ObjectifsEnCours({ project, onOpenObjectifs, onOpenTile }: OverviewView
         ) : (
           <div className="grid3">
             {running.map((o) => (
-              <div className="t3" key={o.slug} {...(onOpenTile ? openable(() => onOpenTile({ kind: 'objectif', slug: o.slug })) : {})}>
+              <div className="t3" key={o.slug} {...(onOpenTile ? openable(() => onOpenTile({ kind: 'objectif', slug: o.slug }), o.nom ?? o.slug) : {})}>
                 <span className="chip ms" title={o.nom ?? NO_NAME}>
                   {o.slug}
                 </span>

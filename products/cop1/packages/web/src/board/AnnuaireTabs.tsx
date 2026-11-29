@@ -102,11 +102,9 @@ export function SkillsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} {...openable(() => onOpenObjet(skillRef(r.id)))}>
+              <tr key={r.id} {...openable(() => onOpenObjet(skillRef(r.id)), `/${r.id}`)}>
                 <td>
-                  <button type="button" className="chip sk" title="Ouvre la page de la compétence" onClick={() => onOpenObjet(skillRef(r.id))}>
-                    /{r.id}
-                  </button>{' '}
+                  <span className="chip sk">/{r.id}</span>{' '}
                   {r.aussiAgent && <Tag kind="ag">aussi un agent</Tag>}
                 </td>
                 <td><span className="clamp2" title={r.description}>{r.description}</span></td>
@@ -141,11 +139,9 @@ export function AgentsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} {...openable(() => onOpenObjet(agentRef(r.id)))}>
+              <tr key={r.id} {...openable(() => onOpenObjet(agentRef(r.id)), r.id)}>
                 <td>
-                  <button type="button" className="chip ag" title="Ouvre la page de l'agent" onClick={() => onOpenObjet(agentRef(r.id))}>
-                    {r.id}
-                  </button>{' '}
+                  <span className="chip ag">{r.id}</span>{' '}
                   {r.aussiSkill && <Tag kind="sk">aussi un skill</Tag>}
                 </td>
                 <td><span className="clamp2" title={r.description}>{r.description}</span></td>
@@ -244,11 +240,9 @@ export function RulesTab({ law, projectName, onOpenLaw, onOpenObjet }: { law: La
             {shown.map((r) => {
               const par = appliqueePar(r);
               return (
-                <tr key={r.id} {...openable(() => onOpenObjet(regleRef(r)))}>
+                <tr key={r.id} {...openable(() => onOpenObjet(regleRef(r)), titreClair(r))}>
                   <td title={r.id}>
-                    <button type="button" className="chip rg" onClick={() => onOpenObjet(regleRef(r))}>
-                      {titreClair(r)}
-                    </button>
+                    <span className="chip rg">{titreClair(r)}</span>
                   </td>
                   <td>
                     <span className={r.niveau === 'MUST' ? 'chip must' : 'chip should'}>{r.niveau}</span>
@@ -401,11 +395,9 @@ export function CommandsTab({ help, onOpen }: { help: HelpData; onOpen: (c: Help
           </thead>
           <tbody>
             {shown.map((c) => (
-              <tr key={`${commandName(c)} ${c.script}`} {...openable(() => onOpen(c))}>
+              <tr key={`${commandName(c)} ${c.script}`} {...openable(() => onOpen(c), commandName(c))}>
                 <td>
-                  <button type="button" className="cmdlink" title="Ouvre le détail de la commande" onClick={() => onOpen(c)}>
-                    {commandName(c)}
-                  </button>
+                  <span className="cmdname">{commandName(c)}</span>
                 </td>
                 <td>
                   <span className="clamp2" title={c.enClair}>

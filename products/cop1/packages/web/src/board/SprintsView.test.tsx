@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RetroCapture } from './retroCaptures.js';
 import { SprintsView, type SprintsViewProps } from './SprintsView.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
+import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import type { BoardProject, FicheDetail, SprintSummary } from './types.js';
 
 afterEach(() => {
@@ -63,7 +64,7 @@ const renderView = (p: BoardProject = project, extra: Partial<SprintsViewProps> 
   render(<SprintsView project={p} onOpenFiche={() => {}} now={now} {...extra} />);
 
 const rows = (): HTMLElement[] => within(screen.getByRole('list', { name: 'Sprints' })).getAllByRole('listitem');
-const titles = (): string[] => rows().map((r) => within(r).getAllByRole('button')[0]?.textContent ?? '');
+const titles = (): string[] => rows().map((r) => r.getAttribute('aria-label')?.replace(/^Ouvrir /, '') ?? '');
 
 describe('SprintsView — la rétro dans la liste (fiche 20261114131614801)', () => {
   it('dit « faite » ou « aucune capture » d’après le lien publié, et « non publié » sans lui', () => {
@@ -91,15 +92,15 @@ describe('SprintsView — la liste', () => {
     expect(within(row).getByText('session non publiée')).toBeTruthy();
   });
 
-  it('la ligne d’un sprint : « N fiches » est un lien, la rétro non publiée est une pastille discrète, les filtres sont des pastilles', async () => {
+  it('la ligne d’un sprint : « N fiches » est du texte de la ligne, la rétro non publiée est une pastille discrète, les filtres sont des pastilles', async () => {
     const { container } = renderView();
     const row = rows()[0] as HTMLElement;
-    const link = within(row).getByRole('button', { name: '1 fiche' });
-    expect(link.className).toContain('doclink');
+    const count = within(row).getByText('1 fiche');
+    expect(count.closest('a, button')).toBeNull();
     expect(row.querySelector('.chip.spr.off')?.textContent).toBe('rétro : non publié');
     expect(container.querySelectorAll('.sprint-filters .tgl')).toHaveLength(7);
     expect(container.querySelector('.sprint-filters .seg')).toBeNull();
-    await userEvent.click(link);
+    await userEvent.click(count);
     expect(screen.getByLabelText('Résumé du sprint')).toBeTruthy();
   });
 
@@ -184,7 +185,7 @@ describe('SprintsView — la liste', () => {
 describe('SprintsView — la page d’un sprint', () => {
   const open = async (name: string, p: BoardProject = project, extra: Partial<SprintsViewProps> = {}): Promise<void> => {
     renderView(p, extra);
-    await userEvent.click(screen.getByRole('button', { name }));
+    await userEvent.click(screen.getByRole('listitem', { name: `Ouvrir ${name}` }));
   };
 
   it('s’ouvre au clic, le dit à la page parente (fil d’Ariane) et montre les cinq blocs dans l’ordre de la maquette', async () => {
@@ -231,10 +232,10 @@ describe('SprintsView — la page d’un sprint', () => {
     expect(head.textContent).toContain('objectif : non publié');
   });
 
-  it('Fiches livrées : titre cliquable, priorité, étape livrée', async () => {
+  it('Fiches livrées : la tuile s’ouvre au clic, priorité, étape livrée', async () => {
     const onOpenFiche = vi.fn();
     await open('pages-objectifs', project, { onOpenFiche });
-    await userEvent.click(screen.getByRole('button', { name: 'Une fiche livrée' }));
+    await userEvent.click(screen.getByLabelText('Ouvrir Une fiche livrée'));
     expect(onOpenFiche).toHaveBeenCalledWith('f1');
     expect(screen.getByText('P1')).toBeTruthy();
     expect(screen.getByText(/^livrée/)).toBeTruthy();
@@ -295,7 +296,7 @@ describe('SprintsView — la ligne entière ouvre le sprint (fiche 2026112812492
   it('un clic sur la méta d’un sprint l’ouvre et le dit à la page parente', async () => {
     const onFocusChange = vi.fn();
     renderView(project, { onFocusChange });
-    const item = screen.getByRole('button', { name: 'pages-objectifs' }).closest('li') as HTMLElement;
+    const item = screen.getByRole('listitem', { name: 'Ouvrir pages-objectifs' });
     await userEvent.click(within(item).getByText(/2026-11-24/));
     expect(onFocusChange).toHaveBeenCalledWith('pages-objectifs');
   });
@@ -310,10 +311,24 @@ describe('SprintsView — la ligne entière ouvre le sprint (fiche 2026112812492
     expect(onFocusChange).not.toHaveBeenCalled();
   });
 
+  it('le titre d’un sprint est du texte : une seule cible par ligne, ni bouton ni lien de titre (fiche 20261129160038195)', async () => {
+    const onOpenSession = vi.fn();
+    const p = { ...project, lastSprints: [sprint('s61', '2026-11-24', { numero: 61, but: 'Pages Sprints', branche: 'main' })] };
+    renderView(p, { onOpenSession });
+    const row = screen.getByRole('listitem', { name: 'Ouvrir Sprint 61 — Pages Sprints' });
+    expectRowIsTheOnlyTarget(row, 'Sprint 61 — Pages Sprints');
+    // Le lien vers la session est un AUTRE objet : il garde sa cible, c'est le seul bouton de la ligne.
+    expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(['session main']);
+    // Tab : après la ligne vient le lien de session, jamais un titre.
+    row.focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(within(row).getByRole('button', { name: 'session main' }));
+  });
+
   it('la ligne s’atteint au clavier et s’ouvre avec Entrée', async () => {
     const onFocusChange = vi.fn();
     renderView(project, { onFocusChange });
-    const item = screen.getByRole('button', { name: 'pages-objectifs' }).closest('li') as HTMLElement;
+    const item = screen.getByRole('listitem', { name: 'Ouvrir pages-objectifs' });
     item.focus();
     await userEvent.keyboard('{Enter}');
     expect(onFocusChange).toHaveBeenCalledWith('pages-objectifs');
@@ -339,7 +354,7 @@ describe('SprintsView — « Dans le journal », « Session » et « Rétro » (
   const withJournal = { ...project, chantiers };
   const open = async (p: BoardProject, extra: Partial<SprintsViewProps> = {}): Promise<void> => {
     renderView(p, extra);
-    await userEvent.click(screen.getByRole('button', { name: 'pages-objectifs' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir pages-objectifs' }));
   };
   const bloc = (name: RegExp): HTMLElement => screen.getByRole('heading', { name }).closest('section') as HTMLElement;
 

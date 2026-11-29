@@ -163,7 +163,7 @@ describe('Board — la coque', () => {
   it('la page Sessions ouvre le détail d’un lancement, puis la page de la fiche (fiches 20261124111116126, 20261128093846696)', async () => {
     await renderBoardOn(WITH_SESSION);
     await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Voir le lancement' }));
+    await userEvent.click(screen.getByLabelText(/^Ouvrir le lancement /));
     expect(screen.getByText('Grooming du lot v0.11')).toBeTruthy();
     await userEvent.click(screen.getByText('Release-gate (skill ezk-release)'));
     expect(screen.getByRole('region', { name: "Gestes selon l'étape" })).toBeTruthy();
@@ -175,7 +175,7 @@ describe('Board — la coque', () => {
   it('naviguer quitte la page de la fiche', async () => {
     await renderBoardOn(WITH_SESSION);
     await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Voir le lancement' }));
+    await userEvent.click(screen.getByLabelText(/^Ouvrir le lancement /));
     await userEvent.click(screen.getByText('Release-gate (skill ezk-release)'));
     expect(screen.getByRole('region', { name: "Gestes selon l'étape" })).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: "Vue d'ensemble" }));
@@ -185,7 +185,7 @@ describe('Board — la coque', () => {
   it('retour depuis le détail d’un lancement revient à la page Sessions', async () => {
     await renderBoardOn(WITH_SESSION);
     await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Voir le lancement' }));
+    await userEvent.click(screen.getByLabelText(/^Ouvrir le lancement /));
     expect(screen.getByText('Étapes du run')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: /retour/ }));
     expect(screen.getByText('En cours')).toBeTruthy();
@@ -201,7 +201,7 @@ describe('Board — la coque', () => {
     };
     await renderBoardOn(data);
     await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Session du 4 novembre' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 4 novembre' }));
     const navs = screen.getAllByRole('navigation', { name: /Fil d'Ariane/ });
     expect(navs).toHaveLength(1);
     expect(navs[0]?.textContent).toBe('Projets › vectorz › Sessions › Session du 4 novembre');
@@ -221,7 +221,7 @@ describe('Board — les tuiles de la carte ouvrent la page de leur objet (fiche 
   it('le dernier sprint de la Vue d’ensemble ouvre la page de ce sprint', async () => {
     const sprint = { slug: 'le-dernier', fichier: 'docs/sprints/x.md', jour: '2026-11-24', fin: null, dureeMs: null, tokens: null, livrees: [], blocages: null, numero: 7, but: 'Un but publié' };
     await renderBoardOn({ ...BOARD_DATA, vectorz: { ...vectorz, plan: { state: 'ok' }, lastSprints: [sprint] } });
-    await userEvent.click(screen.getByRole('button', { name: 'Sprint 7 — Un but publié' }));
+    await userEvent.click(screen.getByLabelText('Ouvrir Dernier sprint : Sprint 7 — Un but publié'));
     expect(screen.getByRole('heading', { name: 'Sprint 7 — Un but publié' })).toBeTruthy();
   });
 

@@ -26,7 +26,7 @@ describe('FleetView', () => {
     render(<FleetView projects={DATA} onOpenProject={() => {}} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Projets' })).toBeTruthy();
     expect(screen.getAllByLabelText('Depuis le début')).toHaveLength(2);
-    expect(screen.getAllByRole('group', { name: 'Dernier sprint' })).toHaveLength(2);
+    expect(screen.getAllByLabelText(/^(Ouvrir )?Dernier sprint( :|$)/)).toHaveLength(2);
   });
 
   it('le « + » à côté du titre ouvre l’ajout d’un projet ; sans lui, pas de « + »', async () => {
@@ -51,7 +51,7 @@ describe('FleetView', () => {
     const data: BoardData = { vectorz: project('vectorz'), muti: { ...project('muti'), lastSprints: [sprint] } };
     render(<FleetView projects={data} onOpenProject={() => {}} onOpenTile={onOpenTile} />);
     const muti = within(screen.getByLabelText('Projet muti'));
-    await userEvent.click(within(muti.getByRole('group', { name: 'Dernier sprint' })).getByRole('button'));
+    await userEvent.click(muti.getByLabelText(/^Ouvrir Dernier sprint : /));
     expect(onOpenTile).toHaveBeenCalledWith('muti', { kind: 'sprint', slug: 'le-sprint' });
   });
 

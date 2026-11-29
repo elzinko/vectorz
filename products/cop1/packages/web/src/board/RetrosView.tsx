@@ -195,12 +195,10 @@ function RetrosList({
             {shown.map((c) => {
               const decided = decidedCount(c.actions);
               return (
-                <li key={c.file} className="sess-row" {...openable(() => onOpenChange(focusOf(c)))}>
+                <li key={c.file} className="sess-row" {...openable(() => onOpenChange(focusOf(c)), c.theme)}>
                   <span className="chip rt">rétro</span>
                   <span className="sess-main">
-                    <button type="button" className="doclink linkbtn sess-link" onClick={() => onOpenChange(focusOf(c))}>
-                      {c.theme}
-                    </button>
+                    <span className="sess-link">{c.theme}</span>
                     <span className="meta retro-meta">
                       {c.date} · <SprintChips capture={c} sprints={sprints} onOpenSprint={onOpenSprint} /> · {proposalsPhrase(c.actions)}
                     </span>

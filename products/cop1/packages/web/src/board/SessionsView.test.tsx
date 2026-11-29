@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { momentPhrase } from './momentPhrase.js';
 import { SessionsView } from './SessionsView.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
+import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import type { BoardChantier, BoardProject, FicheDetail, SprintSummary } from './types.js';
 
 afterEach(cleanup);
@@ -168,20 +169,22 @@ describe('SessionsView — la page d’une session', () => {
     const onOpenSprint = vi.fn();
     const onViewRun = vi.fn();
     render(<SessionsView project={project} {...handlers} onOpenSprint={onOpenSprint} onViewRun={onViewRun} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 17 au 19 novembre' }));
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.getByText(/PR : #12/)).toBeTruthy();
     expect(screen.getByText(/feat\/carte · 2026-11-17 09:00 → 12:50 · 0 fin de sprint · 0 question posée/)).toBeTruthy();
     expect(screen.getByText('Le fil — 1 moment')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'carte-lisible' }));
+    await userEvent.click(screen.getByLabelText('Ouvrir carte-lisible'));
     expect(onOpenSprint).toHaveBeenCalledWith('carte-lisible');
-    await userEvent.click(screen.getByRole('button', { name: 'Voir le lancement' }));
+    // La ligne du lancement est la seule cible : plus de bouton « Voir le lancement » dedans.
+    expect(screen.queryByRole('button', { name: 'Voir le lancement' })).toBeNull();
+    await userEvent.click(screen.getByLabelText(/^Ouvrir le lancement /));
     expect(onViewRun).toHaveBeenCalledWith('carte:v0.23.0');
   });
 
   it('une session plus ancienne que les sprints publiés n’en montre aucun, et le dit', async () => {
     render(<SessionsView project={project} {...handlers} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Session du 4 novembre' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 4 novembre' }));
     expect(screen.getAllByText('non publié pour cette période')).toHaveLength(3);
     expect(screen.getByText('Le fil — non publié')).toBeTruthy();
     expect(screen.queryByText(/Le fil — 0/)).toBeNull();
@@ -216,7 +219,7 @@ describe('SessionsView — la page d’une session', () => {
   it('les cinq blocs paraissent dans l’ordre, l’en-tête en clair', async () => {
     stubFile(200, { name: 'r.md', text: recit });
     render(<SessionsView project={withHeader} {...handlers} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 17 au 19 novembre' }));
     const heads = Array.from(document.querySelectorAll('.card > h3')).map((h) => h.textContent ?? '');
     const order = ['Lancements', 'Le fil', 'Sprints', 'Le récit', 'Les fiches citées'].map((k) => heads.findIndex((h) => h.startsWith(k)));
     expect(order.every((i) => i >= 0)).toBe(true);
@@ -236,17 +239,17 @@ describe('SessionsView — la page d’une session', () => {
       lastSprints: [sprint('a', '2026-11-16', { numero: 3 }), sprint('b', '2026-11-17', { numero: 4 }), sprint('c', '2026-11-17', { numero: 9 })],
     };
     render(<SessionsView project={numbered} {...handlers} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 17 au 19 novembre' }));
     const block = screen.getByText(/^Sprints — /).closest('section') as HTMLElement;
     expect(block.textContent).toContain('sprints 3 à 4 · 2 montrés');
-    expect(within(block).getAllByRole('button').map((b) => b.textContent)).toEqual(['Sprint 4 — b', 'Sprint 3 — a']);
+    expect([...block.querySelectorAll('.sess-tile')].map((t) => t.getAttribute('aria-label'))).toEqual(['Ouvrir Sprint 4 — b', 'Ouvrir Sprint 3 — a']);
   });
 
   it('le récit est le fichier de la session, rendu en sections sans Markdown brut, avec « Ouvrir le récit complet »', async () => {
     stubFile(200, { name: 'r.md', text: recit });
     const onOpenFile = vi.fn();
     render(<SessionsView project={withHeader} {...handlers} onOpenFile={onOpenFile} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 17 au 19 novembre' }));
     const block = (await screen.findByRole('heading', { name: /Le récit/ })).closest('section') as HTMLElement;
     expect(await within(block).findByText('Ce qui a été fait')).toBeTruthy();
     expect(block.textContent).not.toMatch(/\*\*|`|##/);
@@ -259,7 +262,7 @@ describe('SessionsView — la page d’une session', () => {
   it('un récit que le serveur refuse donne « non publié » et sa raison, jamais un bloc vide', async () => {
     stubFile(404, { message: 'fichier introuvable' });
     render(<SessionsView project={withHeader} {...handlers} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 17 au 19 novembre' }));
     const block = (await screen.findByRole('heading', { name: /Le récit/ })).closest('section') as HTMLElement;
     expect(await within(block).findByText(/non publié : fichier introuvable/)).toBeTruthy();
   });
@@ -291,7 +294,7 @@ describe('SessionsView — tuiles, récit et en-tête (retouches du pilote)', ()
   const open = async (): Promise<void> => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'r.md', text: 'fiches: f0,f1\n# T\n\n## En clair\n\nBref.\n\n## Fait\n\nFusion.\n' }) })));
     render(<SessionsView project={many} {...handlers} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Session pleine' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session pleine' }));
   };
 
   it('les fiches citées : 6 tuiles, le compte par étape sur la même liste, les sans-titre à la fin, « Afficher plus » pour la suite', async () => {
@@ -339,7 +342,7 @@ describe('SessionsView — tuiles, récit et en-tête (retouches du pilote)', ()
 describe('SessionsView — l’en-tête d’une session', () => {
   it('une ligne de résumé qui dit « non publiée » pour ce que la méthode ne publie pas, sans inventer', async () => {
     render(<SessionsView project={project} {...handlers} now={now} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Session du 17 au 19 novembre' }));
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 17 au 19 novembre' }));
     const summary = screen.getByTestId('session-summary').textContent ?? '';
     expect(summary).toContain('closeclose le 2026-11-19 · durée : non publiée · branche : non publiée · 0 fiche citée · PR : #12');
     expect(summary).not.toContain('ouverte le');
@@ -423,5 +426,22 @@ describe('SessionsView — la ligne entière ouvre la session (fiche 20261128124
     (screen.getAllByRole('listitem')[0] as HTMLElement).focus();
     await userEvent.keyboard('{Enter}');
     expect(screen.getByText(/PR : #12/)).toBeTruthy();
+  });
+});
+
+describe('SessionsView — une seule cible par ligne et par tuile (fiche 20261129160038195)', () => {
+  it('la liste : le titre d’une session close est du texte, la ligne est la seule cible', () => {
+    render(<SessionsView project={project} {...handlers} now={now} />);
+    const row = screen.getByRole('listitem', { name: 'Ouvrir Session du 17 au 19 novembre' });
+    expectRowIsTheOnlyTarget(row, 'Session du 17 au 19 novembre');
+    expect(within(row).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('la page d’une session : le titre d’un sprint, dans sa tuile, est du texte', async () => {
+    render(<SessionsView project={project} {...handlers} now={now} />);
+    await userEvent.click(screen.getByRole('listitem', { name: 'Ouvrir Session du 17 au 19 novembre' }));
+    const tile = screen.getByLabelText('Ouvrir carte-lisible');
+    expectRowIsTheOnlyTarget(tile, 'carte-lisible');
+    expect(within(tile).queryAllByRole('button')).toHaveLength(0);
   });
 });

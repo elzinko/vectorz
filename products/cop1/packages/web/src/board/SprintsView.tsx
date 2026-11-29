@@ -215,22 +215,18 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
         </div>
         <ul className="sprint-list" aria-label="Sprints">
           {visible.map((s) => (
-            <li key={s.slug} className="sprint-item" {...openable(() => openSprint(s.slug))}>
+            <li key={s.slug} className="sprint-item" {...openable(() => openSprint(s.slug), sprintTitle(s))}>
               <div className="sprint-main">
                 <div className="sprint-head">
                   <span className="chip spr">sprint</span>
-                  <button type="button" className="linkbtn sprint-title" onClick={() => openSprint(s.slug)}>
-                    {sprintTitle(s)}
-                  </button>
+                  <span className="sprint-title">{sprintTitle(s)}</span>
                 </div>
                 <div className="sprint-meta meta">
                   <Dotted
                     parts={[
                       `${s.jour} ${heure(s.fin)}`,
                       fmtDuree(s.dureeMs),
-                      <button key="fiches" type="button" className="doclink linkbtn sprint-link" onClick={() => openSprint(s.slug)}>
-                        {nbFiches(s.livrees.length)}
-                      </button>,
+                      <span key="fiches">{nbFiches(s.livrees.length)}</span>,
                       <SessionLink key="session" branche={s.branche} onOpenSession={onOpenSession} />,
                     ]}
                   />

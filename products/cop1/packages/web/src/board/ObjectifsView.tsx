@@ -284,12 +284,12 @@ function ObjectifsTable({
           </thead>
           <tbody>
             {shown.map((o) => (
-              <tr key={o.slug} {...openable(() => onOpen(o.slug))}>
+              <tr key={o.slug} {...openable(() => onOpen(o.slug), o.nom ?? o.slug)}>
                 <td className="meta">{rank.get(o.slug)}</td>
                 <td>
-                  <button type="button" className="chip ms" title={o.nom ?? NO_NAME} onClick={() => onOpen(o.slug)}>
+                  <span className="chip ms" title={o.nom ?? NO_NAME}>
                     {o.slug}
-                  </button>
+                  </span>
                 </td>
                 <td className={o.nom ? undefined : 'meta'}>{o.nom ?? NO_NAME}</td>
                 <td>

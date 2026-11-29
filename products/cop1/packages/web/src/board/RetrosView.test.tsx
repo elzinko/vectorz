@@ -7,6 +7,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import { RetrosView } from './RetrosView.js';
 import { type RetroAction, type RetroCapture, proposalsPhrase } from './retroCaptures.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
@@ -214,7 +215,7 @@ describe('RetrosView — la page d’une rétro', () => {
     const onFocus = vi.fn();
     serve([capture()]);
     render(<Harness onFocus={onFocus} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Rétro des sprints 29-30' }));
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
     expect(onFocus).toHaveBeenCalledWith({ file: 'docs/captures/2026-11-04-retro-sprints-29-30.md', title: 'Rétro des sprints 29-30' });
     expect(screen.getByRole('heading', { name: 'Rétro des sprints 29-30' })).toBeTruthy();
     const props = within(screen.getByRole('region', { name: 'Propositions' }));
@@ -230,7 +231,7 @@ describe('RetrosView — la page d’une rétro', () => {
   it('« Précédente » mène à la rétro d’avant ; la plus ancienne n’en a pas', async () => {
     serve([capture({ file: 'docs/captures/2026-07-18-retro-a.md', date: '2026-07-18', theme: 'Cinq sprints' }), capture()]);
     render(<Harness />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Rétro des sprints 29-30' }));
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
     await userEvent.click(screen.getByRole('button', { name: 'Cinq sprints' }));
     expect(screen.getByRole('heading', { name: 'Cinq sprints' })).toBeTruthy();
     expect(screen.queryByText('Précédente')).toBeNull();
@@ -239,7 +240,7 @@ describe('RetrosView — la page d’une rétro', () => {
   it('une capture sans proposition : mode dégradé avec le défaut de lisibilité publié', async () => {
     serve([capture({ actions: [] })], [{ file: 'docs/captures/2026-11-04-retro-sprints-29-30.md', where: 'actions', message: 'tableau absent' }]);
     render(<Harness />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Rétro des sprints 29-30' }));
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
     const props = within(screen.getByRole('region', { name: 'Propositions' }));
     expect(props.getByText(/aucune proposition publiée/)).toBeTruthy();
     expect(props.getByText(/tableau absent/)).toBeTruthy();
@@ -249,7 +250,7 @@ describe('RetrosView — la page d’une rétro', () => {
   it('un champ vide n’est pas un zéro : périmètre vide = « non publié »', async () => {
     serve([capture({ scope: '' })]);
     render(<Harness />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Rétro des sprints 29-30' }));
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
     const row = within(screen.getByRole('region', { name: 'Capture' })).getByText('Périmètre').parentElement as HTMLElement;
     expect(within(row).getByText('non publié')).toBeTruthy();
   });
@@ -259,7 +260,7 @@ describe('RetrosView — la capture lue dans son fichier (fiche 2026112809470165
   const open = async (files: Record<string, string>, over: Partial<RetroCapture> = {}, extra: Parameters<typeof Harness>[0] = {}): Promise<void> => {
     serve([capture(over)], [], files);
     render(<Harness {...extra} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Rétro des sprints 29-30' }));
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
   };
   const headings = (): string[] => screen.getAllByRole('heading', { level: 3 }).map((h) => (h.textContent ?? '').replace(/i$/, ''));
 
@@ -292,7 +293,7 @@ describe('RetrosView — la capture lue dans son fichier (fiche 2026112809470165
     const onOpenFile = vi.fn();
     serve([capture({ file: 'docs/captures/2026-07-18-retro-a.md', date: '2026-07-18', theme: 'Cinq sprints' }), capture()], [], { [FILE]: CAPTURE_TEXT });
     render(<Harness onOpenFile={onOpenFile} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Rétro des sprints 29-30' }));
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
     await userEvent.click(screen.getByRole('button', { name: 'Afficher' }));
     expect(onOpenFile).toHaveBeenCalledWith(FILE, undefined);
     await userEvent.click(screen.getByRole('button', { name: 'Cinq sprints' }));
@@ -353,5 +354,13 @@ describe('RetrosView — la ligne entière ouvre la rétro (fiche 20261128124923
     item.focus();
     await userEvent.keyboard('{Enter}');
     expect(onFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it('le thème d’une rétro est du texte : la ligne est la seule cible ; les sprints relus gardent leur lien propre (fiche 20261129160038195)', async () => {
+    serve([capture()]);
+    render(<Harness />);
+    const item = await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' });
+    expectRowIsTheOnlyTarget(item, 'Rétro des sprints 29-30');
+    for (const button of within(item).queryAllByRole('button')) expect(button.className).toContain('spr');
   });
 });

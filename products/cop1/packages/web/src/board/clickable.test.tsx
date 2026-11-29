@@ -13,7 +13,7 @@ function Sample({ onOpen, onInner }: { onOpen: () => void; onInner: () => void }
   return (
     <table>
       <tbody>
-        <tr {...openable(onOpen)} data-testid="ligne">
+        <tr {...openable(onOpen, 'Une fiche')} data-testid="ligne">
           <td>Une fiche</td>
           <td>
             <button type="button" onClick={onInner}>
@@ -68,6 +68,11 @@ describe('openable', () => {
     await userEvent.keyboard('{Enter}');
     expect(onInner).toHaveBeenCalledTimes(1);
     expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('la ligne dit à un lecteur d’écran ce qu’elle ouvre, par le titre de l’objet', () => {
+    render(<Sample onOpen={vi.fn()} onInner={vi.fn()} />);
+    expect(screen.getByRole('row', { name: 'Ouvrir Une fiche' })).toBe(screen.getByTestId('ligne'));
   });
 
   it('Espace ouvre la ligne, comme Entrée', () => {

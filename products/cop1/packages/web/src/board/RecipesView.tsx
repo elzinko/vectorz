@@ -110,7 +110,7 @@ const canAdd = (r: Recipe, added: boolean): boolean => r.status === 'ready' && r
 function RecipeRow({ row, onOpen }: { row: Row; onOpen: (r: Recipe) => void }): JSX.Element {
   const { recipe: r, added } = row;
   return (
-    <li className="rcp" {...openable(() => onOpen(r))}>
+    <li className="rcp" {...openable(() => onOpen(r), r.title || r.id)}>
       <div className="rcp-b">
         <b className="rcp-t">{r.title || r.id}</b>
         <span className="rcp-d">{r.makes || NOT_PUBLISHED}</span>

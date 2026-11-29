@@ -127,7 +127,7 @@ function Tile({
   onOpen?: (t: TileTarget) => void;
 }): JSX.Element {
   return (
-    <div className="mcell" title={hint} {...(onOpen ? openable(() => onOpen(target)) : {})}>
+    <div className="mcell" title={hint} {...(onOpen ? openable(() => onOpen(target), `${label} : ${value}`) : {})}>
       <div className="mv">{value}</div>
       <div className="mk">{label}</div>
     </div>
@@ -136,19 +136,13 @@ function Tile({
 
 function VignetteBlock({ v, onOpen }: { v: Vignette; onOpen?: (t: TileTarget) => void }): JSX.Element {
   return (
-    <div className="t3" role="group" aria-label={v.label} {...(v.target && onOpen ? openable(() => v.target && onOpen(v.target)) : {})}>
+    <div className="t3" {...(v.target && onOpen ? openable(() => v.target && onOpen(v.target), `${v.label} : ${v.title}`) : { role: 'group', 'aria-label': v.label })}>
       <span className="lab" title={v.hint}>
         {v.label}
       </span>
-      {v.target && onOpen ? (
-        <button type="button" className="doclink linkbtn ttl" title={v.title} onClick={() => v.target && onOpen(v.target)}>
-          {v.title}
-        </button>
-      ) : (
-        <span className="ttl" title={v.title}>
-          {v.title}
-        </span>
-      )}
+      <span className="ttl" title={v.title}>
+        {v.title}
+      </span>
       <span className="mt">
         <span>{v.meta}</span>
         {v.chip && <span className={`chip ${v.chip.tone}`}>{v.chip.text}</span>}

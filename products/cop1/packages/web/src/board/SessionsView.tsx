@@ -155,7 +155,7 @@ export function SessionsView(props: SessionsViewProps): JSX.Element {
             const last = ends[0];
             const branch = branchOfLabel(session.label, published);
             return (
-              <div key={`${chantier.key}/${session.id}`} className="row" {...openable(() => props.onViewRun(chantier.key))}>
+              <div key={`${chantier.key}/${session.id}`} className="row" {...openable(() => props.onViewRun(chantier.key), `le lancement ${session.label}`)}>
                 <span className="ttl">
                   <span className={`chip ${session.state === 'live' ? 'ok' : 'warn'}`}>{STATE_WORDS[session.state]}</span> {session.label}
                 </span>
@@ -165,9 +165,6 @@ export function SessionsView(props: SessionsViewProps): JSX.Element {
                   {last ? ` · dernier terminé : ${momentPhrase(last)}, ${last.when}` : ''}
                   {session.events[0] ? ` · dernier moment : ${momentPhrase(session.events[0])}, ${session.events[0].when}` : ''}
                 </span>
-                <button type="button" className="btn ghost sm" onClick={() => props.onViewRun(chantier.key)}>
-                  Voir le lancement
-                </button>
               </div>
             );
           })
@@ -226,12 +223,10 @@ export function SessionsView(props: SessionsViewProps): JSX.Element {
               counted(a.sprints.length, s.date, cover.sprintFrom, 'sprint'),
             ].filter((f): f is string => Boolean(f));
             return (
-              <li key={s.file} className="sess-row" {...openable(() => setOpen(i))}>
+              <li key={s.file} className="sess-row" {...openable(() => setOpen(i), s.title)}>
                 <span className="chip idea">close</span>
                 <span className="sess-main">
-                  <button type="button" className="doclink linkbtn sess-link" onClick={() => setOpen(i)}>
-                    {s.title}
-                  </button>
+                  <span className="sess-link">{s.title}</span>
                   <span className="meta">{facts.join(' · ')}</span>
                 </span>
                 <span className="chip ok">close</span>
@@ -378,16 +373,13 @@ function SessionPage({
           attached.launches.map((launch) => {
             const { chantier, session } = launch;
             return (
-              <div key={`${chantier.key}/${session.id}`} className="row" {...openable(() => onViewRun(chantier.key))}>
+              <div key={`${chantier.key}/${session.id}`} className="row" {...openable(() => onViewRun(chantier.key), `le lancement ${chantier.name}`)}>
                 <span className="ttl">{chantier.name}</span>
                 <span className="meta">
                   {session.label} · {launchFacts(launch)}
                 </span>
                 <span className="r">
                   <span className={`chip ${session.state === 'done' ? 'ok' : 'warn'}`}>{STATE_WORDS[session.state]}</span>
-                  <button type="button" className="btn ghost sm" onClick={() => onViewRun(chantier.key)}>
-                    Voir le lancement
-                  </button>
                 </span>
               </div>
             );
@@ -427,10 +419,8 @@ function SessionPage({
         ) : (
           <div className="sess-tiles">
             {sprintsRecent.slice(0, sprintLimit).map((sp) => (
-              <div key={sp.slug} className="sess-tile" {...openable(() => onOpenSprint(sp.slug))}>
-                <button type="button" className="doclink linkbtn" onClick={() => onOpenSprint(sp.slug)}>
-                  {sprintTitle(sp)}
-                </button>
+              <div key={sp.slug} className="sess-tile" {...openable(() => onOpenSprint(sp.slug), sprintTitle(sp))}>
+                <span className="sess-tile-title">{sprintTitle(sp)}</span>
                 <span className="meta">
                   {sp.jour} · {plural(sp.livrees.length, 'fiche', 'fiches')}
                 </span>

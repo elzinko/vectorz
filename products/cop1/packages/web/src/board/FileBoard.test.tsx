@@ -105,7 +105,7 @@ describe('« Afficher » depuis un sprint', () => {
     serve({ 'docs/sprints/2026-11-24-le-sprint.md': doc('2026-11-24-le-sprint.md', '# Compte rendu\n\n- une ligne') });
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Sprints' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'le-sprint' }));
+    await userEvent.click(await screen.findByLabelText('Ouvrir le-sprint'));
     await userEvent.click(screen.getByRole('button', { name: 'Afficher' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Compte rendu' })).toBeTruthy();
@@ -124,7 +124,7 @@ describe('« Afficher » depuis une rétro', () => {
     serve({ 'docs/captures/2026-11-04-retro.md': doc('2026-11-04-retro.md', '## Les faits\n\ntexte de la capture') });
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Rétros' }));
-    await userEvent.click(await screen.findByRole('button', { name: /La rétro du 4 novembre/ }));
+    await userEvent.click(await screen.findByRole('listitem', { name: /Ouvrir La rétro du 4 novembre/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Afficher' }));
 
     expect(await screen.findByRole('heading', { level: 2, name: '2026-11-04-retro.md' })).toBeTruthy();
@@ -141,7 +141,7 @@ describe('« Afficher » depuis une session', () => {
     serve({ 'docs/sessions/2026-11-04-run.md': doc('2026-11-04-run.md', '# Le récit\n\n**en gras**') });
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Session du 4 novembre' }));
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Session du 4 novembre' }));
     await userEvent.click(screen.getByRole('button', { name: 'Ouvrir le récit complet' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Le récit' })).toBeTruthy();
@@ -156,13 +156,13 @@ describe('« Afficher » sur la page d’une compétence', () => {
     const calls = serve({ 'products/mega-city/skills/ezk-sprint/SKILL.md': doc('SKILL.md', '# Chef d’atelier') });
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
-    await userEvent.click(await screen.findByRole('button', { name: '/ezk-sans' }));
+    await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir /ezk-sans' }));
     await screen.findByRole('heading', { level: 2, name: '/ezk-sans' });
     expect(screen.queryByRole('button', { name: 'Afficher' })).toBeNull();
     expect(screen.getByText('Fichier').closest('.row')?.textContent).toContain('non publié');
 
     await userEvent.click(within(crumb()).getByRole('button', { name: 'Annuaire de la méthode' }));
-    await userEvent.click(await screen.findByRole('button', { name: '/ezk-sprint' }));
+    await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir /ezk-sprint' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Afficher' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Chef d’atelier' })).toBeTruthy();
     expect(calls.some((u) => u.includes('base=methode'))).toBe(true);
@@ -178,7 +178,7 @@ describe('« Afficher » sur la page d’un agent', () => {
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
     await userEvent.click(await screen.findByRole('tab', { name: /^Agents/ }));
-    await userEvent.click(await screen.findByRole('button', { name: 'ezk-dev' }));
+    await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir ezk-dev' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Afficher' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Dev TDD' })).toBeTruthy();
     expect(calls.some((u) => u.includes('ezk-dev.md') && u.includes('base=methode'))).toBe(true);
@@ -190,7 +190,7 @@ describe('un fichier qui ne se lit pas', () => {
     serve({});
     await openBoard();
     await userEvent.click(screen.getByRole('button', { name: 'Sprints' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'le-sprint' }));
+    await userEvent.click(await screen.findByLabelText('Ouvrir le-sprint'));
     await userEvent.click(screen.getByRole('button', { name: 'Afficher' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Ce fichier n’existe pas.');
   });

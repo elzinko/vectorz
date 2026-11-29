@@ -129,11 +129,9 @@ function RulesTable({ rules, label, onOpen }: { rules: LawRule[]; label: string;
         </thead>
         <tbody>
           {rules.map((r) => (
-            <tr key={r.id} {...openable(() => onOpen(regleRef(r)))}>
+            <tr key={r.id} {...openable(() => onOpen(regleRef(r)), titreClair(r))}>
               <td className="ttlcell">
-                <button type="button" className="cmdlink plain" onClick={() => onOpen(regleRef(r))}>
-                  {titreClair(r)}
-                </button>
+                {titreClair(r)}
               </td>
               <td className="note">{EFFET_LABEL[r.portee]}</td>
               <td className="lvl">

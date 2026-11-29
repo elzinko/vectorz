@@ -211,9 +211,9 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
             </thead>
             <tbody>
               {shown.map((row) => (
-                <tr key={row.rule.id} {...openable(() => onOpenObjet(regleRef(row.rule)))}>
+                <tr key={row.rule.id} {...openable(() => onOpenObjet(regleRef(row.rule)), titreClair(row.rule))}>
                   <td title={row.rule.id}>
-                    <RuleLink rule={row.rule} onOpen={onOpenObjet} />
+                    <span className="chip rg">{titreClair(row.rule)}</span>
                   </td>
                   <td>
                     <span className={row.rule.niveau === 'MUST' ? 'chip must' : 'chip should'}>{row.rule.niveau}</span>

@@ -11,6 +11,7 @@ import type { GlossaireData, GlossaireTerm } from './glossaireModel.js';
 import type { LawData, LawRule } from './lawModel.js';
 import type { ObjetRef } from './objetModel.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
+import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import type { BoardProject } from './types.js';
 
 afterEach(() => {
@@ -464,7 +465,7 @@ describe('AnnuaireView — Commandes', () => {
 
   it('un clic ouvre le détail : domaine et verbe, ce qu’elle fait, script, écrit le projet ; Échap ferme', async () => {
     await openCommands();
-    await userEvent.click(screen.getByRole('button', { name: 'law show' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir law show' }));
     const dialog = screen.getByRole('dialog', { name: 'ezk law show' });
     const text = dialog.textContent ?? '';
     expect(text).toContain('law · show');
@@ -484,7 +485,7 @@ describe('AnnuaireView — Commandes', () => {
 
   it('une commande qui est un ancien nom dit son nouveau nom', async () => {
     await openCommands();
-    await userEvent.click(screen.getByRole('button', { name: 'pr' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir pr' }));
     const dialog = screen.getByRole('dialog', { name: 'ezk pr' });
     expect(dialog.textContent).toContain('forge integrate');
     await userEvent.click(within(dialog).getByRole('button', { name: /Fermer/ }));
@@ -534,18 +535,18 @@ describe('AnnuaireView — santé de la méthode', () => {
   });
 });
 
-describe('AnnuaireView — chaque nom ouvre sa page (fiche 20261128093846655)', () => {
+describe('AnnuaireView — chaque ligne ouvre sa page (fiches 20261128093846655 et 20261129160038195)', () => {
   it('une compétence, un agent et une règle ouvrent leur page', async () => {
     const onOpenObjet = vi.fn();
     await renderAnnuaire({}, { onOpenObjet });
-    await userEvent.click(screen.getByRole('button', { name: '/ezk-sprint' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir /ezk-sprint' }));
     expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'skill', id: 'ezk-sprint', label: '/ezk-sprint' });
     await openTab(/^Agents/);
-    await userEvent.click(screen.getByRole('button', { name: 'ezk-dev' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir ezk-dev' }));
     expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'agent', id: 'ezk-dev', label: 'ezk-dev' });
     await screen.findByRole('tab', { name: 'Règles · 4' });
     await openTab(/^Règles/);
-    await userEvent.click(screen.getByRole('button', { name: 'Pas de code mort' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir Pas de code mort' }));
     expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'regle', id: 'clean-code/no-dead-code', label: 'Pas de code mort' });
   });
 });
@@ -565,5 +566,19 @@ describe('AnnuaireView — la carte de la méthode et les données absentes', ()
     expect(screen.getByRole('tab', { name: 'Compétences' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Commandes' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Règles · 4' })).toBeTruthy();
+  });
+});
+
+describe('AnnuaireView — le nom d’une ligne est du texte, la ligne est la seule cible (fiche 20261129160038195)', () => {
+  it('compétences, agents, règles et commandes : ni lien ni bouton de titre dans la ligne', async () => {
+    await renderAnnuaire();
+    expectRowIsTheOnlyTarget(screen.getByRole('row', { name: 'Ouvrir /ezk-sprint' }), '/ezk-sprint');
+    await openTab(/^Agents/);
+    expectRowIsTheOnlyTarget(screen.getByRole('row', { name: 'Ouvrir ezk-dev' }), 'ezk-dev');
+    await screen.findByRole('tab', { name: 'Règles · 4' });
+    await openTab(/^Règles/);
+    expectRowIsTheOnlyTarget(screen.getByRole('row', { name: 'Ouvrir Pas de code mort' }), 'Pas de code mort');
+    await openTab(/^Commandes/);
+    expectRowIsTheOnlyTarget(screen.getByRole('row', { name: 'Ouvrir law show' }), 'law show');
   });
 });

@@ -96,7 +96,8 @@ const project = (over: Partial<BoardProject> = {}): BoardProject => ({
 });
 
 const tile = (label: RegExp | string) => screen.getByText(label).closest('.mcell') as HTMLElement;
-const vignette = (name: string) => screen.getByRole('group', { name });
+/** Une tuile, ouverte (« Ouvrir Dernier sprint : … ») ou non (groupe nommé), repérée par son libellé. */
+const vignette = (name: string) => screen.getByLabelText(new RegExp(`^(Ouvrir )?${name}( :|$)`));
 
 describe('ProjectCard — en-tête et compteurs', () => {
   it('montre le nom, un « i » et la pastille de la dernière version étiquetée', () => {
@@ -299,9 +300,10 @@ describe('ProjectCard — la tuile « Dernière rétro » lit les captures', () 
     serveRetros([capture('a.md', '2026-11-04', 'Rétro des sprints 29-30', ['⏳'])]);
     const onOpenTile = vi.fn();
     render(<ProjectCard project={project({ lastSprints: [sprint({ slug: 'le-sprint', numero: 32, but: 'Un but' })] })} onOpenTile={onOpenTile} />);
-    await userEvent.click(within(vignette('Dernier objectif')).getByRole('button'));
-    await userEvent.click(within(vignette('Dernier sprint')).getByRole('button'));
-    await userEvent.click(await within(vignette('Dernière rétro')).findByRole('button', { name: 'Rétro des sprints 29-30' }));
+    await userEvent.click(vignette('Dernier objectif'));
+    await userEvent.click(vignette('Dernier sprint'));
+    await within(vignette('Dernière rétro')).findByText('Rétro des sprints 29-30');
+    await userEvent.click(vignette('Dernière rétro'));
     expect(onOpenTile.mock.calls.map((c) => c[0])).toEqual([
       { kind: 'objectif', slug: 'recettes' },
       { kind: 'sprint', slug: 'le-sprint' },
@@ -322,7 +324,7 @@ describe('ProjectCard — les tuiles se cliquent partout (fiche 2026112812492343
     ]);
   });
 
-  it('une vignette se rejoint au clavier et s’ouvre avec Entrée, sans ouvrir deux fois', async () => {
+  it('une vignette se rejoint au clavier et s’ouvre avec Entrée ou Espace', async () => {
     const onOpenTile = vi.fn();
     render(<ProjectCard project={project()} onOpenTile={onOpenTile} />);
     const v = vignette('Dernier objectif');
@@ -330,8 +332,7 @@ describe('ProjectCard — les tuiles se cliquent partout (fiche 2026112812492343
     expect(document.activeElement).toBe(v);
     await userEvent.keyboard('{Enter}');
     expect(onOpenTile).toHaveBeenCalledTimes(1);
-    within(v).getByRole('button').focus();
-    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
     expect(onOpenTile).toHaveBeenCalledTimes(2);
   });
 
@@ -366,5 +367,17 @@ describe('ProjectCard — les tuiles se cliquent partout (fiche 2026112812492343
     unmount();
     render(<ProjectCard project={project()} />);
     expect(tile('fiches prêtes').hasAttribute('tabindex')).toBe(false);
+  });
+});
+
+describe('ProjectCard — le titre d’une tuile cliquable est du texte (fiche 20261129160038195)', () => {
+  it('ni lien ni bouton de titre dans une vignette ouverte ; la tuile dit ce qu’elle ouvre', () => {
+    render(<ProjectCard project={project({ lastSprints: [sprint({ slug: 'le-sprint', numero: 32, but: 'Un but' })] })} onOpenTile={vi.fn()} />);
+    const tile = vignette('Dernier sprint');
+    expect(tile.getAttribute('aria-label')).toBe('Ouvrir Dernier sprint : Sprint 32 — Un but');
+    expect(tile.getAttribute('tabindex')).toBe('0');
+    expect(within(tile).queryAllByRole('button')).toHaveLength(0);
+    expect(within(tile).queryAllByRole('link')).toHaveLength(0);
+    expect(within(tile).getByText('Sprint 32 — Un but').closest('a, button')).toBeNull();
   });
 });

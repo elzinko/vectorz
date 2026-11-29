@@ -247,11 +247,11 @@ function FichesList({ project, onOpenFiche, query, initialFilters, initialScope,
               </tr>
             ) : (
               shown.map((r) => (
-                <tr key={r.fiche.id} {...openable(() => onOpenFiche(r.fiche.id))}>
+                <tr key={r.fiche.id} {...openable(() => onOpenFiche(r.fiche.id), r.fiche.title)}>
                   <td className="ftitle">
-                    <button type="button" className="linkbtn rowtitle" title={r.fiche.title} onClick={() => onOpenFiche(r.fiche.id)}>
+                    <span className="rowtitle" title={r.fiche.title}>
                       {r.fiche.title}
-                    </button>
+                    </span>
                   </td>
                   <td>
                     <span className={`chip ${STAGE_CHIP[r.stage]}`}>{STAGE_LABEL[r.stage]}</span>
