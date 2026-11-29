@@ -81,10 +81,13 @@ const help: HelpData = {
 interface Served {
   help?: unknown;
   law?: unknown;
+  /** La réponse de `/api/law-object/…` selon l'adresse demandée (le contenu d'un profil) ; par défaut, une méthode plus ancienne. */
+  objet?: (url: string) => unknown;
 }
-function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law } }: Served = {}) {
+const METHODE_ANCIENNE = { state: 'unavailable', reason: 'law show : objet inconnu' };
+function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law }, objet = () => METHODE_ANCIENNE }: Served = {}) {
   const fetchMock = vi.fn(async (url: string) => {
-    const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : {};
+    const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : url.startsWith('/api/law-object/') ? objet(url) : {};
     return { ok: true, status: 200, json: async () => body } as Response;
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -254,7 +257,7 @@ describe('AnnuaireView — Règles', () => {
 });
 
 describe('AnnuaireView — Profils et Glossaire', () => {
-  it('un profil publié montre son nombre de règles ; hôte, contenu et lien disent « non publié »', async () => {
+  it('un profil publié montre son nombre de règles ; hôte et lien disent « non publié », la méthode plus ancienne dit pourquoi', async () => {
     await renderAnnuaire();
     await screen.findByRole('tab', { name: 'Profils · 2' });
     await openTab(/^Profils/);
@@ -266,10 +269,39 @@ describe('AnnuaireView — Profils et Glossaire', () => {
       'Paquets · agents · skills',
       'Lié à',
     ]);
-    expect(bodyRows(table)).toEqual([
-      ['cop1-target', 'non publié', '2', 'non publié', 'non publié'],
-      ['base', 'non publié', '0', 'non publié', 'non publié'],
+    await vi.waitFor(() =>
+      expect(bodyRows(table)).toEqual([
+        ['cop1-target', 'non publié', '2', 'non publié · law show : objet inconnu', 'non publié'],
+        ['base', 'non publié', '0', 'non publié · law show : objet inconnu', 'non publié'],
+      ]),
+    );
+  });
+
+  it('montre les paquets, agents et skills que la méthode publie pour chaque profil', async () => {
+    const contenus: Record<string, unknown> = {
+      'cop1-target': { genre: 'profile', id: 'cop1-target', extends: ['base'], bundles: ['base', 'ci-cd'], agents: ['ezk-dev'], skills: ['ezk-backlog'], regles: [] },
+      base: { genre: 'profile', id: 'base', extends: [], bundles: ['base'], agents: [], skills: [], regles: [] },
+    };
+    const fetchMock = serve({ objet: (url) => ({ state: 'ok', objet: contenus[new URL(url, 'http://x').searchParams.get('id') ?? ''] }) });
+    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
+    await screen.findByRole('tab', { name: 'Profils · 2' });
+    await openTab(/^Profils/);
+    const table = screen.getByRole('table', { name: 'Profils' });
+    await vi.waitFor(() => expect(bodyRows(table).map((r) => r[3])).toEqual(['baseci-cdezk-devezk-backlog', 'base']));
+    const demandes = fetchMock.mock.calls.map(([url]) => String(url)).filter((u) => u.startsWith('/api/law-object/'));
+    expect(demandes.sort()).toEqual([
+      `/api/law-object/${project.name}?genre=profile&id=base`,
+      `/api/law-object/${project.name}?genre=profile&id=cop1-target`,
     ]);
+  });
+
+  it('un profil vide dit « — » ; une réponse mal formée dit « non publié » et pourquoi', async () => {
+    serve({ objet: (url) => (url.endsWith('id=base') ? { state: 'ok', objet: { genre: 'profile', bundles: [], agents: [], skills: [] } } : { state: 'ok', objet: { bundles: 3 } }) });
+    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
+    await screen.findByRole('tab', { name: 'Profils · 2' });
+    await openTab(/^Profils/);
+    const table = screen.getByRole('table', { name: 'Profils' });
+    await vi.waitFor(() => expect(bodyRows(table).map((r) => r[3])).toEqual(['non publié · réponse incomplète de la méthode', '—']));
   });
 
   it('le glossaire n’est pas publié : l’onglet le dit, sans compte', async () => {

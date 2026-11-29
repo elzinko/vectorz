@@ -934,3 +934,5 @@ button.vig:hover { border-color: var(--accent); }
 /* La page d'une rétro : « En clair », faits de départ et déroulé lus dans la capture (fiche 20261128094701657) */
 .retro-enclair { margin: 0; padding: 4px 16px 14px; font-size: 14px; line-height: 1.5; }
 .retro-faits { max-height: 420px; overflow: auto; }
+/* Le texte d une regle (fiche 20261129134050107) */
+.md-doc.in-card { padding: 0 16px 14px; }

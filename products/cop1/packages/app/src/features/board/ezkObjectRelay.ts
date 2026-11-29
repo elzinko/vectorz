@@ -1,0 +1,79 @@
+/**
+ * ezkObjectRelay — deux lectures à la demande, une par objet (ADR-086) : un objet de la loi
+ * (`ezk law show <genre>:<id> --json`, fiche 20261129134050107). La commande est lancée sans shell, après
+ * validation de l'identifiant par `validateIdentifier` (refus 400, aucune commande lancée). Un échec ou une
+ * réponse mal formée rend « non publié » avec la raison, jamais une page vide.
+ */
+import type { EzkExecRunner } from './ezkExec.js';
+import { type LawGenre, isLawGenre, validateIdentifier } from './ezkIdentifier.js';
+import type { RelayCache } from './ezkRelayCache.js';
+
+export interface RelayReply {
+  status: number;
+  body: unknown;
+}
+
+/** Ce que la méthode publie d'un objet de la loi : l'identifiant et ce que sa page affiche. */
+export type LawObjectView =
+  | { genre: 'regle'; id: string; texte: string }
+  | { genre: 'bundle'; id: string; extends: string[]; regles: string[]; skills: string[]; agents: string[]; profils: string[] }
+  | { genre: 'profile'; id: string; extends: string[]; bundles: string[]; agents: string[]; skills: string[]; regles: string[] };
+
+const REASON_MAX = 300;
+const MALFORMED = 'réponse mal formée de la méthode';
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s) => typeof s === 'string');
+
+const unavailable = (reason: string): RelayReply => ({ status: 200, body: { state: 'unavailable', reason } });
+const refused = (message: string): RelayReply => ({ status: 400, body: { error: 'identifiant_refuse', message } });
+
+/** La raison d'un échec : la première ligne utile de la sortie d'erreur de la méthode. */
+function failureReason(code: number, stderr: string): string {
+  const line = stderr
+    .split('\n')
+    .map((l) => l.trim())
+    .find((l) => l !== '' && !l.startsWith('Projet visé') && !/s['’]est terminé avec le code/.test(l));
+  return (line ?? `la commande a échoué (code ${code})`).slice(0, REASON_MAX);
+}
+
+/** Lance la commande, parse le JSON, puis laisse `read` le vérifier ; une chaîne rendue = la raison du refus. */
+async function relay<T extends object>(run: EzkExecRunner, args: string[], read: (json: unknown) => T | string): Promise<RelayReply> {
+  const result = await run(args);
+  if (result.code !== 0) return unavailable(failureReason(result.code, result.stderr));
+  let json: unknown;
+  try {
+    json = JSON.parse(result.stdout);
+  } catch {
+    return unavailable('réponse illisible de la méthode (JSON invalide)');
+  }
+  const value = read(json);
+  return typeof value === 'string' ? unavailable(value) : { status: 200, body: { state: 'ok', objet: value } };
+}
+
+function readLawObjectView(genre: LawGenre, id: string, json: unknown): LawObjectView | string {
+  if (!isRecord(json) || json.type !== genre || json.objet !== `${genre}:${id}`) return MALFORMED;
+  if (genre === 'regle') {
+    return typeof json.texte === 'string' ? { genre, id, texte: json.texte } : 'la méthode ne publie pas le texte de cette règle';
+  }
+  const ids = (v: unknown): string[] | null =>
+    Array.isArray(v) && v.every((r) => isRecord(r) && typeof r.id === 'string') ? v.map((r: { id: string }) => r.id) : null;
+  const { extends: ext, skills, agents } = json;
+  if (!isStrings(ext) || !isStrings(skills) || !isStrings(agents)) return MALFORMED;
+  const regles = ids(json.regles);
+  if (regles === null) return MALFORMED;
+  if (genre === 'bundle') {
+    return isStrings(json.profils) ? { genre, id, extends: ext, regles, skills, agents, profils: json.profils } : MALFORMED;
+  }
+  return isStrings(json.bundles) ? { genre, id, extends: ext, bundles: json.bundles, agents, skills, regles } : MALFORMED;
+}
+
+/** `GET` d'un objet de la loi : `regle`, `bundle` ou `profile`, par son identifiant. */
+export async function readLawObject(run: EzkExecRunner, root: string, genre: string, id: string, cache?: RelayCache): Promise<RelayReply> {
+  if (!isLawGenre(genre)) return refused('Genre refusé : regle, bundle ou profile seulement.');
+  const check = validateIdentifier(id);
+  if (!check.ok) return refused(check.message);
+  const read = (): Promise<RelayReply> => relay(run, ['--root', root, 'law', 'show', `${genre}:${check.id}`, '--json'], (json) => readLawObjectView(genre, check.id, json));
+  return cache ? cache.get(JSON.stringify([root, 'law show', genre, check.id]), read) : read();
+}
+

@@ -29,7 +29,10 @@ import {
   verifieePar,
 } from './annuaireModel.js';
 import { type LawData, titreClair } from './lawModel.js';
+import { NonPublieParce } from './ObjetView.js';
+import { type ProfilObjet, isProfilObjet } from './onDemandModel.js';
 import { type ObjetRef, agentRef, regleRef, skillRef } from './objetModel.js';
+import { lawObjectUrl, useOnDemand } from './useOnDemand.js';
 
 const RULES_PAGE = 20;
 const COMMANDS_PAGE = 15;
@@ -41,7 +44,7 @@ const SOURCE_AGENTS =
 const SOURCE_REGLES =
   "Le catalogue de la méthode, pas la Loi du projet : la Loi ne montre que les règles qui s'appliquent à ce projet. Source : ezk law show --json.";
 const SOURCE_PROFILS =
-  'Un profil est l’ensemble skills + agents + paquets déployé sur un hôte. Source : ezk law show --json (objets[type = profile]). Non publié par la méthode : l’hôte cible, le contenu et le lien au projet.';
+  'Un profil est l’ensemble skills + agents + paquets déployé sur un hôte. Source : ezk law show --json (objets[type = profile]) et ezk law show profile:<id> --json (paquets, agents, skills). Non publié par la méthode : l’hôte cible et le lien au projet.';
 const SOURCE_COMMANDES =
   'Les commandes de terminal ezk <domaine> <verbe>. Source : ezk help --json (commandes[]). Non publié par la méthode : les scripts internes et qui cite chaque commande.';
 
@@ -268,7 +271,35 @@ export function RulesTab({ law, projectName, onOpenLaw, onOpenObjet }: { law: La
   );
 }
 
-export function ProfilesTab({ law }: { law: LawData }): JSX.Element {
+/** Ce qu'un profil publie : ses paquets, ses agents, ses skills, en pastilles ; « non publié » et la raison sinon. */
+function ProfileContent({ projectName, profil }: { projectName: string; profil: string }): JSX.Element {
+  const state = useOnDemand<ProfilObjet>(lawObjectUrl(projectName, 'profile', profil), 'objet', isProfilObjet);
+  if (state.kind === 'unavailable') return <NonPublieParce reason={state.reason} />;
+  if (state.kind !== 'ok') return <span className="note">lecture…</span>;
+  const { bundles, agents, skills } = state.value;
+  return (
+    <span className="inl">
+      {bundles.map((b) => (
+        <span key={`pk-${b}`} className="chip pk">
+          {b}
+        </span>
+      ))}
+      {agents.map((a) => (
+        <Tag key={`ag-${a}`} kind="ag">
+          {a}
+        </Tag>
+      ))}
+      {skills.map((k) => (
+        <Tag key={`sk-${k}`} kind="sk">
+          {k}
+        </Tag>
+      ))}
+      {bundles.length + agents.length + skills.length === 0 && '—'}
+    </span>
+  );
+}
+
+export function ProfilesTab({ law, projectName }: { law: LawData; projectName: string }): JSX.Element {
   const rows = profileRows(law);
   return (
     <section className="card tabpanel" aria-label="Profils">
@@ -295,7 +326,9 @@ export function ProfilesTab({ law }: { law: LawData }): JSX.Element {
                 </td>
                 <td className="note">{NON_PUBLIE}</td>
                 <td className="n">{r.nbRegles}</td>
-                <td className="note">{NON_PUBLIE}</td>
+                <td>
+                  <ProfileContent projectName={projectName} profil={r.nom} />
+                </td>
                 <td className="note">{NON_PUBLIE}</td>
               </tr>
             ))}

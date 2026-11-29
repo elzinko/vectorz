@@ -81,15 +81,17 @@ const help: HelpData = {
 interface Served {
   help?: unknown;
   law?: unknown;
+  /** La réponse de `/api/law-object/…` (texte d'une règle) ; par défaut, une méthode qui ne le publie pas. */
+  objet?: unknown;
 }
-function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law } }: Served = {}): void {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) => {
-      const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : {};
-      return { ok: true, status: 200, json: async () => body } as Response;
-    }),
-  );
+const METHODE_ANCIENNE = { state: 'unavailable', reason: 'law show : objet inconnu « regle:x »' };
+function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law }, objet: o = METHODE_ANCIENNE }: Served = {}) {
+  const fetchMock = vi.fn(async (url: string) => {
+    const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : url.startsWith('/api/law-object/') ? o : {};
+    return { ok: true, status: 200, json: async () => body } as Response;
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
 }
 async function renderObjet(objet: ObjetRef, served: Served = {}): Promise<(ref: ObjetRef) => void> {
   serve(served);
@@ -121,9 +123,45 @@ describe('page d’une règle', () => {
     expect(en.textContent).toContain('rules/clean-code/no-dead-code.md');
   });
 
-  it('dit « non publié » pour le texte, les lois de la règle et son rôle dans le process', async () => {
+  it('rend le texte publié de la règle en Markdown, demandé une fois pour cette règle', async () => {
+    const texte = '- **En clair.** Un compte qui contredit sa liste ment.\n- **Mesure.** Zéro « pas compris ».';
+    const fetchMock = serve({ objet: { state: 'ok', objet: { genre: 'regle', id: noDeadCode.id, texte } } });
+    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} />);
+    const items = await within(await screen.findByRole('region', { name: 'Le texte' })).findAllByRole('listitem');
+    expect(items.map((i) => i.textContent)).toEqual(['En clair. Un compte qui contredit sa liste ment.', 'Mesure. Zéro « pas compris ».']);
+    expect(within(items[0] as HTMLElement).getByText('En clair.').tagName).toBe('B');
+    const demandes = fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/law-object/'));
+    expect(demandes.map(([url]) => url)).toEqual([`/api/law-object/${project.name}?genre=regle&id=clean-code%2Fno-dead-code`]);
+  });
+
+  it('pendant la lecture du texte, la carte le dit', async () => {
+    const fetchMock = serve();
+    const answer = fetchMock.getMockImplementation() as (url: string) => Promise<Response>;
+    fetchMock.mockImplementation((url: string) => (url.startsWith('/api/law-object/') ? new Promise<Response>(() => {}) : answer(url)));
+    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} />);
+    expect(await within(await screen.findByRole('region', { name: 'Le texte' })).findByText('lecture du texte…')).toBeTruthy();
+  });
+
+  it('méthode plus ancienne ou commande en échec : « non publié » et la raison, jamais une carte vide', async () => {
     await ouvrir();
-    expect(card('Le texte').textContent).toBe('Le texte i' + 'non publié');
+    expect(card('Le texte').textContent).toBe('Le texte i' + 'non publié · law show : objet inconnu « regle:x »');
+  });
+
+  it('une réponse mal formée ou un texte vide : « non publié » et pourquoi', async () => {
+    await ouvrir({ objet: { state: 'ok', objet: { genre: 'regle' } } });
+    expect(card('Le texte').textContent).toContain('non publié · réponse incomplète de la méthode');
+    cleanup();
+    await ouvrir({ objet: { state: 'ok', objet: { genre: 'regle', id: noDeadCode.id, texte: '  ' } } });
+    expect(card('Le texte').textContent).toContain('non publié · le texte de cette règle est vide');
+  });
+
+  it('un identifiant refusé par le serveur local (400) : la raison s’affiche', async () => {
+    await ouvrir({ objet: { error: 'identifiant_refuse', message: 'Identifiant refusé : lettres, chiffres.' } });
+    expect(card('Le texte').textContent).toContain('non publié · Identifiant refusé : lettres, chiffres.');
+  });
+
+  it('dit « non publié » pour les lois de la règle et son rôle dans le process', async () => {
+    await ouvrir();
     expect(card('Où elle joue dans le process').textContent).toContain('non publié');
     expect(card('En-tête').textContent).toContain('Lois qui la portentnon publié');
   });

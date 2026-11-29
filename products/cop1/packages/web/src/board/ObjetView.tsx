@@ -9,6 +9,9 @@ import { HELP_READING, type HelpData, LAW_READING, NON_PUBLIE, EFFET_LABEL, litS
 import { InfoButton, PageHead } from './Chrome.js';
 import { openable } from './clickable.js';
 import { FileRow, type OpenFile } from './FileView.js';
+import { markdownDocument } from './markdownDocument.js';
+import { isRegleObjet } from './onDemandModel.js';
+import { lawObjectUrl, useOnDemand } from './useOnDemand.js';
 import { TIERS, effortLabel, tierLabel } from './configModel.js';
 import { type LawData, type LawRule, titreClair } from './lawModel.js';
 import {
@@ -238,9 +241,33 @@ function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string;
   );
 }
 
+/** « non publié », suivi de la raison que le serveur local donne : la carte ne reste jamais muette. */
+export function NonPublieParce({ reason }: { reason: string }): JSX.Element {
+  return (
+    <>
+      <NonPublie /> <span className="note">· {reason}</span>
+    </>
+  );
+}
+
+/** Le texte de la règle, tel que la méthode le publie (`ezk law show regle:<id> --json`), rendu en Markdown. */
+function RuleText({ projet, id }: { projet: string; id: string }): JSX.Element {
+  const state = useOnDemand(lawObjectUrl(projet, 'regle', id), 'objet', isRegleObjet);
+  if (state.kind === 'ok' && state.value.texte.trim() !== '') {
+    return <div className="bd md-doc in-card">{markdownDocument(state.value.texte)}</div>;
+  }
+  if (state.kind === 'ok') return <NonPublieParce reason="le texte de cette règle est vide" />;
+  if (state.kind === 'unavailable') return <NonPublieParce reason={state.reason} />;
+  return (
+    <span className="note" role="status">
+      lecture du texte…
+    </span>
+  );
+}
+
 const lawFile = (law: LawData | null, key: string): string | null => law?.lois?.[key]?.chemin ?? null;
 
-function RulePage({ id, law, onOpen }: { id: string; law: LawData | null; onOpen: Open }): JSX.Element {
+function RulePage({ id, projet, law, onOpen }: { id: string; projet: string; law: LawData | null; onOpen: Open }): JSX.Element {
   const rule = regleDe(law, id);
   if (!rule) {
     return (
@@ -286,8 +313,8 @@ function RulePage({ id, law, onOpen }: { id: string; law: LawData | null; onOpen
           </KvFact>
         </Facts>
       </Card>
-      <Card title="Le texte" info="La méthode ne publie pas encore le texte d'une règle (à publier : ezk law show, un objet de la loi).">
-        <NonPublie />
+      <Card title="Le texte" info="Source : ezk law show regle:<id> --json (texte). Une méthode plus ancienne, ou une commande en échec : « non publié », avec la raison.">
+        <RuleText projet={projet} id={id} />
       </Card>
       <div className="grid2">
         <Card title="Appliquée par" info="Source : ezk law show --json (regles[].appliqueePar).">
@@ -435,5 +462,5 @@ function ObjetDeLaLoi({ project, objet, onOpen, onOpenFile }: ObjetViewProps): J
   if (objet.kind === 'skill') return <SkillPage id={objet.id} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
   if (objet.kind === 'dod') return <DodPage project={project} law={law} onOpen={onOpen} />;
   if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
-  return <RulePage id={objet.id} law={law} onOpen={onOpen} />;
+  return <RulePage id={objet.id} projet={project.name} law={law} onOpen={onOpen} />;
 }

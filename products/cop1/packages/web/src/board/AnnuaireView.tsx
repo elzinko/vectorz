@@ -165,7 +165,7 @@ export function AnnuaireView({ project, onOpenGraph, onOpenLaw, onOpenObjet }: A
     if (tab === 'glossaire') return <GlossaryTab />;
     if (tab === 'regles' || tab === 'profils') {
       if (!law) return waiting(lawState, TAB_LABEL[tab]);
-      return tab === 'regles' ? <RulesTab law={law} projectName={project.name} onOpenLaw={onOpenLaw} onOpenObjet={onOpenObjet} /> : <ProfilesTab law={law} />;
+      return tab === 'regles' ? <RulesTab law={law} projectName={project.name} onOpenLaw={onOpenLaw} onOpenObjet={onOpenObjet} /> : <ProfilesTab law={law} projectName={project.name} />;
     }
     if (!help) return waiting(helpState, TAB_LABEL[tab]);
     if (tab === 'skills') return <SkillsTab help={help} law={law} onOpenObjet={onOpenObjet} />;

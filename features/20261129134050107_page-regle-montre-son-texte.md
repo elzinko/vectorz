@@ -44,21 +44,23 @@ donc « non publié » sur « Le texte ». L'onglet Profils de l'Annuaire dit «
 
 ## Critères d'acceptation
 
-- [ ] La route rend l'objet publié pour une règle, un paquet, un profil ; un genre ou un identifiant mal
+- [x] La route rend l'objet publié pour une règle, un paquet, un profil ; un genre ou un identifiant mal
   formé rend un refus clair, sans lancer de commande.
-- [ ] La carte « Le texte » d'une règle rend le texte publié ; méthode plus ancienne : « non publié ».
-- [ ] L'onglet Profils montre les paquets, agents et skills publiés d'un profil.
-- [ ] Les tests du serveur local et de l'écran passent.
-- [ ] Capture avant / après jointe pour la page d'une règle.
+- [x] La carte « Le texte » d'une règle rend le texte publié ; méthode plus ancienne : « non publié ».
+- [x] L'onglet Profils montre les paquets, agents et skills publiés d'un profil.
+- [x] Les tests du serveur local et de l'écran passent.
+- [x] Capture avant / après jointe pour la page d'une règle.
 
 ## Comment vérifier
 
 - vue Règle : http://localhost:5274 → Loi → un clic sur une règle → carte « Le texte »
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuves d'écran : `docs/pr-evidence/20261129134050107/` (règle avant → après, onglet Profils)
 
 ## Notes / décisions
 
 - 2026-11-29 — Suite de « `ezk law show` par objet », livrée côté méthode le 29 novembre. Fiche née pendant
   le run « maquette en totalité ».
 - 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. Le serveur local lance la commande sans shell ; l'identifiant passe par une liste blanche de caractères, le genre par une liste fermée.
+- 2026-11-29 — Livrée. Le relais lance la commande sans shell ; une seule fonction valide l'identifiant ; le genre est une liste fermée. Un cache en mémoire de 5 minutes évite de relancer six commandes à chaque ouverture de l'onglet Profils. Restent « non publié » : hôte cible et « lié à » d'un profil (la méthode publie `null`). Le détail d'un paquet est relayé mais aucun écran ne le montre encore. Dette notée par la revue : le message d'erreur renvoie la première ligne de l'erreur de la méthode.
