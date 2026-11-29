@@ -48,7 +48,8 @@ système : les pastilles, les chiffres et les titres n'ont pas la forme de la ma
 
 - [ ] Sur un poste sans IBM Plex installée, le texte de l'app s'affiche en IBM Plex Sans, les pastilles et
   les chiffres en IBM Plex Mono. Un test ou une mesure dans le navigateur le prouve.
-- [ ] Au chargement, l'app n'appelle aucun site extérieur pour ses polices.
+- [ ] Au chargement, l'app n'appelle aucun site extérieur pour ses polices : l'onglet Réseau du navigateur ne
+  montre aucune requête vers `fonts.googleapis.com` ni `fonts.gstatic.com`, et un test garde le CSS sans URL externe.
 - [ ] Seules les sept graisses de la maquette sont livrées, en latin et latin étendu.
 - [ ] Le diagramme de la page Process garde ses textes à leur place : capture avant / après posée côte à
   côte, aucun texte coupé ni débordant.
@@ -57,10 +58,12 @@ système : les pastilles, les chiffres et les titres n'ont pas la forme de la ma
 
 ## Comment vérifier
 
-- vue Fiches : http://localhost:5274 → Fiches, puis Process
+- vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches, puis Process
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - dans le navigateur : `document.fonts.check('14px "IBM Plex Sans"')` rend `true`
 
 ## Notes / décisions
+
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. Touche `board.css` (bloc `@font-face` en tête), le `package.json` de l'écran et son lanceur : à tirer en parallèle de la ligne cliquable, qui ne touche pas la même zone du CSS. Le build installe deux paquets du registre : le verrou `pnpm-lock.yaml` est à relire au merge.
 
 - 2026-11-29 — Décision du PO : « Oui, embarque-les ». La question était posée depuis le sprint 31.

@@ -34,8 +34,10 @@ compte les critères.
 
 ## Proposition
 
-1. Vérifier ce que `ezk dor show` publie en JSON. S'il ne publie pas en JSON, la story le lui fait publier,
-   avec son contrat, comme les autres commandes lues par mission control.
+1. **Volet méthode.** Constat du 29 novembre : `ezk dor show` n'a PAS de sortie `--json` et ne liste pas le socle
+   (il dit seulement « socle 3+1 »). La story lui fait publier, avec son contrat rangé sous `contracts/` : les
+   critères du socle (texte), les critères ajoutés par `.vectorz/dor.yml`, et le seuil de lot (aujourd'hui dans
+   `dor health`, « non déclaré » sans manifeste).
 2. Le serveur local relaie cette lecture, gardée quelques minutes.
 3. La page DoR montre le tableau du socle, les critères ajoutés par le projet, et la ligne d'en-tête « N
    critères du socle · M ajoutés par ‹projet› », comptée sur ces deux listes.
@@ -43,6 +45,8 @@ compte les critères.
 
 ## Critères d'acceptation
 
+- [ ] `ezk dor show --json` publie le socle, les ajouts et le seuil de lot ; schéma et exemple rangés et rejoués
+  (`pnpm --dir products/mega-city board:contract` code 0).
 - [ ] La page DoR montre le socle publié par la méthode.
 - [ ] Les critères ajoutés par le projet s'affichent ; sans ajout, la page le dit.
 - [ ] La ligne d'en-tête compte les mêmes listes que celles affichées.
@@ -51,10 +55,12 @@ compte les critères.
 
 ## Comment vérifier
 
-- vue DoR : http://localhost:5274 → Configuration → DoR
+- vue DoR : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Configuration → DoR
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 
 ## Notes / décisions
+
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO après correction. Deux volets (méthode, puis serveur local et écran) dans une story, comme `config-show` v2 ; si le volet méthode déborde, le livrer seul d'abord. Prise en charge ici de la ligne d'en-tête des critères, retirée de la fiche des liens manquants.
 
 - 2026-11-29 — Fiche née du contrôle final.

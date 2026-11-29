@@ -1,6 +1,6 @@
 ---
 id: "20261129163317100"
-title: "Les pages d'une compétence et d'un agent montrent leur place dans la méthode et leur usage ici"
+title: "Les pages d'une compétence et d'un agent montrent leur place dans le graphe de la méthode"
 type: feature
 priority: P2
 product: cop1
@@ -15,11 +15,11 @@ evidence: before-after
 created: 2026-11-29
 ---
 
-# 20261129163317100 — Les pages d'une compétence et d'un agent montrent leur place dans la méthode et leur usage ici
+# 20261129163317100 — Les pages d'une compétence et d'un agent montrent leur place dans le graphe de la méthode
 
-**En clair.** Sur la maquette, la page d'une compétence montre un schéma de sa place dans la méthode, puis ce
-qu'elle a fait dans le projet. La page d'un agent montre qui le convoque. Dans l'app, ces blocs n'existent
-pas. On les pose, branchés sur le graphe de la méthode et sur le journal.
+**En clair.** Sur la maquette, la page d'une compétence montre un schéma de sa place dans la méthode. La
+page d'un agent montre qui le convoque. Dans l'app, ces blocs n'existent pas. On les pose, branchés sur le
+graphe que la méthode publie déjà.
 
 **Si tu arrives frais.** Mission control est l'écran qui montre l'état des projets. Il n'invente rien
 (ADR-086) : il lit ce que la méthode publie par ses commandes. Un bouton n'existe que si une commande de la
@@ -35,32 +35,36 @@ la méthode, et le journal de supervision nomme les lancements.
 
 ## Proposition
 
-1. **Convoque · compose · lance** et **Sa place dans la méthode** : lus dans le graphe publié. Le schéma est
-   un petit graphe centré sur l'objet : ce qui le convoque à gauche, ce qu'il convoque à droite. Chaque nœud
-   ouvre sa page. Aucune arête n'est dessinée qui ne soit pas dans le graphe.
-2. **Sa rangée du process** : les étapes que `ezk process show --json` rattache à la compétence, avec un lien
-   « Voir tout le process → ».
-3. **Dans ce projet aujourd'hui** : le dernier lancement du journal qui nomme la compétence, et les profils
-   qui l'installent. Sans lancement connu : « non publié », avec la raison.
-4. **Agent** : « convoqué par », lu dans le graphe ; « dans le dernier lancement », lu dans le journal.
-5. Sous-commandes d'une compétence : lues dans `ezk help --json`.
+1. **Convoque · compose · lance** : lu dans le graphe publié (`ezk graph query`), que le serveur local relaie
+   déjà pour la carte de la méthode.
+2. **Sa place dans la méthode** : un petit schéma centré sur l'objet. Ce qui le convoque est à gauche, ce
+   qu'il convoque est à droite. Chaque nœud ouvre sa page. Aucun lien n'est dessiné qui ne soit pas dans le
+   graphe.
+3. **Agent** : le bloc « convoqué par », lu dans le même graphe.
+4. Les blocs d'usage (rangée du process, lancements, sous-commandes) restent « non publié » ici. Ils font
+   l'objet de la fiche sœur
+   [Les pages d'une compétence et d'un agent montrent leur usage dans le projet](20261129171614949_competence-et-agent-leur-usage-dans-le-projet.md).
 
 ## Critères d'acceptation
 
-- [ ] La page d'une compétence montre les quatre blocs de la maquette, dans son ordre.
+- [ ] La page d'une compétence montre « Convoque · compose · lance » et « Sa place dans la méthode », à la
+  place que leur donne la maquette.
 - [ ] Le schéma ne montre que des liens présents dans le graphe publié ; un test compare les deux.
-- [ ] Chaque nœud du schéma ouvre la page de l'objet.
+- [ ] Chaque nœud du schéma ouvre la page de l'objet. Un nœud n'est pas un lien de plus dans une ligne déjà
+  cliquable.
 - [ ] La page d'un agent montre qui le convoque.
-- [ ] Sans donnée publiée, chaque bloc dit « non publié » et pourquoi ; jamais un schéma vide.
+- [ ] Sans lien publié pour l'objet, chaque bloc dit « non publié » et pourquoi ; jamais un schéma vide.
 - [ ] Capture avant / après jointe pour une compétence et pour un agent.
 
 ## Comment vérifier
 
-- vue Compétence : http://localhost:5274 → Annuaire de la méthode → `/ezk-sprint`
+- vue Compétence : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Annuaire de la méthode → `/ezk-sprint`
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 
 ## Notes / décisions
+
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : TROP GROSSE pour une story (un schéma de graphe neuf, cinq sources, deux pages). Coupée le jour même en deux fiches sœurs, sans fiche chapeau, même milestone. Celle-ci garde le graphe : « Convoque · compose · lance », « Sa place dans la méthode », agent « convoqué par ». La sœur 20261129171614949 porte l'usage. Le sprint 34 tire celle-ci ; la sœur attend (même `ObjetView`).
 
 - 2026-11-29 — Fiche née du contrôle final. Si le graphe ou le journal ne publient pas ce qu'il faut pour un
   bloc, le bloc reste « non publié » et une story de la méthode le demande : on ne devine rien.

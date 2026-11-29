@@ -51,20 +51,28 @@ l'Annuaire, les listes des pages de détail, les tuiles de Projets et de la Vue 
 ## Critères d'acceptation
 
 - [ ] Sur chaque page listée, le titre d'une ligne ou d'une tuile cliquable est du texte : ni lien, ni
-  bouton, ni soulignement.
+  bouton, ni soulignement. Un test par page le vérifie (aucun `a` ni `button` ne porte le titre).
 - [ ] Un clic n'importe où sur la ligne l'ouvre ; sélectionner du texte pour le copier n'ouvre rien.
-- [ ] Au clavier : un seul arrêt de Tab par ligne ; Entrée et Espace l'ouvrent. Un test le vérifie.
+- [ ] Au clavier : un seul arrêt de Tab par ligne ; Entrée et Espace l'ouvrent ; un lecteur d'écran lit
+  le titre de l'objet. Le fond de la ligne change au survol et au focus. Un test le vérifie.
 - [ ] Les boutons, menus et liens vers un autre objet posés dans la ligne gardent leur action.
-- [ ] Le fond de la ligne change au survol et au focus.
 - [ ] Les tests de chaque page passent ; aucun n'est affaibli.
 - [ ] Capture avant / après jointe pour Fiches et pour la page d'un objectif.
 
 ## Comment vérifier
 
-- vue Fiches : http://localhost:5274 → Fiches, puis Objectifs → un objectif
+- vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches, puis Objectifs → un objectif
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 
 ## Notes / décisions
+
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO, à tirer SEULE en tête du sprint suivant. Elle touche presque
+  toutes les vues et `board.css` : rien ne se construit en même temps sur ces fichiers. Le mécanisme existe :
+  `openable()` dans `clickable.ts` rend déjà la ligne cliquable ; la story retire le bouton `linkbtn` du titre
+  et donne à la ligne son nom accessible (`aria-label` du titre, `role` adapté). Elle ne change aucun
+  comportement de données. Elle tient en une story parce que le geste est le même partout ; si elle déborde,
+  couper : (a) listes (Fiches, Sprints, Sessions, Rétros, Recettes, Objectifs, Versions), (b) Loi, Annuaire,
+  pages de détail, tuiles.
 
 - 2026-11-29 — Demande du PO pendant le sprint 33. Elle rejoint un écart du contrôle final : sur la page
   d'un objectif, les titres de fiche étaient des liens bleus soulignés, la maquette les met en texte sombre.

@@ -37,7 +37,9 @@ n'a pas de filtre « incomplètes ». La méthode publie déjà tous ces comptes
 
 1. Une page « Catalogue des recettes », ouverte par « Afficher plus » de la page Recettes et depuis
    l'Annuaire.
-2. Quatre tuiles de chiffres lues dans `comptes` ; chaque tuile filtre la grille sur ce qu'elle compte.
+2. Quatre tuiles de chiffres lues dans `comptes` : prêtes, brouillons et incomplètes viennent de
+   `comptes.catalogue`, « implémentées ici » de `comptes.projet.total`. Chaque tuile filtre la grille sur ce
+   qu'elle compte (champs `status`, `complete` et `ici` de chaque recette).
 3. Des cartes en grille : titre, « fabrique », pastilles « ici » et « source manquante ». Une carte ouvre la
    page de la recette.
 4. Les filtres de la maquette, dont « incomplètes ».
@@ -46,16 +48,19 @@ n'a pas de filtre « incomplètes ». La méthode publie déjà tous ces comptes
 ## Critères d'acceptation
 
 - [ ] La page existe, s'ouvre depuis Recettes et depuis l'Annuaire.
-- [ ] Les quatre chiffres viennent de la méthode ; cliquer un chiffre montre exactement ce nombre de cartes.
+- [ ] Les quatre chiffres viennent de la méthode ; cliquer un chiffre montre exactement ce nombre de cartes
+  (un test compare chaque tuile à sa grille filtrée).
 - [ ] Le filtre « incomplètes » existe ; le compte affiché suit le filtre.
 - [ ] Une carte ouvre la page de la recette.
 - [ ] Capture avant / après jointe.
 
 ## Comment vérifier
 
-- vue Catalogue : http://localhost:5274 → Recettes → Afficher plus
+- vue Catalogue : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Recettes → Afficher plus
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 
 ## Notes / décisions
+
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. Aucune écriture et aucune donnée neuve : `ezk recipes --json` publie déjà `comptes` et, par recette, `makes`, `ici`, `complete`. Touche `RecipesView` (comme la ligne cliquable) : à tirer après elle.
 
 - 2026-11-29 — Fiche née du contrôle final. Priorité basse : la page Recettes du projet rend déjà le service.

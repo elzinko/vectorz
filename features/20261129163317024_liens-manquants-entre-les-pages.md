@@ -33,19 +33,22 @@ Relevé page par page (rapport du contrôle final, 29 novembre) :
 - **Loi** : pas de bouton « Annuaire de la méthode → » en haut à droite ; les règles ne sont pas triées ; le
   filtre « Paquet » est une liste déroulante, la maquette a des pastilles.
 - **DoD** : pas de lien « Le paquet dod dans la Loi → ».
-- **DoR** : pas de lien « voir → » après « Fiches prêtes » ; pas de ligne d'en-tête qui compte les critères.
+- **DoR** : pas de lien « voir → » après « Fiches prêtes » (la ligne d'en-tête qui compte les critères relève de
+  [La page DoR montre le socle de la méthode et les ajouts du projet](20261129163317180_dor-son-socle-et-ses-ajouts.md)).
 - **Vue d'ensemble** : le pied « Documentation » n'est pas un lien ; la carte « Dernière rétro » n'a pas sa
   pastille « N décisions PO ».
 - **Un fichier Markdown** : pas de bouton retour vers la page d'où l'on vient.
 - **Un agent** : pas de lien « Réglé dans Configuration » à côté de son niveau.
-- **Une fiche** : la pastille de l'objectif n'est pas cliquable.
+- **Une fiche** : la pastille de l'objectif n'est pas cliquable (traitée dans
+  [La page d'une fiche rend son Markdown](20261129163317060_fiche-rend-son-markdown-et-ses-sections.md), point 4 : pas de doublon).
 
 ## Proposition
 
 1. Poser chaque lien ou bouton de la liste, à la place et à la forme de la maquette.
 2. Un lien mène à une page qui existe ; un compte affiché à côté d'un lien vient de la même source que la
    page ouverte.
-3. Trier les règles de la Loi comme la maquette, et passer le filtre « Paquet » en pastilles.
+3. Trier les règles de la Loi comme la maquette, et passer le filtre « Paquet » en pastilles. L'ordre exact se
+   lit sur la page « Loi » du canevas de la maquette ; le dev le note dans « Notes / décisions » avant de coder.
 4. Le pied « Documentation » : il ouvre la documentation que la méthode publie ; si elle n'en publie pas,
    il reste du texte et le dit.
 
@@ -59,10 +62,12 @@ Relevé page par page (rapport du contrôle final, 29 novembre) :
 
 ## Comment vérifier
 
-- vue Version : http://localhost:5274 → Versions → une version → une tuile d'objectif
-- vue Loi : http://localhost:5274 → Loi
+- vue Version : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Versions → une version → une tuile d'objectif
+- vue Loi : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Loi
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 
 ## Notes / décisions
+
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO, mais c'est la plus grosse des idées (8 pages, une douzaine de gestes). À tirer APRÈS la ligne cliquable, la page DoR et la fiche sur le Markdown, qui touchent les mêmes vues. À couper en deux si elle déborde : (a) Loi, DoD, DoR, Vue d'ensemble ; (b) Version, Fichier Markdown, Agent.
 
 - 2026-11-29 — Fiche née du contrôle final page par page (onze pages non touchées par le sprint 33).

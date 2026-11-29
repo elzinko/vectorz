@@ -44,28 +44,33 @@ carte « Comment vérifier » n'emploie pas. Les preuves d'écran d'une fiche vi
 3. **Preuves d'écran** : une image citée dans « Comment vérifier » s'affiche, lue par le serveur local dans le
    dossier du projet, avec la même garde que la lecture d'un fichier Markdown : chemin borné au projet, types
    d'image seulement, taille bornée. Une image refusée ou absente dit pourquoi.
-4. La pastille de l'objectif mène à la page de l'objectif.
+4. La pastille de l'objectif mène à la page de l'objectif (ce geste n'est plus dans la fiche des liens manquants).
 
 ## Critères d'acceptation
 
 - [ ] `backlog show --json` publie `proposition` et `notes` ; schéma et exemple régénérés ; les fiches
-  existantes passent sans erreur.
-- [ ] « Comment vérifier » montre ses commandes en blocs de code, sans barrière visible.
+  existantes passent sans erreur. La sortie de la liste complète est mesurée avant et après (`| wc -c`, 484 Ko
+  aujourd'hui) et reste sous 1 Mo, sans être coupée ; sinon les deux sections ne sortent que dans la forme
+  par fiche (`backlog show <id> --json`).
+- [ ] « Comment vérifier » montre ses commandes en blocs de code, sans barrière visible ; aucun HTML ni lien
+  dangereux d'une fiche n'est exécuté (un test le prouve).
 - [ ] Une capture avant / après citée par la fiche s'affiche dans la page ; un chemin hors du projet est
   refusé, et un test du serveur local le prouve.
 - [ ] « Proposition » et « Notes / décisions » montrent le texte publié ; une fiche sans ces sections dit
   « non publié ».
-- [ ] Aucun HTML ni lien dangereux d'une fiche n'est exécuté.
+- [ ] La pastille de l'objectif ouvre la page de l'objectif.
 - [ ] Capture avant / après jointe.
 
 ## Comment vérifier
 
-- vue Fiche : http://localhost:5274 → Fiches → une fiche livrée qui a des preuves d'écran
+- vue Fiche : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → une fiche livrée qui a des preuves d'écran
 - `pnpm --dir products/mega-city gate`
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 
 ## Notes / décisions
+
+- 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. Trois volets liés (méthode, serveur local, écran) dans une story, comme `config-show` v2. La garde de chemin des images est le point à faire passer par `ezk-reviewer` en attaque : `..`, lien symbolique, extension trompeuse, fichier trop gros.
 
 - 2026-11-29 — Fiche née du contrôle final. Servir une image est une lecture de plus par le serveur local :
   la garde de chemin est le point à faire relire.
