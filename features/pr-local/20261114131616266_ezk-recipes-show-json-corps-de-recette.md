@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261114131616266_ezk-recipes-show-json-corps-de-recette.md](../20261114131616266_ezk-recipes-show-json-corps-de-recette.md)
+> 🗎 Rendu de la fiche [features/20261114131616266_ezk-recipes-show-json-corps-de-recette.md](../done/20261114131616266_ezk-recipes-show-json-corps-de-recette.md)
 
 # 20261114131616266 — `ezk recipes show <id> --json` publie le corps d'une recette
 

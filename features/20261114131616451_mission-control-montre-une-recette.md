@@ -70,7 +70,7 @@ une instance lancée depuis un worktree voit 2 recettes pour vectorz, le dossier
 ## Proposition
 
 POC d'abord : une route, une page, les comptes. La méthode publie d'abord
-([`ezk recipes show <id> --json`](20261114131616266_ezk-recipes-show-json-corps-de-recette.md)).
+([`ezk recipes show <id> --json`](done/20261114131616266_ezk-recipes-show-json-corps-de-recette.md)).
 
 - Le daemon ajoute la route GET `/api/recipes/<projet>/<id>`, servie par
   `ezk recipes show <id> --json --root <racine>`, avec la même mémoire que la liste.
@@ -144,7 +144,7 @@ Recette et les comptes du Catalogue (après), sur le modèle de `docs/pr-evidenc
 
 - Origine : la [carte des écarts](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md)
   du 14 novembre, écarts G1 et G2 ; pilote « Oui, crée-les ». Statut `idea` : le PO tranche.
-- Dépend de [`ezk recipes show <id> --json`](20261114131616266_ezk-recipes-show-json-corps-de-recette.md),
+- Dépend de [`ezk recipes show <id> --json`](done/20261114131616266_ezk-recipes-show-json-corps-de-recette.md),
   seule propriétaire de l'extension du contrat (`source_resolue`, `comptes`, `sections`). Si cette
   fiche est tirée avant, `source_resolue` s'ajoute ici.
 - Lignée : la paire livrée le 4 novembre,

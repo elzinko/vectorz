@@ -7,9 +7,9 @@ product: mega-city
 milestone: board
 version:
 labels: [recettes, contrat]
-status: ready
+status: shipped
 blocked:
-pr:
+pr: "local (258d9024)"
 evidence: none # une commande publiée, aucun écran modifié
 created: 2026-11-14
 ---
@@ -31,7 +31,7 @@ fichiers (ADR-086).
 
 Ce que l'écran attend : la maquette a une page Catalogue, avec les comptes par statut, et une page
 Recette, avec le corps, les recettes composées et la source résolue. C'est l'écart G1 de la
-[carte des écarts](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md).
+[carte des écarts](../../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md).
 
 Ce que le code publie le 14 novembre :
 
@@ -73,20 +73,20 @@ POC d'abord : une commande, un contrat étendu, pas d'écran.
   - Un id inconnu sort avec un code de retour non nul et un message ; jamais un JSON deviné.
 - `ezk recipes --json` ajoute `source_resolue` à chaque recette et un bloc `comptes`, pour le
   catalogue et pour le projet : total, par statut, complètes, incomplètes. La méthode compte,
-  l'écran affiche ([ADR-086](../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
+  l'écran affiche ([ADR-086](../../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
   décision 1, point 2).
 - Le manifeste déclare le verbe `show` et son argument, comme `board show` et `law show`. Sans
   verbe, `ezk recipes` et `ezk recipes --json` ne changent pas.
 - Le contrat suit la recette
-  [Publier les données d'un outil par un contrat JSON versionné](../recipes/publier-un-contrat-json-versionne.md) :
+  [Publier les données d'un outil par un contrat JSON versionné](../../recipes/publier-un-contrat-json-versionne.md) :
   producteur strict, schéma publié tolérant, exemple généré sur une fixture, test de contrat.
 - Le format des sections n'est pas redéfini ici : il est celui de la fiche livrée
-  [« Recette » comme artefact de premier rang](done/20260824185422122_recette-artefact-premier-rang-et-gardien.md).
+  [« Recette » comme artefact de premier rang](20260824185422122_recette-artefact-premier-rang-et-gardien.md).
 - Hors périmètre : la page Recette et les comptes à l'écran, portés par la fiche sœur
-  [Mission control montre une recette](20261114131616451_mission-control-montre-une-recette.md) ;
+  [Mission control montre une recette](../20261114131616451_mission-control-montre-une-recette.md) ;
   la recette comme nœud du graphe de la méthode (décision journalisée dans la fiche sœur) ; la
   suggestion de recettes par projet
-  ([Suggérer les recettes à implémenter par projet](20261029093423195_suggerer-recettes-par-projet-dashboard.md)).
+  ([Suggérer les recettes à implémenter par projet](../20261029093423195_suggerer-recettes-par-projet-dashboard.md)).
 
 ## Critères d'acceptation
 
@@ -137,16 +137,16 @@ pnpm --dir products/mega-city test -- src/__tests__/board-contract.test.ts src/c
 
 ## Notes / décisions
 
-- Origine : la [carte des écarts](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md)
+- Origine : la [carte des écarts](../../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md)
   du 14 novembre, écart G1 ; pilote « Oui, crée-les ». Statut `idea` : le PO tranche.
 - Lignée : la paire livrée le 4 novembre,
-  [`ezk recipes --json` publie le catalogue](done/20261104090518008_ezk-recipes-json.md) côté méthode
-  et [Mission control montre les recettes](done/20261104090518109_mission-control-montre-les-recettes.md)
+  [`ezk recipes --json` publie le catalogue](20261104090518008_ezk-recipes-json.md) côté méthode
+  et [Mission control montre les recettes](20261104090518109_mission-control-montre-les-recettes.md)
   côté cop1. Cette fiche est la moitié méthode de la nouvelle paire ; la moitié cop1 est
-  [Mission control montre une recette](20261114131616451_mission-control-montre-une-recette.md).
+  [Mission control montre une recette](../20261114131616451_mission-control-montre-une-recette.md).
 - Fiches voisines :
-  [Découvrir les recettes applicables depuis un projet hôte](done/20261023120000001_declarer-outils-recettes-methodes-projet.md) ;
-  [Un test vérifie que chaque écran montre ce que la méthode publie](20261104204526516_controle-auto-des-ecrans-mission-control.md),
+  [Découvrir les recettes applicables depuis un projet hôte](20261023120000001_declarer-outils-recettes-methodes-projet.md) ;
+  [Un test vérifie que chaque écran montre ce que la méthode publie](../20261104204526516_controle-auto-des-ecrans-mission-control.md),
   qui a consigné le piège « 2 recettes au lieu de 3 selon le dossier lu ».
 - À trancher au grooming : les noms exacts des clés (`source_resolue`, `comptes`, `sections`), en
   français comme `ici` ou en anglais comme le reste du contrat ; et la grammaire `recipes show <id>`
