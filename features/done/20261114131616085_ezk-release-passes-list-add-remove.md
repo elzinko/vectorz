@@ -63,7 +63,7 @@ Trois commandes et une règle, POC d'abord.
 
 1. **`ezk release passes list`** affiche les passes effectives, chacune avec sa source : `defaut`
    ou `projet`. Même mot que le contrat publié par
-   [Contrat `config-show` v2](../20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md) ;
+   [Contrat `config-show` v2](20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md) ;
    le JSON passe par ce contrat, pas par un second canal.
 2. **La règle de composition, écrite ici une fois.** Le fichier projet COMPLÈTE le socle. Un
    drapeau explicite en tête du fichier, `replace: true` (nom proposé), le remplace. La règle est testée et écrite
@@ -144,7 +144,7 @@ Aucune preuve d'écran : l'écran Configuration suit par le contrat `config-show
   (la forme d'une passe du socle et l'état `skip`),
   [`ezk release verdict`](20261114131615903_ezk-release-verdict-par-commande.md) (le type « revue
   par un agent »),
-  [Contrat `config-show` v2](../20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md)
+  [Contrat `config-show` v2](20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md)
   (la publication). Le type « paquet de règles » attend
   [`ezk law show` sert chaque objet de la loi](20261114131615350_ezk-law-show-regle-paquet-profil.md).
 - Fiches livrées dont le code bouge :

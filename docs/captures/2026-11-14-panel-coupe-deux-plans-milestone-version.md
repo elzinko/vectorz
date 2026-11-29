@@ -158,7 +158,7 @@ Le brouillon du dossier (annexe) reçoit ces amendements avant ratification :
 
 - Le lanceur de mission control tue tout appel `ezk` à 30 secondes (`ezkExec.ts:13`) : le bouton
   « Versionner » lancera une gate qui jouera les tests du projet ; il doit devenir un travail suivi avec
-  journal (fiches [config-show v2](../../features/20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md)
+  journal (fiches [config-show v2](../../features/done/20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md)
   et [version tag](../../features/done/20261114131613689_ezk-backlog-version-tag-un-seul-verbe.md)).
 - Doctrine de la cloche (11 novembre) : une alerte naît d'un évènement, jamais d'un compteur. « Une coupe
   est possible dès que `prochaineCoupe` n'est pas vide » est un compteur : le type `couper` doit naître de

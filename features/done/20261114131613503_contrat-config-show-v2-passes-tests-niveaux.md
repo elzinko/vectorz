@@ -7,9 +7,9 @@ product: mega-city
 milestone: board
 version:
 labels: [contrat, theme:mission-control]
-status: ready
+status: shipped
 blocked:
-pr:
+pr: "local (99185006)"
 evidence: before-after
 created: 2026-11-14
 ---
@@ -51,7 +51,7 @@ Ce que le code publie aujourd'hui.
   et réglable par `ezk config roles set <agent> <tier>` (`products/mega-city/bin/ezk-config.ts:121`
   et `:147-151`). Les défauts par rôle restent du code (`ROLE_TIER`, `model-config.ts:42-51`).
 - La sortie texte de `ezk config show` affiche les niveaux en anglais (`bin/ezk-config.ts:99-104`).
-  La fiche livrée [Config des modèles : pointeurs au bind + commande ezk config](done/20261013132218451_config-modeles-pointeurs-et-cli.md)
+  La fiche livrée [Config des modèles : pointeurs au bind + commande ezk config](20261013132218451_config-modeles-pointeurs-et-cli.md)
   les annonçait en français (ses lignes 69-70). C'est une dette de livraison.
 - cop1 garde une copie locale du mapping niveau → modèle, `DEFAULT_IDE_MAP` (`configModel.ts:33-49`).
 
@@ -67,7 +67,7 @@ Une seule montée de version du contrat, et l'écran adapté dans le même lot.
 1. **`releaseGate` devient un objet** (noms proposés) : `{ active, passes: [{ id, title, source }], tests }`.
    `source` vaut `defaut` ou `projet`. `tests` est la commande de tests effective, `null` quand
    `release.tests` manque (voir
-   [La gate de release joue les tests du projet](done/20261114131613314_gate-de-release-joue-les-tests.md)).
+   [La gate de release joue les tests du projet](20261114131613314_gate-de-release-joue-les-tests.md)).
 2. **`niveaux[]` à côté de `agents[]`** (noms proposés). Une entrée par niveau :
    `{ id, libelle, model, effort, effortLibelle, source }` pour `high`, `middle`, `low`. Les libellés
    français sont écrits une fois, dans la méthode. `agents[].tier` reste tel quel ; l'écran joint les deux.
@@ -83,7 +83,7 @@ Une seule montée de version du contrat, et l'écran adapté dans le même lot.
    `writeGithubConfig`. La page Plugin en a besoin ; il ne mérite pas une fiche à part.
 
 Hors périmètre : une étape « Versionner » et le niveau par agent dans le process publié. Le canal est
-`ezk process show --json`, porté par [La méthode émet ses étapes fines](done/20261110191135802_methode-emet-ses-etapes-fines.md),
+`ezk process show --json`, porté par [La méthode émet ses étapes fines](20261110191135802_methode-emet-ses-etapes-fines.md),
 qui note déjà `ezk-release` comme cinquième compétence attendue (ses lignes 235-236). Pas de
 nouvelle fiche : on l'enrichit quand elle se construit.
 
@@ -139,23 +139,23 @@ Aucune preuve d'écran : l'écran garde ses pages, il lit des champs de plus.
 
 ## Notes / décisions
 
-- Origine : [la carte des écarts du 14 novembre](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
+- Origine : [la carte des écarts du 14 novembre](../../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
   écarts E5, E7 et E6 (pages Configuration, Process, Plugin).
-- E6 est déjà couvert par [Piloter le plugin github par la config](done/20260920111652514_piloter-plugin-github-config.md).
+- E6 est déjà couvert par [Piloter le plugin github par la config](20260920111652514_piloter-plugin-github-config.md).
   La fiche ne garde que le verbe `integration`, dont la stratégie vient de
-  [Sans PR, intégrer par push en avance rapide](done/20261004083838687_integrer-sans-pr-par-avance-rapide.md).
+  [Sans PR, intégrer par push en avance rapide](20261004083838687_integrer-sans-pr-par-avance-rapide.md).
 - Vocabulaire : ce qu'une config allume s'appelle « module », pas « plugin » ni « intégration »
   (glossaire du dépôt, `docs/glossaire-jargon-ezk.md:122`).
 - Les libellés français viennent des fiches livrées
-  [Régler le modèle et l'effort de chaque agent](done/20261002205205417_modele-effort-agents-par-projet.md)
+  [Régler le modèle et l'effort de chaque agent](20261002205205417_modele-effort-agents-par-projet.md)
   (glossaire, ligne 199) et
-  [Config des modèles : le schéma à deux portées](done/20261013132218242_config-modeles-schema-et-resolveur-pur.md).
-- Règle d'architecture : [ADR-086](../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
+  [Config des modèles : le schéma à deux portées](20261013132218242_config-modeles-schema-et-resolveur-pur.md).
+- Règle d'architecture : [ADR-086](../../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
   la méthode publie, mission control consomme.
-- Dépendance : [La gate de release joue les tests du projet](done/20261114131613314_gate-de-release-joue-les-tests.md),
+- Dépendance : [La gate de release joue les tests du projet](20261114131613314_gate-de-release-joue-les-tests.md),
   pour publier une commande de tests non nulle.
-- Voisines : [`ezk release passes`](done/20261114131616085_ezk-release-passes-list-add-remove.md) règle
-  les passes publiées ici ; [`ezk release verdict`](done/20261114131615903_ezk-release-verdict-par-commande.md)
+- Voisines : [`ezk release passes`](20261114131616085_ezk-release-passes-list-add-remove.md) règle
+  les passes publiées ici ; [`ezk release verdict`](20261114131615903_ezk-release-verdict-par-commande.md)
   pose les verdicts que l'écran montrera ensuite.
 - Risque : la v2 casse un cop1 non mis à jour. Le lot livre les deux côtés ensemble ; le traducteur
   dit « schema_version inconnu » plutôt que d'afficher du faux.

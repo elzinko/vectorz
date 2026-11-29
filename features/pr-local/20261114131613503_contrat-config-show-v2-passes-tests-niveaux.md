@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md](../20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md)
+> 🗎 Rendu de la fiche [features/20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md](../done/20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md)
 
 # 20261114131613503 — Contrat `config-show` v2 : passes de la gate, commande de tests, niveaux en français
 
