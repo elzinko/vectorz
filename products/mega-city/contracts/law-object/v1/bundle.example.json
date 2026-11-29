@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "type": "bundle",
+ "objet": "bundle:b2",
+ "id": "b2",
+ "fichier": "products/mega-city/bundles/b2.yml",
+ "extends": [],
+ "regles": [
+  {
+   "id": "r/citee",
+   "via": "direct"
+  },
+  {
+   "id": "r/citee-bundle",
+   "via": "direct"
+  }
+ ],
+ "nb_regles": 2,
+ "profils": [],
+ "skills": [
+  "s2"
+ ],
+ "agents": []
+}

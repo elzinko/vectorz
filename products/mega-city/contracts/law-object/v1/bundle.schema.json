@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "type": {
+      "type": "string",
+      "const": "bundle"
+    },
+    "objet": {
+      "type": "string",
+      "description": "`bundle:<id>`."
+    },
+    "id": {
+      "type": "string"
+    },
+    "fichier": {
+      "type": "string",
+      "description": "Chemin du fichier du paquet, relatif à la racine du dépôt de la méthode."
+    },
+    "extends": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les paquets que celui-ci étend directement."
+    },
+    "regles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id de la règle."
+          },
+          "via": {
+            "type": "string",
+            "description": "`direct`, ou `bundle:<id>` quand c'est un bundle qui apporte la règle."
+          }
+        },
+        "required": [
+          "id",
+          "via"
+        ]
+      },
+      "description": "Ses règles, directes puis héritées par `extends`, chacune avec son `via` : la même liste que `objets[]` de la carte."
+    },
+    "nb_regles": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Le nombre d'entrées de `regles`."
+    },
+    "profils": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les profils qui portent ce paquet, héritage compris."
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les skills qui citent ce paquet dans `applies`."
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les agents qui citent ce paquet dans `interactions`."
+    }
+  },
+  "required": [
+    "schema_version",
+    "type",
+    "objet",
+    "id",
+    "fichier",
+    "extends",
+    "regles",
+    "nb_regles",
+    "profils",
+    "skills",
+    "agents"
+  ]
+}

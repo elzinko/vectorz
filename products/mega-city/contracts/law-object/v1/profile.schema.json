@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "type": {
+      "type": "string",
+      "const": "profile"
+    },
+    "objet": {
+      "type": "string",
+      "description": "`profile:<id>`."
+    },
+    "id": {
+      "type": "string"
+    },
+    "fichier": {
+      "type": "string",
+      "description": "Chemin du fichier du profil, relatif à la racine du dépôt de la méthode."
+    },
+    "extends": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les profils que celui-ci étend directement."
+    },
+    "bundles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les paquets portés, héritage compris."
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les agents du profil, héritage compris."
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les skills du profil, héritage compris."
+    },
+    "regles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id de la règle."
+          },
+          "via": {
+            "type": "string",
+            "description": "`direct`, ou `bundle:<id>` quand c'est un bundle qui apporte la règle."
+          }
+        },
+        "required": [
+          "id",
+          "via"
+        ]
+      },
+      "description": "Ses règles avec leur `via` : la même liste que `objets[]` de la carte."
+    },
+    "nb_regles": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Le nombre d'entrées de `regles`."
+    },
+    "lie_a": {
+      "type": "null",
+      "description": "Les projets auxquels le profil est lié. Toujours nul tant que `ezk law status` n'est pas livré ; l'hôte ne se déduit jamais du README."
+    }
+  },
+  "required": [
+    "schema_version",
+    "type",
+    "objet",
+    "id",
+    "fichier",
+    "extends",
+    "bundles",
+    "agents",
+    "skills",
+    "regles",
+    "nb_regles",
+    "lie_a"
+  ]
+}

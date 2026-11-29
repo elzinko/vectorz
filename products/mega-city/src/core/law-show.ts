@@ -226,11 +226,20 @@ function porteeOf(
   return r.rangee ? 'rangee' : 'orpheline';
 }
 
+/** Pour chaque profil, les bundles qu'il porte, héritage compris. */
+function bundlesByProfile(graph: CompiledGraph): Map<string, Set<string>> {
+  const profileIds = graph.nodes.filter((n) => n.kind === 'profile').map((n) => n.id);
+  return new Map(profileIds.map((p) => [p, new Set(whoActivates(graph, p).bundles)]));
+}
+
+/** Les profils qui portent au moins un de ces bundles, triés. */
+const profilesCarrying = (byProfile: Map<string, Set<string>>, bundles: string[]): string[] =>
+  [...byProfile].filter(([, owned]) => bundles.some((b) => owned.has(b))).map(([p]) => p).sort();
+
 function buildRegles(input: LawShowInput, graph: CompiledGraph, objets: LawShow['objets']): RegleEntry[] {
   const globale = installedRuleIds(input.globale.texte);
   const projet = installedRuleIds(input.projet.texte);
-  const profileIds = graph.nodes.filter((n) => n.kind === 'profile').map((n) => n.id);
-  const bundlesOfProfile = new Map(profileIds.map((p) => [p, new Set(whoActivates(graph, p).bundles)]));
+  const byProfile = bundlesByProfile(graph);
 
   return [...input.catalog.rules.values()]
     .sort((a, b) => a.id.localeCompare(b.id))
@@ -247,7 +256,7 @@ function buildRegles(input: LawShowInput, graph: CompiledGraph, objets: LawShow[
         categorie: categoryOf(rule.id),
         fichier: sourcePath('rule', rule.id),
         bundles,
-        profils: profileIds.filter((p) => bundles.some((b) => bundlesOfProfile.get(p)?.has(b))).sort(),
+        profils: profilesCarrying(byProfile, bundles),
         appliqueePar,
         verifieePar: enforcingAgents(graph, rule.id),
         portee: porteeOf(
@@ -339,8 +348,7 @@ export const LawObjectSchema = z.strictObject({
 export type LawObject = z.infer<typeof LawObjectSchema>;
 
 /** Les règles d'un skill ou d'un agent, avec le texte de celles que la loi installée ne porte pas. `null` si l'objet est inconnu. */
-export function buildLawObject(input: LawShowInput, objet: string): LawObject | null {
-  const law = buildLawShow(input);
+function buildSkillOrAgentView(input: LawShowInput, law: LawShow, objet: string): LawObject | null {
   const entry = law.objets.find((o) => o.id === objet && (o.type === 'skill' || o.type === 'agent'));
   if (!entry) return null;
   const globale = installedRuleIds(input.globale.texte);
@@ -356,8 +364,175 @@ export function buildLawObject(input: LawShowInput, objet: string): LawObject | 
   return { schema_version: LAW_OBJECT_SCHEMA_VERSION, objet, regles };
 }
 
-/** La sortie texte : « En clair », une ligne par règle déjà installée, puis le texte complet des autres. */
-export function renderLawObjectText(view: LawObject): string {
+/* ------------------------------------------------------------------------------------------------ */
+/* Les vues d'une règle, d'un paquet, d'un profil — `ezk law show regle:|bundle:|profile:<id>`       */
+/* (fiche 20261114131615350). Aucune n'est recalculée : elles relisent `regles[]` et `objets[]`.      */
+/* ------------------------------------------------------------------------------------------------ */
+
+const viewBase = <T extends string>(type: T) => ({
+  schema_version: z.literal(LAW_OBJECT_SCHEMA_VERSION),
+  type: z.literal(type),
+});
+
+export const RuleViewSchema = RegleSchema.extend({
+  ...viewBase('regle'),
+  objet: z.string().describe('`regle:<id>`.'),
+  texte: z.string().describe('Le texte complet de la règle, tel que le fichier le porte.'),
+});
+
+export const BundleViewSchema = z.strictObject({
+  ...viewBase('bundle'),
+  objet: z.string().describe('`bundle:<id>`.'),
+  id: z.string(),
+  fichier: z.string().describe('Chemin du fichier du paquet, relatif à la racine du dépôt de la méthode.'),
+  extends: z.array(z.string()).describe('Les paquets que celui-ci étend directement.'),
+  regles: z.array(LienSchema).describe('Ses règles, directes puis héritées par `extends`, chacune avec son `via` : la même liste que `objets[]` de la carte.'),
+  nb_regles: count().describe("Le nombre d'entrées de `regles`."),
+  profils: z.array(z.string()).describe('Les profils qui portent ce paquet, héritage compris.'),
+  skills: z.array(z.string()).describe('Les skills qui citent ce paquet dans `applies`.'),
+  agents: z.array(z.string()).describe('Les agents qui citent ce paquet dans `interactions`.'),
+});
+
+export const ProfileViewSchema = z.strictObject({
+  ...viewBase('profile'),
+  objet: z.string().describe('`profile:<id>`.'),
+  id: z.string(),
+  fichier: z.string().describe('Chemin du fichier du profil, relatif à la racine du dépôt de la méthode.'),
+  extends: z.array(z.string()).describe('Les profils que celui-ci étend directement.'),
+  bundles: z.array(z.string()).describe('Les paquets portés, héritage compris.'),
+  agents: z.array(z.string()).describe('Les agents du profil, héritage compris.'),
+  skills: z.array(z.string()).describe('Les skills du profil, héritage compris.'),
+  regles: z.array(LienSchema).describe('Ses règles avec leur `via` : la même liste que `objets[]` de la carte.'),
+  nb_regles: count().describe("Le nombre d'entrées de `regles`."),
+  lie_a: z
+    .null()
+    .describe("Les projets auxquels le profil est lié. Toujours nul tant que `ezk law status` n'est pas livré ; l'hôte ne se déduit jamais du README."),
+});
+
+export type RuleView = z.infer<typeof RuleViewSchema>;
+export type BundleView = z.infer<typeof BundleViewSchema>;
+export type ProfileView = z.infer<typeof ProfileViewSchema>;
+/** Ce que `ezk law show <objet>` sert : les règles d'un skill ou d'un agent, ou la vue d'une règle, d'un paquet, d'un profil. */
+export type LawView = LawObject | RuleView | BundleView | ProfileView;
+
+const sortedUnique = (ids: string[]): string[] => [...new Set(ids)].sort();
+
+/** Les skills ou agents dont le texte cite ce paquet (lien `applique` vers un bundle). */
+function citersOfBundle(graph: CompiledGraph, kind: 'skill' | 'agent', bundle: string): string[] {
+  return sortedUnique(
+    graph.edges
+      .filter((e) => e.fromKind === kind && e.toKind === 'bundle' && e.to === bundle && LINK_VERB[e.link] === 'applique')
+      .map((e) => e.from),
+  );
+}
+
+function buildRuleView(input: LawShowInput, law: LawShow, id: string): RuleView | null {
+  const entry = law.regles.find((r) => r.id === id);
+  const rule = input.catalog.rules.get(id);
+  if (!entry || !rule) return null;
+  return { ...entry, schema_version: LAW_OBJECT_SCHEMA_VERSION, type: 'regle', objet: `regle:${id}`, texte: rule.content };
+}
+
+function buildBundleView(graph: CompiledGraph, law: LawShow, id: string): BundleView | null {
+  const entry = law.objets.find((o) => o.id === `bundle:${id}`);
+  if (!entry) return null;
+  return {
+    schema_version: LAW_OBJECT_SCHEMA_VERSION,
+    type: 'bundle',
+    objet: entry.id,
+    id,
+    fichier: sourcePath('bundle', id),
+    extends: sortedUnique(edgesFrom(graph, 'bundle-extends', id)),
+    regles: entry.regles,
+    nb_regles: entry.regles.length,
+    profils: profilesCarrying(bundlesByProfile(graph), [id]),
+    skills: citersOfBundle(graph, 'skill', id),
+    agents: citersOfBundle(graph, 'agent', id),
+  };
+}
+
+function buildProfileView(graph: CompiledGraph, law: LawShow, id: string): ProfileView | null {
+  const entry = law.objets.find((o) => o.id === `profile:${id}`);
+  if (!entry) return null;
+  const owned = whoActivates(graph, id);
+  return {
+    schema_version: LAW_OBJECT_SCHEMA_VERSION,
+    type: 'profile',
+    objet: entry.id,
+    id,
+    fichier: sourcePath('profile', id),
+    extends: sortedUnique(edgesFrom(graph, 'profile-extends', id)),
+    bundles: owned.bundles,
+    agents: owned.agents,
+    skills: owned.skills,
+    regles: entry.regles,
+    nb_regles: entry.regles.length,
+    lie_a: null,
+  };
+}
+
+/**
+ * La vue de l'objet demandé : `skill:<id>` et `agent:<id>` (leurs règles), `regle:<id>`, `bundle:<id>` ou
+ * `profile:<id>`. `null` si le préfixe ou l'id est inconnu.
+ */
+export function buildLawObject(input: LawShowInput, objet: string): LawView | null {
+  const law = buildLawShow(input);
+  const at = objet.indexOf(':');
+  const id = objet.slice(at + 1);
+  switch (objet.slice(0, at)) {
+    case 'skill':
+    case 'agent':
+      return buildSkillOrAgentView(input, law, objet);
+    case 'regle':
+      return buildRuleView(input, law, id);
+    case 'bundle':
+      return buildBundleView(compileGraph(input.catalog), law, id);
+    case 'profile':
+      return buildProfileView(compileGraph(input.catalog), law, id);
+    default:
+      return null;
+  }
+}
+
+const list = (ids: string[]): string => (ids.length > 0 ? ids.join(', ') : 'aucun');
+const lienText = (l: { id: string; via: string }): string => (l.via === 'direct' ? l.id : `${l.id} (via ${l.via})`);
+
+function renderRuleView(v: RuleView): string {
+  return [
+    `En clair : ${v.id} est une règle ${v.niveau} (portée : ${v.portee}). Rangée dans ${list(v.bundles)} ; portée par les profils ${list(v.profils)}.`,
+    `Appliquée par : ${list(v.appliqueePar.map(sourceOf))}. Vérifiée par : ${list(v.verifieePar)}.`,
+    '',
+    `## ${v.id}  \`[${v.niveau}]\``,
+    '',
+    v.texte,
+  ].join('\n');
+}
+
+function renderBundleView(v: BundleView): string {
+  return [
+    `En clair : le paquet ${v.id} porte ${v.nb_regles} règle(s) ; il étend ${list(v.extends)} et se trouve dans les profils ${list(v.profils)}.`,
+    `Cité par les skills : ${list(v.skills)}. Cité par les agents : ${list(v.agents)}.`,
+    '',
+    'Règles :',
+    ...v.regles.map((l) => `- ${lienText(l)}`),
+  ].join('\n');
+}
+
+function renderProfileView(v: ProfileView): string {
+  return [
+    `En clair : le profil ${v.id} porte ${v.nb_regles} règle(s), par ${v.bundles.length} paquet(s). Il étend ${list(v.extends)}. Lié à : personne pour l'instant.`,
+    `Paquets : ${list(v.bundles)}.`,
+    `Agents : ${list(v.agents)}.`,
+    `Skills : ${list(v.skills)}.`,
+  ].join('\n');
+}
+
+/** La sortie texte d'une vue. Pour un skill ou un agent : « En clair », une ligne par règle déjà installée, puis le texte complet des autres. */
+export function renderLawObjectText(view: LawView): string {
+  if ('type' in view) {
+    if (view.type === 'regle') return renderRuleView(view);
+    return view.type === 'bundle' ? renderBundleView(view) : renderProfileView(view);
+  }
   const installees = view.regles.filter((r) => r.installee !== null);
   const aLire = view.regles.filter((r) => r.installee === null);
   const lines = [

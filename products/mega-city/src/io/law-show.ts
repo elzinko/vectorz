@@ -8,7 +8,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type LawObject, type LawShow, type LawShowInput, type LawText, buildLawObject, buildLawShow } from '../core/law-show.js';
+import { type LawShow, type LawShowInput, type LawText, type LawView, buildLawObject, buildLawShow } from '../core/law-show.js';
 import { loadCatalog } from '../loaders/catalog.js';
 
 export interface LawLocations {
@@ -39,7 +39,7 @@ export function lawShowData(catalogRoot: string, where: LawLocations): LawShow {
   return buildLawShow(lawInput(catalogRoot, where));
 }
 
-/** Les règles d'un skill ou d'un agent (`skill:<id>`, `agent:<id>`), ou `null` si l'objet est inconnu. */
-export function lawObjectData(catalogRoot: string, where: LawLocations, objet: string): LawObject | null {
+/** La vue d'un objet (`skill:`, `agent:`, `regle:`, `bundle:`, `profile:` + id), ou `null` si l'objet est inconnu. */
+export function lawObjectData(catalogRoot: string, where: LawLocations, objet: string): LawView | null {
   return buildLawObject(lawInput(catalogRoot, where), objet);
 }

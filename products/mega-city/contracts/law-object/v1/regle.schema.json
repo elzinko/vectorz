@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "titre": {
+      "type": "string",
+      "description": "Le titre de la règle, à défaut son id."
+    },
+    "niveau": {
+      "type": "string",
+      "enum": [
+        "MUST",
+        "SHOULD",
+        "MAY"
+      ]
+    },
+    "categorie": {
+      "type": "string",
+      "description": "Le préfixe de l'id, avant le premier `/`."
+    },
+    "fichier": {
+      "type": "string",
+      "description": "Chemin du fichier de la règle, relatif à la racine du dépôt de la méthode."
+    },
+    "bundles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les bundles qui listent la règle."
+    },
+    "profils": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les profils qui portent un de ces bundles, héritage compris."
+    },
+    "appliqueePar": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "objet": {
+            "type": "string",
+            "description": "`skill:<id>` ou `agent:<id>`."
+          },
+          "via": {
+            "type": "string",
+            "description": "`direct`, ou `bundle:<id>` quand c'est un bundle qui apporte la règle."
+          }
+        },
+        "required": [
+          "objet",
+          "via"
+        ]
+      },
+      "description": "Les skills et agents qui citent la règle."
+    },
+    "verifieePar": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Les agents qui contrôlent la règle (`enforces`)."
+    },
+    "portee": {
+      "type": "string",
+      "enum": [
+        "partout",
+        "projet",
+        "demarrage",
+        "citee",
+        "rangee",
+        "orpheline"
+      ]
+    },
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "type": {
+      "type": "string",
+      "const": "regle"
+    },
+    "objet": {
+      "type": "string",
+      "description": "`regle:<id>`."
+    },
+    "texte": {
+      "type": "string",
+      "description": "Le texte complet de la règle, tel que le fichier le porte."
+    }
+  },
+  "required": [
+    "id",
+    "titre",
+    "niveau",
+    "categorie",
+    "fichier",
+    "bundles",
+    "profils",
+    "appliqueePar",
+    "verifieePar",
+    "portee",
+    "schema_version",
+    "type",
+    "objet",
+    "texte"
+  ]
+}

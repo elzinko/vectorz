@@ -20,6 +20,10 @@ fait de la méthode le seul lecteur de ses fichiers est l'[ADR-086](../../../../
 - `../law-object/v1/` : le schéma et l'exemple de `ezk law show skill:<id> --json` (ou `agent:<id>`),
   les règles d'un seul objet. Une règle déjà installée porte `installee` et un `texte` à `null` ; les
   autres portent leur texte complet. Décision : [ADR-0087](../../docs/adr/0087-regles-lues-au-demarrage-du-skill.md).
+- `../law-object/v1/{regle,bundle,profile}.{schema,example}.json` : la vue d'une règle (son texte complet),
+  d'un paquet et d'un profil, servie par `ezk law show regle:<id>`, `bundle:<id>` ou `profile:<id>`
+  (`--json`). Chaque vue reprend sans recalcul les entrées `regles[]` et `objets[]` de la carte. Un
+  préfixe ou un id inconnu sort en code 1, jamais la carte entière.
 
 Les deux fichiers sont **générés**. Ne les modifie pas à la main :
 

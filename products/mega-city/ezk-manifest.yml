@@ -55,7 +55,7 @@ commands:
   - domain: law
     verb: show
     run: bin/law-show.ts
-    summary: Qui applique chaque règle, installée ou non ; skill:<id> sert ses règles (--json).
+    summary: "Qui applique chaque règle ; regle:, bundle:, profile:, skill:<id> servent un objet."
     project: true
   - domain: law
     verb: gen-ide

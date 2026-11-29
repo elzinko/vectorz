@@ -98,17 +98,17 @@ sœur). Mission control lira le texte d'une règle par ce contrat seulement, jam
 
 ## Critères d'acceptation
 
-- [ ] `ezk law show regle:<id> --json` rend id, titre, niveau, catégorie, fichier, texte complet,
+- [x] `ezk law show regle:<id> --json` rend id, titre, niveau, catégorie, fichier, texte complet,
   paquets, profils, appliquée par, vérifiée par et portée ; un id inconnu ou un préfixe inconnu rend
   code 1 et un message, jamais la carte entière.
-- [ ] `ezk law show bundle:<id> --json` rend ses règles, directes et héritées par `extends` avec leur
+- [x] `ezk law show bundle:<id> --json` rend ses règles, directes et héritées par `extends` avec leur
   `via`, les profils qui le portent et les compétences et agents qui le citent.
-- [ ] `ezk law show profile:<id> --json` rend `extends`, `bundles`, `agents`, `skills`, le nombre de
+- [x] `ezk law show profile:<id> --json` rend `extends`, `bundles`, `agents`, `skills`, le nombre de
   règles et `lie_a` ; l'hôte n'y figure que si le PO choisit le champ `host:`, jamais déduit du README.
-- [ ] Pour chaque paquet et chaque profil, la vue compte autant de règles que son entrée dans
+- [x] Pour chaque paquet et chaque profil, la vue compte autant de règles que son entrée dans
   `objets[]` de la carte : un seul calcul.
-- [ ] Les contrats sous `contracts/law-object` décrivent les cinq sortes d'objet, schéma et exemple compris.
-- [ ] Le test « un objet inconnu, un bundle ou un profil : rien » attend désormais la vue d'un bundle et
+- [x] Les contrats sous `contracts/law-object` décrivent les cinq sortes d'objet, schéma et exemple compris.
+- [x] Le test « un objet inconnu, un bundle ou un profil : rien » attend désormais la vue d'un bundle et
   d'un profil, et toujours rien pour un objet inconnu.
 
 ## Comment vérifier
@@ -159,3 +159,4 @@ Aucun écran ne change : pas de preuve avant / après.
   mission control ne lit que les contrats JSON.
 - Risque : le refus de `bundle:` et `profile:` était voulu et testé ; cette fiche change ce test, et le dit.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. `lie_a` seul, pas de champ `host:`.
+- 2026-11-29 — Revue adverse (ezk-reviewer) : GO. Un id ou un préfixe inconnu rend le code 1 et une phrase, jamais la carte entière. La carte `law show --json` est identique octet pour octet : le lecteur de mission control n'est pas touché. Imprécision laissée : le champ `texte` porte le corps de la règle, sans son en-tête YAML, alors que sa description dit « tel que le fichier le porte ».

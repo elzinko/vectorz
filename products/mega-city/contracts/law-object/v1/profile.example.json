@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "type": "profile",
+ "objet": "profile:p1",
+ "id": "p1",
+ "fichier": "products/mega-city/profiles/p1.yml",
+ "extends": [],
+ "bundles": [
+  "b3",
+  "base"
+ ],
+ "agents": [],
+ "skills": [],
+ "regles": [
+  {
+   "id": "r/globale",
+   "via": "bundle:base"
+  },
+  {
+   "id": "r/projet",
+   "via": "bundle:base"
+  },
+  {
+   "id": "r/rangee",
+   "via": "bundle:b3"
+  }
+ ],
+ "nb_regles": 3,
+ "lie_a": null
+}

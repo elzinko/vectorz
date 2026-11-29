@@ -7,6 +7,8 @@
  *   contracts/law-show/v1/example.json    ← la sortie de la commande sur la fixture
  *   contracts/law-object/v1/schema.json   ← les règles d'UN objet (`ezk law show skill:<id> --json`)
  *   contracts/law-object/v1/example.json  ← cette sortie pour le skill `s3` de la fixture
+ *   contracts/law-object/v1/{regle,bundle,profile}.{schema,example}.json
+ *                                         ← la vue d'une règle, d'un paquet, d'un profil (fiche 20261114131615350)
  *
  * La fixture est un petit catalogue factice avec deux fichiers de loi factices : une règle par portée
  * (`partout`, `projet`, `demarrage`, `citee` en direct et par bundle, `rangee`, `orpheline`). Le skill
@@ -21,8 +23,11 @@ import { z } from 'zod';
 import {
   LAW_OBJECT_SCHEMA_VERSION,
   LAW_SHOW_SCHEMA_VERSION,
+  BundleViewSchema,
   LawObjectSchema,
   LawShowSchema,
+  ProfileViewSchema,
+  RuleViewSchema,
   buildLawObject,
   buildLawShow,
 } from '../core/law-show.js';
@@ -36,6 +41,13 @@ export const LAW_EXAMPLE_FILE = `${LAW_DIR}/example.json`;
 const LAW_OBJECT_DIR = `contracts/law-object/v${LAW_OBJECT_SCHEMA_VERSION}`;
 export const LAW_OBJECT_SCHEMA_FILE = `${LAW_OBJECT_DIR}/schema.json`;
 export const LAW_OBJECT_EXAMPLE_FILE = `${LAW_OBJECT_DIR}/example.json`;
+/** Une vue par sorte d'objet que `law show` sert en plus du skill et de l'agent : son schéma, et son exemple sur la fixture. */
+export const LAW_VIEW_FILES = {
+  regle: { schema: `${LAW_OBJECT_DIR}/regle.schema.json`, example: `${LAW_OBJECT_DIR}/regle.example.json`, objet: 'regle:r/citee' },
+  bundle: { schema: `${LAW_OBJECT_DIR}/bundle.schema.json`, example: `${LAW_OBJECT_DIR}/bundle.example.json`, objet: 'bundle:b2' },
+  profile: { schema: `${LAW_OBJECT_DIR}/profile.schema.json`, example: `${LAW_OBJECT_DIR}/profile.example.json`, objet: 'profile:p1' },
+} as const;
+const LAW_VIEW_ZOD = { regle: RuleViewSchema, bundle: BundleViewSchema, profile: ProfileViewSchema } as const;
 
 const rule = (id: string, level: string, extra = ''): string =>
   `---\nid: ${id}\nkind: disposition\nlevel: ${level}\ntitle: Règle ${id}\n${extra}---\n\nTexte de ${id}.\n`;
@@ -98,7 +110,17 @@ export function renderLawContractFiles(): Record<string, string> {
       globale: { ...globale, chemin: '~/.claude/rules/iamthelaw.md' },
       projet: { ...projet, chemin: '.iamthelaw/ENTRY.md' },
     };
+    const views = Object.fromEntries(
+      (Object.keys(LAW_VIEW_FILES) as (keyof typeof LAW_VIEW_FILES)[]).flatMap((kind) => {
+        const { schema, example, objet } = LAW_VIEW_FILES[kind];
+        return [
+          [schema, `${JSON.stringify(tolerant(z.toJSONSchema(LAW_VIEW_ZOD[kind])), null, 2)}\n`],
+          [example, `${JSON.stringify(buildLawObject(input, objet), null, 1)}\n`],
+        ];
+      }),
+    );
     return {
+      ...views,
       [LAW_SCHEMA_FILE]: `${JSON.stringify(tolerant(z.toJSONSchema(LawShowSchema)), null, 2)}\n`,
       [LAW_EXAMPLE_FILE]: `${JSON.stringify(buildLawShow(input), null, 1)}\n`,
       [LAW_OBJECT_SCHEMA_FILE]: `${JSON.stringify(tolerant(z.toJSONSchema(LawObjectSchema)), null, 2)}\n`,

@@ -8,6 +8,8 @@
  *   ... --root <projet>        # la loi d'un AUTRE projet (ou EZK_ROOT) : son .iamthelaw/ENTRY.md
  *   ... skill:<id> | agent:<id> [--json]   # les règles de CET objet, texte complet de celles que la
  *                                          # loi installée ne porte pas (fiche 20261102103553108)
+ *   ... regle:<id> | bundle:<id> | profile:<id> [--json]   # la vue d'une règle (texte complet), d'un
+ *                                          # paquet, d'un profil (fiche 20261114131615350)
  *
  * LECTURE SEULE. Le catalogue se relit à chaque appel (jamais `.ezk/graph.compiled.json`, périmé dès
  * qu'une règle bouge). Le cœur est `src/core/law-show.ts`. Pas de `process.exit` après la sortie : il
@@ -37,9 +39,9 @@ function targetOf(args: string[]): string {
   return value;
 }
 
-/** L'objet demandé, s'il y en a un parmi les arguments. Un `bundle:` ou un `profile:` est capté aussi,
- * pour être refusé : sans cela, il serait ignoré en silence et la carte entière s'afficherait. */
-const objet = rest.find((a) => /^(skill|agent|bundle|profile):/.test(a));
+/** L'objet demandé, s'il y en a un parmi les arguments : tout `<préfixe>:<id>`. Un préfixe inconnu est capté
+ * aussi, pour être refusé : sans cela, il serait ignoré en silence et la carte entière s'afficherait. */
+const objet = rest.find((a) => /^[a-z][a-z-]*:/.test(a));
 
 const target = targetOf(rest);
 if (process.exitCode !== 2) {
@@ -51,7 +53,7 @@ if (process.exitCode !== 2) {
   } else {
     const view = lawObjectData(megaCity, where, objet);
     if (view === null) {
-      console.error(`law show : objet inconnu « ${objet} » (attendu : skill:<id> ou agent:<id> du catalogue).`);
+      console.error(`law show : objet inconnu « ${objet} » (attendu : skill:<id>, agent:<id>, regle:<id>, bundle:<id> ou profile:<id> du catalogue).`);
       process.exitCode = 1;
     } else {
       console.log(json ? JSON.stringify(view, null, 1) : renderLawObjectText(view));

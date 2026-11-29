@@ -16,9 +16,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   type LawObject,
   LawObjectSchema,
+  BundleViewSchema,
+  ProfileViewSchema,
+  RuleViewSchema,
   type LawShow,
   LawShowSchema,
   buildLawObject,
+  buildLawShow,
   installedRuleIds,
   readsRulesAtStartup,
   renderLawObjectText,
@@ -30,6 +34,7 @@ import {
   LAW_OBJECT_EXAMPLE_FILE,
   LAW_OBJECT_SCHEMA_FILE,
   LAW_SCHEMA_FILE,
+  LAW_VIEW_FILES,
   type LawFixture,
   makeLawFixture,
   renderLawContractFiles,
@@ -309,10 +314,14 @@ describe('law show <objet> — les règles d’un skill ou d’un agent (fiche 2
     expect(texte).not.toContain('Texte de r/globale');
   });
 
-  it('un objet inconnu, un bundle ou un profil : rien', () => {
+  it('un objet inconnu : rien ; un bundle ou un profil : sa vue', () => {
     expect(buildLawObject(input(), 'skill:inconnu')).toBeNull();
-    expect(buildLawObject(input(), 'bundle:b3')).toBeNull();
-    expect(buildLawObject(input(), 'profile:p1')).toBeNull();
+    expect(buildLawObject(input(), 'bundle:inconnu')).toBeNull();
+    expect(buildLawObject(input(), 'profile:inconnu')).toBeNull();
+    expect(buildLawObject(input(), 'regle:inconnue')).toBeNull();
+    expect(buildLawObject(input(), 'truc:b3')).toBeNull();
+    expect(BundleViewSchema.safeParse(buildLawObject(input(), 'bundle:b3')).success).toBe(true);
+    expect(ProfileViewSchema.safeParse(buildLawObject(input(), 'profile:p1')).success).toBe(true);
   });
 
   it('la commande doit nommer CET objet, désigner le projet et être entre accents graves', () => {
@@ -358,12 +367,34 @@ describe('law show <objet> — la commande, sur le vrai catalogue', () => {
     expect(r.stderr).toContain('objet inconnu « skill:inconnu »');
   });
 
-  it('un bundle ou un profil est refusé, jamais ignoré en silence', () => {
-    for (const objet of ['bundle:base', 'profile:global']) {
-      const r = run([objet, '--target', vide, '--root', fx.projectRoot]);
+  it('un préfixe inconnu, ou une règle inconnue, est refusé : jamais la carte entière', () => {
+    for (const objet of ['inconnu:x', 'regle:nexiste/pas', 'bundle:nexiste-pas', 'profile:nexiste-pas']) {
+      const r = run([objet, '--json', '--target', vide, '--root', fx.projectRoot]);
       expect(r.status).toBe(1);
       expect(r.stdout).toBe('');
       expect(r.stderr).toContain(`objet inconnu « ${objet} »`);
+    }
+  });
+
+  it('regle:<id> --json sert le texte complet, bundle: et profile: leur vue, sur le vrai catalogue', () => {
+    const json = (objet: string) => JSON.parse(run([objet, '--json', '--target', vide, '--root', fx.projectRoot]).stdout);
+    const regle = RuleViewSchema.parse(json('regle:clean-code/no-dead-code'));
+    expect(regle.texte).toContain('code mort');
+    expect(regle.niveau).toBe('MUST');
+    const paquet = BundleViewSchema.parse(json('bundle:clean-code'));
+    const profil = ProfileViewSchema.parse(json('profile:daily'));
+    const carte = lawShowData(megaCity, { target: vide, projectRoot: fx.projectRoot });
+    const compte = (id: string) => carte.objets.find((o) => o.id === id)?.regles.length;
+    expect(paquet.nb_regles).toBe(compte('bundle:clean-code'));
+    expect(profil.nb_regles).toBe(compte('profile:daily'));
+    expect(profil.extends).toEqual(['base']);
+  });
+
+  it('en texte, chaque vue ouvre par « En clair »', () => {
+    for (const objet of ['regle:clean-code/no-dead-code', 'bundle:clean-code', 'profile:daily']) {
+      const r = run([objet, '--target', vide, '--root', fx.projectRoot]);
+      expect(r.status).toBe(0);
+      expect(r.stdout.startsWith('En clair : ')).toBe(true);
     }
   });
 });
@@ -388,6 +419,95 @@ describe('law show — chaque skill et chaque agent qui déclare des règles les
       expect(lawShowData(megaCity, { target: vide, projectRoot: fx.projectRoot }).comptes.citee).toBe(0);
     } finally {
       rmSync(vide, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('law show <objet> — règle, paquet, profil (fiche 20261114131615350)', () => {
+  const make = () => {
+    const dir = mkdtempSync(join(tmpdir(), 'law-vues-'));
+    const catalogRoot = join(dir, 'catalog');
+    const write = (rel: string, text: string) => writeLawFixtureFile(catalogRoot, rel, text);
+    write('rules/r/heritee.md', '---\nid: r/heritee\nkind: disposition\nlevel: MUST\ntitle: Héritée\nenforcements:\n  - type: agent-check\n    agent: a1\n---\n\nTexte complet de la règle héritée.\n');
+    write('rules/r/propre.md', '---\nid: r/propre\nkind: disposition\nlevel: SHOULD\n---\n\nTexte propre.\n');
+    write('bundles/parent.yml', 'id: parent\nrules:\n  - r/heritee\n');
+    write('bundles/enfant.yml', 'id: enfant\nextends: [parent]\nrules:\n  - r/propre\n');
+    write('profiles/socle.yml', 'id: socle\nbundles: [enfant]\nagents: [a1]\nskills: [s1]\n');
+    write('profiles/poste.yml', 'id: poste\nextends: [socle]\nbundles: []\nagents: []\nskills: []\n');
+    write('agents/a1.md', '---\nname: a1\ninteractions: [r/heritee]\n---\n\nAgent.\n');
+    write('skills/s1/SKILL.md', '---\nname: s1\napplies: [enfant]\n---\n\nSkill.\n');
+    const input = { catalog: loadCatalog(catalogRoot), globale: { chemin: 'g', texte: null }, projet: { chemin: 'p', texte: null } };
+    return { dir, input };
+  };
+  let ctx: ReturnType<typeof make>;
+  beforeAll(() => {
+    ctx = make();
+  });
+  afterAll(() => rmSync(ctx.dir, { recursive: true, force: true }));
+  const view = (objet: string) => buildLawObject(ctx.input, objet);
+  const carte = () => buildLawShow(ctx.input);
+
+  it('regle:<id> : id, titre, niveau, catégorie, fichier, texte complet, paquets, profils, appliquée par, vérifiée par, portée', () => {
+    const v = RuleViewSchema.parse(view('regle:r/heritee'));
+    expect(v).toMatchObject({
+      schema_version: 1,
+      objet: 'regle:r/heritee',
+      type: 'regle',
+      id: 'r/heritee',
+      titre: 'Héritée',
+      niveau: 'MUST',
+      categorie: 'r',
+      fichier: 'products/mega-city/rules/r/heritee.md',
+      bundles: ['parent'],
+      profils: ['poste', 'socle'],
+      verifieePar: ['a1'],
+      portee: 'citee',
+    });
+    expect(v.texte).toContain('Texte complet de la règle héritée.');
+    expect(v.appliqueePar.map((a) => a.objet)).toEqual(['agent:a1', 'skill:s1']);
+    // Les champs de la carte, jamais recalculés : même valeur que `regles[]`.
+    const { texte: _texte, schema_version: _v, objet: _o, type: _t, ...reste } = v;
+    expect(reste).toEqual(carte().regles.find((r) => r.id === 'r/heritee'));
+  });
+
+  it('bundle:<id> : ses règles directes et héritées avec leur via, ses profils, ses skills et agents', () => {
+    const v = BundleViewSchema.parse(view('bundle:enfant'));
+    expect(v.regles).toEqual([
+      { id: 'r/heritee', via: 'bundle:parent' },
+      { id: 'r/propre', via: 'direct' },
+    ]);
+    expect(v.extends).toEqual(['parent']);
+    expect(v.profils).toEqual(['poste', 'socle']);
+    expect(v.skills).toEqual(['s1']);
+    expect(v.agents).toEqual([]);
+    expect(v.fichier).toBe('products/mega-city/bundles/enfant.yml');
+  });
+
+  it('profile:<id> : extends, bundles, agents, skills, nombre de règles, lie_a nul', () => {
+    const v = ProfileViewSchema.parse(view('profile:poste'));
+    expect(v.extends).toEqual(['socle']);
+    expect(v.bundles).toEqual(['enfant', 'parent']);
+    expect(v.agents).toEqual(['a1']);
+    expect(v.skills).toEqual(['s1']);
+    expect(v.lie_a).toBeNull();
+    expect(v.fichier).toBe('products/mega-city/profiles/poste.yml');
+  });
+
+  it('un seul calcul : chaque paquet et chaque profil comptent autant de règles que dans objets[]', () => {
+    for (const o of carte().objets.filter((x) => x.type === 'bundle' || x.type === 'profile')) {
+      const v = view(o.id) as { nb_regles: number; regles: unknown[] };
+      expect(v.nb_regles).toBe(o.regles.length);
+      expect(v.regles).toEqual(o.regles);
+    }
+  });
+
+  it('les contrats rangés couvrent règle, paquet et profil et sont à jour', () => {
+    const files = renderLawContractFiles();
+    const zod = { regle: RuleViewSchema, bundle: BundleViewSchema, profile: ProfileViewSchema };
+    for (const [kind, rel] of Object.entries(LAW_VIEW_FILES) as [keyof typeof zod, { schema: string; example: string }][]) {
+      expect(readFileSync(join(megaCity, rel.example), 'utf8')).toBe(files[rel.example]);
+      expect(readFileSync(join(megaCity, rel.schema), 'utf8')).toBe(files[rel.schema]);
+      expect(zod[kind].safeParse(JSON.parse(files[rel.example] as string)).success).toBe(true);
     }
   });
 });
