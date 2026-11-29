@@ -54,7 +54,7 @@ describe('AlertsBell', () => {
       alertes: [alert(), alert({ type: 'idee-a-groomer', id: '2' }), alert({ type: 'version-a-poser', id: 'v1.5.0' })],
       nonMesure: NON_MESURE,
     });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     expect(await screen.findByText('3')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Alertes' })).toBeTruthy();
   });
@@ -67,22 +67,23 @@ describe('AlertsBell', () => {
       ],
       nonMesure: NON_MESURE,
     });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     const panel = screen.getByRole('dialog', { name: 'Alertes' });
     const rows = within(panel).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
-    expect(within(rows[0] as HTMLElement).getByText(/fiche bloquée/)).toBeTruthy();
-    expect(within(rows[0] as HTMLElement).getByText('Bloquée')).toBeTruthy();
-    expect(within(rows[0] as HTMLElement).getByText('attend un panel')).toBeTruthy();
-    expect(within(rows[0] as HTMLElement).getByText(/attend un panel adverse/)).toBeTruthy();
-    expect(within(rows[1] as HTMLElement).getByText(/rétro à décider/)).toBeTruthy();
-    expect(within(rows[1] as HTMLElement).getByText('Nommer chaque lancement')).toBeTruthy();
+    // Rangées par type : la proposition à trancher passe avant la fiche bloquée.
+    expect(within(rows[1] as HTMLElement).getByText(/fiche bloquée/)).toBeTruthy();
+    expect(within(rows[1] as HTMLElement).getByText('Bloquée')).toBeTruthy();
+    expect(within(rows[1] as HTMLElement).getByText('attend un panel')).toBeTruthy();
+    expect(within(rows[1] as HTMLElement).getByText(/attend un panel adverse/)).toBeTruthy();
+    expect(within(rows[0] as HTMLElement).getByText(/rétro à décider/)).toBeTruthy();
+    expect(within(rows[0] as HTMLElement).getByText('Nommer chaque lancement')).toBeTruthy();
   });
 
   it('dit en mots ce que la méthode ne mesure pas, sans le compter comme zéro alerte', async () => {
     serve({ alertes: [alert()], nonMesure: NON_MESURE });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     const panel = screen.getByRole('dialog', { name: 'Alertes' });
     expect(within(panel).getByText(/Pas mesuré/i)).toBeTruthy();
@@ -91,22 +92,22 @@ describe('AlertsBell', () => {
 
   it('une alerte qui vise une fiche connue ouvre la fiche ; les autres n’ont pas de lien', async () => {
     serve({
-      alertes: [alert({ id: ficheId }), alert({ type: 'version-a-poser', id: 'v1.5.0', titre: 'v1.5.0', fichier: '' })],
+      alertes: [alert({ id: ficheId }), alert({ type: 'question-session', id: 'q1', titre: 'Une question', fichier: '' })],
       nonMesure: [],
     });
     const onOpenFiche = vi.fn();
-    render(<AlertsBell project={project} onOpenFiche={onOpenFiche} />);
+    render(<AlertsBell project={project} onOpenFiche={onOpenFiche} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     const rows = within(screen.getByRole('dialog', { name: 'Alertes' })).getAllByRole('listitem');
-    await userEvent.click(within(rows[0] as HTMLElement).getByRole('button', { name: /^(?!Fermer).*Bloquée/ }));
+    await userEvent.click(within(rows[1] as HTMLElement).getByRole('button', { name: /^(?!Fermer).*Bloquée/ }));
     expect(onOpenFiche).toHaveBeenCalledWith(ficheId);
     expect(screen.queryByRole('dialog', { name: 'Alertes' })).toBeNull();
-    expect(within(rows[1] as HTMLElement).queryByRole('button', { name: /^(?!Fermer)/ })).toBeNull();
+    expect(within(rows[0] as HTMLElement).queryByRole('button', { name: /^(?!Fermer)/ })).toBeNull();
   });
 
   it('chaque alerte porte une croix ; un clic MONTRE la commande et ne lance rien', async () => {
     const fetchMock = serve({ alertes: [alert(), alert({ type: 'version-a-poser', id: 'v1.5.0', titre: 'v1.5.0' })], nonMesure: [] });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     expect(screen.getAllByRole('button', { name: /^Fermer l’alerte/ })).toHaveLength(2);
     await userEvent.click(screen.getByRole('button', { name: 'Fermer l’alerte : v1.5.0' }));
@@ -119,7 +120,7 @@ describe('AlertsBell', () => {
 
   it('Échap annule la confirmation sans rien lancer', async () => {
     const fetchMock = serve({ alertes: [alert()], nonMesure: [] });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     await userEvent.click(screen.getByRole('button', { name: /^Fermer l’alerte/ }));
     expect(screen.getByRole('group', { name: 'Fermer l’alerte' })).toBeTruthy();
@@ -130,13 +131,13 @@ describe('AlertsBell', () => {
 
   it('le pied dit combien d’alertes sont fermées et comment les rouvrir ; rien à 0 ou non publié', async () => {
     serve({ alertes: [alert()], nonMesure: [], fermees: 3 });
-    const { unmount } = render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    const { unmount } = render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     expect(screen.getByText(/3 alertes fermées · se rouvrent avec/).textContent).toContain('ezk now reopen <type> <id>');
     unmount();
     for (const fermees of [0, null, undefined]) {
       serve({ alertes: [alert()], nonMesure: [], fermees });
-      const view = render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+      const view = render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
       await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
       expect(screen.queryByText(/alertes? fermées?/)).toBeNull();
       view.unmount();
@@ -156,7 +157,7 @@ describe('AlertsBell', () => {
         return { status: 200, json: async () => ({ state: 'ok', now }) };
       }),
     );
-    const view = render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    const view = render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     expect(screen.getByText(/2 alertes fermées/)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Fermer l’alerte : v1.5.0' }));
@@ -164,8 +165,8 @@ describe('AlertsBell', () => {
     // Avant la relecture : le compte publié (2) plus la fermeture que la méthode n'a pas encore vue.
     await waitFor(() => expect(screen.getByText(/3 alertes fermées/)).toBeTruthy());
     // La cloche relit (changement de projet puis retour) : la méthode compte maintenant la fermeture.
-    view.rerender(<AlertsBell project={{ ...project, name: 'autre' }} onOpenFiche={() => undefined} />);
-    view.rerender(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    view.rerender(<AlertsBell project={{ ...project, name: 'autre' }} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
+    view.rerender(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await waitFor(() => expect(screen.getAllByRole('button', { name: /^Fermer l’alerte/ })).toHaveLength(1));
     expect(screen.getByText(/3 alertes fermées/)).toBeTruthy();
     expect(screen.queryByText(/4 alertes fermées/)).toBeNull();
@@ -176,7 +177,7 @@ describe('AlertsBell', () => {
       alertes: [alert(), alert({ type: 'retro-demandee', id: 'demande-1', titre: 'Rétro demandée : a', raison: 'rétro demandée, en attente d’une session', fichier: '', sprints: ['a'] })],
       nonMesure: [],
     });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     expect(screen.getByText('Rétro demandée : a')).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /^Fermer l’alerte/ })).toHaveLength(1);
@@ -185,7 +186,7 @@ describe('AlertsBell', () => {
 
   it('la raison d’une fiche bloquée est dite en français, pas en mot brut', async () => {
     serve({ alertes: [alert({ raison: 'deferred' })], nonMesure: [] });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     expect(screen.queryByText('deferred')).toBeNull();
     expect(screen.getByText('différée')).toBeTruthy();
@@ -193,7 +194,7 @@ describe('AlertsBell', () => {
 
   it('« Annuler » ne lance rien et garde l’alerte', async () => {
     const fetchMock = serve({ alertes: [alert()], nonMesure: [] });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     await userEvent.click(screen.getByRole('button', { name: /^Fermer l’alerte/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
@@ -213,7 +214,7 @@ describe('AlertsBell', () => {
           : { status: 200, json: async () => ({ state: 'ok', now: { alertes: [alert(), alert({ type: 'idee-a-groomer', id: '2', titre: 'Idée' })], nonMesure: [] } }) };
       }),
     );
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     expect(await screen.findByText('2', { selector: '.bcount' })).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Fermer l’alerte : Bloquée' }));
@@ -235,7 +236,7 @@ describe('AlertsBell', () => {
           : { status: 200, json: async () => ({ state: 'ok', now: { alertes: [alert()], nonMesure: [] } }) },
       ),
     );
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     await userEvent.click(screen.getByRole('button', { name: /^Fermer l’alerte/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
@@ -246,7 +247,7 @@ describe('AlertsBell', () => {
 
   it('un contrat publié sans alerte : pas de chiffre, le panneau le dit', async () => {
     serve({ alertes: [], nonMesure: [] });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Alertes' }));
     expect(screen.getByText(/aucune alerte publiée/i)).toBeTruthy();
     expect(screen.queryByText('0')).toBeNull();
@@ -254,14 +255,14 @@ describe('AlertsBell', () => {
 
   it('sans contrat : « non publié », jamais 0', async () => {
     serveUnavailable();
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     expect(await screen.findByText('non publié')).toBeTruthy();
     expect(screen.queryByText('0')).toBeNull();
   });
 
   it('demande le contrat du projet au daemon', async () => {
     const fetchMock = serve({ alertes: [], nonMesure: [] });
-    render(<AlertsBell project={project} onOpenFiche={() => undefined} />);
+    render(<AlertsBell project={project} onOpenFiche={() => undefined} onOpenTarget={() => undefined} />);
     await screen.findByRole('button', { name: 'Alertes' });
     expect(fetchMock).toHaveBeenCalledWith('/api/now/samplerz');
   });

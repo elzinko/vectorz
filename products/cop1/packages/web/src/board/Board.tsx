@@ -489,7 +489,7 @@ export function Board(): JSX.Element {
         >
           ⚙
         </button>
-        <AlertsBell project={project} onOpenFiche={openFiche} />
+        <AlertsBell project={project} onOpenFiche={openFiche} onOpenTarget={(target) => openTile(project.name, target)} />
       </div>
 
       <div className="shell">

@@ -1,7 +1,9 @@
 /**
  * La cloche d'alertes de l'en-tête (fiche 20261126170000112) : un compteur, un panneau déroulant, une
  * ligne par alerte publiée par la méthode (`ezk now --json`, via `/api/now/<projet>`), puis ce que la
- * méthode ne mesure pas. Aucune alerte n'est calculée ici. Sans contrat, la cloche dit « non publié ».
+ * méthode ne mesure pas. Le panneau est celui du projet ouvert : son nom est dans l'en-tête et sur chaque
+ * ligne. Les lignes sont rangées par type (fiche 20261129175152332), un intertitre par type avec son compte,
+ * et chaque ligne ouvre la page de son objet quand elle existe. Aucune alerte n'est calculée ici. Sans contrat, la cloche dit « non publié ».
  *
  * Fermer une alerte (fiche 20261126170000113) est une écriture : la croix MONTRE la commande de la
  * méthode (`ezk now close <type> <id>`) et demande confirmation ; rien ne part avant « Confirmer ». Le
@@ -10,17 +12,20 @@
 import { useEffect, useState } from 'react';
 import { blockedLabel } from './Blocked.js';
 import { InfoButton } from './Chrome.js';
-import { aimsAtFiche, ALERT_WORD, isClosable, NOW_READING, type NowAlert, type NowContract } from './nowAlerts.js';
+import { alertTarget, ALERT_WORD, groupAlerts, isClosable, NOW_READING, type NowAlert, type NowContract } from './nowAlerts.js';
+import type { TileTarget } from './ProjectCard.js';
+import { type RetroCaptures, RETROS_READING } from './retroCaptures.js';
 import type { BoardProject } from './types.js';
 import { useDaemonContract } from './useDaemonContract.js';
 
 const NOT_PUBLISHED = 'non publié';
 const CLOSE_FAILED = 'fermeture impossible';
 const PANEL_INFO =
-  'Une alerte par élément, jamais de regroupement : chaque fiche bloquée, idée à groomer, proposition de rétro ou version à poser a sa ligne, avec le pourquoi et la décision attendue. La méthode décide ce qui alerte ; l’écran ne calcule rien.';
+  'Une alerte par élément : chaque version à poser, sprint sans rétro, proposition de rétro, fiche bloquée ou idée à groomer a sa ligne, avec le pourquoi et la décision attendue. Les lignes sont rangées par type, le plus pressant en haut ; dans un type, la plus ancienne d’abord. Le panneau est celui du projet ouvert : les autres projets ont leur propre cloche. La méthode décide ce qui alerte ; l’écran ne calcule rien.';
 
 interface AlertRowProps {
   alert: NowAlert;
+  project: string;
   /** Présent seulement quand l'alerte vise une fiche que l'écran connaît. */
   onOpen?: () => void;
 }
@@ -45,8 +50,9 @@ async function postClose(projet: string, a: NowAlert): Promise<string | null> {
   }
 }
 
-function AlertRow({ alert, onOpen }: AlertRowProps): JSX.Element {
-  const kind = [ALERT_WORD[alert.type], alert.date].filter((part) => part !== '').join(' · ');
+function AlertRow({ alert, project, onOpen }: AlertRowProps): JSX.Element {
+  // Un type inconnu de cet écran s'affiche sous le nom que la méthode publie.
+  const kind = [ALERT_WORD[alert.type] ?? alert.type, project, alert.date].filter((part) => part !== '').join(' · ');
   const body = (
     <>
       <span className="bpkind">{kind}</span>
@@ -100,10 +106,14 @@ function CloseConfirm({ alert, project, busy, error, onConfirm, onCancel }: Clos
 export interface AlertsBellProps {
   project: BoardProject;
   onOpenFiche: (id: string) => void;
+  /** Ouvre la page d'un objet qui n'est pas une fiche : une version, un sprint, une rétro. */
+  onOpenTarget: (target: TileTarget) => void;
 }
 
-export function AlertsBell({ project, onOpenFiche }: AlertsBellProps): JSX.Element {
+export function AlertsBell({ project, onOpenFiche, onOpenTarget }: AlertsBellProps): JSX.Element {
   const state = useDaemonContract<NowContract>(project.name, NOW_READING);
+  // Les rétros publiées : une proposition n'ouvre sa page que si la capture existe encore.
+  const retros = useDaemonContract<RetroCaptures>(project.name, RETROS_READING);
   const [open, setOpen] = useState(false);
   // Les alertes que le PO vient de fermer : elles disparaissent tout de suite, sans attendre la relecture.
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
@@ -114,15 +124,17 @@ export function AlertsBell({ project, onOpenFiche }: AlertsBellProps): JSX.Eleme
   const alertes = state.kind === 'ok' ? state.contract.alertes.filter((a) => !closed.has(keyOf(a))) : [];
   const now = state.kind === 'ok' ? state.contract : null;
   const count = alertes.length;
-  // Échap annule la confirmation en cours (sauf pendant l'envoi).
+  // Échap : une confirmation ouverte s'annule d'abord, puis le panneau se ferme. Rien ne bouge pendant l'envoi.
   useEffect(() => {
-    if (confirming === null || busy) return;
-    const cancel = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') setConfirming(null);
+    if (!open || busy) return;
+    const escape = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      if (confirming !== null) setConfirming(null);
+      else setOpen(false);
     };
-    document.addEventListener('keydown', cancel);
-    return () => document.removeEventListener('keydown', cancel);
-  }, [confirming, busy]);
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [open, confirming, busy]);
   // Le compte vient de la méthode. On n'y ajoute que les fermetures qu'elle n'a pas ENCORE vues : une alerte
   // fermée ici mais toujours publiée dans la lecture en main. Dès qu'une relecture la compte, elle n'est plus
   // publiée, donc plus ajoutée : jamais deux fois. Sans compte publié, on n'en affiche aucun.
@@ -143,9 +155,14 @@ export function AlertsBell({ project, onOpenFiche }: AlertsBellProps): JSX.Eleme
     setClosed((previous) => new Set(previous).add(keyOf(a)));
     setConfirming(null);
   };
-  const openFiche = (id: string): void => {
-    setOpen(false);
-    onOpenFiche(id);
+  const openPageOf = (a: NowAlert): (() => void) | undefined => {
+    const target = alertTarget(a, project, retros.kind === 'ok' ? retros.contract : undefined);
+    if (target === undefined) return undefined;
+    return () => {
+      setOpen(false);
+      if (target.kind === 'fiche') onOpenFiche(target.id);
+      else onOpenTarget(target);
+    };
   };
   return (
     <div className="bellwrap">
@@ -173,6 +190,7 @@ export function AlertsBell({ project, onOpenFiche }: AlertsBellProps): JSX.Eleme
         <div className="bellpanel" role="dialog" aria-label="Alertes">
           <div className="bph">
             <span>Alertes</span>
+            <span className="bpproj">{project.name}</span>
             {now && <span className="note">{count} · une par élément</span>}
             <InfoButton text={PANEL_INFO} />
           </div>
@@ -183,30 +201,39 @@ export function AlertsBell({ project, onOpenFiche }: AlertsBellProps): JSX.Eleme
               {alertes.length === 0 ? (
                 <p className="bpmsg">aucune alerte publiée</p>
               ) : (
-                <ul className="bplist">
-                  {alertes.map((a) => (
-                    <li key={`${a.type}:${a.id}`} className="bprow">
-                      <div className="bpline">
-                        <AlertRow alert={a} onOpen={aimsAtFiche(a) && project.fiches?.[a.id] ? () => openFiche(a.id) : undefined} />
-                        {isClosable(a) && (
-                          <button type="button" className="bpx" aria-label={`Fermer l’alerte : ${a.titre}`} title="Fermer cette alerte" onClick={() => askClose(a)}>
-                            ×
-                          </button>
-                        )}
-                      </div>
-                      {confirming && confirming.type === a.type && confirming.id === a.id && (
-                        <CloseConfirm
-                          alert={a}
-                          project={project.name}
-                          busy={busy}
-                          error={closeError}
-                          onConfirm={() => void confirmClose(a)}
-                          onCancel={() => setConfirming(null)}
-                        />
-                      )}
-                    </li>
+                <div className="bpscroll">
+                  {groupAlerts(alertes).map((group) => (
+                    <section key={group.type} aria-label={group.title}>
+                      <h3 className="bpgrp">
+                        {group.title} · {group.alertes.length}
+                      </h3>
+                      <ul className="bplist">
+                        {group.alertes.map((a) => (
+                          <li key={`${a.type}:${a.id}`} className="bprow">
+                            <div className="bpline">
+                              <AlertRow alert={a} project={project.name} onOpen={openPageOf(a)} />
+                              {isClosable(a) && (
+                                <button type="button" className="bpx" aria-label={`Fermer l’alerte : ${a.titre}`} title="Fermer cette alerte" onClick={() => askClose(a)}>
+                                  ×
+                                </button>
+                              )}
+                            </div>
+                            {confirming && confirming.type === a.type && confirming.id === a.id && (
+                              <CloseConfirm
+                                alert={a}
+                                project={project.name}
+                                busy={busy}
+                                error={closeError}
+                                onConfirm={() => void confirmClose(a)}
+                                onCancel={() => setConfirming(null)}
+                              />
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
                   ))}
-                </ul>
+                </div>
               )}
               {closedTotal > 0 && (
                 <p className="bpclosed">

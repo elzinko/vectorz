@@ -75,7 +75,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); lin
 .bellpanel .bph .note { text-transform: none; letter-spacing: 0; }
 .bellpanel .bph .ibtn { margin-left: auto; }
 .bellpanel .bpmsg { margin: 0; padding: 9px 14px; font-size: 12.5px; color: var(--muted); }
-.bplist { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow: auto; }
+.bplist { list-style: none; margin: 0; padding: 0; }
 .bprow { border-top: 1px solid var(--line); }
 .bpgo { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 9px 14px; background: none; border: 0; text-align: left; color: var(--fg); font: inherit; }
 button.bpgo:hover { background: var(--surface-2); }
@@ -1068,3 +1068,10 @@ button.chip.ms:hover { border-color: currentColor; }
 .retro-step-title { padding: 4px 16px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
 /* La mesure d'une proposition tient sa propre ligne, sous son type et ses auteurs. */
 .retro-facts .retro-mesure { flex-basis: 100%; }
+
+/* Fiche 20261129175152332 : la cloche range ses alertes par type et nomme le projet. */
+.bellpanel .bph .bpproj { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--fg); }
+.bpscroll { max-height: 60vh; overflow: auto; }
+.bpgrp { margin: 0; padding: 8px 14px 4px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); background: var(--surface-2); }
+.bpscroll > section:first-child .bpgrp { border-top: 0; }
+.bpgrp + .bplist > .bprow:first-child { border-top: 0; }

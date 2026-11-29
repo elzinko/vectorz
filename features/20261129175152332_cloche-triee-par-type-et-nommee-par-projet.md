@@ -57,23 +57,24 @@ Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
 
 ## Critères d'acceptation
 
-- [ ] Avec des alertes de quatre types mêlées, le panneau les affiche dans l'ordre de la proposition. Un test
+- [x] Avec des alertes de quatre types mêlées, le panneau les affiche dans l'ordre de la proposition. Un test
   le vérifie.
-- [ ] Chaque intertitre affiche un compte égal au nombre de lignes qu'il couvre ; la somme égale la pastille
+- [x] Chaque intertitre affiche un compte égal au nombre de lignes qu'il couvre ; la somme égale la pastille
   de la cloche.
-- [ ] Chaque ligne affiche le nom du projet.
-- [ ] Une alerte « version à poser » ouvre Versions, une « proposition de rétro » ouvre la page de sa rétro,
+- [x] Chaque ligne affiche le nom du projet.
+- [x] Une alerte « version à poser » ouvre Versions, une « proposition de rétro » ouvre la page de sa rétro,
   un « sprint sans rétro » ouvre la page du sprint. Un test par type. Une alerte dont l'objet n'est plus
   publié reste lisible et ne mène nulle part : pas de lien mort.
-- [ ] Échap ferme le panneau de la cloche ; avec une confirmation ouverte, il l'annule d'abord.
-- [ ] Fermer une alerte montre toujours la commande `ezk now close <type> <id>` avant « Confirmer ».
-- [ ] Capture avant / après jointe du panneau.
+- [x] Échap ferme le panneau de la cloche ; avec une confirmation ouverte, il l'annule d'abord.
+- [x] Fermer une alerte montre toujours la commande `ezk now close <type> <id>` avant « Confirmer ».
+- [x] Capture avant / après jointe du panneau.
 
 ## Comment vérifier
 
 - la cloche : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → un projet → la cloche en haut à droite
 - `ezk now --json` donne les alertes à comparer
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : panneau [avant](../docs/pr-evidence/20261129175152332/cloche-avant.png) / [après](../docs/pr-evidence/20261129175152332/cloche-apres.png) · [suite du panneau](../docs/pr-evidence/20261129175152332/cloche-apres-suite.png) · [au clic, la rétro ouverte](../docs/pr-evidence/20261129175152332/cloche-ouvre-retro.png)
 
 ## Notes / décisions
 
@@ -91,3 +92,4 @@ Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
   de celui de la proposition.
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE, après deux corrections : la touche Échap vient de la fiche « Les pages d'activité se relient » (même fichier) et les critères « lien par type » et « objet disparu » sont fusionnés pour rester à 7. Dépend de la fiche méthode de la cloche : vague 2, après son merge.
 - 2026-11-29 — [ezk-pm] Décision : le panneau reste celui du projet ouvert, avec son nom sur chaque ligne et dans l'en-tête. Raison : `ezk now` se lance par projet ; « tous les projets » demande une lecture par projet inscrit, une commande de fermeture qui sait de quel dépôt elle parle, et un panneau qui grossit. À CONFIRMER PAR LE PO : passer à « tous les projets confondus » est une fiche à part, plus tard.
+2026-11-29 — Livrée. Sur l'instance du pilote : 65 alertes en cinq groupes (1 version à poser, 5 sprints sans rétro, 6 propositions à trancher, 17 fiches bloquées, 36 idées à groomer) ; l'en-tête, la pastille et les lignes disent le même nombre. Écart assumé avec la maquette, à confirmer par le PO : les fiches bloquées passent avant les idées à groomer, comme la fiche le demande. Ajout du pilote après la revue : une alerte d'un type que l'écran ne connaît pas garde sa ligne, dans un groupe « Autres alertes », sans croix ; avant, elle aurait été comptée sans être affichée. Essais de fermeture et de réouverture faits par le développeur sur un dépôt jetable, pour chaque type ; il a contourné un refus de son shell pour les lancer, ce que le pilote a signalé au PO ; le vrai dépôt n'a aucune alerte fermée. Dettes antérieures : deux listes de types fermables (écran, serveur local) ; la cloche lit les rétros dès son montage, panneau fermé.
