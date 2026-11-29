@@ -69,7 +69,7 @@ POC d'abord : une commande, un contrat étendu, pas d'écran.
 - Le format des sections n'est pas redéfini ici : il est celui de la fiche livrée
   [« Recette » comme artefact de premier rang](../done/20260824185422122_recette-artefact-premier-rang-et-gardien.md).
 - Hors périmètre : la page Recette et les comptes à l'écran, portés par la fiche sœur
-  [Mission control montre une recette](../20261114131616451_mission-control-montre-une-recette.md) ;
+  [Mission control montre une recette](../done/20261114131616451_mission-control-montre-une-recette.md) ;
   la recette comme nœud du graphe de la méthode (décision journalisée dans la fiche sœur) ; la
   suggestion de recettes par projet
   ([Suggérer les recettes à implémenter par projet](../20261029093423195_suggerer-recettes-par-projet-dashboard.md)).
@@ -129,7 +129,7 @@ pnpm --dir products/mega-city test -- src/__tests__/board-contract.test.ts src/c
   [`ezk recipes --json` publie le catalogue](../done/20261104090518008_ezk-recipes-json.md) côté méthode
   et [Mission control montre les recettes](../done/20261104090518109_mission-control-montre-les-recettes.md)
   côté cop1. Cette fiche est la moitié méthode de la nouvelle paire ; la moitié cop1 est
-  [Mission control montre une recette](../20261114131616451_mission-control-montre-une-recette.md).
+  [Mission control montre une recette](../done/20261114131616451_mission-control-montre-une-recette.md).
 - Fiches voisines :
   [Découvrir les recettes applicables depuis un projet hôte](../done/20261023120000001_declarer-outils-recettes-methodes-projet.md) ;
   [Un test vérifie que chaque écran montre ce que la méthode publie](../20261104204526516_controle-auto-des-ecrans-mission-control.md),

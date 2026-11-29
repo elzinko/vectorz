@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261114131616451_mission-control-montre-une-recette.md](../20261114131616451_mission-control-montre-une-recette.md)
+> 🗎 Rendu de la fiche [features/20261114131616451_mission-control-montre-une-recette.md](../done/20261114131616451_mission-control-montre-une-recette.md)
 
 # 20261114131616451 — Mission control montre une recette : corps, sections, et où elle est implémentée
 

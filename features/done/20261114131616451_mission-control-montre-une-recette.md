@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [recettes, theme:mission-control]
-status: ready
+status: shipped
 blocked:
 depends: ["20261114131616266"]
-pr:
+pr: "local (b28a089f)"
 evidence: before-after
 created: 2026-11-14
 ---
@@ -31,7 +31,7 @@ appelle `ezk … --json` et sert les pages ; l'écran ne déduit rien lui-même 
 
 Ce que l'écran attend : la page Recette de la maquette (corps, sections, « implémentée dans ») et
 les comptes de la page Catalogue. Ce sont les écarts G1 et G2 de la
-[carte des écarts](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md).
+[carte des écarts](../../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md).
 
 Ce que le code fait le 14 novembre :
 
@@ -46,7 +46,7 @@ Ce que le code fait le 14 novembre :
   (`products/mega-city/src/core/recipe-discovery.ts:123-127`). Rien ne dit où elle l'est ailleurs.
   La `source` est publiée brute, `~` non développé.
 - La méthode ne connaît pas les projets de cop1
-  ([ADR-086](../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md), décision 1,
+  ([ADR-086](../../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md), décision 1,
   point 5). Le croisement est donc à faire côté cop1 ; le daemon connaît la racine de chaque projet
   inscrit (`products/cop1/packages/app/src/features/board/mapsService.ts:72`).
 - La vue calcule ses totaux elle-même (`RecipesView.tsx:104,111,151`), sans compte par statut. ADR-086
@@ -57,20 +57,20 @@ Ce que le code fait le 14 novembre :
 - Le graphe de la méthode n'a pas de nœud recette : `products/mega-city/src/core/graph.ts:27` liste
   rule, agent, skill, bundle, profile, tool ; `products/mega-city/bin/regen-composes-graph.ts:5-6`
   ne trace que le `composes:` des skills. La question est déjà posée par
-  [l'ADR-0040](../products/mega-city/docs/adr/0040-modele-fichiers-ezk-compile-schema-valide.md)
+  [l'ADR-0040](../../products/mega-city/docs/adr/0040-modele-fichiers-ezk-compile-schema-valide.md)
   (lignes 179-180 ; point 8 du plan, ligne 292, non coché) et par un critère non coché, lignes 130-131, de
-  [la fondation du modèle de fichiers](done/20260826122532943_fondation-modele-fichiers-ezk-avant-recettes.md).
+  [la fondation du modèle de fichiers](20260826122532943_fondation-modele-fichiers-ezk-avant-recettes.md).
 
 Comptes du 4 novembre, selon
-[Les recettes du catalogue rattachées au projet qui les implémente](done/20261104103403956_recettes-rattachees-au-projet-qui-les-implemente.md) :
+[Les recettes du catalogue rattachées au projet qui les implémente](20261104103403956_recettes-rattachees-au-projet-qui-les-implemente.md) :
 muti 6, samplerz 1, vectorz 3. Piège consigné dans
-[Un test vérifie que chaque écran montre ce que la méthode publie](20261104204526516_controle-auto-des-ecrans-mission-control.md) :
+[Un test vérifie que chaque écran montre ce que la méthode publie](../20261104204526516_controle-auto-des-ecrans-mission-control.md) :
 une instance lancée depuis un worktree voit 2 recettes pour vectorz, le dossier principal en voit 3.
 
 ## Proposition
 
 POC d'abord : une route, une page, les comptes. La méthode publie d'abord
-([`ezk recipes show <id> --json`](done/20261114131616266_ezk-recipes-show-json-corps-de-recette.md)).
+([`ezk recipes show <id> --json`](20261114131616266_ezk-recipes-show-json-corps-de-recette.md)).
 
 - Le daemon ajoute la route GET `/api/recipes/<projet>/<id>`, servie par
   `ezk recipes show <id> --json --root <racine>`, avec la même mémoire que la liste.
@@ -90,9 +90,9 @@ POC d'abord : une route, une page, les comptes. La méthode publie d'abord
 - Hors périmètre : trancher ici si la recette devient un nœud du graphe ; la décision est
   journalisée dans cette fiche avant le build, comme reprise du point 8 de l'ADR-0040. La suggestion
   de recettes par projet reste dans
-  [Suggérer les recettes à implémenter par projet](20261029093423195_suggerer-recettes-par-projet-dashboard.md),
+  [Suggérer les recettes à implémenter par projet](../20261029093423195_suggerer-recettes-par-projet-dashboard.md),
   bloquée sur sa maquette. Le compte de recettes par projet dans la vue Projets est une piste pour
-  [la page d'accueil, une ligne par projet](20261002115451451_page-une-ligne-par-projet.md).
+  [la page d'accueil, une ligne par projet](../20261002115451451_page-une-ligne-par-projet.md).
 
 ## Critères d'acceptation
 
@@ -143,19 +143,19 @@ Recette et les comptes du Catalogue (après), sur le modèle de `docs/pr-evidenc
 
 ## Notes / décisions
 
-- Origine : la [carte des écarts](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md)
+- Origine : la [carte des écarts](../../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md)
   du 14 novembre, écarts G1 et G2 ; pilote « Oui, crée-les ». Statut `idea` : le PO tranche.
-- Dépend de [`ezk recipes show <id> --json`](done/20261114131616266_ezk-recipes-show-json-corps-de-recette.md),
+- Dépend de [`ezk recipes show <id> --json`](20261114131616266_ezk-recipes-show-json-corps-de-recette.md),
   seule propriétaire de l'extension du contrat (`source_resolue`, `comptes`, `sections`). Si cette
   fiche est tirée avant, `source_resolue` s'ajoute ici.
 - Lignée : la paire livrée le 4 novembre,
-  [`ezk recipes --json` publie le catalogue](done/20261104090518008_ezk-recipes-json.md) et
-  [Mission control montre les recettes](done/20261104090518109_mission-control-montre-les-recettes.md).
+  [`ezk recipes --json` publie le catalogue](20261104090518008_ezk-recipes-json.md) et
+  [Mission control montre les recettes](20261104090518109_mission-control-montre-les-recettes.md).
 - Décision à journaliser avant le build : la recette comme nœud du graphe (`NodeKind` + arêtes
   `composes:` entre recettes) ou catalogue à part. Reprise du point 8 de l'ADR-0040, pas un panel
   neuf ; une fiche chore à part si le PO veut la tracer.
 - Au grooming, hors de cette fiche : une note datée dans
-  [Suggérer les recettes à implémenter par projet](20261029093423195_suggerer-recettes-par-projet-dashboard.md)
+  [Suggérer les recettes à implémenter par projet](../20261029093423195_suggerer-recettes-par-projet-dashboard.md)
   renvoie à cette paire (son blocage `design` porte sur la suggestion, pas sur ces pages) ; le test
   écran ↔ JSON de la vue Recettes s'ajoute à la fiche du contrôle des écrans, pas dans un test neuf.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. « La recette est-elle un nœud du graphe ? » : oui, depuis le sprint du 17 novembre « les recettes entrent dans le graphe et sur la carte ». La page marche avec ou sans ce nœud.
