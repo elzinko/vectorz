@@ -103,6 +103,14 @@
             "type": "string",
             "description": "Section « Comment vérifier », blocs de code compris ; vide si absente."
           },
+          "proposition": {
+            "type": "string",
+            "description": "Section « Proposition » ; vide si absente (jamais un texte inventé)."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Section dont le titre commence par « Notes » (« Notes / décisions ») ; vide si absente."
+          },
           "revue": {
             "anyOf": [
               {
@@ -194,6 +202,8 @@
           "contexte",
           "criteres",
           "commentVerifier",
+          "proposition",
+          "notes",
           "revue"
         ]
       },

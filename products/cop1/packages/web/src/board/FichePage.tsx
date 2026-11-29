@@ -13,7 +13,8 @@ import { gestesOf } from './ficheGestes.js';
 import { FileCard, useFile, type OpenFile } from './FileView.js';
 import { STATUS_LABEL } from './activity.js';
 import { NON_PUBLIE } from './annuaireModel.js';
-import { inlineMarkdown, markdownBlocks } from './inlineMarkdown.js';
+import { inlineMarkdown } from './inlineMarkdown.js';
+import { markdownDocument } from './markdownDocument.js';
 import { Card, NonPublie, NonPublieParce } from './ObjetView.js';
 import { avecCorps, corpsAChercher, isFicheCorps } from './onDemandModel.js';
 import { sprintTitle } from './SprintsView.js';
@@ -107,8 +108,89 @@ function VerdictBar({ fiche, onVerdict }: { fiche: FicheDetail; onVerdict?: (fid
   );
 }
 
-/** Un texte de la fiche en paragraphes, ou « non publié » quand la méthode n'en donne pas. */
-const prose = (text: string): JSX.Element => (text.trim() === '' ? <NonPublie /> : <div className="sec">{markdownBlocks(text)}</div>);
+/** Une cible qui commence par un schéma (`https:`, `data:`, `javascript:`…) ou par `//` ne désigne pas un fichier du projet. */
+const NOT_A_PROJECT_FILE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
+
+/**
+ * Le chemin d'une image citée, relatif à la racine du projet : la cible se lit depuis le dossier de la
+ * fiche. Une remontée au-delà de la racine reste écrite (`..`) : c'est le serveur local qui la refuse, avec
+ * sa raison, l'écran ne la redresse pas.
+ */
+export function pathFromFiche(ficheFile: string, target: string): string {
+  let decoded = target;
+  try {
+    decoded = decodeURIComponent(target);
+  } catch {
+    // une cible mal encodée se lit telle qu'elle est écrite
+  }
+  if (decoded.startsWith('/')) return decoded;
+  const parts = ficheFile.split('/').slice(0, -1);
+  for (const part of decoded.split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part === '..' && parts.length > 0 && parts[parts.length - 1] !== '..') parts.pop();
+    else parts.push(part);
+  }
+  return parts.join('/');
+}
+
+const imageUrl = (projet: string, path: string): string => `/api/image/${encodeURIComponent(projet)}?path=${encodeURIComponent(path)}`;
+
+/** La raison d'un refus du serveur local, relue quand l'image ne s'est pas chargée. */
+async function refusalReason(url: string): Promise<string> {
+  try {
+    const res = await fetch(url);
+    const body = (await res.json()) as { message?: unknown };
+    return typeof body?.message === 'string' ? body.message : `refusée (HTTP ${res.status})`;
+  } catch {
+    return 'le serveur de mission control ne répond pas';
+  }
+}
+
+/**
+ * Une capture citée par la fiche (fiche 20261129163317060) : lue par le serveur local dans le dossier du
+ * projet, jamais depuis une adresse écrite dans la fiche. Une image refusée ou absente dit pourquoi.
+ */
+function ProofImage({ projet, ficheFile, alt, target }: { projet: string; ficheFile: string | undefined; alt: string; target: string }): JSX.Element {
+  const [reason, setReason] = useState<string | null>(null);
+  if (NOT_A_PROJECT_FILE.test(target)) {
+    return <span className="meta fp-proof-off">image non chargée (adresse hors du projet) : {alt || target}</span>;
+  }
+  if (ficheFile === undefined) {
+    return <NonPublieParce reason={`le chemin de la fiche n'est pas publié : l'image ${alt || target} ne peut pas être située`} />;
+  }
+  const url = imageUrl(projet, pathFromFiche(ficheFile, target));
+  if (reason !== null) {
+    return (
+      <span className="meta fp-proof-off" role="alert">
+        image refusée ou absente ({alt || target}) : {reason}
+      </span>
+    );
+  }
+  return (
+    <span className="fp-proof-fig">
+      <img className="fp-proof" src={url} alt={alt} loading="lazy" onError={() => void refusalReason(url).then(setReason)} />
+      {alt && <span className="fp-proof-cap">{alt}</span>}
+    </span>
+  );
+}
+
+const IMAGE_EXTENSION = /\.(?:png|jpe?g|gif|webp)$/i;
+
+/** Un lien relatif vers une image est une capture citée : la fiche les cite autant par `[texte](x.png)` que par `![texte](x.png)`. */
+const isProjectImageLink = (target: string): boolean => !NOT_A_PROJECT_FILE.test(target) && IMAGE_EXTENSION.test(target);
+
+/** Un texte de la fiche rendu en Markdown (blocs de code, listes, liens sûrs, captures), ou « non publié » s'il est vide. */
+function Prose({ text, projet, ficheFile }: { text: string; projet: string; ficheFile: string | undefined }): JSX.Element {
+  if (text.trim() === '') return <NonPublie />;
+  return (
+    <div className="md-doc fp-md">
+      {markdownDocument(text, {
+        image: (alt, target) => <ProofImage projet={projet} ficheFile={ficheFile} alt={alt} target={target} />,
+        imageLink: isProjectImageLink,
+      })}
+    </div>
+  );
+}
 
 /**
  * La pastille du verdict du RELECTEUR (fiche 20261114131615719) : GO, NO-GO, ou « non publié » quand le
@@ -157,6 +239,8 @@ export interface FichePageProps {
   project: BoardProject;
   fiche: FicheDetail;
   onOpenSprint: (slug: string) => void;
+  /** Ouvre la page de l'objectif (le milestone) de la fiche. */
+  onOpenObjectif: (slug: string) => void;
   onOpenRevue: () => void;
   onOpenFile: OpenFile;
   /** Poser ou retirer le pouce ; rend le message d'erreur, ou `null` si c'est posé. Absent = lecture seule. */
@@ -175,7 +259,7 @@ function Lecture({ state, children }: { state: OnDemandState<unknown>; children:
   return state.kind === 'unavailable' ? <NonPublieParce reason={state.reason} /> : <>{children}</>;
 }
 
-export function FichePage({ project, fiche: listed, onOpenSprint, onOpenRevue, onOpenFile, onVerdict }: FichePageProps): JSX.Element {
+export function FichePage({ project, fiche: listed, onOpenSprint, onOpenObjectif, onOpenRevue, onOpenFile, onVerdict }: FichePageProps): JSX.Element {
   // Une fiche livrée n'est qu'un en-tête dans la liste : son corps se demande à la méthode, une seule fois.
   const lecture = useOnDemand(corpsAChercher(listed) ? ficheUrl(project.name, listed.id) : null, 'fiche', isFicheCorps);
   const fiche = lecture.kind === 'ok' ? avecCorps(listed, lecture.value) : listed;
@@ -203,7 +287,11 @@ export function FichePage({ project, fiche: listed, onOpenSprint, onOpenRevue, o
         <span className={`chip prio ${fiche.prio}`}>{fiche.prio}</span>
         <span className="chip ver">{fiche.ver || 'sans version'}</span>
         {fiche.type && <span className="chip nt">type : {fiche.type}</span>}
-        {fiche.objectif && <span className="chip ms">{fiche.objectif}</span>}
+        {fiche.objectif && (
+          <button type="button" className="chip ms" title="Ouvrir la page de l'objectif" onClick={() => onOpenObjectif(fiche.objectif as string)}>
+            {fiche.objectif}
+          </button>
+        )}
         {fiche.labels && <span className="chip nt">étiquettes : {fiche.labels.join(' · ')}</span>}
         {fiche.blocked && <BlockedChip reason={fiche.blocked} />}
         <span className="note">
@@ -252,12 +340,16 @@ export function FichePage({ project, fiche: listed, onOpenSprint, onOpenRevue, o
       <div className="fp-duo">
         <Card title="Contexte / problème" info="Source : ezk backlog show --json (contexte).">
           <div className="bd">
-            <Lecture state={lecture}>{prose(fiche.ctx)}</Lecture>
+            <Lecture state={lecture}>
+              <Prose text={fiche.ctx} projet={project.name} ficheFile={fiche.file} />
+            </Lecture>
           </div>
         </Card>
-        <Card title="Proposition" info="La méthode ne publie pas encore la section Proposition d'une fiche : lis-la dans le fichier.">
+        <Card title="Proposition" info="Source : ezk backlog show --json (proposition).">
           <div className="bd">
-            <NonPublie />
+            <Lecture state={lecture}>
+              <Prose text={fiche.proposition ?? ''} projet={project.name} ficheFile={fiche.file} />
+            </Lecture>
           </div>
         </Card>
       </div>
@@ -290,13 +382,17 @@ export function FichePage({ project, fiche: listed, onOpenSprint, onOpenRevue, o
 
       <Card title="Comment vérifier" info="Source : ezk backlog show --json (commentVerifier).">
         <div className="bd">
-          <Lecture state={lecture}>{fiche.verif.trim() === '' ? <NonPublie /> : <div className="codeblock">{fiche.verif}</div>}</Lecture>
+          <Lecture state={lecture}>
+            <Prose text={fiche.verif} projet={project.name} ficheFile={fiche.file} />
+          </Lecture>
         </div>
       </Card>
 
-      <Card title="Notes / décisions" info="La méthode ne publie pas encore la section Notes d'une fiche : lis-la dans le fichier.">
+      <Card title="Notes / décisions" info="Source : ezk backlog show --json (notes).">
         <div className="bd">
-          <NonPublie />
+          <Lecture state={lecture}>
+            <Prose text={fiche.notes ?? ''} projet={project.name} ficheFile={fiche.file} />
+          </Lecture>
         </div>
       </Card>
 

@@ -29,6 +29,8 @@
   }
  ],
  "commentVerifier": "```bash\npnpm test\n```",
+ "proposition": "",
+ "notes": "",
  "revue": {
   "verdict": "NO-GO",
   "status": "changes-requested",

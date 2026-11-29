@@ -545,6 +545,11 @@ export function Board(): JSX.Element {
                   setSprintFocus(slug);
                   setView('sprints');
                 }}
+                onOpenObjectif={(slug) => {
+                  setFicheOpenId(null);
+                  setObjectifFocus(slug);
+                  setView('objectifs');
+                }}
                 onOpenRevue={() => setRevueOpen(true)}
                 onOpenFile={showFile}
                 onVerdict={(fid, pouce) => postVerdict(project.name, fid, pouce, () => setReloadTick((n) => n + 1))}

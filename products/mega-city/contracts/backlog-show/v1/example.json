@@ -22,6 +22,8 @@
    "contexte": "",
    "criteres": [],
    "commentVerifier": "",
+   "proposition": "",
+   "notes": "",
    "revue": {
     "verdict": null,
     "status": "approved",
@@ -60,6 +62,8 @@
     }
    ],
    "commentVerifier": "```bash\npnpm test\n```",
+   "proposition": "",
+   "notes": "",
    "revue": {
     "verdict": "NO-GO",
     "status": "changes-requested",
@@ -89,6 +93,8 @@
    "contexte": "",
    "criteres": [],
    "commentVerifier": "",
+   "proposition": "",
+   "notes": "",
    "revue": null
   },
   {
@@ -112,6 +118,8 @@
    "contexte": "",
    "criteres": [],
    "commentVerifier": "",
+   "proposition": "",
+   "notes": "Rien.",
    "revue": null
   },
   {
@@ -135,6 +143,8 @@
    "contexte": "",
    "criteres": [],
    "commentVerifier": "",
+   "proposition": "",
+   "notes": "",
    "revue": null
   },
   {
@@ -160,6 +170,8 @@
    "contexte": "",
    "criteres": [],
    "commentVerifier": "",
+   "proposition": "",
+   "notes": "",
    "revue": null
   }
  ],

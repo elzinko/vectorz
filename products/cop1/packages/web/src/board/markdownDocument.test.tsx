@@ -132,4 +132,51 @@ describe('markdownDocument', () => {
   it('un texte vide ne donne rien', () => {
     expect(show('').childElementCount).toBe(0);
   });
+
+  describe('les images (fiche 20261129163317060)', () => {
+    const withImages = (text: string): HTMLElement =>
+      render(<div>{markdownDocument(text, { image: (alt, src) => <i data-src={src}>{alt}</i> })}</div>).container.firstElementChild as HTMLElement;
+
+    it('confie `![texte](cible)` au rendu de l’appelant, sans le « ! » ni les crochets', () => {
+      const doc = withImages('Avant : ![la liste](../docs/a.png) puis ![le détail](b.png) fin');
+      expect([...doc.querySelectorAll('i')].map((i) => [i.textContent, i.getAttribute('data-src')])).toEqual([
+        ['la liste', '../docs/a.png'],
+        ['le détail', 'b.png'],
+      ]);
+      expect(doc.querySelector('p')?.textContent).toBe('Avant : la liste puis le détail fin');
+    });
+
+    it('un lien ordinaire garde son rendu, une image à côté d’un lien aussi', () => {
+      const doc = withImages('[site](https://exemple.test) ![x](y.png)');
+      expect(doc.querySelector('a')?.getAttribute('href')).toBe('https://exemple.test');
+      expect(doc.querySelectorAll('i')).toHaveLength(1);
+    });
+
+    it('un lien dont l’appelant dit que la cible est une image se rend comme une image ; sans ce signal, c’est un lien', () => {
+      const render2 = (imageLink?: (t: string) => boolean): HTMLElement =>
+        render(<div>{markdownDocument('[a](x.png) et [b](https://e.test/y.png)', { image: (alt) => <i>{alt}</i>, imageLink })}</div>).container
+          .firstElementChild as HTMLElement;
+      const doc = render2((t) => t.startsWith('x'));
+      expect([...doc.querySelectorAll('i')].map((i) => i.textContent)).toEqual(['a']);
+      expect(doc.querySelector('a')?.getAttribute('href')).toBe('https://e.test/y.png');
+      expect(render2().querySelector('i')).toBeNull();
+    });
+
+    it('sans rendu d’image, `![texte](cible)` reste du texte lisible : rien ne se charge', () => {
+      const doc = show('![avant](a.png)');
+      expect(doc.querySelector('img')).toBeNull();
+      expect(doc.textContent).toContain('avant (a.png)');
+    });
+
+    it('une image dans une liste et dans une citation se rend aussi', () => {
+      expect(withImages('- ![a](a.png)\n- ![b](b.png)').querySelectorAll('li i')).toHaveLength(2);
+      expect(withImages('> ![a](a.png)').querySelectorAll('blockquote i')).toHaveLength(1);
+    });
+
+    it('dans un bloc de code, une image reste du texte', () => {
+      const doc = withImages('```\n![a](a.png)\n```');
+      expect(doc.querySelector('i')).toBeNull();
+      expect(doc.querySelector('pre code')?.textContent).toBe('![a](a.png)');
+    });
+  });
 });

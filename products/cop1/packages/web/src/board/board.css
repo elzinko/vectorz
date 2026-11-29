@@ -199,12 +199,9 @@ a.chip:hover { border-color: currentColor; }
 .sec { font-size: 14px; }
 .sec h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); margin-bottom: 6px; }
 .sec p { margin: 0 0 7px; }
-.sec .mdlist { margin: 0 0 7px; padding-left: 20px; }
-.sec .mdlist li { margin-bottom: 3px; }
 .crit { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .crit li { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; }
 .crit .box { width: 16px; height: 16px; border: 1.5px solid var(--line); border-radius: 4px; flex: none; margin-top: 2px; }
-.codeblock { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-family: var(--font-data); font-size: 12.5px; white-space: pre-wrap; overflow-x: auto; }
 .moment { border-top: 1px solid var(--line); padding: 11px 16px; }
 .moment:first-of-type { border-top: 0; }
 .moment .mh { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
@@ -1043,3 +1040,12 @@ button.plnode { cursor: pointer; }
 /* Fiche 20261129163317180 : la page DoR, les critères ajoutés par le projet (une ligne chacun). */
 .dor-ajouts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .dor-socle th:last-child, .dor-socle td:last-child { white-space: nowrap; }
+/* La page d'une fiche rend son Markdown, ses captures et ses sections (fiche 20261129163317060) */
+.fp-md { padding: 0; }
+.fp-md pre { white-space: pre-wrap; }
+.fp-proof-fig { display: block; margin: 6px 0 10px; }
+.fp-proof { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.fp-proof-cap { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.fp-proof-off { display: inline-block; margin: 2px 0 8px; }
+button.chip.ms { font-family: var(--font-data); cursor: pointer; }
+button.chip.ms:hover { border-color: currentColor; }

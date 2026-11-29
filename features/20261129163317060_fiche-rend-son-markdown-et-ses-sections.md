@@ -48,18 +48,18 @@ carte « Comment vérifier » n'emploie pas. Les preuves d'écran d'une fiche vi
 
 ## Critères d'acceptation
 
-- [ ] `backlog show --json` publie `proposition` et `notes` ; schéma et exemple régénérés ; les fiches
+- [x] `backlog show --json` publie `proposition` et `notes` ; schéma et exemple régénérés ; les fiches
   existantes passent sans erreur. La sortie de la liste complète est mesurée avant et après (`| wc -c`, 484 Ko
   aujourd'hui) et reste sous 1 Mo, sans être coupée ; sinon les deux sections ne sortent que dans la forme
   par fiche (`backlog show <id> --json`).
-- [ ] « Comment vérifier » montre ses commandes en blocs de code, sans barrière visible ; aucun HTML ni lien
+- [x] « Comment vérifier » montre ses commandes en blocs de code, sans barrière visible ; aucun HTML ni lien
   dangereux d'une fiche n'est exécuté (un test le prouve).
-- [ ] Une capture avant / après citée par la fiche s'affiche dans la page ; un chemin hors du projet est
+- [x] Une capture avant / après citée par la fiche s'affiche dans la page ; un chemin hors du projet est
   refusé, et un test du serveur local le prouve.
-- [ ] « Proposition » et « Notes / décisions » montrent le texte publié ; une fiche sans ces sections dit
+- [x] « Proposition » et « Notes / décisions » montrent le texte publié ; une fiche sans ces sections dit
   « non publié ».
-- [ ] La pastille de l'objectif ouvre la page de l'objectif.
-- [ ] Capture avant / après jointe.
+- [x] La pastille de l'objectif ouvre la page de l'objectif.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
@@ -67,6 +67,7 @@ carte « Comment vérifier » n'emploie pas. Les preuves d'écran d'une fiche vi
 - `pnpm --dir products/mega-city gate`
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : fiche livrée [avant](../docs/pr-evidence/20261129163317060/fiche-livree-avant.png) / [après](../docs/pr-evidence/20261129163317060/fiche-livree-apres.png) · idée [avant](../docs/pr-evidence/20261129163317060/fiche-idee-avant.png) / [après](../docs/pr-evidence/20261129163317060/fiche-idee-apres.png)
 
 ## Notes / décisions
 
@@ -74,3 +75,4 @@ carte « Comment vérifier » n'emploie pas. Les preuves d'écran d'une fiche vi
 
 - 2026-11-29 — Fiche née du contrôle final. Servir une image est une lecture de plus par le serveur local :
   la garde de chemin est le point à faire relire.
+2026-11-29 — Livrée. La liste complète de `backlog show --json` passe de 483 Ko à 715 Ko : sous la barre du Mo, donc les deux sections sortent dans la liste et dans la forme par fiche. Un lien relatif vers une image s'affiche comme une capture, parce que les fiches citent leurs preuves par lien. La garde de lecture est partagée avec le lecteur de fichiers Markdown (`guardedFile.ts`) : chemin réel sous la racine du projet seule, cinq types d'image, pas de svg, signature du format vérifiée, 4 Mo au plus. Dettes relevées par la revue, antérieures à cette fiche et partagées avec `/api/file` : une route de lecture n'est gardée que par l'hôte, pas par l'origine (une page tierce peut faire charger une image du projet, sans pouvoir la lire) ; un dossier intermédiaire remplacé par un lien entre le contrôle et l'ouverture tromperait la garde (il faut déjà écrire dans le projet). Mineur : ouvrir en non bloquant pour ne jamais attendre sur un tube nommé. Cosmétique : un point isolé entre deux captures citées sur la même ligne.

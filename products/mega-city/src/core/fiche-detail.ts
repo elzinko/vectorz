@@ -49,6 +49,8 @@ const FicheDetailShape = {
   contexte: z.string().describe('Section dont le titre commence par « Contexte » ; vide si absente.'),
   criteres: z.array(CritereSchema).describe('Cases à cocher de la section « Critères… », dans l’ordre.'),
   commentVerifier: z.string().describe('Section « Comment vérifier », blocs de code compris ; vide si absente.'),
+  proposition: z.string().describe('Section « Proposition » ; vide si absente (jamais un texte inventé).'),
+  notes: z.string().describe('Section dont le titre commence par « Notes » (« Notes / décisions ») ; vide si absente.'),
   revue: RevueSchema.nullable().describe(
     "La revue adverse de la fiche (fiche 20261114131615719) : le verdict du relecteur, distinct du pouce du PO (`verdicts` du board). null si la fiche n'a pas de pack de revue.",
   ),
@@ -157,6 +159,8 @@ export function buildFicheDetail(fiche: Fiche, text: string, enCours: boolean, r
     contexte: sectionText(body, (t) => t.startsWith('contexte')),
     criteres: criteresOf(sectionLines(body, (t) => t.startsWith('criteres')) ?? []),
     commentVerifier: sectionText(body, (t) => t.startsWith('comment verifier')),
+    proposition: sectionText(body, (t) => t.startsWith('proposition')),
+    notes: sectionText(body, (t) => t.startsWith('notes')),
     revue,
   };
 }

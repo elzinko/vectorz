@@ -21,6 +21,8 @@ export interface FicheCorps {
   contexte: string;
   criteres: { texte: string; coche: boolean }[];
   commentVerifier: string;
+  proposition?: string;
+  notes?: string;
   /** La revue adverse de la fiche, quand la méthode en publie une (fiche 20261114131615719). */
   revue?: RevueData;
 }
@@ -75,6 +77,8 @@ export const isFicheCorps = (v: unknown): v is FicheCorps =>
   typeof v.enClair === 'string' &&
   typeof v.contexte === 'string' &&
   typeof v.commentVerifier === 'string' &&
+  (v.proposition === undefined || typeof v.proposition === 'string') &&
+  (v.notes === undefined || typeof v.notes === 'string') &&
   (v.revue === undefined || isRevueData(v.revue)) &&
   Array.isArray(v.criteres) &&
   v.criteres.every((c) => isRecord(c) && typeof c.texte === 'string' && typeof c.coche === 'boolean');
@@ -95,6 +99,8 @@ export function avecCorps(fiche: FicheDetail, corps: FicheCorps): FicheDetail {
     crit: corps.criteres.map((c) => c.texte),
     cochees: corps.criteres.map((c) => c.coche),
     verif: corps.commentVerifier,
+    ...(corps.proposition ? { proposition: corps.proposition } : {}),
+    ...(corps.notes ? { notes: corps.notes } : {}),
     ...(corps.file ? { file: corps.file } : {}),
     ...(corps.revue ? { revue: corps.revue } : {}),
   };

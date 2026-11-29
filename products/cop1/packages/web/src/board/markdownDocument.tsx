@@ -24,15 +24,38 @@ const QUOTE = /^\s*> ?(.*)$/;
 const TABLE_ROW = /^\s*\|.*\|\s*$/;
 const TABLE_SEPARATOR = /^\s*\|(\s*:?-{1,}:?\s*\|)+\s*$/;
 
-/** Le texte d'un paragraphe : liens d'abord, le reste par le rendu en ligne. */
-function inline(text: string): ReactNode[] {
+/**
+ * Ce que l'appelant sait faire d'une image `![texte](cible)` : rendre l'élément, ou rien (l'image reste du
+ * texte). Le rendu ne charge jamais une image de lui-même : une cible n'est jamais mise dans un `src` ici.
+ */
+export type ImageRenderer = (alt: string, src: string) => ReactNode;
+
+export interface MarkdownOptions {
+  image?: ImageRenderer;
+  /**
+   * Un lien `[texte](cible)` dont la cible désigne une image se rend comme une image quand cette fonction le
+   * dit (une fiche cite souvent ses captures par un lien). Sans `image`, elle ne sert à rien.
+   */
+  imageLink?: (target: string) => boolean;
+}
+
+/** Le texte d'un paragraphe : images et liens d'abord, le reste par le rendu en ligne. */
+function inline(text: string, options: MarkdownOptions): ReactNode[] {
+  const { image, imageLink } = options;
   if (text.length > INLINE_MAX) return [text];
   const out: ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(LINK)) {
     const [whole, label = '', url = ''] = match;
-    const start = match.index ?? 0;
+    let start = match.index ?? 0;
+    const banged = image !== undefined && start > 0 && text[start - 1] === '!' && start - 1 >= last;
+    if (banged) start -= 1; // le « ! » appartient à l'image, pas au texte qui précède
     if (start > last) out.push(...inlineMarkdown(text.slice(last, start)));
+    if (image !== undefined && (banged || imageLink?.(url) === true)) {
+      out.push(<span key={`i${start}`}>{image(label, url)}</span>);
+      last = start + whole.length + (banged ? 1 : 0);
+      continue;
+    }
     out.push(
       SAFE_URL.test(url) ? (
         <a key={`l${start}`} href={url} target="_blank" rel="noopener noreferrer">
@@ -65,7 +88,7 @@ function splitFrontMatter(lines: string[]): { meta: string | null; body: string[
 }
 
 /** Un item de liste ; « [ ] » et « [x] » en tête d'une puce deviennent une case en lecture seule (aucun champ actif). */
-function listItem(item: string, bullet: boolean): ReactNode {
+function listItem(item: string, bullet: boolean, inline: (text: string) => ReactNode[]): ReactNode {
   const task = bullet ? TASK.exec(item) : null;
   if (!task) return inline(item);
   const checked = task[1] !== ' ';
@@ -77,7 +100,8 @@ function listItem(item: string, bullet: boolean): ReactNode {
   );
 }
 
-export function markdownDocument(text: string): ReactNode[] {
+export function markdownDocument(text: string, options: MarkdownOptions = {}): ReactNode[] {
+  const inl = (t: string): ReactNode[] => inline(t, options);
   const { meta, body } = splitFrontMatter(text.replace(/\r\n?/g, '\n').split('\n'));
   const blocks: ReactNode[] = [];
   const push = (node: ReactNode): number => blocks.push(node);
@@ -102,7 +126,7 @@ export function markdownDocument(text: string): ReactNode[] {
       );
     } else if (heading?.[1] !== undefined && heading[2] !== undefined) {
       const Tag = `h${heading[1].length}` as 'h1' | 'h2' | 'h3' | 'h4';
-      push(<Tag key={key}>{inline(heading[2])}</Tag>);
+      push(<Tag key={key}>{inl(heading[2])}</Tag>);
       i++;
     } else if (RULE.test(line)) {
       push(<hr key={key} />);
@@ -117,7 +141,7 @@ export function markdownDocument(text: string): ReactNode[] {
             <thead>
               <tr>
                 {head.map((h, c) => (
-                  <th key={c}>{inline(h)}</th>
+                  <th key={c}>{inl(h)}</th>
                 ))}
               </tr>
             </thead>
@@ -125,7 +149,7 @@ export function markdownDocument(text: string): ReactNode[] {
               {rows.map((row, r) => (
                 <tr key={r}>
                   {head.map((_, c) => (
-                    <td key={c}>{inline(row[c] ?? '')}</td>
+                    <td key={c}>{inl(row[c] ?? '')}</td>
                   ))}
                 </tr>
               ))}
@@ -136,7 +160,7 @@ export function markdownDocument(text: string): ReactNode[] {
     } else if (QUOTE.test(line)) {
       const quoted: string[] = [];
       for (; i < body.length && QUOTE.test(body[i] ?? ''); i++) quoted.push(QUOTE.exec(body[i] ?? '')?.[1] ?? '');
-      push(<blockquote key={key}>{inline(quoted.join('\n'))}</blockquote>);
+      push(<blockquote key={key}>{inl(quoted.join('\n'))}</blockquote>);
     } else if (BULLET.test(line) || ORDERED.test(line)) {
       const ordered = !BULLET.test(line);
       const pattern = ordered ? ORDERED : BULLET;
@@ -153,14 +177,14 @@ export function markdownDocument(text: string): ReactNode[] {
       push(
         <List key={key}>
           {items.map((item, n) => (
-            <li key={n}>{listItem(item, !ordered)}</li>
+            <li key={n}>{listItem(item, !ordered, inl)}</li>
           ))}
         </List>,
       );
     } else {
       const paragraph: string[] = [];
       for (; i < body.length && isParagraphLine(body, i); i++) paragraph.push(body[i] ?? '');
-      push(<p key={key}>{inline(paragraph.join('\n'))}</p>);
+      push(<p key={key}>{inl(paragraph.join('\n'))}</p>);
     }
   }
   return blocks;

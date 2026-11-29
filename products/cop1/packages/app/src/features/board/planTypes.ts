@@ -193,6 +193,9 @@ export interface FicheDetailData {
   objectif?: string;
   labels?: string[];
   file?: string;
+  /** Les sections « Proposition » et « Notes / décisions » ; absentes quand la méthode ne les publie pas. */
+  proposition?: string;
+  notes?: string;
   /** Une case par critère de `crit`, dans le même ordre : cochée dans la fiche ou non. */
   cochees?: boolean[];
   /** La revue adverse de la fiche, quand la méthode en publie une. */

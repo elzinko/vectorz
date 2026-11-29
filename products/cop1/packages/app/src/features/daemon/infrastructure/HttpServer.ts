@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import type { EventBus } from '@cop1/shared-kernel';
 import { COP1_VERSION, DEFAULT_WEB_PORT, type HealthInfo } from '../domain/DaemonState.js';
 import type { AuthCheckResult } from './AuthChecker.js';
+import type { ImageReading } from './imageFileReader.js';
 import { guardRequest } from './requestGuard.js';
 
 const MAX_BODY_SIZE = 10_240; // 10 KB
@@ -80,6 +81,11 @@ export interface ProjectFileHandler {
   ): Promise<{ status: number; body: unknown }>;
 }
 
+/** fiche 20261129163317060 — la lecture gardée d'une image de preuve d'écran d'un projet. */
+export interface ProjectImageHandler {
+  read(projet: string, path: string | null): Promise<ImageReading>;
+}
+
 /** fiche 20261114131616451 — UNE recette d'un projet (`ezk recipes show <id> --json`). */
 export interface RecipeShowHandler {
   read(projet: string, id: string): { status: number; body: unknown };
@@ -127,6 +133,7 @@ export class HttpServer {
   private alertCloseHandler: AlertCloseHandler | null = null;
   private fileHandler: ProjectFileHandler | null = null;
   private objectHandler: ProjectObjectHandler | null = null;
+  private imageHandler: ProjectImageHandler | null = null;
   private eventBusWired = false;
   /** Le port réellement écouté, et celui de la page web : ce que la garde tient pour « local ». */
   private boundPort = 0;
@@ -237,6 +244,11 @@ export class HttpServer {
   /** fiche 20261128093846710 — GET /api/file/<projet>?path=…&base=… : un fichier Markdown, lecture gardée. */
   setFileHandler(handler: ProjectFileHandler): void {
     this.fileHandler = handler;
+  }
+
+  /** fiche 20261129163317060 — GET /api/image/<projet>?path=… : une image de preuve d'écran, lecture gardée. */
+  setImageHandler(handler: ProjectImageHandler): void {
+    this.imageHandler = handler;
   }
 
   /** fiches 20261129134050107 et 20261129134050138 — GET /api/law-object/<projet>?genre=&id= et GET /api/fiche/<projet>?id=, puis (20261129163317180) GET /api/dor/<projet>. */
@@ -448,6 +460,12 @@ export class HttpServer {
       return;
     }
 
+    // fiche 20261129163317060 — une image de preuve d'écran, lue à la demande par la lecture gardée
+    if (req.method === 'GET' && req.url?.startsWith('/api/image/')) {
+      void this.handleImageRead(req.url, res);
+      return;
+    }
+
     // fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande
     if (req.method === 'GET' && (req.url?.startsWith('/api/law-object/') || req.url?.startsWith('/api/fiche/') || req.url?.startsWith('/api/dor/'))) {
       void this.handleObjectRead(req.url, res);
@@ -567,6 +585,34 @@ export class HttpServer {
         body: { error: 'illisible', message: 'Ce fichier n’a pas pu être lu.' },
       }));
     reply(status, body);
+  }
+
+  private async handleImageRead(url: string, res: ServerResponse): Promise<void> {
+    const refuse = (status: number, body: unknown): void => {
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(body));
+    };
+    if (!this.imageHandler) return refuse(503, { error: 'image_unavailable' });
+    const [pathname = '', query = ''] = url.split('?');
+    let projet = '';
+    try {
+      projet = decodeURIComponent(pathname.slice('/api/image/'.length));
+    } catch {
+      projet = '';
+    }
+    if (!projet || projet.includes('/')) return refuse(404, { error: 'not_found' });
+    const reading = await this.imageHandler.read(projet, new URLSearchParams(query).get('path')).catch(
+      (): ImageReading => ({ status: 500, body: { error: 'illisible', message: 'Cette image n’a pas pu être lue.' } }),
+    );
+    if (!('image' in reading)) return refuse(reading.status, reading.body);
+    // Le type vient de l'extension, jamais du contenu ; `nosniff` interdit au navigateur de le deviner.
+    res.writeHead(200, {
+      'Content-Type': reading.image.contentType,
+      'Content-Length': reading.image.bytes.length,
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-cache',
+    });
+    res.end(reading.image.bytes);
   }
 
   private async handleObjectRead(url: string, res: ServerResponse): Promise<void> {

@@ -193,13 +193,13 @@ describe('fiche bloquée', () => {
   };
 
   it('montre « bloquée » et la raison', () => {
-    render(<FichePage project={vectorzSample} fiche={{ ...fiche, blocked: 'panel' }} onOpenSprint={() => {}} onOpenRevue={() => {}} onOpenFile={() => {}} />);
+    render(<FichePage project={vectorzSample} fiche={{ ...fiche, blocked: 'panel' }} onOpenSprint={() => {}} onOpenObjectif={() => {}} onOpenRevue={() => {}} onOpenFile={() => {}} />);
     expect(screen.getByText('attend un panel')).toBeTruthy();
     expect(screen.queryByText('panel')).toBeNull();
   });
 
   it('ne montre rien de tel pour une fiche non bloquée', () => {
-    render(<FichePage project={vectorzSample} fiche={{ ...fiche, blocked: '' }} onOpenSprint={() => {}} onOpenRevue={() => {}} onOpenFile={() => {}} />);
+    render(<FichePage project={vectorzSample} fiche={{ ...fiche, blocked: '' }} onOpenSprint={() => {}} onOpenObjectif={() => {}} onOpenRevue={() => {}} onOpenFile={() => {}} />);
     expect(screen.queryByText(/attend|différée/)).toBeNull();
   });
 });

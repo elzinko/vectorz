@@ -161,7 +161,15 @@ describe('le détail d’une fiche — les cas du découpeur de cop1', () => {
 
   it('une section absente sort vide, jamais omise', () => {
     const d = detail('---\nstatus: idea\n---\n\nRien.\n');
-    expect(d).toMatchObject({ enClair: '', contexte: '', criteres: [], commentVerifier: '' });
+    expect(d).toMatchObject({ enClair: '', contexte: '', criteres: [], commentVerifier: '', proposition: '', notes: '' });
+  });
+
+  it('publie « Proposition » et « Notes / décisions » telles qu’écrites, sans rien inventer', () => {
+    const text = `${SAMPLE}\n## Proposition\n\n1. Faire A.\n2. Faire B.\n\n## Notes / décisions\n\n- 2026-11-29 — décidé.\n`;
+    const d = detail(text);
+    expect(d.proposition).toBe('1. Faire A.\n2. Faire B.');
+    expect(d.notes).toBe('- 2026-11-29 — décidé.');
+    expect(detail(SAMPLE)).toMatchObject({ proposition: '', notes: '' });
   });
 });
 

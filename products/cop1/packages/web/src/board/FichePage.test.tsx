@@ -46,7 +46,7 @@ const fiche: FicheDetail = {
 };
 
 function page(over: Partial<FicheDetail> = {}, props: Partial<FichePageProps> = {}) {
-  const handlers = { onOpenSprint: vi.fn(), onOpenRevue: vi.fn(), onOpenFile: vi.fn() };
+  const handlers = { onOpenSprint: vi.fn(), onOpenObjectif: vi.fn(), onOpenRevue: vi.fn(), onOpenFile: vi.fn() };
   const view = render(<FichePage project={project} fiche={{ ...fiche, ...over }} {...handlers} {...props} />);
   return { ...view, ...handlers };
 }
@@ -503,7 +503,7 @@ describe('FichePage — le corps d’une fiche livrée (fiche 20261129134050138)
       return { ok: true, status: 200, json: async () => ({ state: 'ok', fiche: { id, ...corps, enClair: `corps de ${id}` } }) } as Response;
     });
     vi.stubGlobal('fetch', fetchMock);
-    const handlers = { onOpenSprint: vi.fn(), onOpenRevue: vi.fn(), onOpenFile: vi.fn() };
+    const handlers = { onOpenSprint: vi.fn(), onOpenObjectif: vi.fn(), onOpenRevue: vi.fn(), onOpenFile: vi.fn() };
     const { rerender } = render(<FichePage project={project} fiche={{ ...fiche, ...enTete, id: '1' }} {...handlers} />);
     expect(await screen.findByText('corps de 1')).toBeTruthy();
     rerender(<FichePage project={project} fiche={{ ...fiche, ...enTete, id: '2' }} {...handlers} />);

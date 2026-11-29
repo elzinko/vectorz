@@ -35,6 +35,7 @@ import { DEFAULT_PORT } from '../domain/DaemonState.js';
 import { checkAuth } from '../infrastructure/AuthChecker.js';
 import { HttpServer, type SupervisionProjectDto } from '../infrastructure/HttpServer.js';
 import { PidFileManager } from '../infrastructure/PidFileManager.js';
+import { readImageFile } from '../infrastructure/imageFileReader.js';
 import { readMarkdownFile } from '../infrastructure/markdownFileReader.js';
 import { locateMethodRoot } from '../infrastructure/methodRoot.js';
 
@@ -275,6 +276,16 @@ export class DaemonService {
           };
         const methodRoot = locateMethodRoot(this.ezkCommand, process.env.PATH ?? '');
         return readMarkdownFile({ projectRoot: root, methodRoot }, { path, base });
+      },
+    });
+    // fiche 20261129163317060 — une image de preuve d'écran du projet : lecture gardée, projet seul.
+    this.httpServer.setImageHandler({
+      read: async (projet, path) => {
+        const root = this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
+        if (!root) {
+          return { status: 404, body: { error: 'projet_inconnu', message: `projet inconnu : ${projet}` } };
+        }
+        return readImageFile({ projectRoot: root }, { path });
       },
     });
     // fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande.

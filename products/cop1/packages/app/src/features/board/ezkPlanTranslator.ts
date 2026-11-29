@@ -75,6 +75,9 @@ interface BacklogFiche {
   contexte: string;
   criteres: { texte: string; coche: boolean }[];
   commentVerifier: string;
+  /** Les sections « Proposition » et « Notes / décisions », publiées depuis la fiche 20261129163317060. */
+  proposition?: unknown;
+  notes?: unknown;
   /** Publiés par la méthode pour la page d'une fiche ; lus sans confiance aveugle (`optionalText`). */
   type?: unknown;
   milestone?: unknown;
@@ -177,7 +180,7 @@ function ficheStatus(f: BacklogFiche): FicheDetailStatus {
 }
 
 /** Un texte publié, ou rien : une valeur vide ou d'un autre type ne devient jamais une donnée. */
-function optionalText(value: unknown): string | undefined {
+export function optionalText(value: unknown): string | undefined {
   return typeof value === 'string' && value !== '' ? value : undefined;
 }
 
@@ -189,18 +192,22 @@ function optionalLabels(value: unknown): string[] | undefined {
 }
 
 /** Ce que la page d'une fiche lit en plus du résumé. Le milestone « parked » est une place, pas un objectif. */
-function pageExtras(f: Pick<BacklogFiche, 'type' | 'milestone' | 'labels' | 'file' | 'revue' | 'parkee'>): Partial<FicheDetailData> {
+function pageExtras(f: Pick<BacklogFiche, 'type' | 'milestone' | 'labels' | 'file' | 'revue' | 'parkee' | 'proposition' | 'notes'>): Partial<FicheDetailData> {
   const type = optionalText(f.type);
   const objectif = f.parkee === true ? undefined : optionalText(f.milestone);
   const labels = optionalLabels(f.labels);
   const file = optionalText(f.file);
   const revue = readRevue(f.revue);
+  const proposition = optionalText(f.proposition);
+  const notes = optionalText(f.notes);
   return {
     ...(type ? { type } : {}),
     ...(objectif ? { objectif } : {}),
     ...(labels ? { labels } : {}),
     ...(file ? { file } : {}),
     ...(revue ? { revue } : {}),
+    ...(proposition ? { proposition } : {}),
+    ...(notes ? { notes } : {}),
   };
 }
 

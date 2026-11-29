@@ -186,6 +186,16 @@ describe('translatePlan — même détail', () => {
     expect(fiche?.revue).toEqual(revue);
   });
 
+  it("la page d'une fiche lit « Proposition » et « Notes » de la liste ; vides, absentes ou d'un autre type, elles n'existent pas", () => {
+    const b = backlog();
+    Object.assign(b.fiches[1], { proposition: '1. Faire A.', notes: '- décidé.' });
+    Object.assign(b.fiches[0], { proposition: '', notes: 7 });
+    const fiches = translatePlan(board(), b).fiches;
+    expect(fiches['20990101000000002']).toMatchObject({ proposition: '1. Faire A.', notes: '- décidé.' });
+    expect(fiches['20990101000000001']).not.toHaveProperty('proposition');
+    expect(fiches['20990101000000001']).not.toHaveProperty('notes');
+  });
+
   it("l'exemple du contrat publie la revue de la fiche au corps complet : un NO-GO du relecteur, et le pouce du PO reste à part", () => {
     const fiche = translatePlan(board(), backlog()).fiches['20990101000000002'];
     expect(fiche?.revue).toMatchObject({ verdict: 'NO-GO', status: 'changes-requested', relecteur: 'ezk-reviewer', date: '2026-11-20' });

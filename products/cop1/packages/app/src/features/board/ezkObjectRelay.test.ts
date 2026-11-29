@@ -165,6 +165,17 @@ describe('readFiche', () => {
     });
   });
 
+  it('rend « Proposition » et « Notes » quand la méthode les publie, et les omet quand elles sont vides ou absentes', async () => {
+    const withSections = await readFiche(ok({ ...published, proposition: '1. Faire A.', notes: '- décidé.' }), ROOT, '20261129134050138');
+    expect(withSections.body).toMatchObject({ state: 'ok', fiche: { proposition: '1. Faire A.', notes: '- décidé.' } });
+    const empty = await readFiche(ok({ ...published, proposition: '', notes: '' }), ROOT, '20261129134050138');
+    expect(empty.body).not.toHaveProperty('fiche.proposition');
+    expect(empty.body).not.toHaveProperty('fiche.notes');
+    const older = await readFiche(ok({ ...published, proposition: 3, notes: null }), ROOT, '20261129134050138');
+    expect(older.body).toMatchObject({ state: 'ok' });
+    expect(older.body).not.toHaveProperty('fiche.notes');
+  });
+
   it('rend la revue adverse de la fiche quand la méthode la publie, sans la deviner sinon', async () => {
     const revue = { verdict: 'GO', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
     const withRevue = await readFiche(ok({ ...published, revue }), ROOT, '20261129134050138');
