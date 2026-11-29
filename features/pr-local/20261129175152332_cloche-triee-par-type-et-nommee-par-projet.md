@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175152332_cloche-triee-par-type-et-nommee-par-projet.md](../20261129175152332_cloche-triee-par-type-et-nommee-par-projet.md)
+> 🗎 Rendu de la fiche [features/20261129175152332_cloche-triee-par-type-et-nommee-par-projet.md](../done/20261129175152332_cloche-triee-par-type-et-nommee-par-projet.md)
 
 # 20261129175152332 — La cloche range ses alertes par type et nomme le projet sur chaque ligne
 

@@ -9,7 +9,7 @@ n'a pas tranchées. La méthode a pourtant ces chiffres. On lui fait publier ces
 **Si tu arrives frais.** La méthode est la commande `ezk`. Elle publie des données ; mission control, l'écran,
 les lit et n'invente rien (ADR-086). `ezk now --json` publie les alertes de la cloche : une alerte par élément
 qui attend une décision. Cette fiche est le volet méthode. Sa sœur, côté écran, est
-[La cloche range ses alertes par type et nomme le projet](../20261129175152332_cloche-triee-par-type-et-nommee-par-projet.md).
+[La cloche range ses alertes par type et nomme le projet](../done/20261129175152332_cloche-triee-par-type-et-nommee-par-projet.md).
 
 ## Contexte / Problème
 

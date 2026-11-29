@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, cloche]
-status: ready
+status: shipped
 blocked:
 depends: ["20261129175151232"]
-pr:
+pr: "local (81f18af1)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -38,7 +38,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code (`AlertsBell.t
   L'écran connaît pourtant déjà les autres types : version à poser, proposition de rétro, sprint sans rétro.
 
 Ces autres types arrivent avec la fiche sœur, côté méthode :
-[`ezk now --json` annonce aussi la version à poser, les propositions à trancher et les sprints sans rétro](done/20261129175151232_cloche-publie-versions-propositions-sprints.md).
+[`ezk now --json` annonce aussi la version à poser, les propositions à trancher et les sprints sans rétro](20261129175151232_cloche-publie-versions-propositions-sprints.md).
 Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
 
 ## Proposition
@@ -74,7 +74,7 @@ Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
 - la cloche : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → un projet → la cloche en haut à droite
 - `ezk now --json` donne les alertes à comparer
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : panneau [avant](../docs/pr-evidence/20261129175152332/cloche-avant.png) / [après](../docs/pr-evidence/20261129175152332/cloche-apres.png) · [suite du panneau](../docs/pr-evidence/20261129175152332/cloche-apres-suite.png) · [au clic, la rétro ouverte](../docs/pr-evidence/20261129175152332/cloche-ouvre-retro.png)
+- Preuves d'écran : panneau [avant](../../docs/pr-evidence/20261129175152332/cloche-avant.png) / [après](../../docs/pr-evidence/20261129175152332/cloche-apres.png) · [suite du panneau](../../docs/pr-evidence/20261129175152332/cloche-apres-suite.png) · [au clic, la rétro ouverte](../../docs/pr-evidence/20261129175152332/cloche-ouvre-retro.png)
 
 ## Notes / décisions
 
@@ -86,7 +86,7 @@ Cette fiche est le volet écran. Elle ne change aucun calcul d'alerte.
   Cette fiche garde le panneau du projet ouvert et y ajoute le nom. Passer à « tous les projets » demande une
   lecture par projet inscrit et grossit le panneau : c'est une décision du PO, à prendre avant de lancer.
 - 2026-11-29 — Échap pour fermer le panneau était dans
-  [Les pages d'activité se relient entre elles](20261129175150122_pages-d-activite-reliees-entre-elles.md) ;
+  [Les pages d'activité se relient entre elles](../20261129175150122_pages-d-activite-reliees-entre-elles.md) ;
   il est maintenant dans la présente fiche (même fichier `AlertsBell.tsx`).
 - 2026-11-29 — L'ordre exact de la maquette se lit sur le canevas ; le développeur le note ici s'il diffère
   de celui de la proposition.
