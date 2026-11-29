@@ -37,6 +37,20 @@ describe('closeAlertThroughEzk — la fermeture passe par la méthode', () => {
     ]);
   });
 
+  it('les identifiants que publie la méthode (fiche 20261129175151232) passent : version depuis une étiquette, sprint, proposition', async () => {
+    const d = deps({ code: 0 });
+    const ids = [
+      ['version-a-poser', 'depuis-v0.23.0'],
+      ['sprint-sans-retro', 'mission-control-se-lit-comme-la-maquette-une-seu'],
+      ['proposition-retro', 'docs/captures/2026-11-24-retro-run-interface-mission-control-process.md#5'],
+    ] as const;
+    for (const [type, id] of ids) {
+      const res = await closeAlertThroughEzk({ projet: 'vectorz', type, id }, d.deps);
+      expect(res.status, `${type} ${id}`).toBe(200);
+    }
+    expect(d.run.mock.calls.map((c) => c[0].slice(-2))).toEqual(ids.map(([type, id]) => [type, id]));
+  });
+
   it('le dossier vient du registre, par le nom du projet : jamais un chemin de la requête', async () => {
     const d = deps({ code: 0 });
     const res = await closeAlertThroughEzk({ projet: '/etc', type: 'fiche-bloquee', id: '1' }, d.deps);

@@ -25,7 +25,7 @@
           },
           "id": {
             "type": "string",
-            "description": "Identifiant de l’élément : id de fiche, version, ou `<capture>#<rang>` pour une proposition de rétro."
+            "description": "Identifiant de l’élément : id de fiche, version (`depuis-<étiquette>` pour les fiches livrées depuis la dernière), slug du sprint, ou `<capture>#<rang>` pour une proposition de rétro."
           },
           "titre": {
             "type": "string"

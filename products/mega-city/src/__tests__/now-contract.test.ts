@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { blockedLibelle, ESCALATION_BY_REASON, UNKNOWN_REASON } from '../backlog/run-eligibility.js';
-import { NOW_SCHEMA_VERSION, NowShowSchema, alertKey, buildNowShow, type NowShowInput } from '../core/now-contract.js';
+import {
+  NOW_SCHEMA_VERSION,
+  NowShowSchema,
+  PROPOSITION_FENETRE_JOURS,
+  VERSION_SEUIL_FICHES,
+  alertKey,
+  buildNowShow,
+  isClosable,
+  type NowShowInput,
+} from '../core/now-contract.js';
 import type { RetroCapture } from '../core/retro-capture.js';
 
 const active = (over: Partial<NowShowInput['actives'][number]> & { id: string }): NowShowInput['actives'][number] => ({
@@ -31,7 +40,9 @@ const input = (over: Partial<NowShowInput> = {}): NowShowInput => ({
   actives: [],
   lots: [],
   dates: new Map(),
-  retro: null,
+  captures: [],
+  sprints: [],
+  coupe: { derniereEtiquette: null, nombre: null },
   suites: [],
   ...over,
 });
@@ -114,8 +125,8 @@ describe('buildNowShow — les alertes, une par élément', () => {
     expect(versions[0].titre).toBe('Le menu');
   });
 
-  it('seules les propositions en attente de la dernière rétro donnent proposition-retro', () => {
-    const out = buildNowShow(input({ retro: capture() }));
+  it('les propositions en attente de la dernière rétro donnent proposition-retro', () => {
+    const out = buildNowShow(input({ captures: [capture()] }));
     const retros = out.alertes.filter((a) => a.type === 'proposition-retro');
     expect(retros).toHaveLength(1);
     expect(retros[0]).toMatchObject({
@@ -126,16 +137,17 @@ describe('buildNowShow — les alertes, une par élément', () => {
     });
   });
 
-  it('question-session et sprint-sans-retro sont dits non mesurés, jamais comptés à zéro', () => {
+  it('question-session est dite non mesurée, jamais comptée à zéro ; les sprints sans rétro ne sont plus dits incalculables', () => {
     const out = buildNowShow(input());
     expect(out.alertes).toEqual([]);
     expect(out.non_mesure).toHaveLength(2);
-    expect(out.non_mesure.join(' ')).toMatch(/question/);
-    expect(out.non_mesure.join(' ')).toMatch(/sprint/);
+    expect(out.non_mesure.join(' ')).toMatch(/question-session/);
+    expect(out.non_mesure.join(' ')).not.toMatch(/incalculables|pas encore calculables/);
+    expect(out.non_mesure.join(' ')).toMatch(/anciennes captures ne nomment pas leurs sprints/);
   });
 
   it('une dernière rétro illisible est dite en mots, jamais comptée comme « aucune proposition »', () => {
-    const out = buildNowShow(input({ retroIllisible: 'docs/captures/2026-11-10-retro-a.md' }));
+    const out = buildNowShow(input({ capturesIllisibles: ['docs/captures/2026-11-10-retro-a.md'] }));
     expect(out.alertes).toEqual([]);
     expect(out.non_mesure).toHaveLength(3);
     expect(out.non_mesure.join(' ')).toContain('docs/captures/2026-11-10-retro-a.md');
@@ -147,8 +159,124 @@ describe('buildNowShow — les alertes, une par élément', () => {
   });
 
   it('respecte son schéma strict', () => {
-    const out = buildNowShow(input({ actives: [active({ id: '1', blocked: 'panel' })], retro: capture() }));
+    const out = buildNowShow(input({ actives: [active({ id: '1', blocked: 'panel' })], captures: [capture()] }));
     expect(NowShowSchema.safeParse(out).success).toBe(true);
     expect(NowShowSchema.safeParse({ ...out, inconnu: 1 }).success).toBe(false);
+  });
+});
+
+const prop = (proposition: string, status: '✅' | '⏳' = '⏳') => ({
+  proposition,
+  kind: 'action' as const,
+  by: ['qa'],
+  status,
+  decision: status === '⏳' ? '' : 'oui',
+  ...(status === '⏳' ? {} : { date: '2026-11-01' }),
+});
+const dated = (jour: string, actions: ReturnType<typeof prop>[]) =>
+  capture({ file: `docs/captures/${jour}-retro-x.md`, date: jour, actions });
+
+describe('buildNowShow — propositions de rétro, bornées dans le temps', () => {
+  it('annonce une proposition d’une capture de moins de 14 jours avant la plus récente, compte les plus anciennes sans les annoncer', () => {
+    expect(PROPOSITION_FENETRE_JOURS).toBe(14);
+    const out = buildNowShow(
+      input({
+        captures: [
+          dated('2026-11-01', [prop('Ancienne A'), prop('Ancienne B'), prop('Tranchée', '✅')]),
+          dated('2026-11-15', [prop('Dans la fenêtre')]),
+          dated('2026-11-28', [prop('Récente')]),
+        ],
+      }),
+    );
+    expect(out.alertes.filter((a) => a.type === 'proposition-retro').map((a) => a.titre)).toEqual(['Dans la fenêtre', 'Récente']);
+    expect(out.non_mesure.join(' ')).toContain('2 propositions de rétro plus anciennes attendent encore, non annoncées');
+  });
+
+  it('la borne est stricte : une capture à exactement 14 jours de la plus récente est trop ancienne', () => {
+    const out = buildNowShow(
+      input({ captures: [dated('2026-11-14', [prop('Pile 14 jours')]), dated('2026-11-28', [prop('Récente')])] }),
+    );
+    expect(out.alertes.filter((a) => a.type === 'proposition-retro').map((a) => a.titre)).toEqual(['Récente']);
+    expect(out.non_mesure.join(' ')).toContain('1 proposition de rétro plus ancienne attend encore, non annoncée');
+  });
+
+  it('sans proposition ancienne en attente, aucune phrase sur les anciennes', () => {
+    const out = buildNowShow(input({ captures: [dated('2026-11-28', [prop('Récente')])] }));
+    expect(out.non_mesure.join(' ')).not.toMatch(/plus anciennes? attend/);
+  });
+
+  it('une capture illisible est nommée dans « pas mesuré », même quand d’autres sont lues', () => {
+    const out = buildNowShow(
+      input({ captures: [dated('2026-11-28', [prop('Récente')])], capturesIllisibles: ['docs/captures/2026-11-20-retro-cassee.md'] }),
+    );
+    expect(out.alertes.filter((a) => a.type === 'proposition-retro')).toHaveLength(1);
+    expect(out.non_mesure.join(' ')).toContain('docs/captures/2026-11-20-retro-cassee.md');
+  });
+});
+
+const sprint = (slug: string, jour: string) => ({
+  slug,
+  numero: 7,
+  but: `But de ${slug}`,
+  fichier: `docs/sprints/${jour}-sprint-${slug}.md`,
+  jour,
+  retro: null as string | null,
+});
+
+describe('buildNowShow — sprints sans rétro', () => {
+  const captures = [dated('2026-11-28', [])];
+  it('annonce un sprint sans rétro clos après la dernière capture ; ni le plus ancien, ni celui du jour de la capture, ni le déjà relu, ni le déjà demandé', () => {
+    const demande = { id: 'demande-1', titre: 'Rétro demandée', date: '2026-11-29', slugs: ['demande'] };
+    const out = buildNowShow(
+      input({
+        captures,
+        demandes: [demande],
+        sprints: [
+          sprint('apres', '2026-11-29'),
+          sprint('demande', '2026-11-29'),
+          { ...sprint('relu', '2026-11-29'), retro: 'docs/captures/2026-11-28-retro-x.md' },
+          sprint('meme-jour', '2026-11-28'),
+          sprint('ancien', '2026-11-20'),
+        ],
+      }),
+    );
+    const sprints = out.alertes.filter((a) => a.type === 'sprint-sans-retro');
+    expect(sprints).toHaveLength(1);
+    expect(sprints[0]).toMatchObject({
+      id: 'apres',
+      fichier: 'docs/sprints/2026-11-29-sprint-apres.md',
+      date: '2026-11-29',
+    });
+    expect(sprints[0].titre).toContain('But de apres');
+  });
+
+  it('sans aucune capture lisible, tout sprint sans rétro est annoncé', () => {
+    const out = buildNowShow(input({ sprints: [sprint('a', '2026-11-01'), sprint('b', '2026-11-02')] }));
+    expect(out.alertes.filter((a) => a.type === 'sprint-sans-retro').map((a) => a.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('buildNowShow — version à poser depuis la dernière étiquette', () => {
+  const coupe = (nombre: number | null, derniereEtiquette: string | null = 'v0.23.0') => ({ derniereEtiquette, nombre });
+  it('annonce à partir du seuil, avec le compte et l’étiquette ; en dessous, rien', () => {
+    expect(VERSION_SEUIL_FICHES).toBe(5);
+    const at = buildNowShow(input({ coupe: coupe(5) })).alertes.filter((a) => a.type === 'version-a-poser');
+    expect(at).toHaveLength(1);
+    expect(at[0].titre).toBe('5 fiches livrées depuis v0.23.0');
+    expect(at[0].id).toContain('v0.23.0');
+    expect(buildNowShow(input({ coupe: coupe(4) })).alertes).toEqual([]);
+    expect(buildNowShow(input({ coupe: coupe(null, null) })).alertes).toEqual([]);
+  });
+
+  it('l’identifiant change avec l’étiquette : une alerte fermée ne revient qu’à la version suivante', () => {
+    const id = (etiquette: string) => buildNowShow(input({ coupe: coupe(9, etiquette) })).alertes[0].id;
+    expect(id('v0.23.0')).not.toBe(id('v0.24.0'));
+    const closed = new Set([alertKey('version-a-poser', id('v0.23.0'))]);
+    expect(buildNowShow(input({ coupe: coupe(9), fermees: closed })).alertes).toEqual([]);
+    expect(buildNowShow(input({ coupe: coupe(9, 'v0.24.0'), fermees: closed })).alertes).toHaveLength(1);
+  });
+
+  it('chacun des trois nouveaux types se ferme', () => {
+    for (const type of ['version-a-poser', 'proposition-retro', 'sprint-sans-retro']) expect(isClosable(type)).toBe(true);
   });
 });

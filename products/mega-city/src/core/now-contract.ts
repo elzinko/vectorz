@@ -38,9 +38,22 @@ export const CLOSABLE_ALERT_TYPES = ALERT_TYPES.filter((type) => type !== 'retro
 
 export const isClosable = (type: string): boolean => (CLOSABLE_ALERT_TYPES as readonly string[]).includes(type);
 
+/**
+ * Les trois bornes de ce qui sonne, à UN endroit (fiche 20261129175151232, bornes du product-owner virtuel,
+ * à confirmer par le PO). Sans elles, 63 propositions et 95 sprints sortiraient d'un coup.
+ *
+ * - Propositions : seules celles des captures datées de MOINS de ce nombre de jours avant la capture la
+ *   plus récente sont annoncées ; les autres sont comptées dans `non_mesure`.
+ * - Version : une alerte à partir de ce nombre de fiches livrées depuis la dernière étiquette.
+ * - Sprints : seuls ceux clos STRICTEMENT après la capture la plus récente sont annoncés (`sprintsAnnonces`) :
+ *   les anciennes captures ne nomment pas leurs sprints, on ne sait pas lesquels elles ont relus.
+ */
+export const PROPOSITION_FENETRE_JOURS = 14;
+export const VERSION_SEUIL_FICHES = 5;
+
 const AlerteSchema = z.strictObject({
   type: z.enum(ALERT_TYPES),
-  id: z.string().describe('Identifiant de l’élément : id de fiche, version, ou `<capture>#<rang>` pour une proposition de rétro.'),
+  id: z.string().describe('Identifiant de l’élément : id de fiche, version (`depuis-<étiquette>` pour les fiches livrées depuis la dernière), slug du sprint, ou `<capture>#<rang>` pour une proposition de rétro.'),
   titre: z.string(),
   raison: z.string().describe('Pourquoi l’élément alerte : le mot de `blocked:`, le genre de la proposition, l’état du lot.'),
   decision: z.string().describe('La décision attendue du PO, en français.'),
@@ -81,6 +94,8 @@ export type NowAlert = NowShow['alertes'][number];
 
 type Active = BoardContract['actives'][number];
 type Lot = BoardContract['versions']['lots'][number];
+type Coupe = BoardContract['versions']['prochaineCoupe'];
+type Sprint = BoardContract['sprints'][number];
 
 export interface NowShowInput {
   /** Fiches à faire du plan (`board show` : `actives`). */
@@ -89,10 +104,14 @@ export interface NowShowInput {
   lots: readonly Pick<Lot, 'version' | 'nom' | 'etat' | 'etiquette'>[];
   /** Date de création des fiches, par id, lue au bord ; absente = '' . */
   dates: ReadonlyMap<string, string>;
-  /** La dernière capture de rétro, ou null. */
-  retro: RetroCapture | null;
-  /** Le fichier de la dernière capture quand son en-tête est illisible : dit en mots, jamais ignoré. */
-  retroIllisible?: string;
+  /** Les captures de rétro lisibles (`board show` ne les publie pas : lues par `ezk retro captures`). */
+  captures: readonly RetroCapture[];
+  /** Les fichiers des captures dont l'en-tête est illisible : dits en mots, jamais ignorés. */
+  capturesIllisibles?: readonly string[];
+  /** Ce qui est livré depuis la dernière étiquette (`board show` : `versions.prochaineCoupe`). */
+  coupe: Pick<Coupe, 'derniereEtiquette' | 'nombre'>;
+  /** Les sprints publiés (`board show` : `sprints`), `retro` dit celui que nulle capture n'a relu. */
+  sprints: readonly Pick<Sprint, 'slug' | 'numero' | 'but' | 'fichier' | 'jour' | 'retro'>[];
   /** Les rétros demandées et pas encore jouées, lues au bord (`io/retro-demandes-load.ts`) ; absentes = aucune. */
   demandes?: readonly RetroDemande[];
   /** Les suites de la boussole (`suggestNow`). */
@@ -108,7 +127,7 @@ export const alertKey = (type: string, id: string): string => `${type}:${id}`;
 
 const NON_MESURE = [
   'Questions posées par la méthode dans une session (`question-session`) : pas encore calculées, aucune alerte de ce type n’est publiée.',
-  'Sprints clos sans rétro (`sprint-sans-retro`) : pas encore calculables, le compte rendu d’un sprint ne dit pas s’il a eu sa rétro.',
+  'Sprints sans rétro (`sprint-sans-retro`) : seuls ceux clos après la dernière rétro sont annoncés ; les plus anciens ne le sont pas, parce que les anciennes captures ne nomment pas leurs sprints.',
 ];
 
 function ficheAlert(f: NowShowInput['actives'][number], dates: ReadonlyMap<string, string>): NowAlert | null {
@@ -137,24 +156,79 @@ function versionAlert(lot: NowShowInput['lots'][number]): NowAlert {
   };
 }
 
-function retroAlerts(retro: RetroCapture | null): NowAlert[] {
-  if (retro === null) return [];
-  return retro.actions.flatMap((action, index) =>
-    action.status !== '⏳'
-      ? []
-      : [
-          {
-            type: 'proposition-retro' as const,
-            id: `${retro.file}#${index + 1}`,
-            titre: action.proposition,
-            raison: `proposition de rétro (${action.kind}) en attente`,
-            decision: 'accepter ou refuser la proposition',
-            fichier: retro.file,
-            date: retro.date,
-          },
-        ],
-  );
+const DAY_MS = 86_400_000;
+const daysBetween = (from: string, to: string): number => (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;
+
+/** La date de la capture la plus récente, ou `null` sans capture lisible. */
+const newestCaptureDate = (captures: readonly RetroCapture[]): string | null =>
+  captures.reduce<string | null>((newest, c) => (newest === null || c.date > newest ? c.date : newest), null);
+
+const pendingActions = (capture: RetroCapture) => capture.actions.flatMap((action, index) => (action.status === '⏳' ? [{ action, rank: index + 1 }] : []));
+
+/**
+ * Les propositions en attente, coupées en deux d'après `PROPOSITION_FENETRE_JOURS` : celles qu'on annonce,
+ * et le NOMBRE des plus anciennes, que `non_mesure` dit. Les deux viennent de la même lecture.
+ */
+function retroAlerts(captures: readonly RetroCapture[]): { alerts: NowAlert[]; olderPending: number } {
+  const newest = newestCaptureDate(captures);
+  const alerts: NowAlert[] = [];
+  let olderPending = 0;
+  for (const capture of captures) {
+    const recent = newest !== null && daysBetween(capture.date, newest) < PROPOSITION_FENETRE_JOURS;
+    for (const { action, rank } of pendingActions(capture)) {
+      if (!recent) {
+        olderPending += 1;
+        continue;
+      }
+      alerts.push({
+        type: 'proposition-retro',
+        id: `${capture.file}#${rank}`,
+        titre: action.proposition,
+        raison: `proposition de rétro (${action.kind}) en attente`,
+        decision: 'accepter ou refuser la proposition',
+        fichier: capture.file,
+        date: capture.date,
+      });
+    }
+  }
+  return { alerts, olderPending };
 }
+
+/** Les sprints clos strictement après la capture la plus récente (tous, sans capture lisible), sans rétro et pas déjà demandés. */
+function sprintAlerts(input: NowShowInput): NowAlert[] {
+  const newest = newestCaptureDate(input.captures);
+  const asked = new Set((input.demandes ?? []).flatMap((d) => d.slugs));
+  return input.sprints
+    .filter((s) => s.retro === null && !asked.has(s.slug) && (newest === null || s.jour > newest))
+    .map((s) => ({
+      type: 'sprint-sans-retro' as const,
+      id: s.slug,
+      titre: s.but === null ? `Sprint ${s.numero}` : `Sprint ${s.numero} : ${s.but}`,
+      raison: 'sprint clos que nulle rétro n’a relu',
+      decision: 'relire le sprint dans une rétro : /ezk-retro run',
+      fichier: s.fichier,
+      date: s.jour,
+    }));
+}
+
+/** « Version à poser » depuis la dernière étiquette : son id la porte, donc fermée elle reste fermée jusqu'à l'étiquette suivante. */
+function coupeAlert({ derniereEtiquette, nombre }: NowShowInput['coupe']): NowAlert[] {
+  if (derniereEtiquette === null || nombre === null || nombre < VERSION_SEUIL_FICHES) return [];
+  return [
+    {
+      type: 'version-a-poser',
+      id: `depuis-${derniereEtiquette}`,
+      titre: `${nombre} fiches livrées depuis ${derniereEtiquette}`,
+      raison: `${nombre} fiches livrées depuis la dernière étiquette, ${derniereEtiquette}`,
+      decision: 'poser la prochaine étiquette de version',
+      fichier: '',
+      date: '',
+    },
+  ];
+}
+
+const olderPendingSentence = (n: number): string =>
+  `${n} ${n === 1 ? 'proposition de rétro plus ancienne attend encore, non annoncée' : 'propositions de rétro plus anciennes attendent encore, non annoncées'} (capture datée de ${PROPOSITION_FENETRE_JOURS} jours ou plus avant la plus récente).`;
 
 function demandeAlerts(demandes: readonly RetroDemande[]): NowAlert[] {
   return demandes.map((d) => ({
@@ -174,7 +248,15 @@ export function buildNowShow(input: NowShowInput): NowShow {
   const fiches = input.actives.flatMap((f) => ficheAlert(f, input.dates) ?? []);
   const versions = input.lots.filter((l) => l.etat === 'a-clore' && l.etiquette === null).map(versionAlert);
   const closed = input.fermees ?? new Set<string>();
-  const published = [...fiches, ...retroAlerts(input.retro), ...demandeAlerts(input.demandes ?? []), ...versions];
+  const retro = retroAlerts(input.captures);
+  const published = [
+    ...fiches,
+    ...retro.alerts,
+    ...demandeAlerts(input.demandes ?? []),
+    ...sprintAlerts(input),
+    ...versions,
+    ...coupeAlert(input.coupe),
+  ];
   // Une demande de rétro ne se ferme pas : elle sort d'elle-même quand une rétro la joue. La masquer ici
   // laisserait une demande en attente que plus rien ne montre.
   const alertes = published.filter((a) => !isClosable(a.type) || !closed.has(alertKey(a.type, a.id)));
@@ -184,12 +266,13 @@ export function buildNowShow(input: NowShowInput): NowShow {
     fermees: { total: published.length - alertes.length },
     non_mesure: [
       ...NON_MESURE,
+      ...(retro.olderPending === 0 ? [] : [olderPendingSentence(retro.olderPending)]),
       ...(input.fermeesIllisible === undefined
         ? []
         : [`Alertes fermées : le fichier ${input.fermeesIllisible} est illisible, aucune alerte n’est masquée.`]),
-      ...(input.retroIllisible === undefined
-        ? []
-        : [`Propositions de rétro (\`proposition-retro\`) : la dernière capture, ${input.retroIllisible}, est illisible, aucune proposition n’est publiée.`]),
+      ...(input.capturesIllisibles ?? []).map(
+        (file) => `Propositions de rétro (\`proposition-retro\`) : la capture ${file} est illisible, ses propositions ne sont pas publiées.`,
+      ),
     ],
     suites: input.suites.map((s) => ({ kind: s.kind, command: s.command, reason: s.reason })),
   };

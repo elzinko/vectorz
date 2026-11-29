@@ -65,17 +65,17 @@ Le contrat `now-show/v1` connaît déjà ces types d'alerte. Seul le calcul manq
 
 ## Critères d'acceptation
 
-- [ ] Avec au moins 5 fiches livrées depuis la dernière étiquette, `ezk now --json` publie une alerte
+- [x] Avec au moins 5 fiches livrées depuis la dernière étiquette, `ezk now --json` publie une alerte
   `version-a-poser` qui dit le même compte que `versions.prochaineCoupe.livrees`. Avec 4 ou moins, aucune.
-- [ ] Une proposition en attente dans une capture de moins de 14 jours avant la plus récente sort en alerte
+- [x] Une proposition en attente dans une capture de moins de 14 jours avant la plus récente sort en alerte
   `proposition-retro` ; une plus ancienne n'en a pas mais est comptée dans « pas mesuré ». Un test le prouve
   avec trois captures. Une capture illisible est nommée dans « pas mesuré », jamais ignorée.
-- [ ] Un sprint sans rétro, clos après la dernière capture, sort en alerte `sprint-sans-retro` ; un sprint
+- [x] Un sprint sans rétro, clos après la dernière capture, sort en alerte `sprint-sans-retro` ; un sprint
   plus ancien, ou déjà demandé, n'en a pas. Un test couvre les trois cas.
-- [ ] Le bloc « pas mesuré » ne dit plus que les sprints sans rétro sont incalculables, et dit le nombre des
+- [x] Le bloc « pas mesuré » ne dit plus que les sprints sans rétro sont incalculables, et dit le nombre des
   propositions anciennes non annoncées.
-- [ ] `ezk now close version-a-poser <id>` masque l'alerte, et le compte des alertes fermées monte de un.
-- [ ] Le schéma et l'exemple de `contracts/now-show/v1/` passent ; les tests du serveur local qui lisent ce
+- [x] `ezk now close version-a-poser <id>` masque l'alerte, et le compte des alertes fermées monte de un.
+- [x] Le schéma et l'exemple de `contracts/now-show/v1/` passent ; les tests du serveur local qui lisent ce
   contrat passent sans retouche.
 
 ## Comment vérifier
@@ -105,3 +105,7 @@ Le contrat `now-show/v1` connaît déjà ces types d'alerte. Seul le calcul manq
 - 2026-11-29 — [ezk-pm] Borne (b), sprints : seulement les sprints dont le jour est strictement après la date de la capture la plus récente, hors sprints déjà demandés (aujourd'hui : 4 sprints, ceux du 29 novembre). Raison : 95 alertes sur d'anciens sprints seraient fausses, 63 captures sur 64 ne nomment pas leurs sprints. Le bloc « pas mesuré » le dit. À CONFIRMER PAR LE PO.
 - 2026-11-29 — [ezk-pm] Borne (c), version : au moins 5 fiches livrées depuis la dernière étiquette (aujourd'hui : 61). Raison : l'identifiant porte l'étiquette, donc une alerte fermée reste fermée jusqu'à la version suivante, et 5 évite de sonner après la première fiche d'un cycle. La méthode ne pose pas de numéro de version : elle annonce seulement. Constante nommée. À CONFIRMER PAR LE PO.
 - 2026-11-29 — [ezk-pm] Chiffres remis à jour au 29 novembre au soir (le rédacteur avait 56, 29 et 46) : 61 fiches livrées depuis v0.23.0, 58 alertes (41 idées à groomer, 17 fiches bloquées).
+- 2026-11-29 — [ezk-dev] Construit. Les trois bornes vivent en haut de `src/core/now-contract.ts` : `PROPOSITION_FENETRE_JOURS` (14, stricte : une capture à 14 jours pile n'est plus annoncée), `VERSION_SEUIL_FICHES` (5) et la règle des sprints (strictement après la capture la plus récente, dans `sprintAlerts`).
+- 2026-11-29 — [ezk-dev] Les trois nouveaux types sont FERMABLES par `ezk now close`, sans exception à `CLOSABLE_ALERT_TYPES` (seule la demande de rétro ne l'est pas). Identifiants : `<capture>#<rang>` pour une proposition, le slug du compte rendu pour un sprint, `depuis-<étiquette>` pour la version (distinct de l'id d'un lot, qui est le numéro de version non posé) : fermée, elle ne revient qu'avec une nouvelle étiquette.
+- 2026-11-29 — [ezk-dev] Choix à confirmer : sans aucune capture lisible, tous les sprints sans rétro sont annoncés (la borne « après la dernière capture » n'a pas de repère). Une capture illisible est nommée dans « pas mesuré » ; la phrase sur les propositions anciennes n'apparaît que s'il y en a.
+2026-11-29 — Livrée. Sur le dépôt vectorz : 53 alertes avant, 65 après (6 propositions de rétro, 5 sprints sans rétro, 1 version à poser : « 64 fiches livrées depuis v0.23.0 ») ; « pas mesuré » dit que 57 propositions plus anciennes ne sont pas annoncées. Les trois types se ferment par `ezk now close`. Choix du développeur, à confirmer par le PO avec les trois bornes : sans aucune capture lisible, tous les sprints sans rétro sont annoncés. Limites notées par la revue : `now show` relit maintenant toutes les captures, trois fois par appel (1,2 s mesurée) ; l'identifiant d'une proposition porte son rang dans la capture, donc réordonner une capture déjà fermée décalerait l'alerte fermée ; une capture datée dans le futur masquerait les alertes réelles. Dette antérieure : la liste des types d'alerte vit à trois endroits (méthode, deux fichiers du serveur local).

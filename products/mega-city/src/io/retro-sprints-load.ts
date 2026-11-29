@@ -8,7 +8,7 @@
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { isRetroCaptureName, parseRetroCapture } from '../core/retro-capture.js';
+import { type RetroCapture, isRetroCaptureName, parseRetroCapture } from '../core/retro-capture.js';
 import type { CaptureSprints } from '../core/retro-sprints.js';
 import { scrumPaths } from '../loaders/project-config.js';
 import { SPRINTS_DIR } from './sprint-reports.js';
@@ -21,19 +21,23 @@ function namesIn(root: string, sub: string): string[] {
 /** Les noms des comptes rendus de sprint du projet (`docs/sprints/`). */
 export const sprintReportNames = (root: string): string[] => namesIn(root, SPRINTS_DIR).filter((n) => n.endsWith('.md'));
 
+/** Toutes les captures du projet : les lisibles en entier, les illisibles par leur fichier (relatif au projet). */
+export function readCaptures(root: string): { captures: RetroCapture[]; illisibles: string[] } {
+  const rel = scrumPaths(root).retroCaptures;
+  const captures: RetroCapture[] = [];
+  const illisibles: string[] = [];
+  for (const name of namesIn(root, rel).filter(isRetroCaptureName).sort()) {
+    const file = `${rel}/${name}`;
+    const { capture } = parseRetroCapture(file, readFileSync(join(root, rel, name), 'utf8'));
+    if (capture) captures.push(capture);
+    else illisibles.push(file);
+  }
+  return { captures, illisibles };
+}
+
 /**
  * Les captures valides du projet, dossier `scrum:` du projet (défaut `docs/captures`). Une capture
  * illisible ou au mauvais nom (le filtre `isRetroCaptureName`) n'en est pas une : elle ne cite aucun sprint. `file` est relatif au projet.
  */
-export function validCaptures(root: string): CaptureSprints[] {
-  const rel = scrumPaths(root).retroCaptures;
-  const out: CaptureSprints[] = [];
-  for (const name of namesIn(root, rel).filter(isRetroCaptureName).sort()) {
-    const file = `${rel}/${name}`;
-    const { capture } = parseRetroCapture(file, readFileSync(join(root, rel, name), 'utf8'));
-    if (capture) {
-      out.push({ file, date: capture.date, sprints: capture.sprints, relectures: capture.relectures });
-    }
-  }
-  return out;
-}
+export const validCaptures = (root: string): CaptureSprints[] =>
+  readCaptures(root).captures.map((c) => ({ file: c.file, date: c.date, sprints: c.sprints, relectures: c.relectures }));

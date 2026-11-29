@@ -42,7 +42,9 @@ describe('buildNowShow — l’alerte retro-demandee', () => {
     actives: [],
     lots: [],
     dates: new Map<string, string>(),
-    retro: null,
+    captures: [],
+      sprints: [],
+      coupe: { derniereEtiquette: null, nombre: null },
     suites: [],
   };
 
