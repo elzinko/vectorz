@@ -68,6 +68,7 @@ Relevé page par page (rapport du contrôle final, 29 novembre) :
 - vue Loi : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Loi
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - Preuves d'écran : version [avant](../../docs/pr-evidence/20261129163317024/version-avant.png) / [après](../../docs/pr-evidence/20261129163317024/version-apres.png) · Loi [avant](../../docs/pr-evidence/20261129163317024/loi-avant.png) / [après](../../docs/pr-evidence/20261129163317024/loi-apres.png) · [DoD](../../docs/pr-evidence/20261129163317024/dod-apres.png)
+- Preuve du lien « voir → » de la page DoR, prise le 29 nov. après correction, sur l'instance du pilote : la page annonce [9 fiches prêtes](../../docs/pr-evidence/20261129163317024/dor-voir.png), la liste ouverte montre [9 résultats](../../docs/pr-evidence/20261129163317024/dor-vers-fiches.png).
 
 ## Notes / décisions
 
