@@ -7,10 +7,10 @@ product: mega-city
 milestone: qualite
 version:
 labels: [sprint, tests]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (494a440f)"
 evidence: none # un test et un script, aucun écran
 created: 2026-11-28
 ---

@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128111349515_test-numero-continu-instable.md](../20261128111349515_test-numero-continu-instable.md)
+> 🗎 Rendu de la fiche [features/20261128111349515_test-numero-continu-instable.md](../done/20261128111349515_test-numero-continu-instable.md)
 
 # 20261128111349515 — Le test du numéro continu de sprint échoue une fois sur cinq
 
