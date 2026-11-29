@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128124923463_annuaire-et-pages-de-detail-a-l-image-de-la-maquette.md](../20261128124923463_annuaire-et-pages-de-detail-a-l-image-de-la-maquette.md)
+> 🗎 Rendu de la fiche [features/20261128124923463_annuaire-et-pages-de-detail-a-l-image-de-la-maquette.md](../done/20261128124923463_annuaire-et-pages-de-detail-a-l-image-de-la-maquette.md)
 
 # 20261128124923463 — L'Annuaire et les pages de détail sont mis en page comme dans la maquette
 
