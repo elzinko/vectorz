@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128094701684_versions-prochain-numero-et-versionner.md](../20261128094701684_versions-prochain-numero-et-versionner.md)
+> 🗎 Rendu de la fiche [features/20261128094701684_versions-prochain-numero-et-versionner.md](../done/20261128094701684_versions-prochain-numero-et-versionner.md)
 
 # 20261128094701684 — Versions : choisir le prochain numéro, et « Versionner » dit ce qu'il déroule
 
