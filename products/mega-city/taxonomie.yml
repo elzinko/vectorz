@@ -87,6 +87,7 @@ commandes:
   now: methode
   config: methode  # PO, 2026-11-15 : les réglages du projet, pas seulement GitHub
   process: methode
+  glossaire: methode  # fiche 20261114131616634 : le vocabulaire de la méthode, source des boutons « i »
   # modules — hors méthode, activables, par famille
   pr: modules/github
   forge: modules/github

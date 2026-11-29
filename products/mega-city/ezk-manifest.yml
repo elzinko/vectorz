@@ -93,6 +93,12 @@ commands:
     summary: Les étapes de chaque skill, qui les joue, et leurs réglages (--json, --root <projet>).
     project: true
 
+  # --- glossaire : les définitions de la méthode (fiche 20261114131616634) ---
+  - domain: glossaire
+    verb: show
+    run: bin/glossaire-show.ts
+    summary: Le glossaire de la méthode, un terme par ligne avec sa définition en clair (--json).
+
   # --- backlog : les fiches ---
   - domain: backlog
     verb: check

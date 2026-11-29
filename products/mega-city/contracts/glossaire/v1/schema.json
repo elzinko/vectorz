@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "termes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "terme": {
+            "type": "string",
+            "description": "Le mot, tel qu’il s’écrit à l’écran."
+          },
+          "en_clair": {
+            "type": "string",
+            "description": "Sa définition en français clair."
+          },
+          "ou_il_joue": {
+            "type": "string",
+            "description": "Où il joue : un écran, une commande, un dossier ou un chapitre du vocabulaire."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "garder",
+              "traduire",
+              "supprimer"
+            ],
+            "description": "garder : mot utile · traduire : garder l’idée, dire autrement · supprimer : à éviter."
+          },
+          "scrum": {
+            "type": "string",
+            "description": "Le mot Scrum équivalent ; '' s'il n'y en a pas."
+          },
+          "conseil": {
+            "type": "string",
+            "description": "Ce qu'il faut dire à la place, ou la nuance du verdict ; '' s'il n'y en a pas."
+          },
+          "renvois": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Les termes voisins, écrits comme dans `terme`."
+          }
+        },
+        "required": [
+          "terme",
+          "en_clair",
+          "ou_il_joue",
+          "verdict",
+          "scrum",
+          "conseil",
+          "renvois"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "termes"
+  ]
+}

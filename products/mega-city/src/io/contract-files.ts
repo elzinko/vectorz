@@ -13,6 +13,7 @@
  *   contracts/process-show/v1/schema.json, example.json            ← les étapes fines de chaque skill
  *   contracts/graph-check/v1/schema.json, example.json             ← le graphe de la méthode, briques et liens
  *   contracts/now-show/v1/schema.json, example.json                ← les alertes de la cloche (`ezk now --json`)
+ *   contracts/glossaire/v1/schema.json, example.json               ← le glossaire de la méthode (`ezk glossaire show --json`)
  *   contracts/sprint-show/v1/schema.json, example.json             ← un compte rendu de sprint en champs (`ezk sprint show <slug> --json`)
  * Chaque schéma est tiré du schéma zod ; chaque exemple est la sortie de la commande sur la fixture.
  * L'exemple de `ezk process show --json` porte les VRAIES étapes de `method/etapes.yml` (la fixture ne
@@ -34,6 +35,7 @@ import { MAPS_SCHEMA_VERSION, MapsContractSchema } from '../core/maps-contract.j
 import { PROCESS_SCHEMA_VERSION, ProcessContractSchema } from '../core/process-contract.js';
 import { PROCESS_SHOW_SCHEMA_VERSION, ProcessShowSchema } from '../core/process-show.js';
 import { GRAPH_CHECK_SCHEMA_VERSION, GraphCheckSchema } from '../core/graph-check.js';
+import { GLOSSAIRE_SCHEMA_VERSION, GlossaireShowSchema, buildGlossaireShow, validateGlossaire } from '../core/glossaire.js';
 import { NOW_SCHEMA_VERSION, NowShowSchema } from '../core/now-contract.js';
 import { SPRINT_SHOW_SCHEMA_VERSION, SprintShowSchema } from '../core/sprint-show-contract.js';
 import { BACKLOG_SCHEMA_VERSION, BacklogShowFicheSchema, BacklogShowListeSchema } from '../core/fiche-detail.js';
@@ -81,11 +83,47 @@ export const GRAPH_CHECK_EXAMPLE_FILE = `${GRAPH_CHECK_DIR}/example.json`;
 const NOW_DIR = `contracts/now-show/v${NOW_SCHEMA_VERSION}`;
 export const NOW_SCHEMA_FILE = `${NOW_DIR}/schema.json`;
 export const NOW_EXAMPLE_FILE = `${NOW_DIR}/example.json`;
-const SPRINT_SHOW_DIR = `contracts/sprint-show/v${SPRINT_SHOW_SCHEMA_VERSION}`;
+const GLOSSAIRE_DIR = `contracts/glossaire/v${GLOSSAIRE_SCHEMA_VERSION}`;
+export const GLOSSAIRE_SCHEMA_FILE = `${GLOSSAIRE_DIR}/schema.json`;
+export const GLOSSAIRE_EXAMPLE_FILE = `${GLOSSAIRE_DIR}/example.json`;
+const SPRINT_SHOW_DIR =`contracts/sprint-show/v${SPRINT_SHOW_SCHEMA_VERSION}`;
 export const SPRINT_SHOW_SCHEMA_FILE = `${SPRINT_SHOW_DIR}/schema.json`;
 export const SPRINT_SHOW_EXAMPLE_FILE = `${SPRINT_SHOW_DIR}/example.json`;
 /** Le sprint de la fixture qui sert d'exemple à `ezk sprint show <slug> --json` : daté, avec son JSON rangé. */
 export const FIXTURE_SPRINT = 'second';
+
+/**
+ * L'exemple de `ezk glossaire show --json` part de trois termes écrits ici, pas de `method/glossaire.yml` :
+ * un exemple ne doit pas changer à chaque mot ajouté. Un mot avec son équivalent Scrum et des renvois, un
+ * mot à traduire avec son conseil, un mot sans équivalent.
+ */
+const GLOSSAIRE_FIXTURE = {
+  termes: [
+    {
+      terme: 'Sprint',
+      en_clair: "Une période de travail courte où l'équipe construit un lot de fiches, puis le scelle.",
+      ou_il_joue: 'écran Sprint',
+      verdict: 'garder',
+      scrum: 'Sprint',
+      renvois: ['Lot'],
+    },
+    {
+      terme: 'Lot',
+      en_clair: "L'ensemble des fiches qu'un sprint s'engage à livrer.",
+      ou_il_joue: 'écran Sprint',
+      verdict: 'garder',
+      scrum: 'Sprint Backlog',
+      renvois: ['Sprint'],
+    },
+    {
+      terme: 'Gate',
+      en_clair: 'Un point de contrôle bloquant, comme les tests avant une fusion.',
+      ou_il_joue: 'écran Process',
+      verdict: 'traduire',
+      conseil: 'dire « point de contrôle » ou « jalon » face au PO.',
+    },
+  ],
+};
 
 /**
  * Les exemples de `ezk recipes --json` et `ezk recipes show --json` partent d'entrées écrites ici, pas de
@@ -440,6 +478,8 @@ export function renderContractFiles(fixtureRoot?: string): Record<string, string
       [GRAPH_CHECK_EXAMPLE_FILE]: exampleText(graphCheckExample()),
       [NOW_SCHEMA_FILE]: schemaText(NowShowSchema),
       [NOW_EXAMPLE_FILE]: exampleText(nowShowData(root)),
+      [GLOSSAIRE_SCHEMA_FILE]: schemaText(GlossaireShowSchema),
+      [GLOSSAIRE_EXAMPLE_FILE]: exampleText(buildGlossaireShow(validateGlossaire(GLOSSAIRE_FIXTURE))),
       [SPRINT_SHOW_SCHEMA_FILE]: schemaText(SprintShowSchema),
       [SPRINT_SHOW_EXAMPLE_FILE]: exampleText(sprintShowData(root, FIXTURE_SPRINT)),
     };

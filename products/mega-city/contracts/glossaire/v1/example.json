@@ -1,0 +1,36 @@
+{
+ "schema_version": 1,
+ "termes": [
+  {
+   "terme": "Sprint",
+   "en_clair": "Une période de travail courte où l'équipe construit un lot de fiches, puis le scelle.",
+   "ou_il_joue": "écran Sprint",
+   "verdict": "garder",
+   "scrum": "Sprint",
+   "conseil": "",
+   "renvois": [
+    "Lot"
+   ]
+  },
+  {
+   "terme": "Lot",
+   "en_clair": "L'ensemble des fiches qu'un sprint s'engage à livrer.",
+   "ou_il_joue": "écran Sprint",
+   "verdict": "garder",
+   "scrum": "Sprint Backlog",
+   "conseil": "",
+   "renvois": [
+    "Sprint"
+   ]
+  },
+  {
+   "terme": "Gate",
+   "en_clair": "Un point de contrôle bloquant, comme les tests avant une fusion.",
+   "ou_il_joue": "écran Process",
+   "verdict": "traduire",
+   "scrum": "",
+   "conseil": "dire « point de contrôle » ou « jalon » face au PO.",
+   "renvois": []
+  }
+ ]
+}

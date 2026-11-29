@@ -1,0 +1,378 @@
+termes:
+  - terme: Backlog
+    en_clair: La liste ordonnée des choses à construire (les « fiches »).
+    ou_il_joue: backlog et plan
+    verdict: garder
+  - terme: Fiche
+    en_clair: Un sujet = un fichier markdown (`features/NNNN-slug.md`) avec statut, priorité, critères.
+    ou_il_joue: backlog et plan
+    verdict: garder
+  - terme: Prête (ready)
+    en_clair: "Assez précise pour construire : problème, valeur et critères posés ; le gate la passe en `status: ready` (une colonne, plus un champ date)."
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: dire « prête à construire », pas « ready » seul
+  - terme: DoR
+    en_clair: "*Definition of Ready* — la check-list « prête à construire » (problème, valeur, critères)."
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: « check-list prêt à construire » en ouverture
+  - terme: DoD
+    en_clair: "*Definition of Done* — la check-list « vraiment terminée » (tests, revue, merge…)."
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: « check-list terminée »
+  - terme: Gate
+    en_clair: "Point de contrôle bloquant (ex. : le tampon « prête », les tests avant fusion)."
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: « point de contrôle » ou « étape bloquante »
+  - terme: Groomer
+    en_clair: Affiner une fiche avant construction (problème, valeur, critères) — sans encore la marquer prête.
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: « affiner la fiche »
+  - terme: Ship / livrer
+    en_clair: Marquer une fiche terminée, la déplacer dans `done/`, régénérer l'index.
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: « marquer livrée »
+  - terme: Regen
+    en_clair: Régénérer `BACKLOG.md` depuis le front-matter — jamais éditer l'index à la main.
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: « régénérer l'index »
+  - terme: Reconcile
+    en_clair: Croiser fiches actives et PR mergées pour proposer les livraisons oubliées — ne change rien seul.
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: « rattraper les fiches mergées oubliées »
+  - terme: PLAN / NOW / NEXT
+    en_clair: Fichier curé de la **séquence** décidée ; NOW = prochaines cartes courtes, pas tout le stock.
+    ou_il_joue: backlog et plan
+    verdict: garder
+    conseil: "avec traduction : « ordre de travail »"
+  - terme: Priorité P0→P3
+    en_clair: Bucket d'**importance**, pas l'ordre de travail (l'ordre = PLAN).
+    ou_il_joue: backlog et plan
+    verdict: garder
+  - terme: Épic
+    en_clair: Fiche regroupante — jamais construite directement ; on tire ses enfants.
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: « chantier regroupant plusieurs fiches »
+  - terme: Idée (`idea`)
+    en_clair: Direction capturée mais pas encore affinée — hors flux actionnable P0→P3.
+    ou_il_joue: backlog et plan
+    verdict: traduire
+    conseil: « idée non affinée »
+  - terme: Skema
+    en_clair: Migrations de layout du dossier `features/` — proposées, jamais auto-appliquées.
+    ou_il_joue: backlog et plan
+    verdict: garder
+    conseil: (interne outillage)
+  - terme: PR (pull request)
+    en_clair: Proposition de fusion de code, relue et testée avant d'entrer dans `main`.
+    ou_il_joue: pr, revue, décisions po
+    verdict: garder
+  - terme: Squash-merge
+    en_clair: Fusionner une PR en un seul commit propre sur `main`.
+    ou_il_joue: pr, revue, décisions po
+    verdict: traduire
+    conseil: « fusion en un commit »
+  - terme: Verrou
+    en_clair: "Condition explicite du PO avant de merger ou publier (ex. PR #37 : vocabulaire ou topologie du guide)."
+    ou_il_joue: pr, revue, décisions po
+    verdict: traduire
+    conseil: « condition du PO avant merge » — **jamais** seul en ouverture
+  - terme: Borne anti-veto
+    en_clair: Délai après lequel une rétention prolongée est **resoumise** au PO comme décision à prendre — pas un veto automatique.
+    ou_il_joue: pr, revue, décisions po
+    verdict: traduire
+    conseil: « rappel au PO après X jours »
+  - terme: Panel (contradictoire)
+    en_clair: Plusieurs personas (merge / tenir / scinder) débattent, puis un juge tranche — format de revue structurée.
+    ou_il_joue: pr, revue, décisions po
+    verdict: traduire
+    conseil: « revue à plusieurs voix »
+  - terme: PR rétrécie / scinder
+    en_clair: Retirer du diff ce qui est déjà mergé ou controversé ; garder une PR focalisée.
+    ou_il_joue: pr, revue, décisions po
+    verdict: traduire
+    conseil: décrire ce qui reste dans le diff
+  - terme: MUST / SHOULD
+    en_clair: "Niveau d'une règle : obligatoire / recommandé (contournable en le justifiant)."
+    ou_il_joue: pr, revue, décisions po
+    verdict: traduire
+    conseil: « obligatoire » / « recommandé »
+  - terme: LA LOI (`rules/`)
+    en_clair: Règles versionnées qui guident sprint, revue, docs — contrôlées par `ezk-steward`.
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « les rules du repo »
+  - terme: Lentille
+    en_clair: Agent qui regarde le même sujet avec un angle imposé (architecture, qualité, dev, produit).
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « relecteur spécialisé »
+  - terme: Juge de cohérence
+    en_clair: Vérifie qu'une proposition ne contredit pas une règle existante (`ezk-steward`, chief-judge).
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « vérifieur de cohérence »
+  - terme: Rétro — Sujet A
+    en_clair: Amélioration **déclenchée par toi** (cérémonie `ezk-retro`).
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « amélioration manuelle de la méthode »
+  - terme: Rétro — Sujet B
+    en_clair: Amélioration **déclenchée par un chiffre** (mesureur tiers) — contrat d'améliorabilité, plus tard.
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « amélioration pilotée par métrique »
+  - terme: Worktree
+    en_clair: Copie de travail git isolée (souvent une branche dans un dossier à part).
+    ou_il_joue: méthode ezk et supervision
+    verdict: garder
+    conseil: terme git standard
+  - terme: Mission control
+    en_clair: "Le seul écran (cop1, ADR-086 amendé le 2026-11-02) : runs en direct, fiches, pilotage, process, loi, cartes de la méthode. Il lit la méthode par `ezk … --json`, n'écrit que par une commande `ezk`."
+    ou_il_joue: méthode ezk et supervision
+    verdict: garder
+  - terme: Board de la méthode
+    en_clair: "Ce que la méthode publie sur un projet : `ezk board show` (texte) et ses contrats `--json`. Plus une page web."
+    ou_il_joue: méthode ezk et supervision
+    verdict: garder
+  - terme: Vue des sessions
+    en_clair: "Qui travaille sur quoi, par dossier de travail : `ezk sessions map` (page) ou `ezk sessions state` (texte)."
+    ou_il_joue: méthode ezk et supervision
+    verdict: garder
+  - terme: Sélecteur de projet
+    en_clair: Le choix du projet affiché, en haut de mission control.
+    ou_il_joue: méthode ezk et supervision
+    verdict: garder
+  - terme: Moniteur
+    en_clair: Ancien nom de l'écran de cop1.
+    ou_il_joue: méthode ezk et supervision
+    verdict: supprimer
+    conseil: "mot retiré : dire « mission control »"
+  - terme: Cockpit
+    en_clair: "Ancien nom, pour deux choses : la vue des sessions, et le choix de projet de l'ancienne page de la méthode."
+    ou_il_joue: méthode ezk et supervision
+    verdict: supprimer
+    conseil: "mot retiré : dire « vue des sessions » ou « sélecteur de projet »"
+  - terme: Dashboard, tableau de bord
+    en_clair: Ancien nom de l'écran, ou de l'ancienne page web de la méthode (`ezk board open`, retirée).
+    ou_il_joue: méthode ezk et supervision
+    verdict: supprimer
+    conseil: "mot retiré : dire « mission control »"
+  - terme: Kanban
+    en_clair: Ancien nom des colonnes de fiches.
+    ou_il_joue: méthode ezk et supervision
+    verdict: supprimer
+    conseil: "mot retiré : dire « board de la méthode » (texte) ou la vue « Fiches » de mission control"
+  - terme: Fiche de run
+    en_clair: "Bloc par run dans mission control : état, gate en cours, projet, durée. Ne pas confondre avec *carte backlog*."
+    ou_il_joue: méthode ezk et supervision
+    verdict: garder
+  - terme: Carte (backlog / doc)
+    en_clair: Vue d'ensemble courte (ce fichier [`backlog-carte.md`](backlog-carte.md), captures `docs/captures/`).
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « vue d'ensemble »
+  - terme: Carte d'émission
+    en_clair: Adaptateur qui traduit une surface observable → événements du contrat (ADR-032).
+    ou_il_joue: méthode ezk et supervision
+    verdict: garder
+    conseil: sens technique distinct
+  - terme: Kit émetteur
+    en_clair: Outils MCP qui écrivent le journal (`run_start`, `gate_reached`, …) — passage obligatoire.
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « outils d'émission du journal »
+  - terme: Sidecar
+    en_clair: Couche qui **installe** l'émission dans une méthode qu'on ne possède pas (ex. BMAD).
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « couche d'installation de l'émission »
+  - terme: Run orphelin
+    en_clair: Run jamais clôturé — bloque toute nouvelle émission jusqu'à abandon explicite (0168).
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « run non terminé qui bloque »
+  - terme: Topologie (supervision)
+    en_clair: "Où vivent superviseur, journal et config : par projet, mutualisé, ou lecture seule (capture 2026-07-19)."
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « où tourne quoi »
+  - terme: Digest
+    en_clair: Résumé matinal automatique (contrat améliorabilité FR59) — **pas encore construit** ; la carte backlog en est le dogfood manuel.
+    ou_il_joue: méthode ezk et supervision
+    verdict: supprimer
+    conseil: en ouverture tant que non livré
+  - terme: Intake
+    en_clair: "Début de sprint : reconcile + choix de la prochaine fiche prête."
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « ouverture de sprint »
+  - terme: Claim / heartbeat
+    en_clair: Verrou d'écriture de sprint côté LLM (0090 tâche 2) — empêche deux agents sur la même fiche.
+    ou_il_joue: méthode ezk et supervision
+    verdict: traduire
+    conseil: « verrou de sprint » (contexte technique seulement)
+  - terme: R1 / R2 / …
+    en_clair: Codes internes de round-table / rétro — **illisibles sans légende**.
+    ou_il_joue: codes et sigles à éviter en ouverture
+    verdict: supprimer
+    conseil: en ouverture
+  - terme: DoR / DoD seuls
+    en_clair: Sigles anglais — OK en annexe, pas en tête de restitution.
+    ou_il_joue: codes et sigles à éviter en ouverture
+    verdict: supprimer
+    conseil: en ouverture
+  - terme: Verrou / borne anti-veto seuls
+    en_clair: Portent un sens juridique interne — toujours expliquer la condition concrète.
+    ou_il_joue: codes et sigles à éviter en ouverture
+    verdict: supprimer
+    conseil: seuls
+  - terme: Panel seul
+    en_clair: Ambigu (UI ? revue ?) — préciser « revue à plusieurs voix ».
+    ou_il_joue: codes et sigles à éviter en ouverture
+    verdict: supprimer
+    conseil: seul
+  - terme: Gate seul
+    en_clair: Dire « étape bloquante » ou nommer l'étape (tests, revue, merge).
+    ou_il_joue: codes et sigles à éviter en ouverture
+    verdict: supprimer
+    conseil: seul
+  - terme: Ship seul
+    en_clair: Dire « marquer livrée » ou « fusionner et archiver la fiche ».
+    ou_il_joue: codes et sigles à éviter en ouverture
+    verdict: supprimer
+    conseil: seul
+  - terme: « La boîte noire de tes agents autonomes »
+    en_clair: Accroche marketing du guide — comparaison aviation écartée par le PO.
+    ou_il_joue: vocabulaire install / guide
+    verdict: traduire
+    conseil: accroche à retrancher ou reformuler
+  - terme: Supervision → …
+    en_clair: "Renommage proposé dans le guide (alerte→blocage, reprise→feu vert…) — **non condition** au merge #37."
+    ou_il_joue: vocabulaire install / guide
+    verdict: traduire
+    conseil: lister le renommage concret, pas le plan de rename
+  - terme: Projet supervisé / inscrit
+    en_clair: Où le MCP sait quel dossier suivre — lié à 0082 (registre) et 0087 (plugin).
+    ou_il_joue: vocabulaire install / guide
+    verdict: traduire
+    conseil: « projet enregistré pour supervision »
+  - terme: Usine
+    en_clair: Métaphore « usine à agents » dans d'anciens docs — source de confusion.
+    ou_il_joue: vocabulaire install / guide
+    verdict: supprimer
+    conseil: préférer « méthode » ou « flux de travail »
+  - terme: moteur
+    en_clair: "La mécanique générique : règles + bundles + profils + `bind`. Ne connaît pas scrum."
+    ou_il_joue: vocabulaire de la refonte « trois étages »
+    verdict: garder
+  - terme: méthode
+    en_clair: "L'instance scrum construite avec le moteur : cérémonies, rôles, artefacts."
+    ou_il_joue: vocabulaire de la refonte « trois étages »
+    verdict: garder
+  - terme: module
+    en_clair: Un outil qui se branche autour de la méthode sans en faire partie, comme GitHub ou le suivi des sessions.
+    ou_il_joue: vocabulaire de la refonte « trois étages »
+    verdict: garder
+    conseil: mot emprunté à BMAD ; la liste des modules vit dans l'ADR-0039.
+  - terme: overlay
+    en_clair: Un module qui charge la doctrine d'une brique et la surcharge par déclaration, sans la modifier (ex. `vz-product-builder`).
+    ou_il_joue: vocabulaire de la refonte « trois étages »
+    verdict: garder
+  - terme: librairie
+    en_clair: L'atelier qui fabrique et garde le catalogue lui-même (`ezk-ezk`, `ezk-steward`).
+    ou_il_joue: vocabulaire de la refonte « trois étages »
+    verdict: garder
+  - terme: étage
+    en_clair: "L'axe de *nature* d'une brique : moteur / méthode / module / librairie (fichier `taxonomie.yml`)."
+    ou_il_joue: vocabulaire de la refonte « trois étages »
+    verdict: garder
+  - terme: bind
+    en_clair: "Le « livreur » : lit un profil (bon de commande) et installe les fichiers chez la cible (`~/.claude`, un projet, une session)."
+    ou_il_joue: vocabulaire de la refonte « trois étages »
+    verdict: garder
+  - terme: profil
+    en_clair: "Le bon de commande d'une cible : quelles règles + rôles + commandes elle embarque."
+    ou_il_joue: vocabulaire de la refonte « trois étages »
+    verdict: garder
+
+  # --- Les mots d'écran de mission control (décisions des 11 et 12 novembre) : un « i » par mot ---
+  # `module` plus haut est le quatorzième mot d'écran.
+  - terme: Sprint
+    en_clair: Une période de travail courte où l'équipe construit un lot de fiches, puis le scelle.
+    ou_il_joue: écran Sprint ; commande `ezk sprint`
+    verdict: garder
+    scrum: Sprint
+    renvois: [Lot, Incrément, But du sprint]
+  - terme: But du sprint
+    en_clair: La phrase qui dit ce que le sprint doit apporter, écrite avant de commencer.
+    ou_il_joue: écran Sprint ; compte rendu de sprint
+    verdict: garder
+    scrum: Sprint Goal
+    renvois: [Sprint]
+  - terme: Lot
+    en_clair: L'ensemble des fiches qu'un sprint s'engage à livrer.
+    ou_il_joue: écran Sprint ; commande `ezk sprint`
+    verdict: garder
+    scrum: Sprint Backlog
+    renvois: [Sprint, Incrément]
+  - terme: Incrément
+    en_clair: Ce qui est vraiment livré et qui fonctionne à la fin du sprint.
+    ou_il_joue: écran Sprint ; compte rendu de sprint
+    verdict: garder
+    scrum: Increment
+    renvois: [Sprint, Lot]
+  - terme: Rétro
+    en_clair: Le temps où l'équipe regarde ce qui a coincé et décide quoi changer dans la méthode.
+    ou_il_joue: écran Sprint ; compétence ezk-retro
+    verdict: garder
+    scrum: Sprint Retrospective
+    renvois: [Sprint]
+  - terme: Version
+    en_clair: Une étiquette, comme v0.23.0, posée sur un ensemble de fiches livrées.
+    ou_il_joue: écran Backlog ; commande `ezk backlog version`
+    verdict: garder
+    renvois: [Objectif]
+  - terme: Objectif
+    en_clair: Le but plus large que plusieurs fiches servent ensemble ; la méthode l'appelle un milestone.
+    ou_il_joue: écran Backlog ; dossier features/milestones
+    verdict: garder
+    renvois: [Version]
+  - terme: Jalon
+    en_clair: Un point de contrôle bloquant où l'on vérifie avant d'avancer, par exemple les tests avant de couper une version.
+    ou_il_joue: écran Process ; commande `ezk release`
+    verdict: garder
+    renvois: [Gate]
+  - terme: Session
+    en_clair: Un fil de travail d'un agent, avec son début, sa fin et ce qu'il a livré.
+    ou_il_joue: écran Sessions ; commande `ezk sessions`
+    verdict: garder
+    renvois: [Agent]
+  - terme: Lancement
+    en_clair: Une exécution de la méthode qui enchaîne ses étapes presque seule ; le mot « run » n'apparaît plus à l'écran.
+    ou_il_joue: écran Sessions ; commande `ezk run`
+    verdict: garder
+    renvois: [Session]
+  - terme: Compétence
+    en_clair: Un mode d'emploi que l'agent charge pour savoir mener une tâche précise ; le code l'appelle skill.
+    ou_il_joue: Annuaire de la méthode ; dossier skills
+    verdict: garder
+    renvois: [Agent]
+  - terme: Agent
+    en_clair: Un rôle de l'équipe tenu par une IA, comme développeur, relecteur ou testeur, qui fait une part du travail.
+    ou_il_joue: Annuaire de la méthode ; dossier agents
+    verdict: garder
+    renvois: [Compétence, Session]
+  - terme: Commande
+    en_clair: Une instruction de terminal commençant par `ezk`, par laquelle on lit ou on change l'état de la méthode.
+    ou_il_joue: Annuaire de la méthode ; commande `ezk help`
+    verdict: garder
+    renvois: [Compétence]

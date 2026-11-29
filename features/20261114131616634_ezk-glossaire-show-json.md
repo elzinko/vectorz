@@ -91,22 +91,22 @@ POC d'abord : un fichier déplacé, une commande, un contrat.
 
 ## Critères d'acceptation
 
-- [ ] Le glossaire vit dans un fichier possédé par la méthode sous `products/mega-city/` ;
+- [x] Le glossaire vit dans un fichier possédé par la méthode sous `products/mega-city/` ;
       `docs/glossaire-jargon-ezk.md` n'est plus qu'un pointeur vers lui, et les liens existants vers
       ce chemin restent valides.
-- [ ] `ezk glossaire show --json` publie chaque terme avec sa définition en clair, où il joue, son
+- [x] `ezk glossaire show --json` publie chaque terme avec sa définition en clair, où il joue, son
       verdict et, s'il existe, son mot Scrum ; `ezk glossaire show` sans `--json` rend la même liste
       en texte.
-- [ ] Le contrat `glossaire` v1 existe sous `products/mega-city/contracts/glossaire/v1/` : schéma
+- [x] Le contrat `glossaire` v1 existe sous `products/mega-city/contracts/glossaire/v1/` : schéma
       tolérant, exemple généré sur une fixture, test de contrat vert ; `schema_version` 1 ouvre la
       sortie.
-- [ ] Le glossaire publié contient, en une phrase chacun, les quatorze mots d'écran : sprint, but du
+- [x] Le glossaire publié contient, en une phrase chacun, les quatorze mots d'écran : sprint, but du
       sprint, lot, incrément, rétro, version, objectif (milestone), jalon (gate), session, lancement
       (run), module, compétence (skill), agent, commande ; il garde les 64 entrées d'aujourd'hui, ou
       journalise celles qu'il retire.
-- [ ] Un terme en double, ou sans définition, fait échouer la validation de la méthode (compilateur
+- [x] Un terme en double, ou sans définition, fait échouer la validation de la méthode (compilateur
       ou test), jamais en silence.
-- [ ] Le manifeste déclare le domaine `glossaire` et son verbe `show` ; l'aide de la méthode les liste.
+- [x] Le manifeste déclare le domaine `glossaire` et son verbe `show` ; l'aide de la méthode les liste.
 
 **Mesure de suivi** — les « i » de mission control et la section glossaire de l'Annuaire lisent ce
 contrat ; aucun texte de définition figé dans l'écran, sur les trois prochaines fiches d'écran.
@@ -159,3 +159,4 @@ pnpm --dir products/mega-city test -- src/__tests__/glossaire-contract.test.ts  
   définition (le critère « pointeur » et la mesure de suivi le gardent) ; le glossaire mélange mots
   d'écran et jargon à « supprimer » (le champ verdict laisse l'écran filtrer « garder », « traduire »).
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. Fichier YAML du glossaire dans la méthode, clés `termes / terme / en_clair / ou_il_joue / verdict / scrum`.
+- 2026-11-29 — Livrée : 77 termes publiés, dont les 14 mots d'écran en une phrase. Les 64 anciennes entrées sont déplacées telles quelles ; le verdict « retiré » devient `supprimer`, sa nuance gardée dans `conseil`. Choix du développeur, à confirmer par le PO : les 8 termes du tableau « trois étages » n'avaient pas de verdict, ils reçoivent `garder`. Reste à faire dans mission control : brancher l'onglet Glossaire de l'Annuaire et les boutons « i ».

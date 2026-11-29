@@ -21,6 +21,11 @@ export function loadMethodDoc(rootDir: string): MethodDoc {
   return readMethodYaml(rootDir, 'ceremonies.yml') as MethodDoc;
 }
 
+/** Le glossaire de la méthode (fiche 20261114131616634), à valider par `validateGlossaire`. */
+export function loadGlossaireDoc(rootDir: string): unknown {
+  return readMethodYaml(rootDir, 'glossaire.yml');
+}
+
 /** Les étapes fines de chaque skill (fiche 20261110191135802), à valider par `validateEtapes`. */
 export function loadEtapesDoc(rootDir: string): EtapesDoc {
   return readMethodYaml(rootDir, 'etapes.yml') as EtapesDoc;
