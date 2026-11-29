@@ -43,10 +43,10 @@ que la lecture fait confiance au numéro écrit, sans le recalculer.
 
 ## Critères d'acceptation
 
-- [ ] La cause de l'échec est écrite dans cette fiche, avec la preuve.
-- [ ] La suite `test-sprint-lifecycle.sh` passe vingt fois de suite, dont dix sous charge.
-- [ ] Un compte rendu qui ne s'écrit pas laisse une ligne d'avertissement lisible à la clôture.
-- [ ] Aucun verdict de `close` ne change.
+- [x] La cause de l'échec est écrite dans cette fiche, avec la preuve.
+- [x] La suite `test-sprint-lifecycle.sh` passe vingt fois de suite, dont dix sous charge.
+- [x] Un compte rendu qui ne s'écrit pas laisse une ligne d'avertissement lisible à la clôture.
+- [x] Aucun verdict de `close` ne change.
 
 ## Comment vérifier
 
@@ -55,5 +55,9 @@ que la lecture fait confiance au numéro écrit, sans le recalculer.
 
 ## Notes / décisions
 
+- 2026-11-28 — Cause trouvée : l'hypothèse du pilote était fausse. Le compte rendu « sprint 6 — ancien-format » était bien écrit ; c'est le test qui se trompait. Le script tourne en `pipefail` et vérifiait `git log | grep -q`. Dès que `grep -q` trouve sa ligne, il sort ; si `git log` écrivait encore, il reçoit un signal de coupure (code 141) et le pipeline entier compte comme raté.
+- 2026-11-28 — Preuve : rejouée sous charge (8 suites en parallèle), la suite a échoué 3 fois sur 24 puis 3 fois sur 16, toujours sur ce cas. Une copie instrumentée a affiché, au moment de l'échec, le journal git avec le commit « compte rendu du sprint 6 — ancien-format » bien présent. Un petit essai isolé (`git log | grep -q` en boucle, `pipefail` actif) rate 1492 fois sur 1500 alors que la ligne y est.
+- 2026-11-28 — Correction : le test ne passe plus par un tuyau. Quinze lectures `git log | grep -q`, `git show | grep -q` et `git log | head -1` lisent maintenant la sortie par `grep -q … < <(git …)` ou `git log -1`. Aucune assertion n'est affaiblie. `sprint.sh` ne change pas : ses lignes d'avertissement existaient, et un nouveau cas S27 prouve qu'une clôture dont le compte rendu ne s'écrit pas dit `SPRINT-REPORT: commit non intégré … sprint scellé`, sans changer `CLOSE: SEALED`.
 - 2026-11-28 — Demandée par ezk-pm au checkpoint du sprint 29, à tirer en tête du sprint suivant : un test
   instable fausse la gate de chaque story.
+- 2026-11-29 — Revue adverse (ezk-reviewer) : GO. Le relecteur a reproduit la panne lui-même, puis vérifié qu'elle a disparu. Aucune assertion n'est affaiblie. À surveiller : une lecture de git par substitution de processus ne remonte pas le code de sortie de git ; ici chaque assertion négative est gardée par une assertion positive sur la même lecture.
