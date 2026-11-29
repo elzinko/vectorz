@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, recettes]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (5b2e69d6)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -76,7 +76,7 @@ La maquette pose aussi un bouton « Vérifier la recette ». Vérifier une recet
 - vue Recette : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Recettes → une recette « prête »
 - `ezk law show --json` : les règles de catégorie `recipe` et leur `verifieePar`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : recette complète [avant](../docs/pr-evidence/20261129175147914/complete-avant.png) / [après](../docs/pr-evidence/20261129175147914/complete-apres.png) · [écran étroit](../docs/pr-evidence/20261129175147914/complete-etroit.png) · [recette incomplète, après](../docs/pr-evidence/20261129175147914/incomplete-apres.png)
+- Preuves d'écran : recette complète [avant](../../docs/pr-evidence/20261129175147914/complete-avant.png) / [après](../../docs/pr-evidence/20261129175147914/complete-apres.png) · [écran étroit](../../docs/pr-evidence/20261129175147914/complete-etroit.png) · [recette incomplète, après](../../docs/pr-evidence/20261129175147914/incomplete-apres.png)
 
 ## Notes / décisions
 
@@ -85,7 +85,7 @@ La maquette pose aussi un bouton « Vérifier la recette ». Vérifier une recet
   nomme tous les deux. Il n'en choisit pas un.
 - 2026-11-29 — Incertitude : la ligne « Point d'entrée » restera « non publié » tant que la méthode ne relie
   pas la famille recette à sa compétence. La fiche
-  [Le graphe de la méthode en un contrat compilé](20261114131614982_graphe-de-la-methode-en-contrat-compile.md)
+  [Le graphe de la méthode en un contrat compilé](../20261114131614982_graphe-de-la-methode-en-contrat-compile.md)
   note déjà que la recette n'est pas un nœud du graphe. Au pilote de dire si une ligne « non publié » vaut
   mieux qu'une ligne absente.
 - 2026-11-29 — Les sept règles sont classées « orphelines » par la méthode : dans aucun paquet. Le bloc les
