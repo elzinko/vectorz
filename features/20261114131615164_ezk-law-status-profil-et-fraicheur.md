@@ -153,7 +153,7 @@ Aucun écran ne change : pas de preuve avant / après.
 - Fiches du lot qui s'en servent :
   [Un seul lecteur de la loi du projet](20261114131615534_un-seul-lecteur-de-la-loi-du-projet.md)
   (l'origine « profil » d'une règle ; dépendance déclarée) ;
-  [`ezk law show` sert chaque objet de la loi](20261114131615350_ezk-law-show-regle-paquet-profil.md)
+  [`ezk law show` sert chaque objet de la loi](done/20261114131615350_ezk-law-show-regle-paquet-profil.md)
   (le « lié à » d'un profil ; lien souple, elle peut se livrer avant).
 - Priorité : P2. P1 seulement si le PO veut le bouton « Mettre à jour la loi » avant la page Loi.
 - Risque : un deuxième registre si la fiche Skema se construit sans reprendre cet en-tête.

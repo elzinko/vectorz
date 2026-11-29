@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261114131615350_ezk-law-show-regle-paquet-profil.md](../20261114131615350_ezk-law-show-regle-paquet-profil.md)
+> 🗎 Rendu de la fiche [features/20261114131615350_ezk-law-show-regle-paquet-profil.md](../done/20261114131615350_ezk-law-show-regle-paquet-profil.md)
 
 # 20261114131615350 — `ezk law show` sert chaque objet de la loi : règle, paquet, profil
 

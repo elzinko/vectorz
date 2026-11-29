@@ -153,4 +153,4 @@ pnpm --dir products/mega-city test -- src/__tests__/graph.test.ts src/__tests__/
   [`ezk help --json`](done/20261114131613129_ezk-help-json-commandes-etage-famille.md) porte la carte d'identité, ce contrat les relations.
 - Risques : un troisième canal du même graphe si la source unique n'est pas tenue ; le bloc Santé reste réservé au mainteneur
   de la méthode, jamais sur la page Loi d'un projet ; `law-show` change ici et dans
-  [`ezk law show` sert chaque objet de la loi](20261114131615350_ezk-law-show-regle-paquet-profil.md) : deux ajouts au même schéma, regénérés dans l'ordre d'arrivée, sans montée de version.
+  [`ezk law show` sert chaque objet de la loi](done/20261114131615350_ezk-law-show-regle-paquet-profil.md) : deux ajouts au même schéma, regénérés dans l'ordre d'arrivée, sans montée de version.

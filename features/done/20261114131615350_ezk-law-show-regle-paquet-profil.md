@@ -7,9 +7,9 @@ product: mega-city
 milestone: board
 version:
 labels: [loi, contrat]
-status: ready
+status: shipped
 blocked:
-pr:
+pr: "local (54787764)"
 evidence: none # une commande publiée, aucun écran modifié
 created: 2026-11-14
 ---
@@ -77,7 +77,7 @@ Ce qui manque : trois vues d'objet et le texte complet d'une règle. Un branchem
    - `bundle:<id>` → ses règles, directes et héritées par `extends`, chacune avec son `via` ; les
      profils qui le portent ; les compétences et agents qui le citent.
    - `profile:<id>` → `extends`, `bundles`, `agents`, `skills`, le nombre de règles, et `lie_a` :
-     nul tant que la fiche [`ezk law status`](20261114131615164_ezk-law-status-profil-et-fraicheur.md)
+     nul tant que la fiche [`ezk law status`](../20261114131615164_ezk-law-status-profil-et-fraicheur.md)
      n'est pas livrée.
 3. **Rien n'est recalculé.** Les vues réutilisent `bundleLiens`, `profileLiens` et `loi-view`.
 4. **Le test change de sens.** « un objet inconnu, un bundle ou un profil : rien »
@@ -137,25 +137,25 @@ Aucun écran ne change : pas de preuve avant / après.
 
 ## Notes / décisions
 
-- Origine : la [carte des écarts du 14 novembre](../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
-  écart D2, et la [capture du panel Loi / Annuaire du 11 novembre](../docs/captures/2026-11-11-panel-loi-projet-annuaire-maquette.md),
+- Origine : la [carte des écarts du 14 novembre](../../docs/maquettes/2026-11-14-carte-des-ecarts-maquette-code-backlog.md),
+  écart D2, et la [capture du panel Loi / Annuaire du 11 novembre](../../docs/captures/2026-11-11-panel-loi-projet-annuaire-maquette.md),
   § 4 « Pages d'objet » et § 6.
 - Décision du PO à prendre : `host:` dans les profils, ou seulement « lié à » venu du bind (la fiche
   recommande la seconde voie).
-- Lien souple avec la fiche [`ezk law status`](20261114131615164_ezk-law-status-profil-et-fraicheur.md) :
+- Lien souple avec la fiche [`ezk law status`](../20261114131615164_ezk-law-status-profil-et-fraicheur.md) :
   `lie_a` et les paquets posés par le profil lié en viennent ; elle peut se livrer avant, `lie_a` nul.
-- Voisine : [Un seul lecteur de la loi du projet](20261114131615534_un-seul-lecteur-de-la-loi-du-projet.md),
+- Voisine : [Un seul lecteur de la loi du projet](../20261114131615534_un-seul-lecteur-de-la-loi-du-projet.md),
   qui enrichit `regles[]` de la même carte.
 - Fiches livrées en amont :
-  [La méthode publie sa loi en JSON](done/20261101215342537_ezk-law-show-portee-des-regles.md) (la carte) ;
-  [Chaque skill et chaque agent lit ses règles au démarrage](done/20261102103553108_chaque-skill-lit-ses-regles-a-l-usage.md)
+  [La méthode publie sa loi en JSON](20261101215342537_ezk-law-show-portee-des-regles.md) (la carte) ;
+  [Chaque skill et chaque agent lit ses règles au démarrage](20261102103553108_chaque-skill-lit-ses-regles-a-l-usage.md)
   (`skill:<id>`, et le refus de `bundle:` / `profile:`) ;
-  [La carte ne montre pas LA LOI de l'intérieur](done/20260821172716537_carte-ne-montre-pas-la-loi.md)
-  (a produit `loi-view.ts`, [ADR-0041](../products/mega-city/docs/adr/0041-carte-la-loi-lecteur-runtime-graphe-compile.md)) ;
-  [Mission control montre la loi](done/20260826222044335_carte-la-loi-graphe-visuel.md) (la vue Loi actuelle).
-- Idées parkées, sans couverture : [Une interface web pour éditer profils et bundles](0114-webapp-config.md) ;
-  [Installer un profil de règles au format natif de cop1](0121-cap-cop1.md).
-- Contrainte : [ADR-086](../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
+  [La carte ne montre pas LA LOI de l'intérieur](20260821172716537_carte-ne-montre-pas-la-loi.md)
+  (a produit `loi-view.ts`, [ADR-0041](../../products/mega-city/docs/adr/0041-carte-la-loi-lecteur-runtime-graphe-compile.md)) ;
+  [Mission control montre la loi](20260826222044335_carte-la-loi-graphe-visuel.md) (la vue Loi actuelle).
+- Idées parkées, sans couverture : [Une interface web pour éditer profils et bundles](../0114-webapp-config.md) ;
+  [Installer un profil de règles au format natif de cop1](../0121-cap-cop1.md).
+- Contrainte : [ADR-086](../../docs/adr/ADR-086-la-methode-seul-lecteur-des-fiches-contrat-json.md),
   mission control ne lit que les contrats JSON.
 - Risque : le refus de `bundle:` et `profile:` était voulu et testé ; cette fiche change ce test, et le dit.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. `lie_a` seul, pas de champ `host:`.

@@ -145,7 +145,7 @@ Aucun écran ne change : pas de preuve avant / après.
   seul moteur ; ni retrait, ni implémentation parallèle (point 6 ci-dessus).
 - Dépend de : [`ezk law status`](20261114131615164_ezk-law-status-profil-et-fraicheur.md) pour la
   valeur « profil » d'`origine`. Sans elle, `origine` vaut methode ou projet.
-- Voisine : [`ezk law show` sert chaque objet de la loi](20261114131615350_ezk-law-show-regle-paquet-profil.md).
+- Voisine : [`ezk law show` sert chaque objet de la loi](done/20261114131615350_ezk-law-show-regle-paquet-profil.md).
 - Fiches livrées en amont :
   [Des règles propres à un projet](done/20260910152227744_regles-projet-local-couche-vectorz.md)
   ([ADR-0050](../products/mega-city/docs/adr/0050-couche-regles-projet-local.md)) ;

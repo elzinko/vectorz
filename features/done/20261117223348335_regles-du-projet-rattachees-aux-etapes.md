@@ -107,7 +107,7 @@ Avant : [panneau de l'étape Revue adverse, sans règle](../../docs/pr-evidence/
 - Née de la décision PO du 2026-11-17 sur l'écran Process (maquette B + panneau). L'écran est la
   fiche [L'écran Process se lit de gauche à droite](20261117223348250_ecran-process-en-ligne-avec-ses-boucles.md),
   qui se livre sans celle-ci.
-- Voisines, sans doublon : [`ezk law show` sert chaque objet de la loi](../20261114131615350_ezk-law-show-regle-paquet-profil.md)
+- Voisines, sans doublon : [`ezk law show` sert chaque objet de la loi](20261114131615350_ezk-law-show-regle-paquet-profil.md)
   publie une règle seule ; [Un seul lecteur de la loi du projet](../20261114131615534_un-seul-lecteur-de-la-loi-du-projet.md)
   unifie la lecture des règles du projet. Cette fiche-ci relie une règle à une étape.
 - Taille : deux surfaces, la commande publiée et le libellé du panneau. Cinq critères.

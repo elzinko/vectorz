@@ -79,7 +79,7 @@ Trois commandes et une règle, POC d'abord.
 4. **Les types.** `--type agent <nom>` crée une passe dont la commande lit le verdict posé par
    `ezk release verdict <id> <v>` ; `<nom>` est l'agent attendu, écrit dans le titre.
    `--type rules <paquet>` crée une passe qui vérifie un paquet de règles par `ezk law show` ; ce
-   type attend [`ezk law show` sert chaque objet de la loi](../20261114131615350_ezk-law-show-regle-paquet-profil.md)
+   type attend [`ezk law show` sert chaque objet de la loi](20261114131615350_ezk-law-show-regle-paquet-profil.md)
    et reste différé tant que cette fiche n'est pas livrée. La commande le dit quand on le demande.
 5. **`ezk release <v>` joue la passe ajoutée** sans autre geste : le loader compose socle et projet
    selon la règle.
@@ -146,7 +146,7 @@ Aucune preuve d'écran : l'écran Configuration suit par le contrat `config-show
   par un agent »),
   [Contrat `config-show` v2](../20261114131613503_contrat-config-show-v2-passes-tests-niveaux.md)
   (la publication). Le type « paquet de règles » attend
-  [`ezk law show` sert chaque objet de la loi](../20261114131615350_ezk-law-show-regle-paquet-profil.md).
+  [`ezk law show` sert chaque objet de la loi](20261114131615350_ezk-law-show-regle-paquet-profil.md).
 - Fiches livrées dont le code bouge :
   [Release gate — passe qualité avant versionnement](20260922175954296_release-gate-passe-qualite-versionnement.md)
   (le loader et sa règle « remplace ») et
