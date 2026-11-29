@@ -1,0 +1,107 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "mission-control-ne-dit-plus-rien-de-faux-ni-de-m",
+    "product": "mega-city",
+    "numero": 99,
+    "but": "Mission control ne dit plus rien de faux ni de muet : la revue adverse se retrouve, l'ajout de projet ne simule plus, la pastille et la cloche disent vrai, et les pages d'activité se relient",
+    "branche": "claude/run-carte-methode-1117"
+  },
+  "generatedAt": "2026-11-29T21:53:33.062Z",
+  "window": {
+    "startTs": "2026-11-29T19:43:51.817Z",
+    "endTs": "2026-11-29T21:53:20.422Z"
+  },
+  "duration": {
+    "ms": 7768605,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "note": "fenêtrage sprint vide (aucun message.usage dans la fenêtre) — repli au grain session (total du run).",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 9,
+      "ids": [
+        "20261129175141257",
+        "20261129175142367",
+        "20261129175143477",
+        "20261129175144587",
+        "20261129175145693",
+        "20261129175147914",
+        "20261129175150122",
+        "20261129175151232",
+        "20261129175152332"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261129175151232",
+        "result": "shipped",
+        "title": "`ezk now --json` annonce aussi la version à poser, les propositions à trancher et les sprints sans rétro (local 589fe187)"
+      },
+      {
+        "id": "20261129175141257",
+        "result": "shipped",
+        "title": "La page Revue adverse retrouve la revue que la fiche annonce (local 10ec204a)"
+      },
+      {
+        "id": "20261129175143477",
+        "result": "shipped",
+        "title": "La pastille « décisions PO » dit la même chose partout (local e21eccce)"
+      },
+      {
+        "id": "20261129175152332",
+        "result": "shipped",
+        "title": "La cloche range ses alertes par type et nomme le projet sur chaque ligne (local 81f18af1)"
+      },
+      {
+        "id": "20261129175142367",
+        "result": "shipped",
+        "title": "« Ajouter un projet » ne simule plus une création (local 26b00f57)"
+      },
+      {
+        "id": "20261129175144587",
+        "result": "shipped",
+        "title": "La page d'une rétro se lit sans effort (local 2c8826d3)"
+      },
+      {
+        "id": "20261129175150122",
+        "result": "shipped",
+        "title": "Les pages d'activité se relient entre elles (local e0d82a71)"
+      },
+      {
+        "id": "20261129175145693",
+        "result": "shipped",
+        "title": "La fenêtre « Lancer une rétro » montre tous les sprints (local 7792b420)"
+      },
+      {
+        "id": "20261129175147914",
+        "result": "shipped",
+        "title": "La page d'une recette dit qui en répond (local 5b2e69d6)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
