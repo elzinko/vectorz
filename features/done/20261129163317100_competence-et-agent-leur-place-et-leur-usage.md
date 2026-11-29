@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, annuaire]
-status: ready
+status: shipped
 blocked:
 depends: ["20261128093846655", "20261128124923463"]
-pr:
+pr: "local (341e2b9c)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -43,7 +43,7 @@ la méthode, et le journal de supervision nomme les lancements.
 3. **Agent** : le bloc « convoqué par », lu dans le même graphe.
 4. Les blocs d'usage (rangée du process, lancements, sous-commandes) restent « non publié » ici. Ils font
    l'objet de la fiche sœur
-   [Les pages d'une compétence et d'un agent montrent leur usage dans le projet](20261129171614949_competence-et-agent-leur-usage-dans-le-projet.md).
+   [Les pages d'une compétence et d'un agent montrent leur usage dans le projet](../20261129171614949_competence-et-agent-leur-usage-dans-le-projet.md).
 
 ## Critères d'acceptation
 
@@ -61,7 +61,7 @@ la méthode, et le journal de supervision nomme les lancements.
 - vue Compétence : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Annuaire de la méthode → `/ezk-sprint`
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : compétence [avant](../docs/pr-evidence/20261129163317100/skill-avant.png) / [après](../docs/pr-evidence/20261129163317100/skill-apres.png) · agent [avant](../docs/pr-evidence/20261129163317100/agent-avant.png) / [après](../docs/pr-evidence/20261129163317100/agent-apres.png)
+- Preuves d'écran : compétence [avant](../../docs/pr-evidence/20261129163317100/skill-avant.png) / [après](../../docs/pr-evidence/20261129163317100/skill-apres.png) · agent [avant](../../docs/pr-evidence/20261129163317100/agent-avant.png) / [après](../../docs/pr-evidence/20261129163317100/agent-apres.png)
 
 ## Notes / décisions
 

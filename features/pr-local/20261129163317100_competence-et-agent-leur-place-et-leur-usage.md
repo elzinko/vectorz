@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129163317100_competence-et-agent-leur-place-et-leur-usage.md](../20261129163317100_competence-et-agent-leur-place-et-leur-usage.md)
+> 🗎 Rendu de la fiche [features/20261129163317100_competence-et-agent-leur-place-et-leur-usage.md](../done/20261129163317100_competence-et-agent-leur-place-et-leur-usage.md)
 
 # 20261129163317100 — Les pages d'une compétence et d'un agent montrent leur place dans le graphe de la méthode
 

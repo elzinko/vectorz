@@ -30,7 +30,7 @@ méthode aboutit. La maquette du PO est la référence d'écran : mêmes blocs, 
 Le contrôle final du 29 novembre relève ces blocs absents ou vides : « Sa rangée du process » et « Dans ce
 projet aujourd'hui » sur une compétence ; « dans le dernier lancement » sur un agent ; la liste des
 sous-commandes. La fiche sœur
-[Les pages d'une compétence et d'un agent montrent leur place dans le graphe de la méthode](20261129163317100_competence-et-agent-leur-place-et-leur-usage.md)
+[Les pages d'une compétence et d'un agent montrent leur place dans le graphe de la méthode](done/20261129163317100_competence-et-agent-leur-place-et-leur-usage.md)
 pose le schéma et les liens. Celle-ci pose l'usage. Elle a été coupée de la première, trop grosse pour une
 story.
 
