@@ -38,6 +38,12 @@ export const TIER_DEFAULTS: Record<Tier, ModelEffort> = {
   low: { model: 'sonnet', effort: 'low' },
 };
 
+/** Les niveaux en français, écrits UNE fois ici : le JSON (`config show --json`) et le texte les lisent. */
+export const TIER_LABEL: Record<Tier, string> = { high: 'performant', middle: 'standard', low: 'économe' };
+
+/** Les efforts en français, écrits UNE fois ici. */
+export const EFFORT_LABEL: Record<Effort, string> = { high: 'élevé', medium: 'moyen', low: 'faible' };
+
 /** Le tier par défaut de chaque rôle (performant / standard / économe). */
 export const ROLE_TIER = {
   'ezk-architect': 'high',
@@ -83,6 +89,34 @@ function isTier(x: string): x is Tier {
 }
 function isEffort(x: string): x is Effort {
   return (EFFORTS as readonly string[]).includes(x);
+}
+
+/** Un niveau tel que le projet le règle : ce qu'il vaut ici, en mots et en valeurs. */
+export interface TierLevel {
+  id: Tier;
+  libelle: string;
+  model: string;
+  effort: Effort;
+  effortLibelle: string;
+  /** `projet` quand la soupape `modeles` du projet le règle, sinon `defaut` (la méthode). */
+  source: 'defaut' | 'projet';
+}
+
+/** Ce que vaut un niveau pour le projet : défaut de la méthode, ou soupape `modeles`. Un effort inconnu est refusé. */
+export function resolveTierLevel(config: ModelConfig, tier: Tier): TierLevel {
+  const soupape = config.modeles?.[tier];
+  const effort = soupape?.effort ?? TIER_DEFAULTS[tier].effort;
+  if (!isEffort(effort)) {
+    throw new Error(`Effort inconnu pour le niveau ${tier} : « ${effort} » (attendus : ${EFFORTS.join(', ')}).`);
+  }
+  return {
+    id: tier,
+    libelle: TIER_LABEL[tier],
+    model: soupape?.model ?? TIER_DEFAULTS[tier].model,
+    effort,
+    effortLibelle: EFFORT_LABEL[effort],
+    source: soupape === undefined ? 'defaut' : 'projet',
+  };
 }
 
 /**

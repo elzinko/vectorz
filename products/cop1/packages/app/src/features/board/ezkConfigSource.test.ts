@@ -13,7 +13,7 @@ import type { EzkRunner } from './ezkSource.js';
 
 const EXAMPLE = readFileSync(
   fileURLToPath(
-    new URL('../../../../../../mega-city/contracts/config-show/v1/example.json', import.meta.url),
+    new URL('../../../../../../mega-city/contracts/config-show/v2/example.json', import.meta.url),
   ),
   'utf8',
 );
@@ -23,7 +23,7 @@ describe('translateConfig — traduit le contrat, ne recalcule rien', () => {
   it('l’exemple du contrat : fichier, GitHub à la carte, intégration, gate', () => {
     const c = translateConfig(example(), '/p');
     expect(c.file).toBe('.vectorz/config.yml');
-    expect(c.github).toBe('PR on · CI off · revue Codex off');
+    expect(c.github).toEqual({ pr: true, ci: false, codexReview: false });
     expect(c.integration).toBe('push-ff');
     expect(c.releaseGate).toBe(false);
     expect(c.root).toBe('/p');
@@ -80,34 +80,79 @@ describe('translateConfig — traduit le contrat, ne recalcule rien', () => {
     expect(translateConfig({ ...example(), file: null }, '/p').file).toBeNull();
   });
 
-  it('GitHub tout coupé ou tout branché se dit en mots', () => {
-    const off = translateConfig(
-      { ...example(), github: { pr: false, ci: false, codexReview: false } },
-      '/p',
-    );
-    expect(off.github).toBe('coupé (100 % local)');
-    const on = translateConfig(
-      { ...example(), github: { pr: true, ci: true, codexReview: true } },
-      '/p',
-    );
-    expect(on.github).toBe('branché (PR, CI, revue Codex)');
+  it('GitHub passe en trois booléens, tels que la méthode les publie : aucun texte fabriqué', () => {
+    const off = translateConfig({ ...example(), github: { pr: false, ci: false, codexReview: false } }, '/p');
+    expect(off.github).toEqual({ pr: false, ci: false, codexReview: false });
+    const mixed = translateConfig({ ...example(), github: { pr: true, ci: false, codexReview: true } }, '/p');
+    expect(mixed.github).toEqual({ pr: true, ci: false, codexReview: true });
   });
 
-  it('un schema_version inconnu est refusé en le nommant', () => {
-    expect(() => translateConfig({ ...example(), schema_version: 2 }, '/p')).toThrow(
-      EzkContractError,
-    );
-    expect(() => translateConfig({ ...example(), schema_version: 2 }, '/p')).toThrow(
-      /schema_version 2/,
-    );
+  it('la gate : l’état, les passes avec leur origine, la commande de tests', () => {
+    const c = translateConfig(example(), '/p');
+    expect(c.releaseGate).toBe(false);
+    expect(c.release.tests).toBe('pnpm test');
+    expect(c.release.passes.map((p) => [p.id, p.source])).toEqual([
+      ['dod-mecanique', 'defaut'],
+      ['chasse-aux-bugs', 'defaut'],
+      ['tests', 'defaut'],
+      ['audit-dependances', 'projet'],
+    ]);
+    expect(c.release.passes[0]?.title).toContain('Definition of Done');
+  });
+
+  it('sans commande de tests la méthode publie null : il passe tel quel, jamais une chaîne inventée', () => {
+    const gate = { active: true, passes: [], tests: null };
+    expect(translateConfig({ ...example(), releaseGate: gate }, '/p').release).toEqual({ passes: [], tests: null });
+  });
+
+  it('une passe sans id, titre ou origine connue est refusée en nommant le champ', () => {
+    const bad = (pass: unknown) => ({ ...example(), releaseGate: { active: true, passes: [pass], tests: null } });
+    expect(() => translateConfig(bad({ id: 'a', title: 'A', source: 'ailleurs' }), '/p')).toThrow(/releaseGate\.passes/);
+    expect(() => translateConfig(bad({ id: 'a', source: 'projet' }), '/p')).toThrow(/releaseGate\.passes/);
+  });
+
+  it('les niveaux passent avec leurs libellés français : l’écran n’en écrit aucun', () => {
+    const c = translateConfig(example(), '/p');
+    expect(c.niveaux).toHaveLength(3);
+    expect(c.niveaux.map((n) => n.libelle)).toEqual(['performant', 'standard', 'économe']);
+    expect(c.niveaux[0]).toEqual({
+      id: 'high',
+      libelle: 'performant',
+      model: 'claude-opus-4-8',
+      effort: 'high',
+      effortLibelle: 'élevé',
+      source: 'defaut',
+    });
+    expect(c.niveaux[2]).toMatchObject({ id: 'low', model: 'haiku', source: 'projet' });
+  });
+
+  it('un niveau mal réglé garde la raison de la méthode', () => {
+    const niveaux = [{ id: 'high', libelle: 'performant', error: 'Effort inconnu pour le niveau high : « turbo »' }];
+    expect(translateConfig({ ...example(), niveaux }, '/p').niveaux).toEqual(niveaux);
+  });
+
+  it('un niveau sans modèle ni effort en français est refusé, jamais affiché à moitié', () => {
+    const niveaux = [{ id: 'high', libelle: 'performant', model: 'x', effort: 'high', source: 'defaut' }];
+    expect(() => translateConfig({ ...example(), niveaux }, '/p')).toThrow(/niveaux/);
+  });
+
+  it('un contrat v1 est refusé avec un message clair : la méthode installée est trop ancienne', () => {
+    const v1 = { ...example(), schema_version: 1, releaseGate: false };
+    expect(() => translateConfig(v1, '/p')).toThrow(EzkContractError);
+    expect(() => translateConfig(v1, '/p')).toThrow(/schema_version 1.*attendu 2.*mets à jour la méthode/);
+  });
+
+  it('un schema_version plus récent est refusé en le nommant : mission control est en retard', () => {
+    expect(() => translateConfig({ ...example(), schema_version: 3 }, '/p')).toThrow(/schema_version 3.*attendu 2.*mets à jour mission control/);
   });
 
   it('une forme inattendue est refusée, jamais lue à moitié', () => {
     expect(() => translateConfig({ ...example(), github: 'off' }, '/p')).toThrow(EzkContractError);
     expect(() => translateConfig({ ...example(), agents: {} }, '/p')).toThrow(EzkContractError);
-    expect(() => translateConfig({ ...example(), releaseGate: 'off' }, '/p')).toThrow(
+    expect(() => translateConfig({ ...example(), releaseGate: false }, '/p')).toThrow(
       EzkContractError,
     );
+    expect(() => translateConfig({ ...example(), niveaux: {} }, '/p')).toThrow(EzkContractError);
   });
 });
 

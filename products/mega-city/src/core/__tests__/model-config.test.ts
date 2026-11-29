@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ROLES, resolveAgent, type Role } from '../model-config.js';
+import { EFFORTS, EFFORT_LABEL, ROLES, TIERS, TIER_LABEL, resolveAgent, resolveTierLevel, type Role } from '../model-config.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const agentsDir = resolve(here, '..', '..', '..', 'agents'); // products/mega-city/agents
@@ -76,5 +76,36 @@ describe('model-config — priorité et refus', () => {
     // sur le défaut du tier (high → high), resolveAgent ne jette plus (bug v0.17).
     const r = resolveAgent({ modeles: { high: { model: 'GPT-5 Pro' } } }, 'ezk-architect');
     expect(r).toMatchObject({ model: 'GPT-5 Pro', effort: 'high', source: 'tier-projet' });
+  });
+});
+
+describe('model-config — les niveaux en français (fiche 20261114131613503)', () => {
+  it('chaque niveau porte son libellé français et celui de son effort, écrits une fois', () => {
+    expect(TIERS.map((t) => resolveTierLevel({}, t))).toEqual([
+      { id: 'high', libelle: 'performant', model: 'claude-opus-4-8', effort: 'high', effortLibelle: 'élevé', source: 'defaut' },
+      { id: 'middle', libelle: 'standard', model: 'sonnet', effort: 'medium', effortLibelle: 'moyen', source: 'defaut' },
+      { id: 'low', libelle: 'économe', model: 'sonnet', effort: 'low', effortLibelle: 'faible', source: 'defaut' },
+    ]);
+  });
+
+  it('la soupape `modeles` du projet change le niveau et sa source ; un effort omis hérite du défaut', () => {
+    expect(resolveTierLevel({ modeles: { middle: { model: 'haiku' } } }, 'middle')).toMatchObject({
+      model: 'haiku',
+      effort: 'medium',
+      source: 'projet',
+    });
+    expect(resolveTierLevel({ modeles: { low: { model: 'haiku', effort: 'high' } } }, 'low')).toMatchObject({
+      effortLibelle: 'élevé',
+      source: 'projet',
+    });
+  });
+
+  it('un effort inconnu saisi à la main est refusé en nommant le niveau et la valeur', () => {
+    expect(() => resolveTierLevel({ modeles: { high: { effort: 'turbo' as never } } }, 'high')).toThrow(/high.*turbo/);
+  });
+
+  it('les libellés couvrent chaque niveau et chaque effort de la méthode', () => {
+    expect(Object.keys(TIER_LABEL)).toEqual([...TIERS]);
+    expect(Object.keys(EFFORT_LABEL)).toEqual([...EFFORTS]);
   });
 });

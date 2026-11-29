@@ -184,7 +184,6 @@ export const BOARD_DATA: BoardData = {
     ],
     config: {
       releaseGate: true,
-      github: 'false (sur cette branche)',
       root: '~/git/bacasable/vectorz',
       roles: { 'ezk-architect': 'high', 'ezk-dev': 'middle', 'ezk-reviewer': 'high', 'ezk-qa': 'low' },
     },
@@ -253,7 +252,6 @@ export const BOARD_DATA: BoardData = {
     ],
     config: {
       releaseGate: true,
-      github: 'true',
       root: '~/git/muti',
       roles: { 'ezk-dev': 'middle', 'ezk-reviewer': 'high' },
     },
@@ -312,7 +310,6 @@ export const BOARD_DATA: BoardData = {
     ],
     config: {
       releaseGate: false,
-      github: 'true',
       root: '~/git/samplerz',
       roles: {},
     },
@@ -341,7 +338,6 @@ export const BOARD_DATA: BoardData = {
     runs: {},
     config: {
       releaseGate: false,
-      github: 'n/a',
       root: '~/git/vectorz/products/cop1',
       roles: {},
     },

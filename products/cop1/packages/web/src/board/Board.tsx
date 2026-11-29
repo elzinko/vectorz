@@ -107,7 +107,6 @@ function makeNewProject(root: string): BoardProject {
     runs: {},
     config: {
       releaseGate: true,
-      github: 'à définir',
       root,
       roles: {},
     },

@@ -12,6 +12,7 @@
  *   ezk config github [status]           # statut
  *   ezk config github on|off             # (dé)connecte GitHub
  *   ezk config github <cap> on|off       # granulaire (pr|ci|codex-review)
+ *   ezk config integration local-squash|push-ff   # sans PR : comment une story arrive sur main
  *
  * `install` / `uninstall` sont HORS PÉRIMÈTRE (axe 1 de la fiche 20260916225506858 —
  * rendre le plugin disponible par projet, non couvert ici).
@@ -26,12 +27,15 @@ import {
   groomingTechniques,
   integrationStrategy,
   writeGithubConfig,
+  writeIntegrationConfig,
 } from '../src/loaders/project-config.js';
+import { modelsText, releaseGateText } from '../src/core/config-text.js';
 import { groomingStatusText } from '../src/core/grooming-config.js';
+import { INTEGRATION_STRATEGIES, type IntegrationStrategy } from '../src/core/project-config.js';
 import { githubStatusText } from '../src/core/project-config.js';
 import { configShowData } from '../src/io/config-show.js';
-import { EFFORTS, ROLES, TIERS, resolveAgent } from '../src/core/model-config.js';
-import { type ModelMutation, loadModelConfig, writeModelConfig } from '../src/loaders/model-config.js';
+import { EFFORTS, ROLES, TIERS } from '../src/core/model-config.js';
+import { type ModelMutation, writeModelConfig } from '../src/loaders/model-config.js';
 import { projectRootOrExit } from '../src/io/project-root.js';
 
 // `pnpm --dir products/mega-city …` change le cwd vers products/mega-city ; `INIT_CWD`
@@ -58,6 +62,7 @@ function usage(): void {
       '  ezk config github [status]         statut GitHub',
       '  ezk config github on|off           (dé)connecte GitHub',
       '  ezk config github <cap> on|off     granulaire (pr|ci|codex-review)',
+      '  ezk config integration local-squash|push-ff   sans PR : comment une story arrive sur main',
       '  ezk config roles|modeles|agents …  règle les modèles par agent',
       '  ezk config --help | -h             cette aide',
     ].join('\n'),
@@ -77,6 +82,8 @@ function printStatus(root: string): void {
   );
   // Le menu de groom pré-réglé par la config (fiche 20261009104401282).
   console.log(groomingStatusText(groomingTechniques(root)));
+  // La gate de release : ses passes avec leur origine et la commande de tests (même source que le JSON).
+  console.log(releaseGateText(configShowData(root).releaseGate));
 }
 
 /**
@@ -92,24 +99,9 @@ function printJson(root: string): void {
   }
 }
 
-/** Affiche, pour chaque agent : tier, modèle, effort et la SOURCE de la valeur. */
+/** Affiche les niveaux puis, pour chaque agent : niveau, modèle, effort et SOURCE — en français, comme le JSON. */
 function printModels(root: string): void {
-  const config = loadModelConfig(root);
-  console.log('');
-  console.log('Modèle par agent     tier     modèle               effort   source');
-  for (const role of ROLES) {
-    try {
-      const r = resolveAgent(config, role);
-      console.log(
-        `  ${role.padEnd(16)} ${r.tier.padEnd(7)} ${r.model.padEnd(18)} ${String(r.effort).padEnd(7)} ${r.source}`,
-      );
-    } catch (err) {
-      // Config invalide (tier/effort mal saisi à la main dans config.yml) : on dégrade
-      // ligne par ligne comme printStatus, au lieu de casser toute la commande.
-      const msg = err instanceof Error ? err.message : String(err);
-      console.log(`  ${role.padEnd(16)} — config invalide : ${msg}`);
-    }
-  }
+  console.log(modelsText(configShowData(root)));
 }
 
 function failUnknownTier(ctx: string, value: string): never {
@@ -203,6 +195,21 @@ if (argv[0] === 'show' && argv.length > 1) {
 // Toute AUTRE option inconnue (commence par « - ») : refus net, code 2, en la nommant.
 if (argv[0]?.startsWith('-')) {
   fail(`ezk:config : option inconnue « ${argv[0]} » (voir « ezk config --help »).`);
+}
+
+// `integration <stratégie>` : la stratégie sans PR, validée AVANT d'écrire (fiche 20261114131613503).
+if (argv[0] === 'integration') {
+  const strategy = argv[1];
+  if (strategy === undefined || argv.length > 2) {
+    fail(`ezk:config integration <${INTEGRATION_STRATEGIES.join('|')}> : une stratégie, et une seule.`);
+  }
+  if (!(INTEGRATION_STRATEGIES as readonly string[]).includes(strategy)) {
+    fail(`ezk:config integration : stratégie inconnue « ${strategy} » (attendues : ${INTEGRATION_STRATEGIES.join(', ')}).`);
+  }
+  const file = writeIntegrationConfig(target.root, strategy as IntegrationStrategy);
+  console.log(`Écrit : ${file}`);
+  printStatus(target.root);
+  process.exit(0);
 }
 
 // `roles` / `modeles` / `agents` : régler la config des modèles (projet visé).

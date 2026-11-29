@@ -173,6 +173,24 @@ function applyGithubMutation(doc: Document, mutation: GithubMutation): void {
   }
 }
 
+/** Ouvre le document de la config projet (le crée vide s'il manque) ; un YAML malformé lève sans rien écraser. */
+function openConfigDocument(file: string): Document {
+  if (!existsSync(file)) return new Document();
+  const doc = parseDocument(readFileSync(file, 'utf8'));
+  if (doc.errors.length > 0) {
+    throw new Error(`Config projet illisible (YAML malformé) : ${file}`);
+  }
+  return doc;
+}
+
+/** Réécrit le document en style bloc (un fichier que l'humain lit et édite), `.vectorz/` créé au besoin. */
+function saveConfigDocument(file: string, doc: Document): void {
+  // On ne touche que le style de la racine ; les clés voisines gardent le leur.
+  if (isMap(doc.contents)) doc.contents.flow = false;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, doc.toString(), 'utf8');
+}
+
 /**
  * Écrit une mutation de la famille `github` dans `.vectorz/config.yml`, **sans rien
  * détruire d'autre** : les clés voisines et les commentaires du fichier survivent
@@ -183,21 +201,21 @@ function applyGithubMutation(doc: Document, mutation: GithubMutation): void {
  */
 export function writeGithubConfig(projectRoot: string, mutation: GithubMutation): string {
   const file = targetConfigFile(projectRoot);
-  let doc: Document;
-  if (existsSync(file)) {
-    doc = parseDocument(readFileSync(file, 'utf8'));
-    if (doc.errors.length > 0) {
-      throw new Error(`Config projet illisible (YAML malformé) : ${file}`);
-    }
-  } else {
-    doc = new Document();
-  }
+  const doc = openConfigDocument(file);
   applyGithubMutation(doc, mutation);
-  // Style BLOC pour un fichier que l'humain lit et édite : sans ça, une map vide `{}`
-  // (config vidée puis re-remplie) réhydrate en style « flow » `{ github: { pr: false } }`.
-  // On ne touche que le style de la racine ; les clés voisines gardent le leur.
-  if (isMap(doc.contents)) doc.contents.flow = false;
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, doc.toString(), 'utf8');
+  saveConfigDocument(file, doc);
+  return file;
+}
+
+/**
+ * Écrit la clé `integration` (sans PR : `local-squash` ou `push-ff`) dans `.vectorz/config.yml`, sans
+ * toucher aux clés voisines ni aux commentaires. Même contrat que `writeGithubConfig` : fichier créé
+ * s'il manque, YAML malformé refusé sans écraser. La stratégie est validée par l'appelant, qui la type.
+ */
+export function writeIntegrationConfig(projectRoot: string, strategy: IntegrationStrategy): string {
+  const file = targetConfigFile(projectRoot);
+  const doc = openConfigDocument(file);
+  doc.set('integration', strategy);
+  saveConfigDocument(file, doc);
   return file;
 }

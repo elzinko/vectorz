@@ -4,7 +4,7 @@
   "properties": {
     "schema_version": {
       "type": "number",
-      "const": 1
+      "const": 2
     },
     "file": {
       "description": "Le fichier de config lu, relatif à la racine du projet ; null si le projet n’en a pas (défauts de la méthode).",
@@ -41,8 +41,53 @@
       "description": "Sans PR : comment une story arrive sur main."
     },
     "releaseGate": {
-      "type": "boolean",
-      "description": "La gate de release bloque-t-elle le tag d’une version ?"
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean",
+          "description": "La gate de release bloque-t-elle le tag d’une version ?"
+        },
+        "passes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "defaut",
+                  "projet"
+                ],
+                "description": "D’où vient la passe : le socle de la méthode (`defaut`) ou le fichier `.vectorz/release-passes.yml` du projet (`projet`)."
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "source"
+            ]
+          },
+          "description": "Les contrôles que la gate joue, dans l’ordre où elle les joue. Une passe sautée n’y figure pas."
+        },
+        "tests": {
+          "description": "La commande de tests que la gate joue (`release.tests`) ; null quand aucune ne se joue.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "active",
+        "passes",
+        "tests"
+      ]
     },
     "groomingTechniques": {
       "anyOf": [
@@ -173,6 +218,87 @@
           }
         ]
       }
+    },
+    "niveaux": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "middle",
+                  "low"
+                ]
+              },
+              "libelle": {
+                "type": "string",
+                "description": "Le niveau en français : performant, standard ou économe."
+              },
+              "model": {
+                "type": "string"
+              },
+              "effort": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              "effortLibelle": {
+                "type": "string",
+                "description": "L’effort en français : élevé, moyen ou faible."
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "defaut",
+                  "projet"
+                ],
+                "description": "Qui règle ce niveau : le défaut de la méthode (`defaut`) ou la soupape `modeles` du projet (`projet`)."
+              }
+            },
+            "required": [
+              "id",
+              "libelle",
+              "model",
+              "effort",
+              "effortLibelle",
+              "source"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "middle",
+                  "low"
+                ]
+              },
+              "libelle": {
+                "type": "string"
+              },
+              "error": {
+                "type": "string",
+                "description": "Le réglage de ce niveau est mal saisi : la raison, qui nomme le niveau et la valeur."
+              }
+            },
+            "required": [
+              "id",
+              "libelle",
+              "error"
+            ]
+          }
+        ]
+      },
+      "description": "Les trois niveaux (performant, standard, économe) avec ce qu’ils valent ici. `agents[].tier` y renvoie par son `id`."
     }
   },
   "required": [
@@ -183,6 +309,7 @@
     "releaseGate",
     "groomingTechniques",
     "adverseReview",
-    "agents"
+    "agents",
+    "niveaux"
   ]
 }

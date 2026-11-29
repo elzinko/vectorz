@@ -15,7 +15,7 @@ import {
   groomingTechniques,
   integrationStrategy,
 } from '../loaders/project-config.js';
-import { releaseConfig } from '../loaders/release-passes.js';
+import { loadEffectivePasses, releaseConfig } from '../loaders/release-passes.js';
 
 /** Le contrat JSON de la config du projet `root`. Un YAML malformé lève l'erreur qui nomme le fichier. */
 export function configShowData(root: string): ConfigShow {
@@ -25,6 +25,7 @@ export function configShowData(root: string): ConfigShow {
     github: githubCapabilities(root),
     integration: integrationStrategy(root),
     release: releaseConfig(root),
+    passes: loadEffectivePasses(root),
     adverseReview: adverseReview(root),
     groomingTechniques: groomingTechniques(root),
     models: loadModelConfig(root),

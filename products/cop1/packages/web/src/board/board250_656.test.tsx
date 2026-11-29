@@ -49,7 +49,6 @@ const PROJECT: BoardProject = {
   runs: {},
   config: {
     releaseGate: true,
-    github: 'false',
     root: '~/demo',
     roles: { 'ezk-architect': 'high', 'ezk-qa': 'low' },
   },

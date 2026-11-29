@@ -8,13 +8,15 @@
  * le fichier et la clé où les changer, sans bouton ni commande inventée. La ligne GitHub ouvre la
  * page du plugin (`PluginView`).
  *
- * Pour un projet surveillé, la config vient de la méthode (`ezk config show --json`, ADR-086).
+ * Pour un projet surveillé, la config vient de la méthode (`ezk config show --json`, contrat v2, ADR-086) :
+ * les contrôles de la gate, la commande de tests et les libellés français des niveaux y sont publiés.
  * Tant qu'elle n'est pas arrivée, la page dit pourquoi : elle ne conclut jamais que le fichier
  * manque. Ce que la méthode ne publie pas s'écrit « non publié », jamais un chiffre inventé.
  * Le mapping tier → modèle de l'outil ne sert que pour un projet d'exemple (assistant d'ajout).
  */
 import type { ReactNode } from 'react';
 import {
+  PASS_IDS,
   ROLE_ORDER,
   TIERS,
   effortLabel,
@@ -24,7 +26,10 @@ import {
   tierLabel,
   type AgentModel,
   type GroomingTechniques,
+  type Level,
   type ProjectConfig,
+  type ReleaseData,
+  type ReleasePass,
   type Role,
   type Tier,
   type ToolConfig,
@@ -138,6 +143,74 @@ function ProjectBlock({ config, name }: { config: ProjectConfig; name: string })
   );
 }
 
+/** Une passe de la gate : jouée (« oui », d'où elle vient) ou absente (« non ») ; rien de publié, « non publié ». */
+function PassRow({ lab, info, release, id, what }: { lab: string; info: string; release: ReleaseData | undefined; id: string; what: string }): JSX.Element {
+  const pass = release?.passes.find((p) => p.id === id);
+  return (
+    <SettingRow lab={lab} info={info}>
+      {release === undefined ? (
+        <span className="note">{NOT_PUBLISHED}</span>
+      ) : pass === undefined ? (
+        <span className="chip warn">non</span>
+      ) : (
+        <>
+          <span className="chip ok">oui</span>
+          <span className="note"> · {pass.source === 'projet' ? 'contrôle du projet' : what}</span>
+        </>
+      )}
+    </SettingRow>
+  );
+}
+
+/** La commande de tests de la gate ; une passe « tests » déclarée sans commande publiée se dit par son origine. */
+function TestsValue({ release }: { release: ReleaseData | undefined }): JSX.Element {
+  if (release === undefined) return <span className="note">{NOT_PUBLISHED}</span>;
+  if (release.tests !== null) {
+    return (
+      <>
+        <span className="chip ok">oui</span>
+        <span className="note"> · </span>
+        <span className="cmd">{release.tests}</span>
+      </>
+    );
+  }
+  const declared = release.passes.find((p) => p.id === PASS_IDS.tests);
+  if (declared) {
+    return (
+      <>
+        <span className="chip ok">oui</span>
+        <span className="note"> · contrôle du projet</span>
+      </>
+    );
+  }
+  return (
+    <>
+      <span className="chip warn">non</span>
+      <span className="note"> · aucune commande de tests déclarée</span>
+    </>
+  );
+}
+
+const SOCLE_IDS: readonly string[] = [PASS_IDS.coherence, PASS_IDS.bugs, PASS_IDS.tests];
+
+/** Les contrôles que la gate joue en plus des trois que l'écran nomme, ou « aucun ». */
+function OtherPasses({ release }: { release: ReleaseData | undefined }): JSX.Element {
+  if (release === undefined) return <span className="note">{NOT_PUBLISHED}</span>;
+  const others: ReleasePass[] = release.passes.filter((p) => !SOCLE_IDS.includes(p.id));
+  if (others.length === 0) return <span className="note">aucun</span>;
+  return (
+    <>
+      {others.map((p, i) => (
+        <span key={p.id}>
+          {i > 0 && <br />}
+          {p.title}
+          <span className="note"> · {p.source === 'projet' ? 'ajouté par le projet' : 'socle de la méthode'}</span>
+        </span>
+      ))}
+    </>
+  );
+}
+
 function ProcessBlock({ config, onOpenObjet, onOpenProcess }: { config: ProjectConfig; onOpenObjet: (ref: ObjetRef) => void; onOpenProcess: () => void }): JSX.Element {
   return (
     <section className="card">
@@ -171,25 +244,34 @@ function ProcessBlock({ config, onOpenObjet, onOpenProcess }: { config: ProjectC
       <SettingRow lab="Gate de release" info={`La porte qui bloque l'étiquette d'une version tant qu'un contrôle échoue. ${fileSettingText(FILE_SETTINGS.releaseGate)}`}>
         <YesNo value={config.releaseGate} />
       </SettingRow>
-      <SettingRow lab="Cohérence du lot" info="Le contrôle de cohérence des fiches d'une version. La méthode ne publie pas son réglage.">
-        <span className="note">{NOT_PUBLISHED}</span>
+      <PassRow
+        lab="Cohérence du lot"
+        info="Le contrôle de cohérence des fiches d'une version : la gate le joue d'abord. Source : ezk config show --json (releaseGate.passes)."
+        release={config.release}
+        id={PASS_IDS.coherence}
+        what="contrôle de la méthode"
+      />
+      <PassRow
+        lab="Chasse aux bugs"
+        info="La chasse aux bugs avant l'étiquette : elle attend le feu vert d'une revue adverse de la version. Source : ezk config show --json (releaseGate.passes)."
+        release={config.release}
+        id={PASS_IDS.bugs}
+        what="feu vert d'une revue adverse"
+      />
+      <SettingRow lab="Tests" info="La commande de tests que la gate de release joue. Sans commande déclarée (clé release.tests), la passe est sautée. Source : ezk config show --json (releaseGate.tests).">
+        <TestsValue release={config.release} />
       </SettingRow>
-      <SettingRow lab="Chasse aux bugs" info="La chasse aux bugs avant l'étiquette. La méthode ne publie pas son réglage.">
-        <span className="note">{NOT_PUBLISHED}</span>
-      </SettingRow>
-      <SettingRow lab="Tests" info="La commande de tests jouée par la gate de release. La méthode ne la publie pas encore.">
-        <span className="note">{NOT_PUBLISHED}</span>
-      </SettingRow>
-      <SettingRow lab="Autres contrôles" info="Les contrôles que le projet ajoute à la gate. La méthode ne les publie pas encore.">
-        <span className="note">{NOT_PUBLISHED}</span>
+      <SettingRow lab="Autres contrôles" info="Les contrôles que le projet ajoute à la gate (fichier .vectorz/release-passes.yml). Source : ezk config show --json (releaseGate.passes).">
+        <OtherPasses release={config.release} />
       </SettingRow>
     </section>
   );
 }
 
-/** Un niveau : ce qu'il vaut ici (modèle, effort) et ce qui le porte, pour l'infobulle. */
+/** Un niveau : ce qu'il vaut ici (modèle, effort, en mots du contrat) et ce qui le porte, pour l'infobulle. */
 interface LevelRow {
   tier: Tier;
+  libelle: string;
   models: string;
   efforts: string;
   who: string;
@@ -197,28 +279,33 @@ interface LevelRow {
 
 type ResolvedAgent = Extract<AgentModel, { tier: string }>;
 
-/** Les niveaux tels que la méthode résout chaque agent : un niveau sans agent n'a rien de publié. */
-function levelsFromAgents(agents: AgentModel[]): LevelRow[] {
-  return TIERS.map((tier) => {
-    const here = agents.filter((a): a is ResolvedAgent => 'tier' in a && a.tier === tier);
-    if (here.length === 0) {
-      return { tier, models: NOT_PUBLISHED, efforts: NOT_PUBLISHED, who: 'aucun agent à ce niveau' };
-    }
-    const distinct = (pick: (a: ResolvedAgent) => string): string => [...new Set(here.map(pick))].join(', ');
-    return {
-      tier,
-      models: distinct((a) => a.model),
-      efforts: distinct((a) => effortLabel(a.effort)),
-      who: here.map((a) => `${a.agent} (${SOURCE_LABEL[a.source] ?? a.source})`).join(', '),
-    };
-  });
+/** Les agents d'un niveau, avec d'où vient leur réglage ; un agent réglé à part dit aussi son modèle. */
+function agentsAt(tier: Tier, agents: AgentModel[]): string {
+  const here = agents.filter((a): a is ResolvedAgent => 'tier' in a && a.tier === tier);
+  if (here.length === 0) return 'aucun agent à ce niveau';
+  return here.map((a) => `${a.agent} (${SOURCE_LABEL[a.source] ?? a.source}${a.source === 'agent' ? ` : ${a.model}` : ''})`).join(', ');
+}
+
+/** Les niveaux tels que la méthode les publie : ses libellés, son modèle, son effort. Rien n'est écrit ici. */
+function levelsFromContract(niveaux: Level[], agents: AgentModel[]): LevelRow[] {
+  return niveaux.map((n) =>
+    'error' in n
+      ? { tier: n.id, libelle: n.libelle, models: NOT_PUBLISHED, efforts: NOT_PUBLISHED, who: `config invalide : ${n.error}` }
+      : {
+          tier: n.id,
+          libelle: n.libelle,
+          models: n.model,
+          efforts: n.effortLibelle,
+          who: `${n.source === 'projet' ? 'Réglé par le projet' : 'Défaut de la méthode'}. ${agentsAt(n.id, agents)}`,
+        },
+  );
 }
 
 /** Projet d'exemple : le mapping de l'outil dit ce que vaut chaque niveau. */
 function levelsFromTool(tool: ToolConfig): LevelRow[] {
   return TIERS.map((tier) => {
     const r = resolveTier(tool, tier);
-    return { tier, models: r.model, efforts: effortLabel(r.effort), who: `Résolu par ${tool.ide}.` };
+    return { tier, libelle: tierLabel(tier), models: r.model, efforts: effortLabel(r.effort), who: `Résolu par ${tool.ide}.` };
   });
 }
 
@@ -247,7 +334,7 @@ function LevelsBlock({ rows, errors, onGotoTool, gestes }: { rows: LevelRow[]; e
           <tbody>
             {rows.map((r) => (
               <tr key={r.tier}>
-                <th scope="row">{tierLabel(r.tier)}</th>
+                <th scope="row">{r.libelle}</th>
                 <td>{r.models === NOT_PUBLISHED ? <span className="note">{r.models}</span> : <span className="cmd">{r.models}</span>}</td>
                 <td>{r.efforts}</td>
                 <td className="cfg-i">
@@ -324,7 +411,7 @@ export function ConfigView({ project, tool, roles, onSetRole, onGotoTool, onOpen
     );
   }
 
-  const levels = c.agents ? levelsFromAgents(c.agents) : levelsFromTool(tool);
+  const levels = c.niveaux ? levelsFromContract(c.niveaux, c.agents ?? []) : levelsFromTool(tool);
   const agentErrors = (c.agents ?? []).flatMap((a) => ('error' in a ? [`${a.agent} · config invalide : ${a.error}`] : []));
 
   return (
@@ -336,8 +423,8 @@ export function ConfigView({ project, tool, roles, onSetRole, onGotoTool, onOpen
       <div className="cfgcol">
         <ProjectBlock config={c} name={project.name} />
         <ProcessBlock config={c} onOpenObjet={onOpenObjet} onOpenProcess={onOpenProcess} />
-        <LevelsBlock rows={levels} errors={agentErrors} onGotoTool={c.agents ? undefined : onGotoTool} gestes={Boolean(c.agents)} />
-        {!c.agents && <RolesCard roles={roles} tool={tool} onSetRole={onSetRole} />}
+        <LevelsBlock rows={levels} errors={agentErrors} onGotoTool={c.niveaux ? undefined : onGotoTool} gestes={Boolean(c.niveaux)} />
+        {!c.niveaux && <RolesCard roles={roles} tool={tool} onSetRole={onSetRole} />}
         <PluginsBlock config={c} onOpenPlugin={onOpenPlugin} />
       </div>
     </>

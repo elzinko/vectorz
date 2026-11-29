@@ -1,0 +1,121 @@
+{
+ "schema_version": 2,
+ "file": ".vectorz/config.yml",
+ "github": {
+  "pr": true,
+  "ci": false,
+  "codexReview": false
+ },
+ "integration": "push-ff",
+ "releaseGate": {
+  "active": false,
+  "passes": [
+   {
+    "id": "dod-mecanique",
+    "title": "Definition of Done mécanique — la coupe de la version est possible (dry-run de `version tag`)",
+    "source": "defaut"
+   },
+   {
+    "id": "chasse-aux-bugs",
+    "title": "Chasse aux bugs adverse — verdict posé par `ezk release verdict chasse-aux-bugs <version> go|no-go \"<motif>\"`",
+    "source": "defaut"
+   },
+   {
+    "id": "tests",
+    "title": "Tests du projet — la commande de tests déclarée passe au vert",
+    "source": "defaut"
+   },
+   {
+    "id": "audit-dependances",
+    "title": "Audit des dépendances — aucune faille connue",
+    "source": "projet"
+   }
+  ],
+  "tests": "pnpm test"
+ },
+ "groomingTechniques": {
+  "mode": "menu"
+ },
+ "adverseReview": "run",
+ "niveaux": [
+  {
+   "id": "high",
+   "libelle": "performant",
+   "model": "claude-opus-4-8",
+   "effort": "high",
+   "effortLibelle": "élevé",
+   "source": "defaut"
+  },
+  {
+   "id": "middle",
+   "libelle": "standard",
+   "model": "sonnet",
+   "effort": "medium",
+   "effortLibelle": "moyen",
+   "source": "defaut"
+  },
+  {
+   "id": "low",
+   "libelle": "économe",
+   "model": "haiku",
+   "effort": "low",
+   "effortLibelle": "faible",
+   "source": "projet"
+  }
+ ],
+ "agents": [
+  {
+   "agent": "ezk-architect",
+   "tier": "high",
+   "model": "claude-opus-4-8",
+   "effort": "high",
+   "source": "defaut"
+  },
+  {
+   "agent": "ezk-pm",
+   "tier": "high",
+   "model": "claude-opus-4-8",
+   "effort": "high",
+   "source": "defaut"
+  },
+  {
+   "agent": "ezk-reviewer",
+   "tier": "high",
+   "model": "claude-opus-4-8",
+   "effort": "high",
+   "source": "defaut"
+  },
+  {
+   "agent": "ezk-dev",
+   "tier": "high",
+   "model": "claude-opus-4-8",
+   "effort": "high",
+   "source": "tier-projet"
+  },
+  {
+   "agent": "ezk-qa",
+   "tier": "middle",
+   "model": "haiku",
+   "effort": "medium",
+   "source": "agent"
+  },
+  {
+   "agent": "ezk-archive",
+   "tier": "middle",
+   "model": "sonnet",
+   "effort": "medium",
+   "source": "defaut"
+  },
+  {
+   "agent": "ezk-steward",
+   "error": "Tier inconnu pour ezk-steward : « enorme » (attendus : high, middle, low)."
+  },
+  {
+   "agent": "ezk-chef",
+   "tier": "low",
+   "model": "haiku",
+   "effort": "low",
+   "source": "tier-projet"
+  }
+ ]
+}

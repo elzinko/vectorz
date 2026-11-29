@@ -10,12 +10,12 @@
  * visé par `INIT_CWD` (un backlog jetable, github: false).
  */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const megaCity = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const tsx = createRequire(import.meta.url).resolve('tsx/cli');
@@ -111,12 +111,113 @@ describe('ezk config — aide et options (fiche 20261004083838781)', () => {
   });
 });
 
+describe('ezk config show — les niveaux en français, les mêmes que le JSON (fiche 20261114131613503)', () => {
+  it('le texte dit les niveaux et les efforts en français, jamais high / middle / low', () => {
+    const r = cfg(['show']);
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/^Niveaux\b/m);
+    expect(r.out).toMatch(/performant\s+claude-opus-4-8\s+élevé/);
+    expect(r.out).toMatch(/standard\s+sonnet\s+moyen/);
+    expect(r.out).toMatch(/économe\s+sonnet\s+faible/);
+    expect(r.out).toMatch(/ezk-architect\s+performant\s+claude-opus-4-8\s+élevé\s+defaut/);
+    expect(r.out).not.toMatch(/\b(high|middle|medium)\b/);
+  });
+
+  it('chaque libellé du texte est celui que le JSON publie', () => {
+    const json = JSON.parse(cfg(['show', '--json']).out);
+    const text = cfg(['show']).out;
+    for (const n of json.niveaux) {
+      expect(text).toContain(n.libelle);
+      expect(text).toContain(n.effortLibelle);
+    }
+  });
+
+  it('le texte dit la gate : ses passes avec leur origine, et la commande de tests', () => {
+    const out = cfg(['show']).out;
+    expect(out).toMatch(/^release\.gate\s+on\b/m);
+    expect(out).toMatch(/dod-mecanique\s+defaut/);
+    expect(out).toMatch(/^release\.tests\s+aucune\b/m);
+  });
+});
+
+describe('ezk config integration — écrit la stratégie sans PR (fiche 20261114131613503)', () => {
+  let alone: string;
+  const file = (): string => join(alone, '.vectorz', 'config.yml');
+  beforeEach(() => {
+    alone = mkdtempSync(join(tmpdir(), 'ezk-config-integration-'));
+    mkdirSync(join(alone, '.vectorz'), { recursive: true });
+    writeFileSync(file(), '# mon projet\ngithub:\n  pr: false\nrelease:\n  tests: pnpm test\n');
+  });
+  afterEach(() => rmSync(alone, { recursive: true, force: true }));
+  const run = (args: string[]) => {
+    const r = spawnSync(process.execPath, [tsx, join(megaCity, 'bin', 'ezk-config.ts'), ...args], {
+      cwd: megaCity,
+      encoding: 'utf8',
+      env: { ...process.env, INIT_CWD: alone, EZK_ROOT: '' },
+    });
+    return { code: r.status, out: r.stdout, err: r.stderr };
+  };
+
+  it('écrit la clé sans toucher aux clés voisines ni aux commentaires, et le contrat la relit', () => {
+    const r = run(['integration', 'push-ff']);
+    expect(r.code, r.err).toBe(0);
+    const text = readFileSync(file(), 'utf8');
+    expect(text).toMatch(/^integration: push-ff$/m);
+    expect(text).toContain('# mon projet');
+    expect(text).toContain('pr: false');
+    expect(text).toContain('tests: pnpm test');
+    expect(JSON.parse(run(['show', '--json']).out).integration).toBe('push-ff');
+  });
+
+  it('la repasse en local-squash, et le fichier ne porte jamais deux fois la clé', () => {
+    run(['integration', 'push-ff']);
+    expect(run(['integration', 'local-squash']).code).toBe(0);
+    const text = readFileSync(file(), 'utf8');
+    expect(text.match(/^integration:/gm)).toHaveLength(1);
+    expect(text).toMatch(/^integration: local-squash$/m);
+  });
+
+  it('crée le fichier de config d’un projet qui n’en a pas', () => {
+    rmSync(file());
+    expect(run(['integration', 'push-ff']).code).toBe(0);
+    expect(readFileSync(file(), 'utf8')).toMatch(/^integration: push-ff$/m);
+  });
+
+  it('une stratégie inconnue est refusée en 2 AVANT d’écrire, en nommant les stratégies permises', () => {
+    const before = readFileSync(file(), 'utf8');
+    const r = run(['integration', 'rebase']);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain('« rebase »');
+    expect(r.err).toContain('local-squash');
+    expect(r.err).toContain('push-ff');
+    expect(readFileSync(file(), 'utf8')).toBe(before);
+  });
+
+  it('sans stratégie, ou avec un mot en trop : refus en 2, rien d’écrit', () => {
+    const before = readFileSync(file(), 'utf8');
+    expect(run(['integration']).code).toBe(2);
+    expect(run(['integration', 'push-ff', 'extra']).code).toBe(2);
+    expect(readFileSync(file(), 'utf8')).toBe(before);
+  });
+
+  it('un YAML malformé est refusé sans être écrasé', () => {
+    writeFileSync(file(), 'github: [\n');
+    const r = run(['integration', 'push-ff']);
+    expect(r.code).not.toBe(0);
+    expect(readFileSync(file(), 'utf8')).toBe('github: [\n');
+  });
+
+  it('l’usage publie la commande', () => {
+    expect(run(['--help']).out).toContain('ezk config integration local-squash|push-ff');
+  });
+});
+
 describe('ezk config show --json — le contrat lu par mission control (ADR-086)', () => {
   it('show --json sort le contrat : le fichier lu et GitHub coupé', () => {
     const r = cfg(['show', '--json']);
     expect(r.code).toBe(0);
     const data = JSON.parse(r.out);
-    expect(data.schema_version).toBe(1);
+    expect(data.schema_version).toBe(2);
     expect(data.file).toBe('.vectorz/config.yml');
     expect(data.github).toEqual({ pr: false, ci: false, codexReview: false });
   });
@@ -124,7 +225,7 @@ describe('ezk config show --json — le contrat lu par mission control (ADR-086)
   it('--json seul vaut show --json', () => {
     const r = cfg(['--json']);
     expect(r.code).toBe(0);
-    expect(JSON.parse(r.out).schema_version).toBe(1);
+    expect(JSON.parse(r.out).schema_version).toBe(2);
   });
 
   it('une option inconnue après show sort en 2 en la nommant, jamais ignorée en silence', () => {

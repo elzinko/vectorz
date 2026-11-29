@@ -7,7 +7,7 @@
  *   contracts/board-show/v1/schema.json, example.json
  *   contracts/backlog-show/v1/schema.json, example.json            ← la liste, sans id
  *   contracts/backlog-show/v1/fiche.schema.json, fiche.example.json ← une fiche, avec son id
- *   contracts/config-show/v1/schema.json, example.json             ← la config résolue du projet
+ *   contracts/config-show/v2/schema.json, example.json             ← la config résolue du projet
  *   contracts/board-process/v1/schema.json, example.json           ← chaque fiche sur son étape
  *   contracts/board-maps/v1/schema.json, example.json              ← les documents de la méthode
  *   contracts/process-show/v1/schema.json, example.json            ← les étapes fines de chaque skill
@@ -203,12 +203,25 @@ const FIXTURE_CONFIG = [
   'integration: push-ff',
   'release:',
   '  gate: off',
+  '  tests: pnpm test',
+  'modeles:',
+  '  low:',
+  '    model: haiku',
   'roles:',
   '  ezk-dev: high',
   '  ezk-steward: enorme',
   'agents:',
   '  ezk-qa:',
   '    model: haiku',
+  '',
+].join('\n');
+
+/** Le fichier de passes de la fixture : une passe du projet, qui s'ajoute au socle. */
+const FIXTURE_RELEASE_PASSES = [
+  'passes:',
+  '  - id: audit-dependances',
+  '    title: Audit des dépendances — aucune faille connue',
+  '    command: pnpm audit --prod',
   '',
 ].join('\n');
 
@@ -345,6 +358,7 @@ export function makeContractFixture(): string {
   write('features/reviews/verdicts/20990101000000002.json', '{\n  "verdict": "up",\n  "date": "2026-11-01"\n}\n');
   write('features/reviews/verdicts/20990101000000003.json', '{ illisible\n');
   write('.vectorz/config.yml', FIXTURE_CONFIG);
+  write('.vectorz/release-passes.yml', FIXTURE_RELEASE_PASSES);
   // La revue adverse (fiche 20261114131615719) : un NO-GO au contrat 0.2 pour la fiche au corps complet,
   // un pack 0.1 (sans verdict) pour la fiche « en cours » ; les autres fiches n'ont pas de revue.
   write(`${REVIEWS_DIR}/${FIXTURE_DETAIL}-deux-points/REVIEW.md`, render(FIXTURE_REVIEW_PACK));

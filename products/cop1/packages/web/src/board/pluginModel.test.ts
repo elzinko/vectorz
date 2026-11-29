@@ -14,6 +14,9 @@ import {
   githubCapGeste,
   githubCaps,
   githubSettingCount,
+  githubState,
+  INTEGRATION_STRATEGIES,
+  integrationGeste,
   LEVEL_EFFORTS,
   levelGeste,
   type ConfigGeste,
@@ -76,6 +79,7 @@ const allGestes = (): ConfigGeste[] => [
   ...githubAllGestes({ pr: false, ci: false, 'codex-review': false }),
   ...GITHUB_CAPS.flatMap((cap) => [githubCapGeste(cap, true), githubCapGeste(cap, false)]),
   ...TIERS.map(levelGeste),
+  ...INTEGRATION_STRATEGIES.flatMap((current) => integrationGeste(current) ?? []),
 ];
 
 describe('les sources de référence sont lues', () => {
@@ -87,6 +91,7 @@ describe('les sources de référence sont lues', () => {
   it('les capacités et les niveaux de l’écran sont ceux de la méthode', () => {
     expect([...GITHUB_CAPS]).toEqual(closedList('bin/ezk-config.ts', 'CAP_KEYS'));
     expect([...TIERS]).toEqual(closedList('src/core/model-config.ts', 'TIERS'));
+    expect([...INTEGRATION_STRATEGIES]).toEqual(closedList('src/core/project-config.ts', 'INTEGRATION_STRATEGIES'));
   });
 });
 
@@ -96,29 +101,37 @@ describe('chaque commande montrée existe côté méthode', () => {
   });
 
   it('le contrôle détecte une commande que la méthode ne publie pas', () => {
-    expect(isPublished('ezk config integration push-ff')).toBe(false);
+    expect(isPublished('ezk config integration rebase')).toBe(false);
     expect(isPublished('ezk config github cd on')).toBe(false);
     expect(isPublished('ezk config github pr maybe')).toBe(false);
   });
 });
 
 describe('githubCaps — ce que la méthode publie', () => {
-  it('coupé : tout à non ; branché : tout à oui ; partiel : lu mot à mot', () => {
-    expect(githubCaps('coupé (100 % local)')).toEqual({ pr: false, ci: false, 'codex-review': false });
-    expect(githubCaps('branché (PR, CI, revue Codex)')).toEqual({ pr: true, ci: true, 'codex-review': true });
-    expect(githubCaps('PR on · CI off · revue Codex on')).toEqual({ pr: true, ci: false, 'codex-review': true });
+  it('les trois booléens du contrat deviennent les trois capacités, sans texte intermédiaire', () => {
+    expect(githubCaps({ pr: false, ci: false, codexReview: false })).toEqual({ pr: false, ci: false, 'codex-review': false });
+    expect(githubCaps({ pr: true, ci: false, codexReview: true })).toEqual({ pr: true, ci: false, 'codex-review': true });
   });
 
-  it('un texte illisible n’invente rien', () => {
-    expect(githubCaps('à définir')).toBeUndefined();
+  it('rien de publié n’invente rien', () => {
+    expect(githubCaps(undefined)).toBeUndefined();
+  });
+});
+
+describe('githubState — l’état du plugin en mots', () => {
+  it('coupé, activé, partiel (avec le détail), ou non publié', () => {
+    expect(githubState({ pr: false, ci: false, codexReview: false })).toEqual({ tag: 'coupé', cls: 'idea' });
+    expect(githubState({ pr: true, ci: true, codexReview: true })).toEqual({ tag: 'activé', cls: 'ok' });
+    expect(githubState({ pr: true, ci: false, codexReview: true })).toEqual({ tag: 'partiel', cls: 'warn', detail: 'PR on · CI off · revue Codex on' });
+    expect(githubState(undefined)).toEqual({ tag: 'non publié', cls: 'idea' });
   });
 });
 
 describe('githubSettingCount — compté sur la liste de la page du plugin', () => {
   it('trois capacités et l’intégration : 4 ; sans intégration : 3 ; rien de publié : 0', () => {
-    expect(githubSettingCount({ github: 'coupé (100 % local)', integration: 'local-squash' })).toBe(4);
-    expect(githubSettingCount({ github: 'PR on · CI off · revue Codex on' })).toBe(3);
-    expect(githubSettingCount({ github: 'à définir' })).toBe(0);
+    expect(githubSettingCount({ github: { pr: false, ci: false, codexReview: false }, integration: 'local-squash' })).toBe(4);
+    expect(githubSettingCount({ github: { pr: true, ci: false, codexReview: true } })).toBe(3);
+    expect(githubSettingCount({})).toBe(0);
   });
 });
 
@@ -138,6 +151,15 @@ describe('les gestes de GitHub', () => {
   });
 });
 
+describe('l’intégration sans PR', () => {
+  it('le geste mène à l’AUTRE stratégie ; une valeur inconnue ou absente n’en offre aucun', () => {
+    expect(integrationGeste('local-squash')).toEqual({ label: 'Passer en push · avance rapide', command: 'ezk config integration push-ff' });
+    expect(integrationGeste('push-ff')).toEqual({ label: 'Passer en local · squash', command: 'ezk config integration local-squash' });
+    expect(integrationGeste('rebase')).toBeUndefined();
+    expect(integrationGeste(undefined)).toBeUndefined();
+  });
+});
+
 describe('les niveaux', () => {
   it('un niveau se règle par `modeles set`, avec le nom que la méthode accepte', () => {
     expect(levelGeste('high')).toEqual({ label: 'Modifier', command: 'ezk config modeles set high <modèle> <high|medium|low>' });
@@ -150,7 +172,6 @@ describe('les niveaux', () => {
 
 describe('les réglages qui se changent dans le fichier', () => {
   it('chacun nomme le fichier et la clé, sans commande ni geste', () => {
-    expect(FILE_SETTINGS.integration).toEqual({ file: '.vectorz/config.yml', key: 'integration', values: 'local-squash · push-ff' });
     expect(FILE_SETTINGS.adverseReview.key).toBe('review.adverse');
     expect(FILE_SETTINGS.releaseGate.key).toBe('release.gate');
     expect(FILE_SETTINGS.grooming.key).toBe('grooming.techniques');

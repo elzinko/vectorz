@@ -89,19 +89,19 @@ nouvelle fiche : on l'enrichit quand elle se construit.
 
 ## Critères d'acceptation
 
-- [ ] Le contrat `config-show` passe en version 2 : `releaseGate` est un objet `{ active, passes[],
+- [x] Le contrat `config-show` passe en version 2 : `releaseGate` est un objet `{ active, passes[],
       tests }`, chaque passe a `id`, `title` et `source` (`defaut` | `projet`), `tests` vaut la
       commande ou `null`.
-- [ ] Le contrat publie `niveaux[]` : une entrée par niveau avec `id`, `libelle`, `model`, `effort`,
+- [x] Le contrat publie `niveaux[]` : une entrée par niveau avec `id`, `libelle`, `model`, `effort`,
       `effortLibelle`, `source`. Les trois libellés sont « performant », « standard », « économe ».
-- [ ] Sans `.vectorz/release-passes.yml`, les passes du socle ont `source: defaut` ; avec le
+- [x] Sans `.vectorz/release-passes.yml`, les passes du socle ont `source: defaut` ; avec le
       fichier, les passes déclarées ont `source: projet`.
-- [ ] `contracts/config-show/v2/schema.json` et `example.json` sont régénérés, et un test vérifie
+- [x] `contracts/config-show/v2/schema.json` et `example.json` sont régénérés, et un test vérifie
       que le schéma et le zod disent la même chose.
-- [ ] La page Configuration de cop1 lit la v2 : passes avec leur origine, commande de tests,
+- [x] La page Configuration de cop1 lit la v2 : passes avec leur origine, commande de tests,
       libellés français, sans copie locale des niveaux. Un contrat v1 est refusé avec un message clair.
-- [ ] `ezk config show` (texte) et `--json` affichent les mêmes libellés français.
-- [ ] `ezk config integration <stratégie>` écrit la clé `integration` dans `.vectorz/config.yml`
+- [x] `ezk config show` (texte) et `--json` affichent les mêmes libellés français.
+- [x] `ezk config integration <stratégie>` écrit la clé `integration` dans `.vectorz/config.yml`
       sans toucher aux clés voisines ; une stratégie inconnue est refusée avant écriture.
 
 ## Comment vérifier
@@ -126,6 +126,7 @@ pnpm --dir products/cop1/packages/app test -- src/features/board   # ezkConfigSo
 ```
 
 Aucune preuve d'écran : l'écran garde ses pages, il lit des champs de plus.
+- preuves d'écran : `docs/pr-evidence/20261114131613503/` (Configuration avant → après, page du plugin)
 
 ## Glossaire
 
@@ -159,3 +160,4 @@ Aucune preuve d'écran : l'écran garde ses pages, il lit des champs de plus.
 - Risque : la v2 casse un cop1 non mis à jour. Le lot livre les deux côtés ensemble ; le traducteur
   dit « schema_version inconnu » plutôt que d'afficher du faux.
 - 2026-11-28 — Contrôle « prête » (ezk-pm) : GO. La page Configuration change : une capture avant / après est jointe. Le contrat v2 et le traducteur de cop1 partent dans le même commit.
+- 2026-11-29 — Livrée, méthode et mission control dans la même story. Le contrat `config-show` passe en version 2 ; mission control refuse une version 1 et dit de mettre la méthode à jour, et refuse une version plus neuve en disant de se mettre à jour lui-même. Les valeurs GitHub sont maintenant des champs structurés : la relecture d'un texte est supprimée. Nouvelle commande `ezk config integration <stratégie>`, rejouée sur six états de config (code 0), refus en code 2 avant écriture. À savoir : un `release-passes.yml` malformé fait échouer `config show` et aussi `process show`, avec la raison ; écrire dans un YAML malformé ou en lecture seule sort encore une trace brute, comme `config github` avant elle. Restent « non publié » : les règles du DoD.

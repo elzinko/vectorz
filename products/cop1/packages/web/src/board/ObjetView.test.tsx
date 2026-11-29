@@ -26,6 +26,9 @@ const project: BoardProject = {
       { agent: 'ezk-reviewer', tier: 'high', model: 'claude-opus-4-8', effort: 'high', source: 'defaut' },
       { agent: 'ezk-dev', error: 'niveau inconnu' },
     ],
+    niveaux: [
+      { id: 'high', libelle: 'performant', model: 'claude-opus-4-8', effort: 'high', effortLibelle: 'élevé', source: 'defaut' },
+    ],
   },
 };
 

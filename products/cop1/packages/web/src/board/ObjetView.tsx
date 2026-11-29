@@ -7,12 +7,12 @@
 import type { ReactNode } from 'react';
 import { HELP_READING, type HelpData, LAW_READING, NON_PUBLIE, EFFET_LABEL, litSesReglesTexte } from './annuaireModel.js';
 import { InfoButton, PageHead } from './Chrome.js';
+import { levelWords } from './configModel.js';
 import { openable } from './clickable.js';
 import { FileRow, type OpenFile } from './FileView.js';
 import { markdownDocument } from './markdownDocument.js';
 import { isRegleObjet } from './onDemandModel.js';
 import { lawObjectUrl, useOnDemand } from './useOnDemand.js';
-import { TIERS, effortLabel, tierLabel } from './configModel.js';
 import { type LawData, type LawRule, titreClair } from './lawModel.js';
 import {
   type ObjetRef,
@@ -198,8 +198,9 @@ function modeleDansLeProjet(project: BoardProject, id: string): ReactNode {
   const resolved = project.config?.agents?.find((a) => a.agent === id);
   if (!resolved) return <NonPublie />;
   if ('error' in resolved) return `config invalide : ${resolved.error}`;
-  const niveau = (TIERS as readonly string[]).includes(resolved.tier) ? tierLabel(resolved.tier as (typeof TIERS)[number]) : resolved.tier;
-  return `${resolved.model} · niveau ${niveau} · effort ${effortLabel(resolved.effort)}`;
+  // Les mots du niveau et de l'effort viennent du contrat (`niveaux`) : l'écran n'en écrit aucun.
+  const mots = levelWords(project.config?.niveaux, resolved.tier, resolved.effort);
+  return `${resolved.model} · niveau ${mots.niveau} · effort ${mots.effort}`;
 }
 
 function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string; project: BoardProject; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile }): JSX.Element {

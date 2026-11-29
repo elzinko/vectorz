@@ -55,8 +55,12 @@ export const DEFAULT_IDE_MAP: Record<string, IdeMapping> = {
  * ADR-086) ; les réglages de lancement n'y existent pas encore, ils restent absents.
  */
 export interface ProjectConfig {
+  /** La gate de release bloque-t-elle l'étiquette d'une version ? */
   releaseGate: boolean;
-  github: string;
+  /** Ce que la gate joue (passes, commande de tests). Absent = non publié. */
+  release?: ReleaseData;
+  /** Les trois capacités du plugin GitHub. Absent = non publié. */
+  github?: GithubFlags;
   /** Sans PR : comment une story arrive sur main (`local-squash`, `push-ff`). */
   integration?: string;
   root: string;
@@ -72,11 +76,59 @@ export interface ProjectConfig {
    * affiché est celui qu'elle lance, pas celui du mapping de l'outil.
    */
   agents?: AgentModel[];
+  /**
+   * Les trois niveaux, avec leurs libellés français : la méthode les écrit (contrat `config-show` v2),
+   * l'écran les lit. Absent = non publié (projet d'exemple, sans méthode).
+   */
+  niveaux?: Level[];
   /** Le menu de `groom` pré-réglé par la config (contrat `config-show`). Absent = non publié. */
   groomingTechniques?: GroomingTechniques;
   /** La revue adverse d'un sprint : `run` (le plancher) ou `skip` (mode POC). Absent = non publié. */
   adverseReview?: 'run' | 'skip';
 }
+
+/** Les capacités du plugin GitHub, telles que la méthode les publie. */
+export interface GithubFlags {
+  pr: boolean;
+  ci: boolean;
+  codexReview: boolean;
+}
+
+/** Les trois identifiants de niveau que la méthode publie. */
+export type LevelId = 'high' | 'middle' | 'low';
+
+/** Un niveau (performant, standard, économe) tel que la méthode le résout, ou la raison de son erreur. */
+export type Level =
+  | { id: LevelId; libelle: string; model: string; effort: string; effortLibelle: string; source: 'defaut' | 'projet' }
+  | { id: LevelId; libelle: string; error: string };
+
+/** Une passe de la gate de release : d'où elle vient (socle de la méthode ou fichier du projet). */
+export interface ReleasePass {
+  id: string;
+  title: string;
+  source: 'defaut' | 'projet';
+}
+
+/** Ce que la gate de release joue ; `tests` vaut `null` quand aucune commande de tests ne se joue. */
+export interface ReleaseData {
+  passes: ReleasePass[];
+  tests: string | null;
+}
+
+/**
+ * Les mots du contrat pour le niveau et l'effort d'un agent : le libellé du niveau, et celui de l'effort
+ * quand un niveau publié porte cet effort. Ce que le contrat ne dit pas reste tel que la méthode l'écrit.
+ */
+export function levelWords(niveaux: Level[] | undefined, tier: string, effort: string): { niveau: string; effort: string } {
+  const published = (niveaux ?? []).flatMap((n) => ('error' in n ? [] : [n]));
+  return {
+    niveau: niveaux?.find((n) => n.id === tier)?.libelle ?? tier,
+    effort: published.find((n) => n.effort === effort)?.effortLibelle ?? effort,
+  };
+}
+
+/** Les passes que la méthode nomme : la ligne de l'écran qui les montre. Les autres sont des « autres contrôles ». */
+export const PASS_IDS = { coherence: 'dod-mecanique', bugs: 'chasse-aux-bugs', tests: 'tests' } as const;
 
 /** Le grooming tel que la méthode le publie : rien de posé, tout, rien, une sélection, ou l'erreur. */
 export type GroomingTechniques =
@@ -151,7 +203,10 @@ export function resolveRole(
   return resolveTier(tool, tier);
 }
 
-/** Les niveaux en mots : un tier abstrait se dit performant, standard ou économe. */
+/**
+ * Les niveaux en mots, pour le SEUL projet d'exemple (assistant d'ajout) : il n'a pas de méthode, donc
+ * pas de contrat. Un projet surveillé lit `niveaux` du contrat et ne passe jamais ici.
+ */
 const TIER_LABEL: Record<Tier, string> = { high: 'performant', middle: 'standard', low: 'économe' };
 const EFFORT_LABEL: Record<string, string> = { high: 'élevé', medium: 'moyen', low: 'faible' };
 

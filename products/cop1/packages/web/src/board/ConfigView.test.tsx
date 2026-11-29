@@ -22,12 +22,25 @@ function liveProject(over: Partial<BoardProject> = {}): BoardProject {
     runs: {},
     config: {
       releaseGate: true,
-      github: 'coupé (100 % local)',
+      release: {
+        passes: [
+          { id: 'dod-mecanique', title: 'Definition of Done mécanique', source: 'defaut' },
+          { id: 'chasse-aux-bugs', title: 'Chasse aux bugs adverse', source: 'defaut' },
+          { id: 'tests', title: 'Tests du projet', source: 'defaut' },
+        ],
+        tests: 'pnpm --dir products/mega-city gate',
+      },
+      github: { pr: false, ci: false, codexReview: false },
       integration: 'local-squash',
       root: '/Users/moi/vectorz',
       file: '.vectorz/config.yml',
       groomingTechniques: { mode: 'menu' },
       adverseReview: 'run',
+      niveaux: [
+        { id: 'high', libelle: 'performant', model: 'claude-opus-4-8', effort: 'high', effortLibelle: 'élevé', source: 'defaut' },
+        { id: 'middle', libelle: 'standard', model: 'sonnet', effort: 'medium', effortLibelle: 'moyen', source: 'defaut' },
+        { id: 'low', libelle: 'économe', model: 'haiku', effort: 'low', effortLibelle: 'faible', source: 'projet' },
+      ],
       agents: [
         { agent: 'ezk-architect', tier: 'high', model: 'claude-opus-4-8', effort: 'high', source: 'defaut' },
         { agent: 'ezk-reviewer', tier: 'high', model: 'claude-opus-4-8', effort: 'high', source: 'defaut' },
@@ -79,7 +92,7 @@ function tableRows(block: HTMLElement): (string | null)[][] {
 }
 
 describe('configModel — mots', () => {
-  it('niveaux et efforts en français, une valeur inconnue telle quelle', () => {
+  it('niveaux et efforts en français pour le projet d’exemple, une valeur inconnue telle quelle', () => {
     expect((['high', 'middle', 'low'] as const).map(tierLabel)).toEqual(['performant', 'standard', 'économe']);
     expect(['high', 'medium', 'low'].map(effortLabel)).toEqual(['élevé', 'moyen', 'faible']);
     expect(effortLabel('xhigh')).toBe('xhigh');
@@ -132,6 +145,47 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
     expect(val('Revue adverse')).toBe('oui');
     expect(val('Gate de release')).toBe('oui');
     expect(val('DoD')).toBe('oui · règles : non publié');
+  });
+
+  it('Process : la gate dit ses contrôles, la commande de tests et ses autres contrôles (contrat v2)', () => {
+    renderProject(liveProject());
+    expect(val('Cohérence du lot')).toBe('oui · contrôle de la méthode');
+    expect(val('Chasse aux bugs')).toBe("oui · feu vert d'une revue adverse");
+    expect(val('Tests')).toBe('oui · pnpm --dir products/mega-city gate');
+    expect(val('Autres contrôles')).toBe('aucun');
+  });
+
+  it('Process : les contrôles ajoutés par le projet sont nommés, un par ligne, avec leur origine', () => {
+    renderProject(
+      withConfig({
+        release: {
+          tests: null,
+          passes: [
+            { id: 'dod-mecanique', title: 'DoD', source: 'defaut' },
+            { id: 'audit', title: 'Audit des dépendances', source: 'projet' },
+            { id: 'licences', title: 'Licences', source: 'projet' },
+          ],
+        },
+      }),
+    );
+    expect(val('Autres contrôles')).toBe('Audit des dépendances · ajouté par le projetLicences · ajouté par le projet');
+    expect(val('Chasse aux bugs')).toBe('non');
+    expect(val('Tests')).toBe('non · aucune commande de tests déclarée');
+  });
+
+  it('Process : une passe du socle redéclarée par le projet dit son origine', () => {
+    renderProject(
+      withConfig({
+        release: { tests: null, passes: [{ id: 'dod-mecanique', title: 'DoD à moi', source: 'projet' }, { id: 'tests', title: 'Mes tests', source: 'projet' }] },
+      }),
+    );
+    expect(val('Cohérence du lot')).toBe('oui · contrôle du projet');
+    expect(val('Tests')).toBe('oui · contrôle du projet');
+    expect(val('Autres contrôles')).toBe('aucun');
+  });
+
+  it('Process : sans gate publiée, les quatre lignes disent « non publié », jamais « non » ni « aucun »', () => {
+    renderProject(withConfig({ release: undefined }));
     for (const lab of ['Cohérence du lot', 'Chasse aux bugs', 'Tests', 'Autres contrôles']) {
       expect(val(lab)).toBe('non publié');
     }
@@ -170,7 +224,7 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
     expect(grooming(undefined)).toBe('non publié');
   });
 
-  it('Niveaux : performant, standard, économe, avec le modèle et l’effort en français', () => {
+  it('Niveaux : les libellés, le modèle et l’effort sont ceux du contrat', () => {
     renderProject(liveProject());
     expect(tableRows(card(/^Niveaux/))).toEqual([
       ['performant', 'claude-opus-4-8', 'élevé', 'Modifieri'],
@@ -179,16 +233,45 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
     ]);
   });
 
-  it('Niveaux : un niveau sans agent se dit « non publié », jamais un modèle inventé', () => {
+  it('Niveaux : un libellé écrit par la méthode s’affiche tel quel : l’écran n’a pas sa propre copie', () => {
     renderProject(
-      withConfig({ agents: [{ agent: 'ezk-dev', tier: 'middle', model: 'sonnet', effort: 'medium', source: 'defaut' }] }),
+      withConfig({
+        niveaux: [
+          { id: 'high', libelle: 'costaud', model: 'm1', effort: 'high', effortLibelle: 'à fond', source: 'defaut' },
+          { id: 'middle', libelle: 'courant', model: 'm2', effort: 'medium', effortLibelle: 'normal', source: 'defaut' },
+          { id: 'low', libelle: 'léger', model: 'm3', effort: 'low', effortLibelle: 'doux', source: 'defaut' },
+        ],
+      }),
     );
-    const rows = tableRows(card(/^Niveaux/));
-    expect(rows[0]).toEqual(['performant', 'non publié', 'non publié', 'Modifieri']);
-    expect(rows[2]).toEqual(['économe', 'non publié', 'non publié', 'Modifieri']);
+    expect(tableRows(card(/^Niveaux/)).map((r) => r.slice(0, 3))).toEqual([
+      ['costaud', 'm1', 'à fond'],
+      ['courant', 'm2', 'normal'],
+      ['léger', 'm3', 'doux'],
+    ]);
   });
 
-  it('Niveaux : les agents d’un niveau sont dans l’infobulle, un agent mal configuré donne sa raison', () => {
+  it('Niveaux : un niveau mal réglé donne la raison de la méthode, jamais un modèle inventé', () => {
+    renderProject(
+      withConfig({
+        niveaux: [
+          { id: 'high', libelle: 'performant', error: 'Effort inconnu pour le niveau high : « turbo »' },
+          { id: 'middle', libelle: 'standard', model: 'sonnet', effort: 'medium', effortLibelle: 'moyen', source: 'defaut' },
+        ],
+      }),
+    );
+    const n = card(/^Niveaux/);
+    expect(tableRows(n)[0]).toEqual(['performant', 'non publié', 'non publié', 'Modifieri']);
+    expect(within(n).getByTitle(/Effort inconnu pour le niveau high/)).toBeTruthy();
+  });
+
+  it('Niveaux : l’infobulle dit qui règle le niveau et quels agents le portent, un agent réglé à part dit son modèle', () => {
+    renderProject(liveProject());
+    const n = card(/^Niveaux/);
+    expect(within(n).getByTitle(/Défaut de la méthode\. ezk-dev \(défaut de la méthode\)/)).toBeTruthy();
+    expect(within(n).getByTitle(/Réglé par le projet\. ezk-steward \(réglé pour cet agent : haiku\)/)).toBeTruthy();
+  });
+
+  it('Niveaux : un agent mal configuré donne sa raison', () => {
     renderProject(
       withConfig({
         agents: [
@@ -197,21 +280,19 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
         ],
       }),
     );
-    const n = card(/^Niveaux/);
-    expect(within(n).getByTitle(/ezk-dev/)).toBeTruthy();
-    expect(within(n).getByText(/ezk-qa · config invalide : Tier inconnu pour ezk-qa/)).toBeTruthy();
+    expect(within(card(/^Niveaux/)).getByText(/ezk-qa · config invalide : Tier inconnu pour ezk-qa/)).toBeTruthy();
   });
 
   it('Plugins : GitHub dit activé ou coupé', () => {
     renderProject(liveProject());
     expect(within(card(/^Plugins/)).getByText('coupé')).toBeTruthy();
     cleanup();
-    renderProject(withConfig({ github: 'branché (PR, CI, revue Codex)' }));
+    renderProject(withConfig({ github: { pr: true, ci: true, codexReview: true } }));
     expect(within(card(/^Plugins/)).getByText('activé')).toBeTruthy();
   });
 
   it('Plugins : un état intermédiaire est dit en mots, pas réduit à « activé »', () => {
-    renderProject(withConfig({ github: 'PR on · CI off · revue Codex off' }));
+    renderProject(withConfig({ github: { pr: true, ci: false, codexReview: false } }));
     const p = card(/^Plugins/);
     expect(within(p).getByText('partiel')).toBeTruthy();
     expect(within(p).getByText('PR on · CI off · revue Codex off')).toBeTruthy();
@@ -273,7 +354,7 @@ describe('ConfigView — gestes (fiche 20261128093846682)', () => {
     renderProject(liveProject());
     expect(val('GitHub')).toContain('4 réglages');
     cleanup();
-    renderProject(withConfig({ github: 'à définir', integration: undefined }));
+    renderProject(withConfig({ github: undefined, integration: undefined }));
     expect(val('GitHub')).not.toContain('réglages');
   });
 
@@ -286,7 +367,7 @@ describe('ConfigView — gestes (fiche 20261128093846682)', () => {
   });
 
   it('un projet d’exemple n’a aucun geste de niveau : sa config ne vient pas de la méthode', () => {
-    renderProject({ ...liveProject(), live: false, config: { releaseGate: true, github: 'à définir', root: '~/demo', roles: {} } });
+    renderProject({ ...liveProject(), live: false, config: { releaseGate: true, root: '~/demo', roles: {} } });
     expect(card(/^Niveaux/).querySelector('button.btn')).toBeNull();
   });
 
@@ -314,7 +395,7 @@ describe('ConfigView — projet d’exemple (assistant d’ajout, sans méthode)
     ...liveProject(),
     live: false,
     configState: undefined,
-    config: { releaseGate: true, github: 'à définir', root: '~/demo', roles: { 'ezk-architect': 'high' } },
+    config: { releaseGate: true, root: '~/demo', roles: { 'ezk-architect': 'high' } },
   };
 
   it('les niveaux viennent du mapping de l’outil, en français', () => {

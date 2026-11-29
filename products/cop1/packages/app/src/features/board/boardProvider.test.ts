@@ -99,9 +99,11 @@ describe('shapeProject — met le plan à la forme BoardProject', () => {
 
 const config: ProjectConfigData = {
   file: '.vectorz/config.yml',
-  github: 'coupé (100 % local)',
+  github: { pr: false, ci: false, codexReview: false },
   integration: 'local-squash',
   releaseGate: true,
+  release: { passes: [], tests: null },
+  niveaux: [],
   root: '/p',
   groomingTechniques: { mode: 'menu' },
   adverseReview: 'run',

@@ -13,7 +13,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { CONFIG_SCHEMA_VERSION, ConfigShowSchema, buildConfigShow } from '../core/config-contract.js';
 import { ROLES } from '../core/model-config.js';
 import { configShowData } from '../io/config-show.js';
-import { CONFIG_EXAMPLE_FILE } from '../io/contract-files.js';
+import { CONFIG_EXAMPLE_FILE, CONFIG_SCHEMA_FILE } from '../io/contract-files.js';
+import { z } from 'zod';
 
 const megaCity = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -39,7 +40,7 @@ describe('config show --json — le contrat', () => {
     expect(data.file).toBe('.vectorz/config.yml');
     expect(data.github).toEqual({ pr: false, ci: false, codexReview: false });
     expect(data.integration).toBe('push-ff');
-    expect(data.releaseGate).toBe(false);
+    expect(data.releaseGate.active).toBe(false);
   });
 
   it('un projet sans config : file vaut null, et les défauts de la méthode sortent', () => {
@@ -47,7 +48,7 @@ describe('config show --json — le contrat', () => {
     expect(data.file).toBeNull();
     expect(data.github).toEqual({ pr: true, ci: true, codexReview: true });
     expect(data.integration).toBe('local-squash');
-    expect(data.releaseGate).toBe(true);
+    expect(data.releaseGate.active).toBe(true);
   });
 
   it('config.yaml est trouvé aussi', () => {
@@ -74,6 +75,7 @@ describe('config show --json — le contrat', () => {
       github: { pr: true, ci: true, codexReview: true },
       integration: 'local-squash',
       release: { gate: true, tests: null },
+      passes: [],
       adverseReview: 'run',
       groomingTechniques: { mode: 'menu' },
       models: { roles: { 'ezk-dev': 'enorme' as never } },
@@ -102,6 +104,73 @@ describe('config show --json — le contrat', () => {
 
   it('un YAML malformé lève une erreur qui nomme le fichier, jamais les défauts en silence', () => {
     expect(() => configShowData(project('github: [\n'))).toThrow(/config\.yml/);
+  });
+
+  it('la gate publie ses passes avec leur origine : le socle sans fichier projet, le projet avec', () => {
+    const socle = configShowData(project());
+    expect(socle.releaseGate.passes.map((p) => [p.id, p.source])).toEqual([
+      ['dod-mecanique', 'defaut'],
+      ['chasse-aux-bugs', 'defaut'],
+    ]);
+    expect(socle.releaseGate.passes[0]?.title).toContain('Definition of Done');
+    const withFile = project();
+    mkdirSync(join(withFile, '.vectorz'), { recursive: true });
+    writeFileSync(join(withFile, '.vectorz', 'release-passes.yml'), 'passes:\n  - id: audit\n    title: Audit des dépendances\n    command: pnpm audit\n');
+    const merged = configShowData(withFile).releaseGate.passes;
+    expect(merged.map((p) => [p.id, p.source])).toEqual([
+      ['dod-mecanique', 'defaut'],
+      ['chasse-aux-bugs', 'defaut'],
+      ['audit', 'projet'],
+    ]);
+  });
+
+  it('avec `replace: true`, seules les passes du projet sortent, toutes de source projet', () => {
+    const root = project('release:\n  tests: pnpm test\n');
+    writeFileSync(join(root, '.vectorz', 'release-passes.yml'), 'replace: true\npasses:\n  - id: seul\n    title: Seul\n    command: echo ok\n');
+    const gate = configShowData(root).releaseGate;
+    expect(gate.passes).toEqual([{ id: 'seul', title: 'Seul', source: 'projet' }]);
+    expect(gate.tests).toBeNull();
+  });
+
+  it('la commande de tests : null sans `release.tests`, la commande effective avec, et la passe tests apparaît alors', () => {
+    expect(configShowData(project()).releaseGate.tests).toBeNull();
+    const gate = configShowData(project('release:\n  tests: pnpm test\n')).releaseGate;
+    expect(gate.tests).toBe('pnpm test');
+    expect(gate.passes.map((p) => p.id)).toEqual(['dod-mecanique', 'chasse-aux-bugs', 'tests']);
+  });
+
+  it('les trois niveaux sortent en français, avec le modèle, l’effort et leur source', () => {
+    const niveaux = configShowData(project('modeles:\n  middle:\n    model: haiku\n')).niveaux;
+    expect(niveaux).toEqual([
+      { id: 'high', libelle: 'performant', model: 'claude-opus-4-8', effort: 'high', effortLibelle: 'élevé', source: 'defaut' },
+      { id: 'middle', libelle: 'standard', model: 'haiku', effort: 'medium', effortLibelle: 'moyen', source: 'projet' },
+      { id: 'low', libelle: 'économe', model: 'sonnet', effort: 'low', effortLibelle: 'faible', source: 'defaut' },
+    ]);
+  });
+
+  it('un niveau mal réglé sort avec son erreur ; les autres restent lisibles', () => {
+    const niveaux = configShowData(project('modeles:\n  high:\n    effort: turbo\n')).niveaux;
+    expect(niveaux[0]).toEqual({ id: 'high', libelle: 'performant', error: expect.stringContaining('turbo') });
+    expect(niveaux[1]).toMatchObject({ id: 'middle', model: 'sonnet' });
+  });
+
+  it('un fichier de passes illisible fait échouer la lecture, jamais des défauts en silence', () => {
+    const root = project();
+    mkdirSync(join(root, '.vectorz'), { recursive: true });
+    writeFileSync(join(root, '.vectorz', 'release-passes.yml'), 'passes: [\n');
+    expect(() => configShowData(root)).toThrow(/release-passes/);
+  });
+
+  it('le schéma JSON rangé et le zod disent la même chose, et la version est la 2', () => {
+    expect(CONFIG_SCHEMA_VERSION).toBe(2);
+    const stored = JSON.parse(readFileSync(join(megaCity, CONFIG_SCHEMA_FILE), 'utf8'));
+    const fresh = z.toJSONSchema(ConfigShowSchema) as { properties: Record<string, unknown>; required: string[] };
+    expect(Object.keys(stored.properties).sort()).toEqual(Object.keys(fresh.properties).sort());
+    expect([...stored.required].sort()).toEqual([...fresh.required].sort());
+    expect(stored.properties.schema_version.const).toBe(2);
+    expect(stored.properties.releaseGate.required.sort()).toEqual(['active', 'passes', 'tests']);
+    expect(stored.properties.releaseGate.properties.passes.items.properties.source.enum).toEqual(['defaut', 'projet']);
+    expect(JSON.stringify(stored.properties.niveaux)).toContain('effortLibelle');
   });
 
   it('l’exemple rangé respecte le schéma strict : le producteur décrit chaque champ qu’il sort', () => {

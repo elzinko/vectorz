@@ -4,8 +4,8 @@
  * Une carte « Réglages » : une ligne par réglage que la méthode publie (`ezk config show --json` :
  * `github.pr`, `github.ci`, `github.codexReview`, `integration`), avec sa valeur et son explication
  * derrière le « i ». Les gestes montrent la commande de la méthode avec `CommandHint` : mission
- * control n'exécute rien (ADR-086). L'intégration sans PR n'a pas de commande : elle dit le fichier
- * et la clé. Une valeur que la méthode ne publie pas s'écrit « non publié », sans geste.
+ * control n'exécute rien (ADR-086). L'intégration sans PR se règle par `ezk config integration`.
+ * Une valeur que la méthode ne publie pas s'écrit « non publié », sans geste.
  */
 import { InfoButton, PageHead } from './Chrome.js';
 import { SettingRow } from './ConfigView.js';
@@ -13,23 +13,18 @@ import type { ProjectConfig } from './configModel.js';
 import { CommandHint } from './PlanBits.js';
 import {
   CAP_WORDS,
-  FILE_SETTINGS,
   GITHUB_CAPS,
-  fileSettingText,
+  INTEGRATION_WORDS,
   githubAllGestes,
   githubCapGeste,
   githubCaps,
   githubState,
+  integrationGeste,
   type GithubCaps,
+  type IntegrationStrategy,
 } from './pluginModel.js';
 
 const NOT_PUBLISHED = 'non publié';
-
-/** Les deux stratégies que la méthode connaît, en mots ; une autre valeur reste telle quelle. */
-const INTEGRATION_WORDS: Record<string, string[]> = {
-  'local-squash': ['local', 'squash'],
-  'push-ff': ['push', 'avance rapide'],
-};
 
 const INTEGRATION_INFO =
   'Une fiche finie est fusionnée sur le main local (local · squash) ou poussée en avance rapide sur le main GitHub (push · avance rapide). Ce réglage ne joue que quand les pull requests sont coupées.';
@@ -52,16 +47,20 @@ function CapRow({ cap, caps }: { cap: keyof GithubCaps; caps: GithubCaps | undef
 }
 
 function IntegrationRow({ integration }: { integration: string | undefined }): JSX.Element {
+  const geste = integrationGeste(integration);
   return (
-    <SettingRow lab="Intégration sans PR" info={`${INTEGRATION_INFO} ${fileSettingText(FILE_SETTINGS.integration)}`}>
+    <SettingRow lab="Intégration sans PR" info={INTEGRATION_INFO}>
       {integration === undefined ? (
         <span className="note">{NOT_PUBLISHED}</span>
       ) : (
-        (INTEGRATION_WORDS[integration] ?? [integration]).map((w) => (
-          <span className="chip ok" key={w}>
-            {w}
-          </span>
-        ))
+        <>
+          {(INTEGRATION_WORDS[integration as IntegrationStrategy] ?? [integration]).map((w) => (
+            <span className="chip ok" key={w}>
+              {w}
+            </span>
+          ))}
+          {geste && <CommandHint {...geste} />}
+        </>
       )}
     </SettingRow>
   );
@@ -87,7 +86,7 @@ export function PluginView({ config }: { config: ProjectConfig }): JSX.Element {
         <section className="card">
           <h3>
             Réglages{' '}
-            <InfoButton text="Source : ezk config show --json (github : pr, ci, codexReview · integration). Un bouton montre la commande ezk config github …, sans la lancer." />
+            <InfoButton text="Source : ezk config show --json (github : pr, ci, codexReview · integration). Un bouton montre la commande ezk config github … ou ezk config integration …, sans la lancer." />
           </h3>
           {GITHUB_CAPS.map((cap) => (
             <CapRow key={cap} cap={cap} caps={caps} />

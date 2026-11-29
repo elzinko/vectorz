@@ -6,9 +6,13 @@ import type { ProjectConfig } from './configModel.js';
 
 afterEach(cleanup);
 
+const OFF = { pr: false, ci: false, codexReview: false };
+const ON = { pr: true, ci: true, codexReview: true };
+const PARTIAL = { pr: true, ci: false, codexReview: true };
+
 const config = (over: Partial<ProjectConfig> = {}): ProjectConfig => ({
   releaseGate: true,
-  github: 'coupé (100 % local)',
+  github: OFF,
   integration: 'local-squash',
   root: '/Users/moi/vectorz',
   file: '.vectorz/config.yml',
@@ -28,15 +32,15 @@ describe('PluginView — la page du plugin GitHub', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'GitHub' })).toBeTruthy();
     expect(screen.getByText('coupé', { selector: '.chip' })).toBeTruthy();
 
-    rerender(<PluginView config={config({ github: 'branché (PR, CI, revue Codex)' })} />);
+    rerender(<PluginView config={config({ github: ON })} />);
     expect(screen.getByText('activé', { selector: '.chip' })).toBeTruthy();
 
-    rerender(<PluginView config={config({ github: 'PR on · CI off · revue Codex on' })} />);
+    rerender(<PluginView config={config({ github: PARTIAL })} />);
     expect(screen.getByText('partiel', { selector: '.chip' })).toBeTruthy();
   });
 
   it('une ligne par réglage publié, dans l’ordre de la maquette, avec sa valeur', () => {
-    render(<PluginView config={config({ github: 'PR on · CI off · revue Codex on' })} />);
+    render(<PluginView config={config({ github: PARTIAL })} />);
     const labs = Array.from(document.querySelectorAll('.srow .lab')).map((e) => e.textContent);
     expect(labs).toEqual(['Pull requests', 'Tests GitHub', 'Revue Codex', 'Intégration sans PR']);
     expect(row('Pull requests').querySelector('.chip')?.textContent).toBe('oui');
@@ -45,7 +49,7 @@ describe('PluginView — la page du plugin GitHub', () => {
   });
 
   it('chaque capacité propose son geste ; le clic montre la commande sans rien exécuter', async () => {
-    render(<PluginView config={config({ github: 'PR on · CI off · revue Codex on' })} />);
+    render(<PluginView config={config({ github: PARTIAL })} />);
     expect(row('Pull requests').querySelector('button.btn')?.textContent).toBe('non');
     await userEvent.click(row('Pull requests').querySelector('button.btn') as HTMLElement);
     expect(row('Pull requests').textContent).toContain('ezk config github pr off');
@@ -61,21 +65,37 @@ describe('PluginView — la page du plugin GitHub', () => {
   });
 
   it('un plugin partiel offre Activer et Désactiver', () => {
-    render(<PluginView config={config({ github: 'PR on · CI off · revue Codex on' })} />);
+    render(<PluginView config={config({ github: PARTIAL })} />);
     const head = document.querySelector('.vh') as HTMLElement;
     expect(Array.from(head.querySelectorAll('button.btn')).map((b) => b.textContent)).toEqual(['Activer', 'Désactiver']);
   });
 
-  it('l’intégration sans PR n’a aucun geste : elle dit le fichier et la clé', () => {
+  it('l’intégration sans PR propose de passer à l’autre stratégie ; le clic montre la commande sans rien lancer', async () => {
     render(<PluginView config={config({ integration: 'push-ff' })} />);
     const r = row('Intégration sans PR');
     expect(chips('Intégration sans PR')).toEqual(['push', 'avance rapide']);
-    expect(r.querySelector('button.btn')).toBeNull();
-    expect(r.querySelector('.ibtn')?.getAttribute('title')).toContain('.vectorz/config.yml, clé integration');
+    expect(r.querySelector('button.btn')?.textContent).toBe('Passer en local · squash');
+    expect(r.textContent).not.toContain('ezk config integration');
+    await userEvent.click(r.querySelector('button.btn') as HTMLElement);
+    expect(r.textContent).toContain('ezk config integration local-squash');
+  });
+
+  it('depuis local · squash, le geste mène à push · avance rapide', async () => {
+    render(<PluginView config={config({ integration: 'local-squash' })} />);
+    const r = row('Intégration sans PR');
+    expect(r.querySelector('button.btn')?.textContent).toBe('Passer en push · avance rapide');
+    await userEvent.click(r.querySelector('button.btn') as HTMLElement);
+    expect(r.textContent).toContain('ezk config integration push-ff');
+  });
+
+  it('une stratégie que la méthode ne connaît pas s’affiche telle quelle, sans geste', () => {
+    render(<PluginView config={config({ integration: 'rebase' })} />);
+    expect(chips('Intégration sans PR')).toEqual(['rebase']);
+    expect(row('Intégration sans PR').querySelector('button.btn')).toBeNull();
   });
 
   it('un réglage non publié reste « non publié » et n’offre aucun geste', () => {
-    render(<PluginView config={config({ github: 'à définir', integration: undefined })} />);
+    render(<PluginView config={config({ github: undefined, integration: undefined })} />);
     expect(row('Pull requests').textContent).toContain('non publié');
     expect(row('Intégration sans PR').textContent).toContain('non publié');
     expect(document.querySelectorAll('button.btn')).toHaveLength(0);

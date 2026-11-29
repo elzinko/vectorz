@@ -6,7 +6,7 @@
  * nomme le fichier et la clé où le changer à la main. Une commande montrée est une forme de
  * l'usage que `ezk config --help` publie ; `pluginModel.test.ts` le relit dans le source.
  */
-import type { Tier } from './configModel.js';
+import type { GithubFlags, Tier } from './configModel.js';
 
 export interface ConfigGeste {
   label: string;
@@ -25,25 +25,24 @@ export const CAP_WORDS: Record<GithubCap, { lab: string; info: string }> = {
   'codex-review': { lab: 'Revue Codex', info: 'Demander la revue du reviewer Codex sur la pull request. « non » : la revue adverse locale suffit.' },
 };
 
-/** Le plugin GitHub, en mots : activé (tout branché), coupé (100 % local) ou partiel. */
-export function githubState(github: string): { tag: string; cls: string; detail?: string } {
-  if (github.startsWith('coupé')) return { tag: 'coupé', cls: 'idea' };
-  if (github.startsWith('branché')) return { tag: 'activé', cls: 'ok' };
-  return { tag: 'partiel', cls: 'warn', detail: github };
+/**
+ * Les trois capacités, telles que la méthode les publie (`github.pr`, `github.ci`, `github.codexReview`
+ * de `ezk config show --json`). Rien de publié, rien de deviné.
+ */
+export function githubCaps(github: GithubFlags | undefined): GithubCaps | undefined {
+  if (!github) return undefined;
+  return { pr: github.pr, ci: github.ci, 'codex-review': github.codexReview };
 }
 
-const ALL = (on: boolean): GithubCaps => ({ pr: on, ci: on, 'codex-review': on });
-
-/**
- * Les trois capacités, lues dans le texte que le serveur local tire de `ezk config show --json`
- * (`github.pr`, `github.ci`, `github.codexReview`). Un texte inconnu ne donne rien : jamais une valeur devinée.
- */
-export function githubCaps(github: string): GithubCaps | undefined {
-  if (github.startsWith('coupé')) return ALL(false);
-  if (github.startsWith('branché')) return ALL(true);
-  const m = /^PR (on|off) · CI (on|off) · revue Codex (on|off)$/.exec(github);
-  if (!m) return undefined;
-  return { pr: m[1] === 'on', ci: m[2] === 'on', 'codex-review': m[3] === 'on' };
+/** Le plugin GitHub, en mots : activé (tout branché), coupé (100 % local), partiel, ou non publié. */
+export function githubState(github: GithubFlags | undefined): { tag: string; cls: string; detail?: string } {
+  const caps = githubCaps(github);
+  if (!caps) return { tag: 'non publié', cls: 'idea' };
+  const values = GITHUB_CAPS.map((cap) => caps[cap]);
+  if (values.every((v) => !v)) return { tag: 'coupé', cls: 'idea' };
+  if (values.every((v) => v)) return { tag: 'activé', cls: 'ok' };
+  const flag = (on: boolean): string => (on ? 'on' : 'off');
+  return { tag: 'partiel', cls: 'warn', detail: `PR ${flag(caps.pr)} · CI ${flag(caps.ci)} · revue Codex ${flag(caps['codex-review'])}` };
 }
 
 const onOff = (on: boolean): 'on' | 'off' => (on ? 'on' : 'off');
@@ -66,8 +65,33 @@ export function githubAllGestes(caps: GithubCaps): ConfigGeste[] {
  * Le nombre de réglages que la page du plugin affiche avec une valeur publiée : les trois capacités
  * (quand le texte de la méthode est lisible) et l'intégration sans PR. 0 = rien de publié.
  */
-export function githubSettingCount(config: { github: string; integration?: string }): number {
+export function githubSettingCount(config: { github?: GithubFlags; integration?: string }): number {
   return (githubCaps(config.github) ? GITHUB_CAPS.length : 0) + (config.integration === undefined ? 0 : 1);
+}
+
+/** Les deux stratégies sans PR que la méthode accepte (`ezk config integration <stratégie>`). */
+export const INTEGRATION_STRATEGIES = ['local-squash', 'push-ff'] as const;
+export type IntegrationStrategy = (typeof INTEGRATION_STRATEGIES)[number];
+
+/** Les mots de chaque stratégie, pour la pastille et pour le bouton qui y mène. */
+export const INTEGRATION_WORDS: Record<IntegrationStrategy, string[]> = {
+  'local-squash': ['local', 'squash'],
+  'push-ff': ['push', 'avance rapide'],
+};
+
+function isStrategy(value: string): value is IntegrationStrategy {
+  return (INTEGRATION_STRATEGIES as readonly string[]).includes(value);
+}
+
+/**
+ * Le geste de l'intégration sans PR : passer à l'AUTRE stratégie. La méthode écrit la clé dans toutes les
+ * configs (fichier absent, clé absente, clé déjà posée) ; une valeur que la méthode ne connaît pas n'offre
+ * aucun geste, plutôt qu'un choix que l'écran devrait deviner.
+ */
+export function integrationGeste(current: string | undefined): ConfigGeste | undefined {
+  if (current === undefined || !isStrategy(current)) return undefined;
+  const target = INTEGRATION_STRATEGIES.find((s) => s !== current) as IntegrationStrategy;
+  return { label: `Passer en ${INTEGRATION_WORDS[target].join(' · ')}`, command: `ezk config integration ${target}` };
 }
 
 /** Les efforts que la méthode accepte pour un niveau (liste fermée `EFFORTS` de la méthode). */
@@ -91,7 +115,6 @@ export interface FileSetting {
 const CONFIG_FILE = '.vectorz/config.yml';
 
 export const FILE_SETTINGS = {
-  integration: { file: CONFIG_FILE, key: 'integration', values: 'local-squash · push-ff' },
   adverseReview: { file: CONFIG_FILE, key: 'review.adverse', values: 'run · skip' },
   releaseGate: { file: CONFIG_FILE, key: 'release.gate', values: 'on · off' },
   grooming: { file: CONFIG_FILE, key: 'grooming.techniques', values: 'all · none · une table par technique' },
