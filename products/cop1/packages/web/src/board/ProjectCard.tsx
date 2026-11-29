@@ -38,7 +38,7 @@ export type TileTarget =
   | { kind: 'sprint'; slug: string }
   | { kind: 'retro'; file: string; title: string }
   /** Un compteur ouvre sa page : les fiches, ou les versions. */
-  | { kind: 'page'; view: 'fiches' | 'versions' };
+  | { kind: 'page'; view: 'fiches' | 'versions' | 'sprints' | 'retros' };
 
 interface Vignette {
   label: string;
@@ -175,11 +175,12 @@ export function ProjectCard({ project, onOpen, onOpenTile }: ProjectCardProps): 
   const coupe = project.versionsPage?.prochaineCoupe;
   const blocked = project.fiches ? Object.values(project.fiches).filter((f) => f.blocked).length : undefined;
   const sinceLabel = coupe?.derniereEtiquette ? `livrées depuis ${coupe.derniereEtiquette}` : 'livrées depuis la dernière version';
-  const since: Array<[string | number, string]> = [
-    [known ? m.done : UNKNOWN, 'livrées'],
-    [noneAsUnknown(m.sprints), 'sprints'],
-    [noneAsUnknown(m.retros), 'rétros'],
+  const since: Array<[string | number, string, TileTarget]> = [
+    [known ? m.done : UNKNOWN, 'livrées', FICHES_PAGE],
+    [noneAsUnknown(m.sprints), 'sprints', { kind: 'page', view: 'sprints' }],
+    [noneAsUnknown(m.retros), 'rétros', { kind: 'page', view: 'retros' }],
   ];
+  const VERSIONS_PAGE: TileTarget = { kind: 'page', view: 'versions' };
 
   return (
     <section className="card pcard" aria-label={`Projet ${project.name}`}>
@@ -192,18 +193,34 @@ export function ProjectCard({ project, onOpen, onOpenTile }: ProjectCardProps): 
           <span className="pname-btn">{project.name}</span>
         )}
         <InfoButton text={SOURCE_INFO} />
-        <span className="chip ver" title="Dernière version étiquetée">
-          {latestTaggedVersion(project)}
-        </span>
+      </h3>
+      <div className="psub">
+        {onOpenTile ? (
+          <button type="button" className="chip ver" title="Dernière version étiquetée" onClick={() => onOpenTile(VERSIONS_PAGE)}>
+            {latestTaggedVersion(project)}
+          </button>
+        ) : (
+          <span className="chip ver" title="Dernière version étiquetée">
+            {latestTaggedVersion(project)}
+          </span>
+        )}
         <span className="since" aria-label="Depuis le début">
           <span className="sl">Depuis le début</span>
-          {since.map(([value, label]) => (
+          {since.map(([value, label, target]) => (
             <span key={label}>
-              <b>{value}</b> {label}
+              {onOpenTile ? (
+                <button type="button" className="since-link" onClick={() => onOpenTile(target)}>
+                  <b>{value}</b> {label}
+                </button>
+              ) : (
+                <>
+                  <b>{value}</b> {label}
+                </>
+              )}
             </span>
           ))}
         </span>
-      </h3>
+      </div>
       <div className="pbody">
         <div className="mgrid tiles3">
           <Tile value={known ? project.funnel.ready : UNKNOWN} label="fiches prêtes" target={FICHES_PAGE} onOpen={onOpenTile} />
@@ -212,7 +229,7 @@ export function ProjectCard({ project, onOpen, onOpenTile }: ProjectCardProps): 
             value={known ? (coupe?.nombre ?? UNKNOWN) : UNKNOWN}
             label={sinceLabel}
             hint="Fiches livrées pas encore étiquetées"
-            target={{ kind: 'page', view: 'versions' }}
+            target={VERSIONS_PAGE}
             onOpen={onOpenTile}
           />
         </div>

@@ -84,13 +84,33 @@ export function FicheLine({
   project,
   onOpenFiche,
   extra,
+  tile,
 }: {
   id: string;
   project: BoardProject;
   onOpenFiche: (id: string) => void;
   extra?: string;
+  /** Une tuile de la maquette (titre, puis pastilles) au lieu d'une ligne. */
+  tile?: boolean;
 }): JSX.Element {
   const f = project.fiches?.[id];
+  if (tile && f) {
+    return (
+      <div className="vig" {...openable(() => onOpenFiche(id))}>
+        <div className="t">
+          <button type="button" className="doclink linkbtn ttl" onClick={() => onOpenFiche(id)}>
+            {f.title}
+          </button>
+          {f.blocked ? <BlockedChip reason={f.blocked} /> : null}
+        </div>
+        <div className="m">
+          {f.prio ? <span className={`chip prio ${f.prio}`}>{f.prio}</span> : null}
+          <span className={`chip ${f.status}`}>{FICHE_STATUS[f.status] ?? f.status}</span>
+          {extra ? <span>{extra}</span> : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="row ficherow" {...(f ? openable(() => onOpenFiche(id)) : {})}>
       {f?.prio ? <span className={`chip prio ${f.prio}`}>{f.prio}</span> : <span className="meta">—</span>}

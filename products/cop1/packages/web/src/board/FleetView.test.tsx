@@ -29,6 +29,15 @@ describe('FleetView', () => {
     expect(screen.getAllByRole('group', { name: 'Dernier sprint' })).toHaveLength(2);
   });
 
+  it('le « + » à côté du titre ouvre l’ajout d’un projet ; sans lui, pas de « + »', async () => {
+    const onAddProject = vi.fn();
+    const { rerender } = render(<FleetView projects={DATA} onOpenProject={() => {}} onAddProject={onAddProject} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un projet' }));
+    expect(onAddProject).toHaveBeenCalledTimes(1);
+    rerender(<FleetView projects={DATA} onOpenProject={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Ajouter un projet' })).toBeNull();
+  });
+
   it('le nom d’un projet l’ouvre', async () => {
     const onOpenProject = vi.fn();
     render(<FleetView projects={DATA} onOpenProject={onOpenProject} />);

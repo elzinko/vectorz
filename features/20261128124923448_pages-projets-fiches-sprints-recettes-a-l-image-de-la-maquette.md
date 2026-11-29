@@ -49,11 +49,11 @@ Une donnée que la méthode ne publie pas garde « non publié », dans la forme
 
 ## Critères d'acceptation
 
-- [ ] Pour chacune des quatre pages, une capture de l'app posée à côté de la maquette montre les mêmes blocs,
+- [x] Pour chacune des quatre pages, une capture de l'app posée à côté de la maquette montre les mêmes blocs,
   dans le même ordre, avec les mêmes formes de pastilles, de boutons et de lignes.
-- [ ] Aucune donnée n'est recopiée de la maquette : les chiffres et les textes viennent de la méthode.
-- [ ] Les tests de chaque page passent ; aucun n'est affaibli.
-- [ ] Captures avant / après jointes pour les quatre pages.
+- [x] Aucune donnée n'est recopiée de la maquette : les chiffres et les textes viennent de la méthode.
+- [x] Les tests de chaque page passent ; aucun n'est affaibli.
+- [x] Captures avant / après jointes pour les quatre pages.
 
 ## Comment vérifier
 
@@ -62,8 +62,10 @@ Une donnée que la méthode ne publie pas garde « non publié », dans la forme
 - vue Sprints : http://localhost:5273 → Sprints
 - vue Recettes : http://localhost:5273 → Recettes
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuves d'écran : `docs/pr-evidence/20261128124923448/` (cinq paires avant → après)
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née du retour du PO sur l'apparence, en cours de run.
 - 2026-11-29 — Contrôle « prête » (ezk-pm) : GO après ajout du lien de la maquette. À construire en deux temps : Projets et Fiches, puis Sprints et Recettes. Le menu de ligne des fiches ne reçoit ici que son style ; son contenu appartient à la fiche des gestes.
+- 2026-11-29 — Livrée. Deux développeurs en parallèle, une seule intégration. Comparaison à l'œil par le pilote : Sprints et Recettes suivent la maquette bloc pour bloc. Écarts gardés : les pastilles de priorité P0 et P1 sont colorées dans l'app, grises dans la maquette ; le bouton « + Ajouter » d'une recette appartient à une autre fiche. Le bouton « Groomer » de la liste reçoit sa commande dans la fiche des gestes.

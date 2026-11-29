@@ -13,12 +13,20 @@ interface FleetViewProps {
   onOpenProject: (name: string) => void;
   /** Ouvre la page de l'objet d'une tuile du projet nommé. */
   onOpenTile?: (name: string, target: TileTarget) => void;
+  /** Ouvre l'assistant d'ajout d'un projet. Absent : pas de « + ». */
+  onAddProject?: () => void;
 }
 
-export function FleetView({ projects, onOpenProject, onOpenTile }: FleetViewProps): JSX.Element {
+export function FleetView({ projects, onOpenProject, onOpenTile, onAddProject }: FleetViewProps): JSX.Element {
   return (
     <>
-      <PageHead title="Projets" info="Tous les projets suivis : un clic sur un nom ouvre sa vue d'ensemble." />
+      <PageHead title="Projets" info="Tous les projets suivis : un clic sur un nom ouvre sa vue d'ensemble.">
+        {onAddProject && (
+          <button type="button" className="icnb padd" title="Ajouter un projet" aria-label="Ajouter un projet" onClick={onAddProject}>
+            +
+          </button>
+        )}
+      </PageHead>
       {Object.values(projects).map((p) => (
         <ProjectCard key={p.name} project={p} onOpen={() => onOpenProject(p.name)} onOpenTile={onOpenTile && ((t) => onOpenTile(p.name, t))} />
       ))}

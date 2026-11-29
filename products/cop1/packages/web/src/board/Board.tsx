@@ -70,12 +70,14 @@ const GLOBAL_NAV: NavItem[] = [
 ];
 
 /** La page que chaque sorte de tuile ouvre. */
-const TILE_VIEW: Record<'sprint' | 'objectif' | 'retro' | 'fiches' | 'versions', ViewId> = {
+const TILE_VIEW: Record<'sprint' | 'objectif' | 'retro' | 'fiches' | 'versions' | 'sprints' | 'retros', ViewId> = {
   sprint: 'sprints',
   objectif: 'objectifs',
   retro: 'retros',
   fiches: 'fiches',
   versions: 'versions',
+  sprints: 'sprints',
+  retros: 'retros',
 };
 
 function basename(path: string): string {
@@ -523,7 +525,7 @@ export function Board(): JSX.Element {
               onOpenFiche={openFiche}
             />
           ) : view === 'fleet' ? (
-            <FleetView projects={allProjects} onOpenProject={chooseProject} onOpenTile={openTile} />
+            <FleetView projects={allProjects} onOpenProject={chooseProject} onOpenTile={openTile} onAddProject={() => setAddProjOpen(true)} />
           ) : view === 'overview' ? (
             <OverviewView project={project} onOpenObjectifs={() => go('objectifs')} onOpenTile={(t) => openTile(projectName, t)} />
           ) : view === 'objectifs' ? (

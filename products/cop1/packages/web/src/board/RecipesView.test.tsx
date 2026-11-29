@@ -65,6 +65,20 @@ describe('RecipesView', () => {
     expect(screen.queryByText('draft')).toBeNull();
   });
 
+  it('à l’image de la maquette : titre en texte gras, « Ajoutée » avec sa coche, « Incomplète » en bouton grisé', async () => {
+    ok([recipe('a', { ici: true }), recipe('c', { complete: false, missing: ['source'] })]);
+    render(<RecipesView project={project} />);
+    await screen.findByRole('list', { name: 'Recettes' });
+    const [a, c] = rows().map((r) => within(r));
+    expect(a.queryByRole('link')).toBeNull();
+    expect(a.queryByRole('button')).toBeNull();
+    expect(a.getByText('Recette a').tagName).toBe('B');
+    expect(rows()[0]!.querySelector('.added svg')).not.toBeNull();
+    const incomplete = c.getByRole('button', { name: 'Incomplète' }) as HTMLButtonElement;
+    expect(incomplete.disabled).toBe(true);
+    expect(incomplete.title).toContain('source');
+  });
+
   it('une recette du projet déjà au catalogue ne compte qu’une fois, et ajoutée', async () => {
     ok([recipe('a')], [recipe('a', { dir: 'apps/outil' })]);
     render(<RecipesView project={project} />);

@@ -102,8 +102,23 @@ describe('ProjectCard — en-tête et compteurs', () => {
   it('montre le nom, un « i » et la pastille de la dernière version étiquetée', () => {
     render(<ProjectCard project={project()} />);
     const head = screen.getByRole('heading', { name: /vectorz/ });
-    expect(within(head).getByText('v0.22.0')).toBeTruthy();
+    expect(screen.getByText('v0.22.0')).toBeTruthy();
     expect(within(head).getByRole('button', { name: /Aide/ })).toBeTruthy();
+  });
+
+  it('la pastille de version et chaque compteur « depuis le début » ouvrent leur page', async () => {
+    const onOpenTile = vi.fn();
+    render(<ProjectCard project={project()} onOpenTile={onOpenTile} />);
+    await userEvent.click(screen.getByRole('button', { name: 'v0.22.0' }));
+    await userEvent.click(screen.getByRole('button', { name: /livrées$/ }));
+    await userEvent.click(screen.getByRole('button', { name: /sprints$/ }));
+    await userEvent.click(screen.getByRole('button', { name: /rétros$/ }));
+    expect(onOpenTile.mock.calls.map((c) => c[0])).toEqual([
+      { kind: 'page', view: 'versions' },
+      { kind: 'page', view: 'fiches' },
+      { kind: 'page', view: 'sprints' },
+      { kind: 'page', view: 'retros' },
+    ]);
   });
 
   it('les compteurs « depuis le début » sont livrées, sprints, rétros', () => {

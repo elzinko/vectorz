@@ -67,6 +67,14 @@ function statusLabel(status: string): string {
   return status || NOT_PUBLISHED;
 }
 
+function CheckIcon(): JSX.Element {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function RecipeRow({ row }: { row: Row }): JSX.Element {
   const { recipe: r, added } = row;
   return (
@@ -75,13 +83,24 @@ function RecipeRow({ row }: { row: Row }): JSX.Element {
         <b className="rcp-t">{r.title || r.id}</b>
         <span className="rcp-d">{r.makes || NOT_PUBLISHED}</span>
       </div>
-      <span className={r.status === 'ready' ? 'chip ok' : 'chip idea'}>{statusLabel(r.status)}</span>
+      <span className="rcp-s">
+        <span className={r.status === 'ready' ? 'chip ready' : 'chip idea'}>{statusLabel(r.status)}</span>
+      </span>
       <span className="rcp-a">
-        {added && <span className="chip ok">Ajoutée</span>}
-        {!r.complete && (
-          <span className="chip warn" title={`Champs requis absents : ${r.missing.length > 0 ? r.missing.join(', ') : 'front-matter illisible'}`}>
-            Incomplète
+        {added && (
+          <span className="added">
+            <CheckIcon /> Ajoutée
           </span>
+        )}
+        {!r.complete && (
+          <button
+            type="button"
+            className="btn off sm"
+            disabled
+            title={`Champs requis absents : ${r.missing.length > 0 ? r.missing.join(', ') : 'front-matter illisible'}`}
+          >
+            Incomplète
+          </button>
         )}
       </span>
     </li>
@@ -106,11 +125,9 @@ function RecipesList({ data }: { data: RecipesData }): JSX.Element {
       <PageHead title="Recettes" />
       <section className="card" aria-label="Recettes disponibles">
         <h3>
-          <span>
-            Recettes disponibles{' '}
-            <span className="cnt">
-              {rows.length} · {addedCount} ajoutées
-            </span>
+          <span>Recettes disponibles</span>
+          <span className="lnk cnt">
+            {rows.length} · {addedCount} ajoutées
           </span>
           <InfoButton text={INFO} />
         </h3>
@@ -127,12 +144,12 @@ function RecipesList({ data }: { data: RecipesData }): JSX.Element {
                 setLimit(PAGE_SIZE);
               }}
             />
-            <span className="seg" role="group" aria-label="Filtre">
+            <span className="rcp-group" role="group" aria-label="Filtre">
               {FILTERS.map((f) => (
                 <button
                   key={f.id}
                   type="button"
-                  className={filter === f.id ? 'on' : undefined}
+                  className={filter === f.id ? 'tgl on' : 'tgl'}
                   aria-pressed={filter === f.id}
                   onClick={() => {
                     setFilter(f.id);

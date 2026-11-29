@@ -69,6 +69,17 @@ describe('FichesView — la liste', () => {
     expect(screen.queryByText('libre')).toBeNull();
   });
 
+  it('la recherche, les filtres, le compte et la bascule liste / colonnes tiennent dans UNE carte, avec la puce « Drapeau parkée : masquée »', () => {
+    setup();
+    const card = screen.getByRole('region', { name: 'Filtres' });
+    expect(within(card).getByRole('searchbox', { name: 'Rechercher une fiche' })).toBeTruthy();
+    for (const f of ['Étape', 'Drapeau', 'Objectif', 'Version', 'Priorité']) expect(within(card).getByRole('button', { name: f })).toBeTruthy();
+    expect(within(card).getByText('6 résultats')).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Liste' })).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Colonnes' })).toBeTruthy();
+    expect(within(card).getByText('Drapeau', { selector: 'b' }).closest('.achip')?.textContent).toContain('parkée : masquée');
+  });
+
   it('trie par étape dans l’ordre du travail, puis par priorité', () => {
     setup();
     expect(titles()).toEqual([
@@ -175,7 +186,8 @@ describe('FichesView — la liste', () => {
     setup();
     const row = (t: string) => screen.getByRole('button', { name: t }).closest('tr') as HTMLElement;
     expect(within(row('Livrée avec avis')).getByLabelText('pouce levé')).toBeTruthy();
-    expect(within(row('Livrée sans avis')).getByTitle('avis non publié').textContent).toBe('—');
+    expect(within(row('Livrée avec avis')).getByLabelText('pouce levé').classList.contains('on')).toBe(true);
+    expect(within(row('Livrée sans avis')).getByTitle('avis non publié').querySelector('.thumb.on')).toBeNull();
     expect(within(row('Prête à tirer')).queryByTitle('avis non publié')).toBeNull();
   });
 

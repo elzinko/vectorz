@@ -42,8 +42,8 @@ function FilterMenu({ label, options, picked, onToggle }: { label: string; optio
   const [open, setOpen] = useState(false);
   return (
     <span className="fmenu">
-      <button type="button" className="tgl" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        {label}
+      <button type="button" className="dd" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {label} <span className="car" aria-hidden="true">▾</span>
       </button>
       {open && (
         <div className="fpop" role="menu" aria-label={label}>
@@ -63,7 +63,11 @@ function RowMenu({ onOpen }: { onOpen: () => void }): JSX.Element {
   return (
     <span className="fmenu">
       <button type="button" className="rmore" aria-label="Actions de la fiche" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        ⋯
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="3" cy="8" r="1.5" fill="currentColor" />
+          <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+          <circle cx="13" cy="8" r="1.5" fill="currentColor" />
+        </svg>
       </button>
       {open && (
         <div className="fpop right" role="menu">
@@ -83,13 +87,26 @@ function RowMenu({ onOpen }: { onOpen: () => void }): JSX.Element {
   );
 }
 
+const THUMB_PATH = 'M6 7V14H3.5V7zM6 7l2.4-4.2c1-.2 1.9.5 1.8 1.5L9.9 6.5h2.7c.9 0 1.5.8 1.3 1.6l-1 4.2c-.2.9-.9 1.7-1.9 1.7H6';
+
+function Thumb({ kind, on }: { kind: 'up' | 'down'; on: boolean }): JSX.Element {
+  return (
+    <span className={`thumb${on ? ' on' : ''}`} role="img" aria-label={kind === 'up' ? 'pouce levé' : 'pouce baissé'} title={on ? 'avis posé par le PO' : undefined}>
+      <svg viewBox="0 0 16 16" aria-hidden="true" style={kind === 'down' ? { transform: 'rotate(180deg)' } : undefined}>
+        <path d={THUMB_PATH} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+/** L'avis du PO sur une fiche livrée : les deux pouces, celui qu'il a posé est surligné. Lecture seule. */
 function Avis({ r }: { r: ListRow }): JSX.Element | null {
   if (r.stage !== 'livree') return null;
   const v = r.fiche.verdict;
-  if (!v) return <span className="faint" title="avis non publié">—</span>;
   return (
-    <span className={`chip avis ${v}`} role="img" aria-label={v === 'up' ? 'pouce levé' : 'pouce baissé'}>
-      {v === 'up' ? '▲' : '▼'}
+    <span className="thumbs" title={v ? undefined : 'avis non publié'}>
+      <Thumb kind="up" on={v === 'up'} />
+      <Thumb kind="down" on={v === 'down'} />
     </span>
   );
 }
@@ -118,42 +135,46 @@ function FichesList({ project, onOpenFiche, query, switcher }: FichesViewProps &
   return (
     <>
       <div className="vh">
-        <h2>Fiches — {project.name}</h2>
+        <h2>Fiches</h2>
+      </div>
+
+      <section className="card" aria-label="Filtres">
         <InfoButton text="La liste des fiches du projet, une ligne chacune. Les parkées (mises de côté) sont masquées au départ ; retire leur puce pour les voir." />
-        {switcher}
-      </div>
-
-      <div className="fbar">
-        <input type="search" aria-label="Rechercher une fiche" placeholder="Rechercher une fiche" value={search} onChange={(e) => setSearch(e.target.value)} />
-        {FILTER_KEYS.map((k) => (
-          <FilterMenu key={k} label={FILTER_LABEL[k]} options={options[k]} picked={filters[k]} onToggle={(v) => toggle(k, v)} />
-        ))}
-        <span className="fres">{shown.length} résultats</span>
-      </div>
-
-      {(hideParked || chips.length > 0) && (
-        <div className="fbar">
-          {hideParked && (
-            <span className="achip">
-              <span>parkée : masquée</span>
-              <button type="button" className="x" aria-label="Retirer le filtre parkée : masquée" onClick={() => setHideParked(false)}>
-                ×
+        <div className="bd">
+          <div className="fbar">
+            <input type="search" className="fsearch" aria-label="Rechercher une fiche" placeholder="Rechercher une fiche…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            {FILTER_KEYS.map((k) => (
+              <FilterMenu key={k} label={FILTER_LABEL[k]} options={options[k]} picked={filters[k]} onToggle={(v) => toggle(k, v)} />
+            ))}
+            <span className="fres">{shown.length} résultats</span>
+            {switcher}
+          </div>
+          {(hideParked || chips.length > 0) && (
+            <div className="fbar">
+              {hideParked && (
+                <span className="achip">
+                  <b>Drapeau</b>
+                  <span>parkée : masquée</span>
+                  <button type="button" className="x" aria-label="Retirer le filtre parkée : masquée" onClick={() => setHideParked(false)}>
+                    ×
+                  </button>
+                </span>
+              )}
+              {chips.map((c) => (
+                <span className="achip" key={`${c.key}-${c.value}`}>
+                  <span>{c.text}</span>
+                  <button type="button" className="x" aria-label={`Retirer le filtre ${c.text}`} onClick={() => toggle(c.key, c.value)}>
+                    ×
+                  </button>
+                </span>
+              ))}
+              <button type="button" className="lnkb" onClick={clearAll}>
+                Tout effacer
               </button>
-            </span>
+            </div>
           )}
-          {chips.map((c) => (
-            <span className="achip" key={`${c.key}-${c.value}`}>
-              <span>{c.text}</span>
-              <button type="button" className="x" aria-label={`Retirer le filtre ${c.text}`} onClick={() => toggle(c.key, c.value)}>
-                ×
-              </button>
-            </span>
-          ))}
-          <button type="button" className="lnkb" onClick={clearAll}>
-            Tout effacer
-          </button>
         </div>
-      )}
+      </section>
 
       <section className="card">
         <h3 className="fhead">
@@ -166,14 +187,18 @@ function FichesList({ project, onOpenFiche, query, switcher }: FichesViewProps &
         <table className="tbl ftbl" aria-label="Fiches">
           <thead>
             <tr>
-              <th>Fiche</th>
+              <th>
+                Fiche <span className="note">(titre complet au survol)</span>
+              </th>
               <th>Étape</th>
               <th>Priorité</th>
               <th>Objectif</th>
               <th>Version</th>
               <th>Bloquée</th>
               <th>Avis</th>
-              <th />
+              <th>
+                <span className="sr">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -187,7 +212,7 @@ function FichesList({ project, onOpenFiche, query, switcher }: FichesViewProps &
               shown.map((r) => (
                 <tr key={r.fiche.id} {...openable(() => onOpenFiche(r.fiche.id))}>
                   <td className="ftitle">
-                    <button type="button" className="linkbtn" title={r.fiche.title} onClick={() => onOpenFiche(r.fiche.id)}>
+                    <button type="button" className="linkbtn rowtitle" title={r.fiche.title} onClick={() => onOpenFiche(r.fiche.id)}>
                       {r.fiche.title}
                     </button>
                   </td>
@@ -198,18 +223,20 @@ function FichesList({ project, onOpenFiche, query, switcher }: FichesViewProps &
                     <span className={`chip prio ${r.fiche.prio}`}>{r.fiche.prio}</span>
                   </td>
                   <td>{r.objectif ? <span className="chip ms" title={objName.get(r.objectif) ?? "nom non publié"}>{r.objectif}</span> : null}</td>
-                  <td>{r.fiche.ver ? <span className="chip ver">{r.fiche.ver}</span> : <span className="faint">—</span>}</td>
+                  <td>{r.fiche.ver ? <span className="chip ver">{r.fiche.ver}</span> : null}</td>
                   <td>{r.fiche.blocked ? <BlockedChip reason={r.fiche.blocked} /> : null}</td>
                   <td>
                     <Avis r={r} />
                   </td>
                   <td className="rowact">
-                    {isGroomable(r) && (
-                      <button type="button" className="btn sm" title={`ezk backlog groom ${r.fiche.id}`} aria-disabled="true">
-                        Groomer
-                      </button>
-                    )}
-                    <RowMenu onOpen={() => onOpenFiche(r.fiche.id)} />
+                    <div className="rowact-stack">
+                      {isGroomable(r) && (
+                        <button type="button" className="btn sm" title={`ezk backlog groom ${r.fiche.id}`} aria-disabled="true">
+                          Groomer
+                        </button>
+                      )}
+                      <RowMenu onOpen={() => onOpenFiche(r.fiche.id)} />
+                    </div>
                   </td>
                 </tr>
               ))
@@ -224,12 +251,16 @@ function FichesList({ project, onOpenFiche, query, switcher }: FichesViewProps &
 export function FichesView({ project, onOpenFiche, query }: FichesViewProps): JSX.Element {
   const [mode, setMode] = useState<'liste' | 'colonnes'>('liste');
   const switcher = (
-    <span className="seg vsw" role="group" aria-label="Affichage des fiches">
-      <button type="button" className={mode === 'liste' ? 'on' : undefined} aria-pressed={mode === 'liste'} onClick={() => setMode('liste')}>
-        Liste
+    <span className="vsw" role="group" aria-label="Affichage des fiches">
+      <button type="button" className={`icnb${mode === 'liste' ? ' on' : ''}`} title="Liste" aria-label="Liste" aria-pressed={mode === 'liste'} onClick={() => setMode('liste')}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 4h10M3 8h10M3 12h10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
       </button>
-      <button type="button" className={mode === 'colonnes' ? 'on' : undefined} aria-pressed={mode === 'colonnes'} onClick={() => setMode('colonnes')}>
-        Colonnes
+      <button type="button" className={`icnb${mode === 'colonnes' ? ' on' : ''}`} title="Colonnes" aria-label="Colonnes" aria-pressed={mode === 'colonnes'} onClick={() => setMode('colonnes')}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2.5 3h3v10h-3zM6.5 3h3v10h-3zM10.5 3h3v10h-3z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        </svg>
       </button>
     </span>
   );

@@ -60,6 +60,18 @@ describe('SprintsView — la liste', () => {
     expect(within(row).getByText('session non publiée')).toBeTruthy();
   });
 
+  it('la ligne d’un sprint : « N fiches » est un lien, la rétro non publiée est une pastille discrète, les filtres sont des pastilles', async () => {
+    const { container } = renderView();
+    const row = rows()[0] as HTMLElement;
+    const link = within(row).getByRole('button', { name: '1 fiche' });
+    expect(link.className).toContain('doclink');
+    expect(row.querySelector('.chip.spr.off')?.textContent).toBe('rétro : non publié');
+    expect(container.querySelectorAll('.sprint-filters .tgl')).toHaveLength(7);
+    expect(container.querySelector('.sprint-filters .seg')).toBeNull();
+    await userEvent.click(link);
+    expect(screen.getByLabelText('Résumé du sprint')).toBeTruthy();
+  });
+
   it('un sprint avec blocages porte le badge attention ; blocages non mesurés : ni ok ni attention', () => {
     renderView();
     expect(within(rows()[1] as HTMLElement).getByText('attention')).toBeTruthy();
@@ -149,8 +161,31 @@ describe('SprintsView — la page d’un sprint', () => {
     await open('pages-objectifs', project, { onFocusChange });
     expect(onFocusChange).toHaveBeenCalledWith('pages-objectifs');
     expect(screen.queryByRole('navigation')).toBeNull();
-    const blocs = screen.getAllByRole('heading', { level: 3 }).map((h) => (h.textContent ?? '').replace(/i$/, ''));
+    const blocs = screen.getAllByRole('heading', { level: 3 }).map((h) => (h.textContent ?? '').replace(/\d*i$/, ''));
     expect(blocs).toEqual(['Fiches livrées', 'Session', 'Compte rendu', 'Dans le journal', 'Rétro']);
+  });
+
+  it('Fiches livrées dit combien de fiches, en tuiles ; Compte rendu et Rétro sont des lignes libellé · valeur', async () => {
+    await open('pages-objectifs');
+    const fiches = screen.getByRole('heading', { name: /^Fiches livrées/ }).closest('section') as HTMLElement;
+    expect(within(fiches).getByRole('heading').textContent).toContain('1');
+    expect(fiches.querySelectorAll('.vig')).toHaveLength(1);
+    const cr = screen.getByRole('heading', { name: /^Compte rendu/ }).closest('section') as HTMLElement;
+    expect(Array.from(cr.querySelectorAll('.srow .lab')).map((l) => l.textContent)).toEqual([
+      'Lot scellé',
+      'Durée',
+      'Jetons',
+      'Retouches de PR',
+      'Étapes',
+      'Fichier',
+    ]);
+  });
+
+  it('le fichier du compte rendu s’ouvre par « Afficher » quand la page sait l’ouvrir', async () => {
+    const onOpenFile = vi.fn();
+    await open('pages-objectifs', project, { onOpenFile });
+    await userEvent.click(screen.getByRole('button', { name: 'Afficher' }));
+    expect(onOpenFile).toHaveBeenCalledWith('docs/sprints/2026-11-24-sprint-pages-objectifs.md');
   });
 
   it('l’en-tête tient en une ligne : dates, durée, lot, incrément, session, blocages, jetons, objectif', async () => {

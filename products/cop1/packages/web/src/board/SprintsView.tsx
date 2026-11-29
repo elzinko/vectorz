@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
 import { openable } from './clickable.js';
 import { fmtDuree } from './helpers.js';
-import { FileRow, type OpenFile } from './FileView.js';
+import type { OpenFile } from './FileView.js';
 import { FicheLine, Unavailable, planUnavailable } from './PlanBits.js';
 import type { BoardProject, SprintSummary } from './types.js';
 
@@ -70,6 +70,20 @@ function StateTag({ s }: { s: SprintSummary }): JSX.Element {
   const state = sprintState(s);
   if (state === null) return <span className="chip idea">{NOT_MEASURED}</span>;
   return <span className={`chip ${state}`}>{state === 'ok' ? 'ok' : 'attention'}</span>;
+}
+
+/** Des morceaux de ligne séparés par des points médians, comme la maquette. */
+function Dotted({ parts }: { parts: React.ReactNode[] }): JSX.Element {
+  return (
+    <>
+      {parts.map((part, i) => (
+        <span key={i} className="dotted">
+          {i > 0 && <span className="sprint-dot" aria-hidden="true">·</span>}
+          {part}
+        </span>
+      ))}
+    </>
+  );
 }
 
 function SessionLink({ branche, onOpenSession }: { branche?: string; onOpenSession?: (branche: string) => void }): JSX.Element {
@@ -149,24 +163,26 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
         </h3>
         <div className="sprint-body">
         <div className="sprint-filters">
-          <span className="meta">Type :</span>
-          <span className="seg" role="group" aria-label="Type">
-            <button type="button" className="on" aria-pressed="true">
+          <span className="sprint-fl">Type :</span>
+          <span className="sprint-group" role="group" aria-label="Type">
+            <button type="button" className="tgl on" aria-pressed="true">
               sprints
             </button>
           </span>
-          <span className="meta">État :</span>
-          <span className="seg" role="group" aria-label="État">
+          <span className="sprint-dot" aria-hidden="true">·</span>
+          <span className="sprint-fl">État :</span>
+          <span className="sprint-group" role="group" aria-label="État">
             {STATES.map((st) => (
-              <button key={st.id} type="button" className={state === st.id ? 'on' : undefined} aria-pressed={state === st.id} onClick={() => setState(st.id)}>
+              <button key={st.id} type="button" className={state === st.id ? 'tgl on' : 'tgl'} aria-pressed={state === st.id} onClick={() => setState(st.id)}>
                 {st.label}
               </button>
             ))}
           </span>
-          <span className="meta">Période :</span>
-          <span className="seg" role="group" aria-label="Période">
+          <span className="sprint-dot" aria-hidden="true">·</span>
+          <span className="sprint-fl">Période :</span>
+          <span className="sprint-group" role="group" aria-label="Période">
             {PERIODS.map((p) => (
-              <button key={p.id} type="button" className={period === p.id ? 'on' : undefined} aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>
+              <button key={p.id} type="button" className={period === p.id ? 'tgl on' : 'tgl'} aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>
                 {p.label}
               </button>
             ))}
@@ -184,21 +200,27 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
           {visible.map((s) => (
             <li key={s.slug} className="sprint-item" {...openable(() => openSprint(s.slug))}>
               <div className="sprint-main">
-                <span className="chip spr">sprint</span>
-                <button type="button" className="doclink linkbtn sprint-title" onClick={() => openSprint(s.slug)}>
-                  {sprintTitle(s)}
-                </button>
+                <div className="sprint-head">
+                  <span className="chip spr">sprint</span>
+                  <button type="button" className="linkbtn sprint-title" onClick={() => openSprint(s.slug)}>
+                    {sprintTitle(s)}
+                  </button>
+                </div>
                 <div className="sprint-meta meta">
-                  <span>
-                    {s.jour} · {heure(s.fin)}
-                  </span>
-                  <span>{fmtDuree(s.dureeMs)}</span>
-                  <span>{nbFiches(s.livrees.length)}</span>
-                  <SessionLink branche={s.branche} onOpenSession={onOpenSession} />
+                  <Dotted
+                    parts={[
+                      `${s.jour} ${heure(s.fin)}`,
+                      fmtDuree(s.dureeMs),
+                      <button key="fiches" type="button" className="doclink linkbtn sprint-link" onClick={() => openSprint(s.slug)}>
+                        {nbFiches(s.livrees.length)}
+                      </button>,
+                      <SessionLink key="session" branche={s.branche} onOpenSession={onOpenSession} />,
+                    ]}
+                  />
                 </div>
               </div>
               <div className="sprint-tags">
-                <span className="chip idea sprint-retro">rétro : {NOT_PUBLISHED}</span>
+                <span className="chip spr off sprint-retro">rétro : {NOT_PUBLISHED}</span>
                 <StateTag s={s} />
               </div>
             </li>
@@ -229,15 +251,46 @@ export function SprintsView({ project, onOpenFiche, initialOpen = null, onOpenSe
   );
 }
 
-function Block({ title, info, wide, children }: { title: string; info: string; wide?: boolean; children: React.ReactNode }): JSX.Element {
+function Block({ title, info, count, wide, flush, children }: { title: string; info: string; count?: number; wide?: boolean; flush?: boolean; children: React.ReactNode }): JSX.Element {
   return (
     <section className={wide ? 'card sprint-block wide' : 'card sprint-block'}>
       <h3>
-        {title}
+        <span>{title}</span>
+        {count !== undefined && <span className="lnk">{count}</span>}
         <InfoButton text={info} />
       </h3>
-      <div className="sprint-body">{children}</div>
+      {flush ? children : <div className="sprint-bd">{children}</div>}
     </section>
+  );
+}
+
+/** Une ligne « libellé · valeur » d'une carte, comme la maquette ; `act` tient le côté droit (bouton). */
+function Line({ label, children, act }: { label: string; children: React.ReactNode; act?: React.ReactNode }): JSX.Element {
+  return (
+    <div className="srow">
+      <span className="lab">{label}</span>
+      <span className="val">{children}</span>
+      <span className="act">{act}</span>
+    </div>
+  );
+}
+
+/** Le fichier du compte rendu : son chemin, et « Afficher » quand la page sait l'ouvrir. */
+function FileLine({ path, onOpenFile }: { path: string | null | undefined; onOpenFile?: OpenFile }): JSX.Element {
+  if (!path) return <Line label="Fichier">{NOT_PUBLISHED}</Line>;
+  return (
+    <Line
+      label="Fichier"
+      act={
+        onOpenFile ? (
+          <button type="button" className="btn ghost sm" onClick={() => onOpenFile(path)}>
+            Afficher
+          </button>
+        ) : undefined
+      }
+    >
+      <code className="cmd">{path}</code>
+    </Line>
   );
 }
 
@@ -268,82 +321,66 @@ function SprintPage({
       <PageHead title={sprintTitle(s)} info="Le compte rendu d’un sprint : ce que la méthode a publié à sa clôture. Une donnée absente s’affiche « non publié » ou « non mesuré ».">
         <StateTag s={s} />
       </PageHead>
-      <p className="sprint-summary meta" aria-label="Résumé du sprint">
-        {[
-          `${s.jour} · ${heure(s.fin)}`,
-          fmtDuree(s.dureeMs),
-          lot,
-          `incrément : ${NOT_PUBLISHED}`,
-          <SessionLink key="session" branche={s.branche} onOpenSession={onOpenSession} />,
-          blocages,
-          `jetons : ${tokens(s.tokens)}`,
-          `objectif : ${NOT_PUBLISHED}`,
-        ].map((part, i) => (
-          <span key={i}>
-            {i > 0 && ' · '}
-            {part}
-          </span>
-        ))}
+      <p className="sprint-summary" aria-label="Résumé du sprint">
+        <Dotted
+          parts={[
+            `${s.jour} · ${heure(s.fin)}`,
+            fmtDuree(s.dureeMs),
+            lot,
+            `incrément : ${NOT_PUBLISHED}`,
+            <SessionLink key="session" branche={s.branche} onOpenSession={onOpenSession} />,
+            blocages,
+            `jetons : ${tokens(s.tokens)}`,
+            `objectif : ${NOT_PUBLISHED}`,
+          ]}
+        />
       </p>
       <div className="sprint-grid">
-      <Block title="Fiches livrées" info="Les fiches du lot scellé, avec leur priorité. L’objectif et l’intégration de chaque fiche ne sont pas publiés.">
-        {s.livrees.map((f) =>
-          project.fiches?.[f.id] ? (
-            <FicheLine key={f.id} id={f.id} project={project} onOpenFiche={onOpenFiche} />
-          ) : (
-            <div key={f.id} className="row ficherow">
-              <span className="meta">—</span>
-              <span className="ttl">{f.title}</span>
-              <span className="meta">livrée</span>
-            </div>
-          ),
-        )}
-      </Block>
-      <Block title="Session" info="La session qui a mené ce sprint.">
-        {s.branche === undefined ? (
-          <div className="row">
-            <span className="meta">{NOT_PUBLISHED}</span>
-          </div>
-        ) : (
-          <div className="row">
-            {onOpenSession ? (
-              <button type="button" className="doclink linkbtn ttl" onClick={() => onOpenSession(s.branche as string)}>
-                {s.branche}
-              </button>
+        <Block count={s.livrees.length} title="Fiches livrées" info="Les fiches du lot scellé, avec leur priorité. L’objectif et l’intégration de chaque fiche ne sont pas publiés.">
+          {s.livrees.map((f) =>
+            project.fiches?.[f.id] ? (
+              <FicheLine key={f.id} id={f.id} project={project} onOpenFiche={onOpenFiche} tile />
             ) : (
-              <span className="ttl">{s.branche}</span>
-            )}
-            <span className="meta">récit pas encore écrit</span>
-          </div>
-        )}
-      </Block>
-      <Block wide title="Compte rendu" info="Ce que le compte rendu du sprint dit, tel que la méthode le publie.">
-        {compteRendu.map(([k, v]) => (
-          <div key={k} className="row">
-            <span className="meta">{k}</span>
-            <span>{v}</span>
-            <span />
-          </div>
-        ))}
-        <FileRow path={s.fichier} onOpenFile={onOpenFile} />
-      </Block>
-      <Block title="Dans le journal" info="Les lignes horodatées du lancement : début, fin de sprint, reprise, fin du lancement.">
-        <div className="row">
+              <div key={f.id} className="vig">
+                <div className="t">{f.title}</div>
+                <div className="m">livrée</div>
+              </div>
+            ),
+          )}
+        </Block>
+        <Block title="Session" info="La session qui a mené ce sprint.">
+          {s.branche === undefined ? (
+            <span className="meta">{NOT_PUBLISHED}</span>
+          ) : (
+            <div className="vig">
+              <div className="t">
+                {onOpenSession ? (
+                  <button type="button" className="doclink linkbtn" onClick={() => onOpenSession(s.branche as string)}>
+                    {s.branche}
+                  </button>
+                ) : (
+                  s.branche
+                )}
+              </div>
+              <div className="m">récit pas encore écrit</div>
+            </div>
+          )}
+        </Block>
+        <Block wide flush title="Compte rendu" info="Ce que le compte rendu du sprint dit, tel que la méthode le publie.">
+          {compteRendu.map(([k, v]) => (
+            <Line key={k} label={k}>
+              {v}
+            </Line>
+          ))}
+          <FileLine path={s.fichier} onOpenFile={onOpenFile} />
+        </Block>
+        <Block title="Dans le journal" info="Les lignes horodatées du lancement : début, fin de sprint, reprise, fin du lancement.">
           <span className="meta">{NOT_PUBLISHED}</span>
-        </div>
-      </Block>
-      <Block title="Rétro" info="La rétro de ce sprint, quand la méthode la publie.">
-        <div className="row">
-          <span className="meta">État</span>
-          <span>{NOT_PUBLISHED}</span>
-          <span />
-        </div>
-        <div className="row">
-          <span className="meta">Précédente</span>
-          <span>{NOT_PUBLISHED}</span>
-          <span />
-        </div>
-      </Block>
+        </Block>
+        <Block flush title="Rétro" info="La rétro de ce sprint, quand la méthode la publie.">
+          <Line label="État">{NOT_PUBLISHED}</Line>
+          <Line label="Précédente">{NOT_PUBLISHED}</Line>
+        </Block>
       </div>
     </>
   );
