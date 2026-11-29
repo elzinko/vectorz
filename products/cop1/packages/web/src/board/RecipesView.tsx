@@ -4,13 +4,15 @@
  * Une liste compacte : le catalogue de la méthode et les recettes du projet réunis, avec recherche, filtres
  * (toutes, prêtes, ajoutées), une ligne par recette et « Afficher plus ». Tout vient de `ezk recipes --json`,
  * servi par le daemon (`/api/recipes/<projet>`) : la vue ne devine rien, ses comptes sont ceux de la méthode.
- * Une ligne ouvre la page de la recette (`RecipePage`). Pas de bouton « Ajouter » : la méthode n'offre aucun
- * geste d'ajout de recette que le daemon relaie.
+ * Une ligne ouvre la page de la recette (`RecipePage`). « + Ajouter » (fiche 20261126170000115) montre la
+ * commande `ezk recipes add <id>` sans la lancer ; il n'est offert que là où la méthode l'accepte : une
+ * recette prête, complète, pas encore ajoutée.
  */
 import { useEffect, useState } from 'react';
 import type { BoardProject } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
 import { openable } from './clickable.js';
+import { CommandHint } from './PlanBits.js';
 import { RecipePage, statusLabel } from './RecipePage.js';
 
 /** Une recette telle que la méthode la publie. */
@@ -83,21 +85,13 @@ function byStatus(parStatut: Record<string, number>): string {
   return [...known, ...others].map((k) => `${parStatut[k]} ${STATUS_COUNT_LABEL[k] ?? k}`).join(' · ');
 }
 
-/** Les comptes de la méthode : jamais recalculés ici ; absents, la page le dit. */
+/** Le détail des comptes de la méthode, en texte discret : jamais recalculé ici ; absent, la page le dit. */
 function CountsLine({ comptes }: { comptes: RecipesData['comptes'] }): JSX.Element {
-  if (comptes === null)
-    return (
-      <p className="note rcp-counts" aria-label="Comptes">
-        comptes non publiés
-      </p>
-    );
-  const { catalogue: c, projet: p } = comptes;
+  const c = comptes?.catalogue;
+  const detail = c ? [byStatus(c.par_statut), `${c.completes} complètes`, `${c.incompletes} incomplètes`].filter(Boolean).join(' · ') : 'comptes non publiés';
   return (
     <p className="note rcp-counts" aria-label="Comptes">
-      <b>Catalogue : {c.total}</b>
-      {byStatus(c.par_statut) && ` · ${byStatus(c.par_statut)}`}
-      {` · ${c.completes} complètes · ${c.incompletes} incomplètes`}
-      {` — Dans ce projet : ${p.total}`}
+      {detail}
     </p>
   );
 }
@@ -109,6 +103,9 @@ function CheckIcon(): JSX.Element {
     </svg>
   );
 }
+
+/** `ezk recipes add` n'accepte qu'une recette prête (et donc complète) ; ailleurs il refuse avec le code 1. */
+const canAdd = (r: Recipe, added: boolean): boolean => r.status === 'ready' && r.complete && !added;
 
 function RecipeRow({ row, onOpen }: { row: Row; onOpen: (r: Recipe) => void }): JSX.Element {
   const { recipe: r, added } = row;
@@ -127,6 +124,7 @@ function RecipeRow({ row, onOpen }: { row: Row; onOpen: (r: Recipe) => void }): 
             <CheckIcon /> Ajoutée
           </span>
         )}
+        {canAdd(r, added) && <CommandHint label="+ Ajouter" command={`ezk recipes add ${r.id}`} />}
         {!r.complete && (
           <button
             type="button"
@@ -147,6 +145,8 @@ function RecipesList({ data, onOpen }: { data: RecipesData; onOpen: (r: Recipe) 
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE_SIZE);
   const rows = mergeRecipes(data);
+  // Le compte du titre vient de la même liste que les lignes et le filtre « ajoutées ».
+  const addedCount = rows.filter((r) => r.added).length;
   const needle = query.trim().toLowerCase();
   const filtered = rows.filter(
     ({ recipe: r, added }) =>
@@ -160,6 +160,7 @@ function RecipesList({ data, onOpen }: { data: RecipesData; onOpen: (r: Recipe) 
       <section className="card" aria-label="Recettes disponibles">
         <h3>
           <span>Recettes disponibles</span>
+          <span className="lnk cnt">{rows.length} · {addedCount} ajoutées</span>
           <InfoButton text={INFO} />
         </h3>
         <div className="rcp-body">

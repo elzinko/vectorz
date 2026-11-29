@@ -108,11 +108,18 @@ describe('RecipesView', () => {
     render(view());
     const head = await screen.findByRole('heading', { name: /Recettes disponibles/ });
     expect(within(head).getByRole('button', { name: /Aide/ })).toBeTruthy();
-    const counted = screen.getByLabelText('Comptes').textContent ?? '';
-    expect(counted).toContain('Catalogue : 16');
-    expect(counted).toContain('3 prêtes · 12 brouillons · 1 sans statut');
-    expect(counted).toContain('11 complètes · 5 incomplètes');
-    expect(counted).toContain('Dans ce projet : 3');
+    // Le titre compte la liste reçue (2 recettes, 1 ajoutée), pas les comptes de la méthode.
+    expect(head.textContent).toContain('2 · 1 ajoutées');
+    expect(screen.getByLabelText('Comptes').textContent).toBe('3 prêtes · 12 brouillons · 1 sans statut · 11 complètes · 5 incomplètes');
+  });
+
+  it('le M du titre égale le nombre de lignes du filtre « ajoutées »', async () => {
+    ok([recipe('a', { ici: true }), recipe('b'), recipe('c', { ici: true }), recipe('d')], [recipe('z', { dir: 'apps/z' })]);
+    render(view());
+    const head = await screen.findByRole('heading', { name: /Recettes disponibles/ });
+    fireEvent.click(screen.getByRole('button', { name: 'ajoutées' }));
+    expect(rows()).toHaveLength(3);
+    expect(head.textContent).toContain('5 · 3 ajoutées');
   });
 
   it('sans comptes publiés, la page dit « comptes non publiés » au lieu de les calculer', async () => {
@@ -193,11 +200,51 @@ describe('RecipesView', () => {
     expect(within(rows()[0]!).getByText('non publié')).toBeTruthy();
   });
 
-  it('aucun bouton « Ajouter » : la méthode n’offre pas ce geste', async () => {
-    ok([recipe('a'), recipe('b', { ici: true })]);
+  it('« + Ajouter » apparaît sur une recette prête, complète et pas encore ajoutée, et sur elle seule', async () => {
+    ok([
+      recipe('pret', { title: 'Prête à ajouter' }),
+      recipe('ajoutee', { ici: true }),
+      recipe('brouillon', { status: 'draft' }),
+      recipe('brouillon-complet', { status: 'draft', complete: true }),
+      recipe('incomplete', { status: 'draft', complete: false, missing: ['source'] }),
+      recipe('prete-incomplete', { complete: false, missing: ['source'] }),
+      recipe('sans-statut', { status: '' }),
+    ]);
     render(view());
     await screen.findByRole('list', { name: 'Recettes' });
-    expect(screen.queryByRole('button', { name: /Ajouter/ })).toBeNull();
+    const withButton = rows()
+      .filter((r) => within(r).queryByRole('button', { name: '+ Ajouter' }) !== null)
+      .map((r) => r.textContent);
+    expect(withButton).toHaveLength(1);
+    expect(withButton[0]).toContain('Prête à ajouter');
+  });
+
+  it('le clic montre `ezk recipes add <id>` sans rien lancer ni ouvrir la page', async () => {
+    const fetchMock = ok([recipe('20260830104013541', { title: 'Une recette prête' })]);
+    const onFocusChange = vi.fn();
+    render(view({ onFocusChange }));
+    await screen.findByRole('list', { name: 'Recettes' });
+    expect(screen.queryByText(/ezk recipes add/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '+ Ajouter' }));
+    expect(within(rows()[0]!).getByRole('status').textContent).toContain('ezk recipes add 20260830104013541');
+    expect(onFocusChange).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith('/api/recipes/samplerz');
+  });
+
+  it('une fois ajoutée et la page relue, la recette affiche « Ajoutée » et le bouton disparaît', async () => {
+    const fetchMock = ok([recipe('a', { title: 'Recette a' })]);
+    const { unmount } = render(view());
+    await screen.findByRole('button', { name: '+ Ajouter' });
+    unmount();
+    fetchMock.mockImplementation(async () => ({
+      status: 200,
+      json: async () => ({ state: 'ok', recipes: { catalogue: [recipe('a', { ici: true })], projet: [recipe('a', { dir: '.vectorz/recipes/a' })], comptes: null } }),
+    }));
+    render(view());
+    await screen.findByRole('list', { name: 'Recettes' });
+    expect(within(rows()[0]!).getByText('Ajoutée')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '+ Ajouter' })).toBeNull();
   });
 
   it('changer de projet relit les recettes de ce projet', async () => {

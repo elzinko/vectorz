@@ -947,3 +947,7 @@ button.vig:hover { border-color: var(--accent); }
 .md-doc li:has(> .md-check) { list-style: none; margin-left: -20px; }
 .md-check { display: inline-block; width: 14px; height: 14px; margin: 0 8px -2px 0; border: 1.5px solid var(--faint); border-radius: 4px; }
 .md-check.on { background: var(--c-done-fg); border-color: var(--c-done-fg); }
+
+/* Bouton « + Ajouter » de la vue Recettes (fiche 20261126170000115) : la commande s'ouvre sous le bouton, sans pousser la ligne. */
+.rcp-a > .cmdhint { position: relative; display: inline-block; }
+.rcp-a > .cmdhint > .cmd { position: absolute; z-index: 7; right: 0; top: calc(100% + 4px); white-space: nowrap; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; box-shadow: 0 6px 20px rgba(27, 34, 48, 0.12); }
