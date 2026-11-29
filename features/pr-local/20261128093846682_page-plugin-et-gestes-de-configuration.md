@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261128093846682_page-plugin-et-gestes-de-configuration.md](../20261128093846682_page-plugin-et-gestes-de-configuration.md)
+> 🗎 Rendu de la fiche [features/20261128093846682_page-plugin-et-gestes-de-configuration.md](../done/20261128093846682_page-plugin-et-gestes-de-configuration.md)
 
 # 20261128093846682 — La page d'un plugin, et chaque réglage de Configuration montre comment le changer
 
