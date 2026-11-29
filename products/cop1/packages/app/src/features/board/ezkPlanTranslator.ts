@@ -74,6 +74,12 @@ interface BacklogFiche {
   contexte: string;
   criteres: { texte: string; coche: boolean }[];
   commentVerifier: string;
+  /** Publiés par la méthode pour la page d'une fiche ; lus sans confiance aveugle (`optionalText`). */
+  type?: unknown;
+  milestone?: unknown;
+  labels?: unknown;
+  file?: unknown;
+  revue?: unknown;
 }
 
 interface BacklogShow {
@@ -148,6 +154,7 @@ function readLivrees(value: unknown): FicheDetailData[] {
       title,
       prio: priority,
       status: 'done',
+      ...pageExtras(entry),
       ver: version,
       enclair: '',
       ctx: '',
@@ -168,8 +175,38 @@ function ficheStatus(f: BacklogFiche): FicheDetailStatus {
   return f.status === 'ready' ? 'ready' : 'idea';
 }
 
+/** Un texte publié, ou rien : une valeur vide ou d'un autre type ne devient jamais une donnée. */
+function optionalText(value: unknown): string | undefined {
+  return typeof value === 'string' && value !== '' ? value : undefined;
+}
+
+/** Les étiquettes publiées ; les entrées qui ne sont pas du texte sont ignorées. */
+function optionalLabels(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const labels = value.filter((l): l is string => typeof l === 'string' && l !== '');
+  return labels.length > 0 ? labels : undefined;
+}
+
+/** Ce que la page d'une fiche lit en plus du résumé. Le milestone « parked » est une place, pas un objectif. */
+function pageExtras(f: Pick<BacklogFiche, 'type' | 'milestone' | 'labels' | 'file' | 'revue' | 'parkee'>): Partial<FicheDetailData> {
+  const type = optionalText(f.type);
+  const objectif = f.parkee === true ? undefined : optionalText(f.milestone);
+  const labels = optionalLabels(f.labels);
+  const file = optionalText(f.file);
+  const revue = optionalText(f.revue);
+  return {
+    ...(type ? { type } : {}),
+    ...(objectif ? { objectif } : {}),
+    ...(labels ? { labels } : {}),
+    ...(file ? { file } : {}),
+    ...(revue ? { revue } : {}),
+  };
+}
+
 function toFicheDetail(f: BacklogFiche): FicheDetailData {
   return {
+    ...pageExtras(f),
+    cochees: f.criteres.map((c) => c.coche === true),
     id: f.id,
     title: f.title,
     prio: f.priority,

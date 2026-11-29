@@ -50,22 +50,24 @@ par fiche, structuré et publié ») ; lancer un geste depuis la page.
 
 ## Critères d'acceptation
 
-- [ ] Un clic sur une fiche, depuis n'importe quelle liste, ouvre sa page ; le fil d'Ariane ramène à la
+- [x] Un clic sur une fiche, depuis n'importe quelle liste, ouvre sa page ; le fil d'Ariane ramène à la
   liste des fiches.
-- [ ] La page montre les cartes de la maquette dans son ordre ; le contenu est celui que la fenêtre
+- [x] La page montre les cartes de la maquette dans son ordre ; le contenu est celui que la fenêtre
   montrait, rien n'est perdu (pouces compris).
-- [ ] « Livrée par » nomme le sprint quand la méthode le publie, et mène à sa page.
-- [ ] Le lien « Revue adverse » ouvre la page de la revue, qui rend le fichier de revue de la fiche.
-- [ ] La fenêtre de fiche n'existe plus : son code et ses tests sont supprimés ou repris par la page.
-- [ ] Une donnée non publiée s'affiche « non publié ».
-- [ ] Capture avant / après jointe.
+- [x] « Livrée par » nomme le sprint quand la méthode le publie, et mène à sa page.
+- [x] Le lien « Revue adverse » ouvre la page de la revue, qui rend le fichier de revue de la fiche.
+- [x] La fenêtre de fiche n'existe plus : son code et ses tests sont supprimés ou repris par la page.
+- [x] Une donnée non publiée s'affiche « non publié ».
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Fiche : http://localhost:5274 → Fiches → un clic sur une fiche
 - vue Revue : http://localhost:5274 → Fiches → une fiche livrée → Revue adverse
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuve d'écran : `docs/pr-evidence/20261128093846696/fiche-before.jpg` (fenêtre) → `fiche-after.jpg` (page)
 
 ## Notes / décisions
 
 - 2026-11-28 — Fiche née de la comparaison maquette ↔ app demandée par le PO.
+- 2026-11-29 — Livrée. Pour une fiche déjà livrée, la méthode ne publie ni le corps ni le fichier : ses cartes disent « non publié » et « Ouvrir le fichier » reste inactif. Une story de suite le demande à la méthode. Le fil d'Ariane ramène toujours à « Fiches », même quand on vient d'un sprint.

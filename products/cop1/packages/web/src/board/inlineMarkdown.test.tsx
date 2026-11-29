@@ -4,9 +4,12 @@
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { FicheModal } from './FicheModal.js';
+import { FichePage } from './FichePage.js';
 import { inlineMarkdown, markdownBlocks } from './inlineMarkdown.js';
-import type { FicheDetail } from './types.js';
+import { BOARD_DATA } from './testing/sampleBoard.js';
+import type { BoardProject, FicheDetail } from './types.js';
+
+const PROJECT = BOARD_DATA.vectorz as BoardProject;
 
 afterEach(cleanup);
 
@@ -55,7 +58,7 @@ describe('inlineMarkdown', () => {
   });
 });
 
-describe('FicheModal — le Markdown de la fiche', () => {
+describe('FichePage — le Markdown de la fiche', () => {
   const fiche: FicheDetail = {
     id: '20261103191932074',
     title: 'Une fiche',
@@ -69,7 +72,7 @@ describe('FicheModal — le Markdown de la fiche', () => {
   };
 
   it('met en forme « En clair », le contexte et les critères, garde « Comment vérifier » brut', () => {
-    render(<FicheModal fiche={fiche} onClose={() => {}} onOpenPage={() => {}} />);
+    render(<FichePage project={PROJECT} fiche={fiche} onOpenSprint={() => {}} onOpenRevue={() => {}} onOpenFile={() => {}} />);
     expect(screen.getByText('gras').tagName).toBe('B');
     expect(screen.getByText('mot').tagName).toBe('I');
     expect(screen.getByText('code').tagName).toBe('CODE');
@@ -125,7 +128,7 @@ describe('markdownBlocks', () => {
       crit: [],
       verif: '',
     };
-    render(<FicheModal fiche={fiche} onClose={() => {}} onOpenPage={() => {}} />);
+    render(<FichePage project={PROJECT} fiche={fiche} onOpenSprint={() => {}} onOpenRevue={() => {}} onOpenFile={() => {}} />);
     expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(
       expect.arrayContaining(['Le guide', 'Les package.json', 'Six fonctions']),
     );

@@ -14,7 +14,7 @@ import { defaultToolConfig, type Role, type Tier } from './configModel.js';
 import { ToolConfigView } from './ToolConfigView.js';
 import type { BoardData, BoardProject, FicheDetail, PlanState } from './types.js';
 import { AlertsBell } from './AlertsBell.js';
-import { FicheModal, type Pouce } from './FicheModal.js';
+import { FichePage, RevuePage, type Pouce } from './FichePage.js';
 import { FichesView } from './FichesView.js';
 import { FileView, type FileBase } from './FileView.js';
 import { FleetView } from './FleetView.js';
@@ -197,10 +197,11 @@ export function Board(): JSX.Element {
   const [objetRoot, setObjetRoot] = useState<ViewId>('annuaire');
   // Le fichier Markdown ouvert par-dessus la page d'où l'on vient — null = aucun (fiche 20261128093846710).
   const [fileOpen, setFileOpen] = useState<{ path: string; base: FileBase } | null>(null);
-  // Fiche ouverte en modale par-dessus — null = aucune.
-  const [ficheModalId, setFicheModalId] = useState<string | null>(null);
+  // La fiche dont la page est ouverte — null = aucune ; et, par-dessus, sa page de revue adverse.
+  const [ficheOpenId, setFicheOpenId] = useState<string | null>(null);
+  const [revueOpen, setRevueOpen] = useState(false);
   // Dernier détail vu de la fiche ouverte : livrée entre deux relectures, elle quitte le plan,
-  // mais sa fenêtre reste ouverte au lieu de se fermer en silence.
+  // mais sa page reste ouverte au lieu de se fermer en silence.
   const lastFicheSeen = useRef<FicheDetail | undefined>(undefined);
   const [projModalOpen, setProjModalOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -285,10 +286,18 @@ export function Board(): JSX.Element {
     return name;
   }
 
+  /** Ouvre la page d'une fiche, en quittant le fichier ou la revue ouverts. */
+  function openFiche(id: string): void {
+    setFileOpen(null);
+    setRevueOpen(false);
+    setFicheOpenId(id);
+  }
+
   /** Navigue vers une vue en quittant tout détail et toute modale ouverts. */
   function go(v: ViewId): void {
     setRunDetailId(null);
-    setFicheModalId(null);
+    setFicheOpenId(null);
+    setRevueOpen(false);
     setSprintFocus(null);
     setVersionFocus(null);
     setObjectifFocus(null);
@@ -318,7 +327,8 @@ export function Board(): JSX.Element {
   function chooseProject(name: string): void {
     setProjectName(name);
     setRunDetailId(null);
-    setFicheModalId(null);
+    setFicheOpenId(null);
+    setRevueOpen(false);
     setFileOpen(null);
     setView('overview');
     setProjModalOpen(false);
@@ -334,14 +344,20 @@ export function Board(): JSX.Element {
   }
 
   const runDetail = runDetailId ? project.runs[runDetailId] : undefined;
-  const liveFiche = ficheModalId ? project.fiches?.[ficheModalId] : undefined;
+  const liveFiche = ficheOpenId ? project.fiches?.[ficheOpenId] : undefined;
   if (liveFiche) lastFicheSeen.current = liveFiche;
-  const ficheModal =
-    liveFiche ?? (ficheModalId && lastFicheSeen.current?.id === ficheModalId ? lastFicheSeen.current : undefined);
+  const ficheOpen =
+    liveFiche ?? (ficheOpenId && lastFicheSeen.current?.id === ficheOpenId ? lastFicheSeen.current : undefined);
 
   const pageLabel = PROJECT_NAV.find((n) => n.id === view)?.label;
   const objet = objetStack[objetStack.length - 1];
-  const pageTrail: CrumbItem[] | null = view === 'objet' ? objetTrail() : pageLabel ? projectTrail() : methodTrail();
+  const pageTrail: CrumbItem[] | null = ficheOpen
+    ? ficheTrail(ficheOpen)
+    : view === 'objet'
+      ? objetTrail()
+      : pageLabel
+        ? projectTrail()
+        : methodTrail();
   // Un fichier ouvert : le fil garde la page d'où l'on vient, qui y ramène, puis nomme le fichier.
   const crumbTrail: CrumbItem[] | null =
     fileOpen && pageTrail
@@ -364,6 +380,18 @@ export function Board(): JSX.Element {
       i === objetStack.length - 1 ? { label: s.label } : { label: s.label, onClick: () => setObjetStack(objetStack.slice(0, i + 1)) },
     );
     return fromAnnuaire ? [home, root, ...steps] : [home, { label: project.name, onClick: () => go('overview') }, root, ...steps];
+  }
+
+  /** Le fil d'Ariane d'une fiche : la liste des fiches y ramène, la revue adverse revient à sa fiche. */
+  function ficheTrail(fiche: FicheDetail): CrumbItem[] {
+    const lead: CrumbItem[] = [
+      { label: 'Projets', onClick: () => go('fleet') },
+      { label: project.name, onClick: () => go('overview') },
+      { label: 'Fiches', onClick: () => go('fiches') },
+    ];
+    return revueOpen
+      ? [...lead, { label: fiche.title, onClick: () => setRevueOpen(false) }, { label: 'Revue adverse' }]
+      : [...lead, { label: fiche.title }];
   }
 
   /** Le fil d'Ariane des pages de la méthode : la carte se range sous l'Annuaire (fiche 20261128093846641). */
@@ -389,12 +417,14 @@ export function Board(): JSX.Element {
     return [home, proj(false), page()];
   }
 
+  // Une fiche ouverte se range sous « Fiches », d'où qu'on l'ait ouverte.
+  const navView: ViewId = ficheOpen ? 'fiches' : view;
   const navButton = (item: NavItem): JSX.Element => (
     <button
       key={item.id}
       type="button"
-      className={view === item.id ? 'on' : undefined}
-      aria-current={view === item.id ? 'page' : undefined}
+      className={navView === item.id ? 'on' : undefined}
+      aria-current={navView === item.id ? 'page' : undefined}
       title={item.label}
       onClick={() => go(item.id)}
     >
@@ -453,7 +483,7 @@ export function Board(): JSX.Element {
         >
           ⚙
         </button>
-        <AlertsBell project={project} onOpenFiche={setFicheModalId} />
+        <AlertsBell project={project} onOpenFiche={openFiche} />
       </div>
 
       <div className="shell">
@@ -468,30 +498,47 @@ export function Board(): JSX.Element {
           {crumbTrail && <Crumb trail={crumbTrail} />}
           {fileOpen ? (
             <FileView projet={project.name} path={fileOpen.path} base={fileOpen.base} />
+          ) : ficheOpen ? (
+            revueOpen ? (
+              <RevuePage project={project} fiche={ficheOpen} />
+            ) : (
+              <FichePage
+                project={project}
+                fiche={ficheOpen}
+                onOpenSprint={(slug) => {
+                  setFicheOpenId(null);
+                  setSprintFocus(slug);
+                  setView('sprints');
+                }}
+                onOpenRevue={() => setRevueOpen(true)}
+                onOpenFile={showFile}
+                onVerdict={(fid, pouce) => postVerdict(project.name, fid, pouce, () => setReloadTick((n) => n + 1))}
+              />
+            )
           ) : runDetail ? (
             <RunDetailView
               project={project}
               run={runDetail}
               onBack={() => setRunDetailId(null)}
-              onOpenFiche={setFicheModalId}
+              onOpenFiche={openFiche}
             />
           ) : view === 'fleet' ? (
             <FleetView projects={allProjects} onOpenProject={chooseProject} onOpenTile={openTile} />
           ) : view === 'overview' ? (
             <OverviewView project={project} onOpenObjectifs={() => go('objectifs')} onOpenTile={(t) => openTile(projectName, t)} />
           ) : view === 'objectifs' ? (
-            <ObjectifsView key={objectifFocus ?? 'liste'} project={project} onOpenFiche={setFicheModalId} initialOpen={objectifFocus} onFocusChange={setObjectifFocus} />
+            <ObjectifsView key={objectifFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={objectifFocus} onFocusChange={setObjectifFocus} />
           ) : view === 'versions' ? (
-            <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={setFicheModalId} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
+            <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
           ) : view === 'sprints' ? (
-            <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={setFicheModalId} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={() => go('sessions')} onOpenFile={showFile} />
+            <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={() => go('sessions')} onOpenFile={showFile} />
           ) : view === 'sessions' ? (
             <SessionsView
               key={sessionFocus ?? 'liste'}
               project={project}
               initialOpen={sessionFocus}
               onOpenChange={setSessionFocus}
-              onOpenFiche={setFicheModalId}
+              onOpenFiche={openFiche}
               onOpenSprint={(slug) => {
                 setSprintFocus(slug);
                 setView('sprints');
@@ -502,7 +549,7 @@ export function Board(): JSX.Element {
           ) : view === 'retros' ? (
             <RetrosView project={project} openFile={retroFocus?.file ?? null} onOpenChange={setRetroFocus} onOpenFile={showFile} />
           ) : view === 'fiches' ? (
-            <FichesView project={project} onOpenFiche={setFicheModalId} query={query} />
+            <FichesView project={project} onOpenFiche={openFiche} query={query} />
           ) : view === 'config' ? (
             <ConfigView
               project={project}
@@ -592,21 +639,6 @@ export function Board(): JSX.Element {
             </div>
           </div>
         </div>
-      )}
-
-      {ficheModal && (
-        <FicheModal
-          fiche={ficheModal}
-          onClose={() => setFicheModalId(null)}
-          onOpenPage={(fid) => {
-            // « Voir la page » : la vue Fiches, la fiche ouverte (on ne jette pas l'id).
-            setRunDetailId(null);
-            setFileOpen(null);
-            setView('fiches');
-            setFicheModalId(fid);
-          }}
-          onVerdict={(fid, pouce) => postVerdict(project.name, fid, pouce, () => setReloadTick((n) => n + 1))}
-        />
       )}
 
       {addProjOpen && (

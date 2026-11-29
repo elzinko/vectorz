@@ -41,7 +41,7 @@ interface ObjetViewProps {
 
 type Open = (ref: ObjetRef) => void;
 
-function Card({ title, info, children }: { title: string; info: string; children: ReactNode }): JSX.Element {
+export function Card({ title, info, children }: { title: string; info: string; children: ReactNode }): JSX.Element {
   return (
     <section className="card" aria-label={title}>
       <h3>
@@ -61,7 +61,7 @@ function Fact({ lab, children }: { lab: string; children: ReactNode }): JSX.Elem
   );
 }
 
-const NonPublie = (): JSX.Element => <span className="note">{NON_PUBLIE}</span>;
+export const NonPublie = (): JSX.Element => <span className="note">{NON_PUBLIE}</span>;
 
 function Link({ to, onOpen, children }: { to: ObjetRef; onOpen: Open; children: ReactNode }): JSX.Element {
   return (

@@ -1,0 +1,269 @@
+/**
+ * La page « Une fiche » et la page « Une revue adverse » (fiche 20261128093846696).
+ *
+ * La page LIT ce que la méthode publie pour la fiche (ADR-086) : une donnée absente dit « non publié »,
+ * jamais une valeur inventée. Le pouce de revue passe par `onVerdict` (la commande `ezk review verdict`,
+ * lancée par le daemon) ; la page n'écrit rien elle-même. « Ouvrir le fichier » ouvre le lecteur de
+ * fichiers, il ne lance aucune commande.
+ */
+import { useState } from 'react';
+import { BlockedChip } from './Blocked.js';
+import { PageHead } from './Chrome.js';
+import { FileCard, useFile, type OpenFile } from './FileView.js';
+import { STATUS_LABEL } from './activity.js';
+import { NON_PUBLIE } from './annuaireModel.js';
+import { inlineMarkdown, markdownBlocks } from './inlineMarkdown.js';
+import { Card, NonPublie } from './ObjetView.js';
+import { sprintTitle } from './SprintsView.js';
+import type { BoardProject, FicheDetail, SprintSummary } from './types.js';
+
+export type Pouce = 'up' | 'down' | 'none';
+
+const POUCE_LABEL: Record<'up' | 'down', string> = { up: '👍', down: '👎' };
+
+/** Le sprint qui a livré la fiche, d'après les sprints que la méthode publie ; `undefined` si aucun ne la cite. */
+export function sprintLivrant(project: BoardProject, ficheId: string): SprintSummary | undefined {
+  return project.lastSprints?.find((s) => s.livrees.some((l) => l.id === ficheId));
+}
+
+/** Les gestes de la méthode selon l'étape de la fiche : une phrase, sans bouton (lecture seule). */
+function gestes(fiche: FicheDetail): JSX.Element {
+  const cmd = (c: string): JSX.Element => <code className="cmd">{c}</code>;
+  const parEtape: Record<FicheDetail['status'], JSX.Element> = {
+    done: <>Fiche livrée : aucun geste.</>,
+    idea: (
+      <>
+        Idée : {cmd('/ezk-backlog groom')} pour la préciser, {cmd('/ezk-backlog ready')} pour la tirer, {cmd('ezk backlog park')} pour la
+        parquer.
+      </>
+    ),
+    ready: <>Fiche prête : {cmd('/ezk-sprint run')} dans le terminal.</>,
+    wip: <>Fiche en cours : son sprint la mène, aucun geste ici.</>,
+    parked: <>Fiche parkée : hors plan, aucun geste ici.</>,
+  };
+  return (
+    <>
+      {parEtape[fiche.status]}
+      {fiche.blocked && (
+        <>
+          {' '}
+          Fiche bloquée : {cmd('park')}, ou lever le blocage — commande à créer, jamais « édite le fichier ».
+        </>
+      )}
+    </>
+  );
+}
+
+/** Le pouce de revue : celui que publie la méthode, et les boutons qui le posent par elle. */
+function VerdictBar({ fiche, onVerdict }: { fiche: FicheDetail; onVerdict?: (fid: string, pouce: Pouce) => Promise<string | null> }): JSX.Element {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function set(pouce: Pouce): Promise<void> {
+    if (!onVerdict) return;
+    setPending(true);
+    setError(null);
+    setError(await onVerdict(fiche.id, pouce));
+    setPending(false);
+  }
+  return (
+    <div className="verdictbar">
+      <span className="faint">Pouce de revue</span>
+      {fiche.verdict && (
+        <span className="verdictnow" aria-label={`pouce posé : ${fiche.verdict}`}>
+          {POUCE_LABEL[fiche.verdict]}
+        </span>
+      )}
+      {onVerdict && (
+        <>
+          {(['up', 'down'] as const).map((p) => (
+            <button
+              type="button"
+              key={p}
+              className={`btn ghost sm${fiche.verdict === p ? ' on' : ''}`}
+              disabled={pending || fiche.verdict === p}
+              onClick={() => void set(p)}
+            >
+              {POUCE_LABEL[p]}
+            </button>
+          ))}
+          {fiche.verdict && (
+            <button type="button" className="btn ghost sm" disabled={pending} onClick={() => void set('none')}>
+              Retirer
+            </button>
+          )}
+        </>
+      )}
+      {error && (
+        <span className="verdicterr" role="alert">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Un texte de la fiche en paragraphes, ou « non publié » quand la méthode n'en donne pas. */
+const prose = (text: string): JSX.Element => (text.trim() === '' ? <NonPublie /> : <div className="sec">{markdownBlocks(text)}</div>);
+
+function Vignette({ title, meta, onOpen }: { title: string; meta: JSX.Element; onOpen?: () => void }): JSX.Element {
+  const body = (
+    <>
+      <span className="t">{title}</span>
+      <span className="m">{meta}</span>
+    </>
+  );
+  return onOpen ? (
+    <button type="button" className="vig" onClick={onOpen}>
+      {body}
+    </button>
+  ) : (
+    <div className="vig">{body}</div>
+  );
+}
+
+export interface FichePageProps {
+  project: BoardProject;
+  fiche: FicheDetail;
+  onOpenSprint: (slug: string) => void;
+  onOpenRevue: () => void;
+  onOpenFile: OpenFile;
+  /** Poser ou retirer le pouce ; rend le message d'erreur, ou `null` si c'est posé. Absent = lecture seule. */
+  onVerdict?: (fid: string, pouce: Pouce) => Promise<string | null>;
+}
+
+export function FichePage({ project, fiche, onOpenSprint, onOpenRevue, onOpenFile, onVerdict }: FichePageProps): JSX.Element {
+  const sprint = sprintLivrant(project, fiche.id);
+  const cochees = fiche.cochees?.filter(Boolean).length;
+  return (
+    <>
+      <div className="vh">
+        <h2 className="fp-title">{fiche.title}</h2>
+        <div className="sp">
+          <button
+            type="button"
+            className="btn ghost sm"
+            disabled={!fiche.file}
+            title={fiche.file ?? NON_PUBLIE}
+            onClick={() => fiche.file && onOpenFile(fiche.file)}
+          >
+            Ouvrir le fichier
+          </button>
+        </div>
+      </div>
+      <VerdictBar fiche={fiche} onVerdict={onVerdict} />
+      <div className="inl">
+        <span className={`chip ${fiche.status}`}>{STATUS_LABEL[fiche.status]}</span>
+        <span className={`chip prio ${fiche.prio}`}>{fiche.prio}</span>
+        <span className="chip ver">{fiche.ver || 'sans version'}</span>
+        {fiche.type && <span className="chip nt">type : {fiche.type}</span>}
+        {fiche.objectif && <span className="chip ms">{fiche.objectif}</span>}
+        {fiche.labels && <span className="chip nt">étiquettes : {fiche.labels.join(' · ')}</span>}
+        {fiche.blocked && <BlockedChip reason={fiche.blocked} />}
+        <span className="note">
+          intégration : {fiche.pr || NON_PUBLIE} · date : {NON_PUBLIE}
+        </span>
+        <span className="note mono">id {fiche.id}</span>
+      </div>
+
+      <Card title="Livrée par" info="Source : ezk board show --json (derniersSprints[].livrees[]). Le verdict de revue adverse par fiche n'est pas encore publié.">
+        <div className="bd fp-vigs">
+          {sprint ? (
+            <Vignette title={sprintTitle(sprint)} meta={<span>{sprint.jour}</span>} onOpen={() => onOpenSprint(sprint.slug)} />
+          ) : (
+            <div className="vig">
+              <span className="t">Sprint</span>
+              <span className="m">
+                <NonPublie />
+              </span>
+            </div>
+          )}
+          <Vignette title="Revue adverse" meta={fiche.revue ? <code>{fiche.revue}</code> : <NonPublie />} onOpen={onOpenRevue} />
+        </div>
+      </Card>
+
+      <Card title="En clair" info="Source : ezk backlog show --json (enClair).">
+        <div className="bd">{fiche.enclair.trim() === '' ? <NonPublie /> : <p className="fp-enclair">{inlineMarkdown(fiche.enclair)}</p>}</div>
+      </Card>
+
+      <div className="fp-duo">
+        <Card title="Contexte / problème" info="Source : ezk backlog show --json (contexte).">
+          <div className="bd">{prose(fiche.ctx)}</div>
+        </Card>
+        <Card title="Proposition" info="La méthode ne publie pas encore la section Proposition d'une fiche : lis-la dans le fichier.">
+          <div className="bd">
+            <NonPublie />
+          </div>
+        </Card>
+      </div>
+
+      <Card title="Critères d'acceptation" info="Source : ezk backlog show --json (criteres[] : texte, coche).">
+        <div className="bd">
+          {fiche.crit.length === 0 ? (
+            <NonPublie />
+          ) : (
+            <>
+              {cochees !== undefined && (
+                <p className="note">
+                  {cochees} case{cochees > 1 ? 's' : ''} sur {fiche.crit.length} cochée{cochees > 1 ? 's' : ''} dans la fiche
+                </p>
+              )}
+              <ul className="crit">
+                {fiche.crit.map((c, i) => (
+                  <li key={i}>
+                    <span className={fiche.cochees?.[i] ? 'box on' : 'box'} aria-label={fiche.cochees?.[i] ? 'cochée' : 'non cochée'} />
+                    <span>{inlineMarkdown(c)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </Card>
+
+      <Card title="Comment vérifier" info="Source : ezk backlog show --json (commentVerifier).">
+        <div className="bd">{fiche.verif.trim() === '' ? <NonPublie /> : <div className="codeblock">{fiche.verif}</div>}</div>
+      </Card>
+
+      <Card title="Notes / décisions" info="La méthode ne publie pas encore la section Notes d'une fiche : lis-la dans le fichier.">
+        <div className="bd">
+          <NonPublie />
+        </div>
+      </Card>
+
+      <Card title="Gestes selon l'étape" info="Les commandes de la méthode qui existent pour l'étape de la fiche. Mission control les nomme, il ne les lance pas.">
+        <div className="bd">
+          <p className="note">{gestes(fiche)}</p>
+        </div>
+      </Card>
+    </>
+  );
+}
+
+/** Le corps de la page de revue : le fichier de revue que la méthode publie, rendu en sections. */
+function RevueDocument({ projet, path }: { projet: string; path: string }): JSX.Element {
+  return <FileCard state={useFile(projet, path, 'projet')} />;
+}
+
+export function RevuePage({ project, fiche }: { project: BoardProject; fiche: FicheDetail }): JSX.Element {
+  return (
+    <>
+      <PageHead title="Revue adverse" info="La revue adverse est écrite par un agent relecteur dans un fichier Markdown versionné, un par fiche ; cette page en fait le rendu." />
+      <div className="inl">
+        <span className="chip nt">verdict : {NON_PUBLIE}</span>
+        <span className="chip nt">relecteur : {NON_PUBLIE}</span>
+        <span className="note">
+          fichier : {fiche.revue ? <code>{fiche.revue}</code> : NON_PUBLIE}
+        </span>
+      </div>
+      {fiche.revue ? (
+        <RevueDocument projet={project.name} path={fiche.revue} />
+      ) : (
+        <Card title="Revue adverse" info="Le fichier de revue d'une fiche n'est publié que si la méthode en donne le chemin.">
+          <div className="bd">
+            <p className="note">aucune revue publiée pour cette fiche</p>
+          </div>
+        </Card>
+      )}
+    </>
+  );
+}

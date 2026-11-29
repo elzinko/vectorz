@@ -160,25 +160,26 @@ describe('Board — la coque', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('la page Sessions ouvre le détail d’un lancement, puis la fiche (modale) (fiche 20261124111116126)', async () => {
+  it('la page Sessions ouvre le détail d’un lancement, puis la page de la fiche (fiches 20261124111116126, 20261128093846696)', async () => {
     await renderBoardOn(WITH_SESSION);
     await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
     await userEvent.click(screen.getByRole('button', { name: 'Voir le lancement' }));
     expect(screen.getByText('Grooming du lot v0.11')).toBeTruthy();
     await userEvent.click(screen.getByText('Release-gate (skill ezk-release)'));
-    expect(screen.getByRole('dialog')).toBeTruthy();
-    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('region', { name: "Gestes selon l'étape" })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
+    await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Fiches' }));
+    expect(screen.queryByRole('region', { name: "Gestes selon l'étape" })).toBeNull();
   });
 
-  it('naviguer ferme la modale fiche (pas de modale orpheline)', async () => {
+  it('naviguer quitte la page de la fiche', async () => {
     await renderBoardOn(WITH_SESSION);
     await userEvent.click(screen.getByRole('button', { name: 'Sessions' }));
     await userEvent.click(screen.getByRole('button', { name: 'Voir le lancement' }));
     await userEvent.click(screen.getByText('Release-gate (skill ezk-release)'));
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByRole('region', { name: "Gestes selon l'étape" })).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: "Vue d'ensemble" }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('region', { name: "Gestes selon l'étape" })).toBeNull();
   });
 
   it('retour depuis le détail d’un lancement revient à la page Sessions', async () => {

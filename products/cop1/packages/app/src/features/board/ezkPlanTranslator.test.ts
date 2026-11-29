@@ -159,9 +159,37 @@ describe('translatePlan — même détail', () => {
       crit: ['Le premier critère est fait', 'Le second critère tient sur deux lignes'],
       verif: b.fiches[1].commentVerifier,
       blocked: '',
+      // Ce que la page d'une fiche lit : le type et le fichier de l'exemple, les cases cochées ou non.
+      type: 'feature',
+      file: 'features/20990101000000002_deux-points.md',
+      cochees: [true, false],
       // L'exemple du contrat porte un pouce 👍 sur cette fiche (fiche 20261102151630248).
       verdict: 'up',
     });
+  });
+
+  it("la page d'une fiche lit objectif, étiquettes et fichier de revue quand la méthode les publie", () => {
+    const b = backlog();
+    Object.assign(b.fiches[1], { milestone: 'board', labels: ['a', 'b', 3], revue: 'features/reviews/x/REVIEW.md' });
+    const fiche = translatePlan(board(), b).fiches['20990101000000002'];
+    expect(fiche?.objectif).toBe('board');
+    expect(fiche?.labels).toEqual(['a', 'b']);
+    expect(fiche?.revue).toBe('features/reviews/x/REVIEW.md');
+  });
+
+  it("sans ces champs, ou vides, la page n'en reçoit aucun : jamais de valeur devinée", () => {
+    const b = backlog();
+    Object.assign(b.fiches[1], { milestone: '', labels: [], revue: 42 });
+    const fiche = translatePlan(board(), b).fiches['20990101000000002'];
+    expect(fiche).not.toHaveProperty('objectif');
+    expect(fiche).not.toHaveProperty('labels');
+    expect(fiche).not.toHaveProperty('revue');
+  });
+
+  it("le milestone « parked » d'une fiche parkée n'est pas un objectif", () => {
+    const b = backlog();
+    Object.assign(b.fiches[1], { milestone: 'parked', parkee: true });
+    expect(translatePlan(board(), b).fiches['20990101000000002']).not.toHaveProperty('objectif');
   });
 
   it('une fiche enCours donne status wip ; une fiche prête donne ready', () => {

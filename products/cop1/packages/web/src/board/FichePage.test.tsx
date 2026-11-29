@@ -1,0 +1,332 @@
+/**
+ * La page d'une fiche et la page de sa revue adverse (fiche 20261128093846696). La page reprend ce que
+ * la fenêtre montrait (« En clair », contexte, critères, « Comment vérifier », pouce de revue, blocage)
+ * et lit, pour le reste, ce que la méthode publie : une donnée absente dit « non publié ».
+ */
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import Board from './Board.js';
+import { FichePage, type FichePageProps, RevuePage, sprintLivrant } from './FichePage.js';
+import { BOARD_DATA } from './testing/sampleBoard.js';
+import type { BoardData, BoardProject, FicheDetail, SprintSummary } from './types.js';
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const sprint: SprintSummary = {
+  slug: 'sprint-recettes',
+  fichier: 'docs/sprints/sprint-recettes.md',
+  jour: '2026-11-04',
+  fin: null,
+  dureeMs: null,
+  tokens: null,
+  livrees: [{ id: '20261102123552181', title: 'Une fiche à juger' }],
+  blocages: 0,
+  numero: 32,
+  but: 'Chaque projet montre ses recettes',
+};
+
+const baseProject = BOARD_DATA.vectorz as BoardProject;
+const project: BoardProject = { ...baseProject, lastSprints: [sprint] };
+
+const fiche: FicheDetail = {
+  id: '20261102123552181',
+  title: 'Une fiche à juger',
+  prio: 'P2',
+  status: 'done',
+  ver: '',
+  enclair: 'Le **résumé** de la fiche',
+  ctx: 'Le contexte',
+  crit: ['premier critère', 'second critère', 'troisième critère'],
+  cochees: [true, true, false],
+  verif: 'pnpm test',
+};
+
+function page(over: Partial<FicheDetail> = {}, props: Partial<FichePageProps> = {}) {
+  const handlers = { onOpenSprint: vi.fn(), onOpenRevue: vi.fn(), onOpenFile: vi.fn() };
+  const view = render(<FichePage project={project} fiche={{ ...fiche, ...over }} {...handlers} {...props} />);
+  return { ...view, ...handlers };
+}
+
+const cardTitles = (container: HTMLElement): string[] =>
+  Array.from(container.querySelectorAll('section.card')).map((c) => c.getAttribute('aria-label') ?? '');
+
+describe('FichePage — les cartes de la maquette', () => {
+  it('montre les cartes dans l’ordre de la maquette', () => {
+    const { container } = page();
+    expect(cardTitles(container)).toEqual([
+      'Livrée par',
+      'En clair',
+      'Contexte / problème',
+      'Proposition',
+      "Critères d'acceptation",
+      'Comment vérifier',
+      'Notes / décisions',
+      "Gestes selon l'étape",
+    ]);
+  });
+
+  it('reprend le contenu de l’ancienne fenêtre : titre, En clair, contexte, critères, comment vérifier', () => {
+    page();
+    expect(screen.getByRole('heading', { level: 2, name: 'Une fiche à juger' })).toBeTruthy();
+    expect(screen.getByText('résumé').tagName).toBe('B');
+    expect(screen.getByText('Le contexte')).toBeTruthy();
+    expect(screen.getByText('premier critère')).toBeTruthy();
+    expect(screen.getByText('pnpm test')).toBeTruthy();
+  });
+
+  it('compte les cases cochées et marque chaque critère', () => {
+    const { container } = page();
+    expect(screen.getByText('2 cases sur 3 cochées dans la fiche')).toBeTruthy();
+    expect(Array.from(container.querySelectorAll('.crit .box')).map((b) => b.classList.contains('on'))).toEqual([true, true, false]);
+  });
+
+  it('sans cases publiées, ne compte rien', () => {
+    page({ cochees: undefined });
+    expect(screen.queryByText(/cases? sur/)).toBeNull();
+  });
+
+  it('la ligne de puces dit étape, priorité, version, type, objectif, étiquettes et identifiant', () => {
+    const { container } = page({ type: 'feature', objectif: 'board', labels: ['a', 'b'], pr: '#12' });
+    const chips = container.querySelector('.inl') as HTMLElement;
+    for (const text of ['livrée', 'P2', 'sans version', 'type : feature', 'board', 'étiquettes : a · b', 'intégration : #12', 'id 20261102123552181']) {
+      expect(chips.textContent).toContain(text);
+    }
+  });
+
+  it('l’intégration et la date que la méthode ne publie pas disent « non publié »', () => {
+    const { container } = page();
+    expect((container.querySelector('.inl') as HTMLElement).textContent).toContain('intégration : non publié · date : non publié');
+  });
+
+  it('Proposition et Notes, que la méthode ne publie pas, disent « non publié »', () => {
+    page();
+    for (const name of ['Proposition', 'Notes / décisions']) {
+      expect(within(screen.getByRole('region', { name })).getByText('non publié')).toBeTruthy();
+    }
+  });
+
+  it('un texte vide dit « non publié », jamais une carte vide', () => {
+    page({ enclair: '', ctx: '', crit: [], verif: '' });
+    for (const name of ['En clair', 'Contexte / problème', "Critères d'acceptation", 'Comment vérifier']) {
+      expect(within(screen.getByRole('region', { name })).getByText('non publié')).toBeTruthy();
+    }
+  });
+});
+
+describe('FichePage — Livrée par', () => {
+  it('nomme le sprint que la méthode publie et mène à sa page', async () => {
+    const { onOpenSprint } = page();
+    const card = screen.getByRole('region', { name: 'Livrée par' });
+    await userEvent.click(within(card).getByRole('button', { name: /Sprint 32 — Chaque projet montre ses recettes/ }));
+    expect(onOpenSprint).toHaveBeenCalledWith('sprint-recettes');
+  });
+
+  it('sans sprint publié pour la fiche, dit « non publié »', () => {
+    page({ id: 'autre' });
+    const card = screen.getByRole('region', { name: 'Livrée par' });
+    expect(within(card).queryByRole('button', { name: /^Sprint/ })).toBeNull();
+    expect(within(card).getAllByText('non publié').length).toBeGreaterThan(0);
+  });
+
+  it('le lien « Revue adverse » ouvre la page de la revue', async () => {
+    const { onOpenRevue } = page();
+    await userEvent.click(within(screen.getByRole('region', { name: 'Livrée par' })).getByRole('button', { name: /Revue adverse/ }));
+    expect(onOpenRevue).toHaveBeenCalledTimes(1);
+  });
+
+  it('sprintLivrant retrouve le sprint par la liste des livrées, et rien sinon', () => {
+    expect(sprintLivrant(project, '20261102123552181')?.slug).toBe('sprint-recettes');
+    expect(sprintLivrant(project, 'inconnue')).toBeUndefined();
+    expect(sprintLivrant({ ...project, lastSprints: undefined }, '20261102123552181')).toBeUndefined();
+  });
+});
+
+describe('FichePage — Ouvrir le fichier', () => {
+  it('ouvre le lecteur de fichiers sur le fichier de la fiche', async () => {
+    const { onOpenFile } = page({ file: 'features/x.md' });
+    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir le fichier' }));
+    expect(onOpenFile).toHaveBeenCalledWith('features/x.md');
+  });
+
+  it('sans fichier publié, le bouton est inactif', () => {
+    page();
+    expect((screen.getByRole('button', { name: 'Ouvrir le fichier' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('FichePage — Gestes selon l’étape (lecture seule)', () => {
+  const gestesDe = (): HTMLElement => screen.getByRole('region', { name: "Gestes selon l'étape" });
+
+  it.each([
+    ['done', 'Fiche livrée : aucun geste.'],
+    ['idea', '/ezk-backlog groom'],
+    ['ready', '/ezk-sprint run'],
+    ['wip', 'Fiche en cours'],
+    ['parked', 'Fiche parkée'],
+  ] as const)('étape %s : une phrase, sans bouton', (status, text) => {
+    page({ status });
+    expect(gestesDe().textContent).toContain(text);
+    expect(gestesDe().querySelector('.bd button')).toBeNull();
+  });
+
+  it('une fiche bloquée ajoute le geste du blocage', () => {
+    page({ status: 'idea', blocked: 'panel' });
+    expect(gestesDe().textContent).toContain('Fiche bloquée');
+  });
+});
+
+describe('FichePage — la pastille de blocage', () => {
+  const longReason = 'runbook de release piloté par le PO — attend la recette DAW de Thomas sur les trois plateformes';
+
+  it('porte la variante qui revient à la ligne, avec la raison entière', () => {
+    const { container } = page({ blocked: longReason });
+    expect(container.querySelector('.chip.nt.wrap')?.textContent).toBe(longReason);
+  });
+
+  it('les autres pastilles gardent leur rendu sur une ligne', () => {
+    const { container } = page({ blocked: longReason });
+    expect(container.querySelector('.chip.ver')?.classList.contains('wrap')).toBe(false);
+  });
+
+  it('une fiche non bloquée n’a pas de pastille de blocage', () => {
+    const { container } = page({ blocked: '' });
+    expect(container.querySelector('.chip.nt.wrap, .chip.crit')).toBeNull();
+  });
+
+  it('traduit une raison connue en français', () => {
+    page({ blocked: 'panel' });
+    expect(screen.getByText('attend un panel')).toBeTruthy();
+    expect(screen.queryByText('panel')).toBeNull();
+  });
+});
+
+describe('FichePage — le pouce de revue', () => {
+  type Verdict = (id: string, p: 'up' | 'down' | 'none') => Promise<string | null>;
+  const withVerdict = (over: Partial<FicheDetail>, onVerdict?: Verdict) => page(over, { onVerdict });
+
+  it('montre le pouce publié par la méthode', () => {
+    withVerdict({ verdict: 'up' });
+    expect(screen.getByLabelText('pouce posé : up').textContent).toBe('👍');
+  });
+
+  it('une fiche sans pouce n’en affiche aucun', () => {
+    withVerdict({});
+    expect(screen.queryByLabelText(/pouce posé/)).toBeNull();
+  });
+
+  it('un clic pose le pouce par onVerdict, et « Retirer » le retire', async () => {
+    const onVerdict = vi.fn<Verdict>(async () => null);
+    withVerdict({ verdict: 'up' }, onVerdict);
+    await userEvent.click(screen.getByRole('button', { name: '👎' }));
+    expect(onVerdict).toHaveBeenCalledWith('20261102123552181', 'down');
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer' }));
+    expect(onVerdict).toHaveBeenCalledWith('20261102123552181', 'none');
+  });
+
+  it('un refus de la méthode s’affiche, mot pour mot', async () => {
+    withVerdict({}, async () => 'refusé : fiche inconnue');
+    await userEvent.click(screen.getByRole('button', { name: '👍' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('refusé : fiche inconnue');
+  });
+
+  it('sans onVerdict, la page reste en lecture : aucun bouton de pouce', () => {
+    withVerdict({ verdict: 'down' });
+    expect(screen.queryByRole('button', { name: '👍' })).toBeNull();
+  });
+});
+
+describe('RevuePage', () => {
+  it('sans fichier de revue publié, dit « aucune revue publiée pour cette fiche »', () => {
+    render(<RevuePage project={project} fiche={fiche} />);
+    expect(screen.getByText('aucune revue publiée pour cette fiche')).toBeTruthy();
+    expect(screen.getByText(/verdict : non publié/)).toBeTruthy();
+    expect(screen.getByText(/relecteur : non publié/)).toBeTruthy();
+  });
+
+  it('rend le fichier de revue de la fiche, en sections, par le lecteur de fichiers', async () => {
+    const fetchMock = vi.fn(async () => ({
+      status: 200,
+      json: async () => ({ name: 'REVIEW.md', text: '## Périmètre\n\nCe que j’ai lu.\n\n## Conclusion\n\nGO.' }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<RevuePage project={project} fiche={{ ...fiche, revue: 'features/reviews/x/REVIEW.md' }} />);
+    expect(await screen.findByRole('heading', { name: 'Périmètre' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Conclusion' })).toBeTruthy();
+    expect(screen.getByText('features/reviews/x/REVIEW.md')).toBeTruthy();
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain('path=features%2Freviews%2Fx%2FREVIEW.md');
+  });
+});
+
+describe('Board — la page d’une fiche', () => {
+  function boardAnswering(data: BoardData, calls: Array<{ url: string; init?: RequestInit }> = []) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        calls.push({ url, init });
+        if (url === '/api/verdict') return { ok: true, json: async () => ({ ok: true }) } as Response;
+        return { ok: true, json: async () => data } as Response;
+      }),
+    );
+    return calls;
+  }
+  const target = (): FicheDetail => {
+    const [first] = Object.values(baseProject.fiches ?? {});
+    if (!first) throw new Error('l’échantillon doit porter au moins une fiche');
+    return first;
+  };
+  const data = (): BoardData => ({ vectorz: { ...baseProject, plan: { state: 'ok' } } });
+
+  it('un clic sur une fiche de la liste ouvre sa page ; le fil d’Ariane ramène à la liste', async () => {
+    boardAnswering(data());
+    render(<Board />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Fiches' }));
+    await userEvent.click(screen.getByText(target().title));
+    const crumb = screen.getByRole('navigation', { name: "Fil d'Ariane" });
+    expect(crumb.textContent).toContain(target().title);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await userEvent.click(within(crumb).getByRole('button', { name: 'Fiches' }));
+    expect(screen.queryByRole('region', { name: "Gestes selon l'étape" })).toBeNull();
+  });
+
+  it('le lien « Revue adverse » ouvre la page de la revue, et son fil d’Ariane revient à la fiche', async () => {
+    boardAnswering(data());
+    render(<Board />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Fiches' }));
+    await userEvent.click(screen.getByText(target().title));
+    await userEvent.click(within(screen.getByRole('region', { name: 'Livrée par' })).getByRole('button', { name: /Revue adverse/ }));
+    const crumb = screen.getByRole('navigation', { name: "Fil d'Ariane" });
+    expect(within(crumb).getByText('Revue adverse')).toBeTruthy();
+    expect(screen.getByText('aucune revue publiée pour cette fiche')).toBeTruthy();
+    await userEvent.click(within(crumb).getByRole('button', { name: target().title }));
+    expect(screen.getByRole('region', { name: "Gestes selon l'étape" })).toBeTruthy();
+  });
+
+  it('« Livrée par » mène à la page du sprint', async () => {
+    const t = target();
+    const livre: SprintSummary = { ...sprint, livrees: [{ id: t.id, title: t.title }] };
+    boardAnswering({ vectorz: { ...baseProject, plan: { state: 'ok' }, lastSprints: [livre] } });
+    render(<Board />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Fiches' }));
+    await userEvent.click(screen.getByText(t.title));
+    await userEvent.click(within(screen.getByRole('region', { name: 'Livrée par' })).getByRole('button', { name: /Sprint 32/ }));
+    expect(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByText(/Sprint 32/)).toBeTruthy();
+  });
+
+  it('un clic sur le pouce envoie POST /api/verdict { projet, id, pouce } et redemande le board', async () => {
+    const calls = boardAnswering(data());
+    render(<Board />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Fiches' }));
+    await userEvent.click(screen.getByText(target().title));
+    const boardReads = () => calls.filter((c) => c.url === '/api/board').length;
+    const before = boardReads();
+    await userEvent.click(screen.getByRole('button', { name: '👍' }));
+    const post = calls.find((c) => c.url === '/api/verdict');
+    expect(post?.init?.method).toBe('POST');
+    expect(JSON.parse(String(post?.init?.body))).toEqual({ projet: 'vectorz', id: target().id, pouce: 'up' });
+    await vi.waitFor(() => expect(boardReads()).toBeGreaterThan(before));
+  });
+});

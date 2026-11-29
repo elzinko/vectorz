@@ -205,6 +205,15 @@ export interface FicheDetail {
   blocked?: string;
   /** Le pouce de revue publié par la méthode (fiche 20261102151630248) ; absent s'il n'y en a pas. */
   verdict?: 'up' | 'down';
+  /** Ce que la méthode publie en plus pour la page d'une fiche ; absent quand elle ne le publie pas. */
+  type?: string;
+  objectif?: string;
+  labels?: string[];
+  file?: string;
+  /** Une case par critère de `crit`, dans le même ordre : cochée dans la fiche ou non. */
+  cochees?: boolean[];
+  /** Le chemin du fichier de revue adverse de la fiche, quand la méthode le publie. */
+  revue?: string;
 }
 
 /** Où en est le plan d'un projet : reçu de la méthode, en chargement, ou indisponible (avec la raison).

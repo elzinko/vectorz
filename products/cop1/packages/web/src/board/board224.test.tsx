@@ -118,7 +118,7 @@ describe('FichesKanban', () => {
     expect(screen.getByText('1 fiche(s)')).toBeTruthy();
   });
 
-  it('cliquer une fiche ouvre sa modale', async () => {
+  it('cliquer une fiche appelle l’ouverture de sa page', async () => {
     const onOpenFiche = vi.fn();
     render(<FichesKanban project={makeProject()} onOpenFiche={onOpenFiche} />);
     await userEvent.click(screen.getByText('Fiche en cours'));

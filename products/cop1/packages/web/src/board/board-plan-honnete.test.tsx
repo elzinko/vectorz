@@ -3,11 +3,11 @@
  * et n'affiche JAMAIS les chiffres d'exemple. Une fiche bloquée porte la mention « bloquée » et sa
  * raison dans sa fenêtre de détail.
  */
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Board from './Board.js';
-import { FicheModal } from './FicheModal.js';
+import { FichePage } from './FichePage.js';
 import { renderBoardOn } from './testing/renderBoard.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardData, BoardProject, FicheDetail } from './types.js';
@@ -142,7 +142,7 @@ describe('la page suit la méthode sans qu’on la recharge', () => {
     expect(boardCalls(fetchMock)).toBe(2);
   });
 
-  it('une fiche livrée entre deux relectures → sa fenêtre ouverte reste ouverte', async () => {
+  it('une fiche livrée entre deux relectures → sa page ouverte reste ouverte', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const [opened] = Object.values(vectorzSample.fiches ?? {});
@@ -158,10 +158,10 @@ describe('la page suit la méthode sans qu’on la recharge', () => {
     render(<Board />);
     await user.click(await screen.findByRole('button', { name: 'Fiches' }));
     await user.click(screen.getByText(opened.title));
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: opened.title })).toBeTruthy();
     await vi.advanceTimersByTimeAsync(15_000);
     expect(boardCalls(fetchMock)).toBe(2);
-    expect(within(screen.getByRole('dialog')).getByText(opened.title)).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: opened.title })).toBeTruthy();
   });
 
   it('serveur injoignable puis revenu → la page le dit, puis montre le board sans recharger', async () => {
@@ -193,13 +193,13 @@ describe('fiche bloquée', () => {
   };
 
   it('montre « bloquée » et la raison', () => {
-    render(<FicheModal fiche={{ ...fiche, blocked: 'panel' }} onClose={() => {}} onOpenPage={() => {}} />);
+    render(<FichePage project={vectorzSample} fiche={{ ...fiche, blocked: 'panel' }} onOpenSprint={() => {}} onOpenRevue={() => {}} onOpenFile={() => {}} />);
     expect(screen.getByText('attend un panel')).toBeTruthy();
     expect(screen.queryByText('panel')).toBeNull();
   });
 
   it('ne montre rien de tel pour une fiche non bloquée', () => {
-    render(<FicheModal fiche={{ ...fiche, blocked: '' }} onClose={() => {}} onOpenPage={() => {}} />);
+    render(<FichePage project={vectorzSample} fiche={{ ...fiche, blocked: '' }} onOpenSprint={() => {}} onOpenRevue={() => {}} onOpenFile={() => {}} />);
     expect(screen.queryByText(/attend|différée/)).toBeNull();
   });
 });

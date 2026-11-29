@@ -15,7 +15,7 @@ export type FileBase = 'projet' | 'methode';
 /** Ouvre la page d'un fichier ; la racine par défaut est celle du projet. */
 export type OpenFile = (path: string, base?: FileBase) => void;
 
-type FileState =
+export type FileState =
   | { kind: 'loading' }
   | { kind: 'ok'; name: string; text: string }
   | { kind: 'refused'; message: string };
@@ -45,7 +45,8 @@ async function fetchFile(projet: string, path: string, base: FileBase): Promise<
   }
 }
 
-export function FileView({ projet, path, base }: { projet: string; path: string; base: FileBase }): JSX.Element {
+/** Lit le fichier par la route gardée du daemon ; relit quand le projet, le chemin ou la racine changent. */
+export function useFile(projet: string, path: string, base: FileBase): FileState {
   const [state, setState] = useState<FileState>({ kind: 'loading' });
   useEffect(() => {
     let alive = true;
@@ -57,7 +58,37 @@ export function FileView({ projet, path, base }: { projet: string; path: string;
       alive = false;
     };
   }, [projet, path, base]);
+  return state;
+}
 
+/** Le fichier lu et rendu dans sa carte ; un fichier qui ne se lit pas donne une phrase, jamais une carte vide. */
+export function FileCard({ state }: { state: FileState }): JSX.Element {
+  return (
+    <section className="card md-doc" aria-label="Contenu du fichier">
+      {state.kind === 'loading' && (
+        <span className="meta" role="status">
+          lecture du fichier…
+        </span>
+      )}
+      {state.kind === 'refused' && (
+        <p className="md-error" role="alert">
+          {state.message}
+        </p>
+      )}
+      {state.kind === 'ok' &&
+        (state.text.trim() === '' ? (
+          <span className="meta" role="status">
+            Ce fichier est vide.
+          </span>
+        ) : (
+          markdownDocument(state.text)
+        ))}
+    </section>
+  );
+}
+
+export function FileView({ projet, path, base }: { projet: string; path: string; base: FileBase }): JSX.Element {
+  const state = useFile(projet, path, base);
   const name = state.kind === 'ok' ? state.name : (path.split('/').pop() ?? path);
   return (
     <>
@@ -66,26 +97,7 @@ export function FileView({ projet, path, base }: { projet: string; path: string;
         <code>{path}</code>
         <CommandHint label="Ouvrir dans l’éditeur" command={editorCommand(path)} />
       </div>
-      <section className="card md-doc" aria-label="Contenu du fichier">
-        {state.kind === 'loading' && (
-          <span className="meta" role="status">
-            lecture du fichier…
-          </span>
-        )}
-        {state.kind === 'refused' && (
-          <p className="md-error" role="alert">
-            {state.message}
-          </p>
-        )}
-        {state.kind === 'ok' &&
-          (state.text.trim() === '' ? (
-            <span className="meta" role="status">
-              Ce fichier est vide.
-            </span>
-          ) : (
-            markdownDocument(state.text)
-          ))}
-      </section>
+      <FileCard state={state} />
     </>
   );
 }
