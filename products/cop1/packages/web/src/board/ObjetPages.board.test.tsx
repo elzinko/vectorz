@@ -8,6 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderBoardOn } from './testing/renderBoard.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
+import type { BoardProject } from './types.js';
 
 afterEach(() => {
   cleanup();
@@ -38,7 +39,7 @@ const law = {
 };
 const help = {
   commandes: [],
-  skills: [{ id: 'ezk-sprint', description: 'Chef d’atelier.' }],
+  skills: [{ id: 'ezk-sprint', description: 'Chef d’atelier.', fichier: 'skills/ezk-sprint/SKILL.md' }],
   agents: [{ id: 'ezk-reviewer', description: 'Relecteur adverse.' }],
 };
 
@@ -122,5 +123,84 @@ describe('Board — les pages d’objet', () => {
     expect(crumb()).toBe('Projets › vectorz › Loi › Une règle');
     await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Loi' }));
     expect(screen.getByRole('heading', { name: 'Loi' })).toBeTruthy();
+  });
+
+  it('Loi › « Annuaire de la méthode → » ouvre l’Annuaire (fiche 20261129163317024)', async () => {
+    await openBoard();
+    await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuaire de la méthode →' }));
+    expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
+  });
+
+  it('DoD › « Le paquet dod dans la Loi → » ouvre la Loi, filtrée sur le paquet dod', async () => {
+    await openBoard();
+    await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
+    const paquets = await screen.findByRole('table', { name: 'Paquets' });
+    await userEvent.click(within(paquets).getByRole('button', { name: 'Ouvrir' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Le paquet dod dans la Loi →' }));
+    expect(crumb()).toBe('Projets › vectorz › Loi');
+    const pastille = within(await screen.findByRole('group', { name: 'Paquet :' })).getByRole('button', { name: 'dod' });
+    expect(pastille.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('DoR › « voir → » ouvre les Fiches, filtrées sur « prête »', async () => {
+    const data = { ...BOARD_DATA, vectorz: { ...(BOARD_DATA.vectorz as BoardProject), plan: { state: 'ok' as const } } };
+    await renderBoardOn(data);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const dor = { state: 'ok', dor: { socle: [], fichier: null, emplacement: '.vectorz/dor.yml', ajouts: [], seuilDeLot: null } };
+        const body = url.startsWith('/api/dor/') ? dor : data;
+        return { ok: true, status: 200, json: async () => body } as Response;
+      }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Configuration' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir DoR' }));
+    const voir = await screen.findByRole('button', { name: 'voir →' });
+    const annonce = Number(/(\d+)/.exec(voir.parentElement?.textContent ?? '')?.[1]);
+    expect(annonce).toBeGreaterThan(0);
+    await userEvent.click(voir);
+    expect(crumb()).toBe('Projets › vectorz › Fiches');
+    expect(screen.getByRole('button', { name: 'Retirer le filtre Étape : prête' })).toBeTruthy();
+    // La liste ouverte montre exactement le nombre de fiches annoncé à côté du lien, jamais une liste vide.
+    expect(screen.getByText(`${annonce} résultats`)).toBeTruthy();
+    expect(screen.queryByText('aucune fiche')).toBeNull();
+  });
+
+  it('un agent › « Réglé dans Configuration » ouvre Configuration', async () => {
+    const data = {
+      ...BOARD_DATA,
+      vectorz: {
+        ...(BOARD_DATA.vectorz as BoardProject),
+        config: {
+          ...(BOARD_DATA.vectorz as BoardProject).config,
+          agents: [{ agent: 'ezk-reviewer', tier: 'high', model: 'claude-opus-4-8', effort: 'high', source: 'defaut' }],
+          niveaux: [{ id: 'high', libelle: 'performant', model: 'claude-opus-4-8', effort: 'high', effortLibelle: 'élevé', source: 'defaut' }],
+        },
+      },
+    } as unknown as typeof BOARD_DATA;
+    await renderBoardOn(data);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const body = url.startsWith('/api/law/') ? { state: 'ok', law } : url.startsWith('/api/help/') ? { state: 'ok', help } : data;
+        return { ok: true, status: 200, json: async () => body } as Response;
+      }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await userEvent.click(await screen.findByRole('tab', { name: /^Agents/ }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir ezk-reviewer' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Réglé dans Configuration' }));
+    expect(crumb()).toBe('Projets › vectorz › Configuration');
+  });
+
+  it('un fichier › le bouton de retour ramène à la page d’où l’on vient', async () => {
+    await openBoard();
+    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir /ezk-sprint' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Afficher' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'SKILL.md' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: '← /ezk-sprint' }));
+    expect(screen.getByRole('heading', { level: 2, name: '/ezk-sprint' })).toBeTruthy();
   });
 });

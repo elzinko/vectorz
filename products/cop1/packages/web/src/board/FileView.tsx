@@ -87,12 +87,32 @@ export function FileCard({ state }: { state: FileState }): JSX.Element {
   );
 }
 
-export function FileView({ projet, path, base }: { projet: string; path: string; base: FileBase }): JSX.Element {
+export function FileView({
+  projet,
+  path,
+  base,
+  backLabel,
+  onBack,
+}: {
+  projet: string;
+  path: string;
+  base: FileBase;
+  /** Le nom de la page d'où l'on vient. */
+  backLabel: string;
+  /** Revient à cette page. */
+  onBack: () => void;
+}): JSX.Element {
   const state = useFile(projet, path, base);
   const name = state.kind === 'ok' ? state.name : (path.split('/').pop() ?? path);
   return (
     <>
-      <PageHead title={name} info="Le fichier tel que le dépôt le porte, rendu en Markdown. Mission control le lit, il ne l'écrit jamais." />
+      <PageHead title={name} info="Le fichier tel que le dépôt le porte, rendu en Markdown. Mission control le lit, il ne l'écrit jamais.">
+        <div className="sp">
+          <button type="button" className="btn ghost sm" title={`Revenir à la page ${backLabel}`} onClick={onBack}>
+            ← {backLabel}
+          </button>
+        </div>
+      </PageHead>
       <div className="sess-summary">
         <code>{path}</code>
         <CommandHint label="Ouvrir dans l’éditeur" command={editorCommand(path)} />

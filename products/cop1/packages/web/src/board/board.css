@@ -1049,3 +1049,7 @@ button.plnode { cursor: pointer; }
 .fp-proof-off { display: inline-block; margin: 2px 0 8px; }
 button.chip.ms { font-family: var(--font-data); cursor: pointer; }
 button.chip.ms:hover { border-color: currentColor; }
+
+/* Fiche 20261129163317024 : les liens de la maquette entre les pages. */
+.law-pills { display: inline-flex; flex-wrap: wrap; gap: 6px 8px; }
+.linkbtn.inlink { margin-left: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 2px; }

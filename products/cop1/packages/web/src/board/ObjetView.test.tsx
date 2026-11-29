@@ -11,7 +11,8 @@ import { ObjetView } from './ObjetView.js';
 import { DOD_REF, DOR_REF, type ObjetRef, agentRef, skillRef } from './objetModel.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
-import type { BoardProject } from './types.js';
+import { NO_PAGE_LINKS } from './testing/noPageLinks.js';
+import type { BoardProject, FicheDetail, FicheStatus } from './types.js';
 
 afterEach(() => {
   cleanup();
@@ -100,7 +101,7 @@ function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law },
 async function renderObjet(objet: ObjetRef, served: Served = {}): Promise<(ref: ObjetRef) => void> {
   serve(served);
   const onOpen = vi.fn();
-  render(<ObjetView project={project} objet={objet} onOpen={onOpen} />);
+  render(<ObjetView project={project} objet={objet} onOpen={onOpen} {...NO_PAGE_LINKS} />);
   await screen.findByRole('heading', { level: 2 });
   await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   return onOpen;
@@ -130,7 +131,7 @@ describe('page d’une règle', () => {
   it('rend le texte publié de la règle en Markdown, demandé une fois pour cette règle', async () => {
     const texte = '- **En clair.** Un compte qui contredit sa liste ment.\n- **Mesure.** Zéro « pas compris ».';
     const fetchMock = serve({ objet: { state: 'ok', objet: { genre: 'regle', id: noDeadCode.id, texte } } });
-    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} />);
+    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} {...NO_PAGE_LINKS} />);
     const items = await within(await screen.findByRole('region', { name: 'Le texte' })).findAllByRole('listitem');
     expect(items.map((i) => i.textContent)).toEqual(['En clair. Un compte qui contredit sa liste ment.', 'Mesure. Zéro « pas compris ».']);
     expect(within(items[0] as HTMLElement).getByText('En clair.').tagName).toBe('B');
@@ -142,7 +143,7 @@ describe('page d’une règle', () => {
     const fetchMock = serve();
     const answer = fetchMock.getMockImplementation() as (url: string) => Promise<Response>;
     fetchMock.mockImplementation((url: string) => (url.startsWith('/api/law-object/') ? new Promise<Response>(() => {}) : answer(url)));
-    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} />);
+    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} {...NO_PAGE_LINKS} />);
     expect(await within(await screen.findByRole('region', { name: 'Le texte' })).findByText('lecture du texte…')).toBeTruthy();
   });
 
@@ -298,6 +299,31 @@ describe('page d’une compétence', () => {
   });
 });
 
+describe('page d’un agent : « Réglé dans Configuration » (fiche 20261129163317024)', () => {
+  const rendre = async (id: string, onOpenConfig = vi.fn()) => {
+    serve();
+    render(<ObjetView project={project} objet={agentRef(id)} onOpen={() => {}} {...NO_PAGE_LINKS} onOpenConfig={onOpenConfig} />);
+    await screen.findByRole('heading', { level: 2 });
+    await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    return onOpenConfig;
+  };
+
+  it('à côté du niveau affiché, le lien ouvre la page Configuration', async () => {
+    const onOpenConfig = await rendre('ezk-reviewer');
+    expect(card("Carte d'identité").textContent).toContain('niveau performant');
+    await userEvent.click(screen.getByRole('button', { name: 'Réglé dans Configuration' }));
+    expect(onOpenConfig).toHaveBeenCalledTimes(1);
+  });
+
+  it('niveau non publié ou config invalide : pas de lien', async () => {
+    await rendre('ezk-chef');
+    expect(screen.queryByRole('button', { name: 'Réglé dans Configuration' })).toBeNull();
+    cleanup();
+    await rendre('ezk-dev');
+    expect(screen.queryByRole('button', { name: 'Réglé dans Configuration' })).toBeNull();
+  });
+});
+
 describe('page DoD (fiche 20261128093846669)', () => {
   const avecRevue = (adverseReview: 'run' | 'skip' | undefined): BoardProject => ({
     ...project,
@@ -306,11 +332,19 @@ describe('page DoD (fiche 20261128093846669)', () => {
   const ouvrirDod = async (served?: Served, p: BoardProject = avecRevue('run')) => {
     serve(served);
     const onOpen = vi.fn();
-    render(<ObjetView project={p} objet={DOD_REF} onOpen={onOpen} />);
+    render(<ObjetView project={p} objet={DOD_REF} onOpen={onOpen} {...NO_PAGE_LINKS} />);
     await screen.findByRole('heading', { level: 2 });
     await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
     return onOpen;
   };
+
+  it('« Le paquet dod dans la Loi → » ouvre la Loi sur le paquet dod', async () => {
+    serve();
+    const onOpenLaw = vi.fn();
+    render(<ObjetView project={avecRevue('run')} objet={DOD_REF} onOpen={() => {}} {...NO_PAGE_LINKS} onOpenLaw={onOpenLaw} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Le paquet dod dans la Loi →' }));
+    expect(onOpenLaw).toHaveBeenCalledWith('dod');
+  });
 
   it('titre et compte MUST / SHOULD calculés depuis les règles du paquet dod publiées', async () => {
     await ouvrirDod();
@@ -391,7 +425,7 @@ describe('page DoR (fiches 20261128093846669 et 20261129163317180)', () => {
   };
   const ouvrirDor = async (answer: unknown, p: BoardProject = project) => {
     const fetchMock = serveDor(answer);
-    render(<ObjetView project={p} objet={DOR_REF} onOpen={() => {}} />);
+    render(<ObjetView project={p} objet={DOR_REF} onOpen={() => {}} {...NO_PAGE_LINKS} />);
     await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
     return fetchMock;
   };
@@ -460,12 +494,42 @@ describe('page DoR (fiches 20261128093846669 et 20261129163317180)', () => {
     expect(card('Le socle de la méthode').textContent).toContain('non publié · réponse incomplète de la méthode');
   });
 
+  const fiche = (id: string, status: FicheStatus): FicheDetail =>
+    ({ id, title: id, prio: 'P2', status, ver: '', enclair: '', ctx: '', crit: [], verif: '' }) as FicheDetail;
+  const avecFiches = (statuts: FicheStatus[], funnel: Partial<BoardProject['funnel']> = {}): BoardProject => ({
+    ...project,
+    process: undefined,
+    fiches: Object.fromEntries(statuts.map((st, i) => [`f${i}`, fiche(`f${i}`, st)])),
+    funnel: { ...project.funnel, ...funnel },
+  });
+  const ligne = (lab: string): HTMLElement => within(card('Dans ce projet')).getByText(lab).parentElement as HTMLElement;
+
   it('fiches prêtes et idées viennent du plan publié', async () => {
-    await ouvrirDor({ state: 'ok', dor: publiee }, { ...project, funnel: { ...project.funnel, ready: 7, idea: 12 } });
+    await ouvrirDor({ state: 'ok', dor: publiee }, { ...project, fiches: undefined, funnel: { ...project.funnel, ready: 7, idea: 12 } });
     const ici = card('Dans ce projet').textContent ?? '';
     expect(ici).toContain('Fiches prêtes7');
     expect(ici).toContain('Idées à groomer12');
     expect(ici).toContain('Qui la remplitnon publié');
+  });
+
+  it('« voir → » ouvre les Fiches filtrées sur « prête », et le compte est celui de cette liste', async () => {
+    const onSeeFiches = vi.fn();
+    serveDor({ state: 'ok', dor: publiee });
+    // Deux sources qui DIFFÈRENT : le plan dit 9 prêtes, la liste des fiches en a 2.
+    render(<ObjetView project={avecFiches(['ready', 'ready', 'idea', 'done'], { ready: 9 })} objet={DOR_REF} onOpen={() => {}} {...NO_PAGE_LINKS} onSeeFiches={onSeeFiches} />);
+    await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    expect(ligne('Fiches prêtes').textContent).toBe('Fiches prêtes2 voir →');
+    await userEvent.click(within(ligne('Fiches prêtes')).getByRole('button', { name: 'voir →' }));
+    // Le filtre Étape de la page Fiches compare des libellés : « prête », pas l'identifiant « prete ».
+    expect(onSeeFiches).toHaveBeenCalledWith({ filters: { etape: ['prête'] } });
+  });
+
+  it('aucune fiche prête : pas de « voir → » vers une liste vide', async () => {
+    serveDor({ state: 'ok', dor: publiee });
+    render(<ObjetView project={avecFiches(['idea'])} objet={DOR_REF} onOpen={() => {}} {...NO_PAGE_LINKS} />);
+    await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    expect(ligne('Fiches prêtes').textContent).toBe('Fiches prêtes0');
+    expect(screen.queryByRole('button', { name: 'voir →' })).toBeNull();
   });
 
   it('un plan non publié ne montre pas de faux zéros', async () => {
@@ -479,7 +543,7 @@ describe('page DoR (fiches 20261128093846669 et 20261129163317180)', () => {
 describe('lecture', () => {
   it('dit que la page se lit tant que le daemon répond « en cours »', async () => {
     serve({ help: { state: 'loading' }, law: { state: 'loading' } });
-    render(<ObjetView project={project} objet={skillRef('ezk-sprint')} onOpen={() => {}} />);
+    render(<ObjetView project={project} objet={skillRef('ezk-sprint')} onOpen={() => {}} {...NO_PAGE_LINKS} />);
     expect((await screen.findByRole('status')).textContent).toBe('/ezk-sprint : en cours de lecture');
   });
 });

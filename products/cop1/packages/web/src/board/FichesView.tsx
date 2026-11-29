@@ -39,6 +39,12 @@ export interface FichesScope {
   ids: string[];
 }
 
+/** Ce sur quoi la liste des fiches s'ouvre : des filtres, ou une liste d'identifiants imposée. */
+export interface FichesOpen {
+  filters?: Partial<Filters>;
+  scope?: FichesScope;
+}
+
 const FILTER_LABEL: Record<FilterKey, string> = {
   etape: 'Étape',
   drapeau: 'Drapeau',

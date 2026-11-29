@@ -68,10 +68,22 @@ function RuleLink({ rule, onOpen }: { rule: LawRule; onOpen: (ref: ObjetRef) => 
   );
 }
 
-export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpenObjet: (ref: ObjetRef) => void }): JSX.Element {
+export function LawView({
+  project,
+  onOpenObjet,
+  onOpenAnnuaire,
+  initialPaquet = '',
+}: {
+  project: BoardProject;
+  onOpenObjet: (ref: ObjetRef) => void;
+  /** Ouvre l'Annuaire de la méthode, où la loi se lit en entier. */
+  onOpenAnnuaire: () => void;
+  /** Le paquet sur lequel le filtre s'ouvre déjà (le lien « Le paquet dod dans la Loi → »). */
+  initialPaquet?: string;
+}): JSX.Element {
   const [state, setState] = useState<LawState>({ kind: 'loading' });
   const [origine, setOrigine] = useState<Origine | null>(null);
-  const [paquet, setPaquet] = useState('');
+  const [paquet, setPaquet] = useState(initialPaquet);
   const [niveau, setNiveau] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [opened, setOpened] = useState<string | null>(null);
@@ -141,7 +153,13 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
 
   return (
     <>
-      <PageHead title="Loi" info={LOI_INFO} />
+      <PageHead title="Loi" info={LOI_INFO}>
+        <div className="sp">
+          <button type="button" className="btn ghost sm" onClick={onOpenAnnuaire}>
+            Annuaire de la méthode →
+          </button>
+        </div>
+      </PageHead>
 
       <section className="card" aria-label="Ce qui s'applique ici">
         <h3>
@@ -177,17 +195,11 @@ export function LawView({ project, onOpenObjet }: { project: BoardProject; onOpe
           {filterBtn(origine === null, `toutes · ${inForce.length}`, () => setOrigine(null))}
           {ORIGINES.map((o) => filterBtn(origine === o, `${ORIGINE_LABEL[o]} · ${count(o)}`, () => setOrigine(origine === o ? null : o), o))}
           <span>·</span>
-          <label>
-            Paquet :{' '}
-            <select aria-label="Paquet" value={paquet} onChange={(e) => setPaquet(e.target.value)}>
-              <option value="">tous</option>
-              {packOptions.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </label>
+          <span id="law-paquet-lab">Paquet :</span>
+          <span role="group" aria-labelledby="law-paquet-lab" className="law-pills">
+            {filterBtn(paquet === '', 'tous', () => setPaquet(''), 'paquet-tous')}
+            {packOptions.map((p) => filterBtn(paquet === p, p, () => setPaquet(paquet === p ? '' : p), `paquet-${p}`))}
+          </span>
           <span>·</span>
           <span>Niveau :</span>
           {filterBtn(niveau === null, 'tous', () => setNiveau(null), 'niveau-tous')}

@@ -63,14 +63,26 @@ export interface EnVigueurRow {
   origine: Origine;
 }
 
-/** Les règles qui s'appliquent ici : installées, lues au démarrage ou propres au projet. */
+const ORIGINE_ORDRE: Origine[] = ['installee', 'demarrage', 'projet'];
+
+/**
+ * Les règles qui s'appliquent ici : installées, lues au démarrage ou propres au projet. L'ordre est celui
+ * de la maquette : d'abord l'origine (installées, lues au démarrage, propres au projet), puis les MUST
+ * avant les SHOULD, puis l'identifiant par ordre alphabétique.
+ */
 export function enVigueur(law: LawData): EnVigueurRow[] {
   const rows: EnVigueurRow[] = [];
   for (const rule of law.regles) {
     const origine = ORIGINE_DE[rule.portee];
     if (origine) rows.push({ rule, origine });
   }
-  return rows;
+  const rangNiveau = (r: LawRule): number => (r.niveau === 'MUST' ? 0 : 1);
+  return rows.sort(
+    (a, b) =>
+      ORIGINE_ORDRE.indexOf(a.origine) - ORIGINE_ORDRE.indexOf(b.origine) ||
+      rangNiveau(a.rule) - rangNiveau(b.rule) ||
+      a.rule.id.localeCompare(b.rule.id),
+  );
 }
 
 /** Le titre en clair : le titre publié, ou le dernier segment de l'identifiant quand il n'a pas de titre. */

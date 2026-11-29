@@ -56,20 +56,28 @@ Relevé page par page (rapport du contrôle final, 29 novembre) :
 
 ## Critères d'acceptation
 
-- [ ] Chaque lien de la liste est posé, et un test vérifie où il mène.
-- [ ] Les tuiles d'objectifs d'une version ouvrent la page de l'objectif.
-- [ ] La Loi est triée et son filtre « Paquet » est en pastilles ; le compte affiché suit le filtre.
-- [ ] Aucun lien ne mène à une page vide ou absente.
-- [ ] Capture avant / après jointe pour la page d'une version et pour la Loi.
+- [x] Chaque lien de la liste est posé, et un test vérifie où il mène.
+- [x] Les tuiles d'objectifs d'une version ouvrent la page de l'objectif.
+- [x] La Loi est triée et son filtre « Paquet » est en pastilles ; le compte affiché suit le filtre.
+- [x] Aucun lien ne mène à une page vide ou absente.
+- [x] Capture avant / après jointe pour la page d'une version et pour la Loi.
 
 ## Comment vérifier
 
 - vue Version : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Versions → une version → une tuile d'objectif
 - vue Loi : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Loi
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : version [avant](../docs/pr-evidence/20261129163317024/version-avant.png) / [après](../docs/pr-evidence/20261129163317024/version-apres.png) · Loi [avant](../docs/pr-evidence/20261129163317024/loi-avant.png) / [après](../docs/pr-evidence/20261129163317024/loi-apres.png) · [DoD](../docs/pr-evidence/20261129163317024/dod-apres.png)
 
 ## Notes / décisions
 
 - 2026-11-29 — Contrôle « prête » (ezk-pm) : GO, mais c'est la plus grosse des idées (8 pages, une douzaine de gestes). À tirer APRÈS la ligne cliquable, la page DoR et la fiche sur le Markdown, qui touchent les mêmes vues. À couper en deux si elle déborde : (a) Loi, DoD, DoR, Vue d'ensemble ; (b) Version, Fichier Markdown, Agent.
 
 - 2026-11-29 — Fiche née du contrôle final page par page (onze pages non touchées par le sprint 33).
+
+- 2026-11-29 — Ordre de tri des règles de la Loi, lu sur `Loi.dc.html` : d'abord l'origine (installées, puis lues au démarrage, puis propres au projet), dans chaque origine les MUST avant les SHOULD, puis l'identifiant de la règle par ordre alphabétique. Vérifié sur la vraie loi (`ezk law show --json`) : les 27 lignes sortent dans l'ordre de la maquette.
+
+- 2026-11-29 — Pied « Documentation » : la méthode ne publie aucune adresse de documentation (ni `ezk help --json`, ni `ezk config show --json`, ni `ezk board show --json`). Il reste du texte, avec une info-bulle qui le dit. Donnée à publier par la méthode : l'adresse de sa documentation.
+
+- 2026-11-29 — « voir → » de la page DoR : masqué quand il n'y a aucune fiche prête (il ouvrirait une liste vide). Le compte « Fiches prêtes » vient de la liste des fiches (même source que la page ouverte), pas du compte du plan, quand la liste est publiée.
+2026-11-29 — Livrée, les sept liens. La revue a d'abord refusé : « voir → » de la page DoR passait l'identifiant d'étape « prete » à un filtre qui compare le libellé « prête », donc la liste ouverte était toujours vide alors que le compte annonçait des fiches. Corrigé : le lien passe le libellé, et le compte passe par la même fonction que la page Fiches, parkées masquées. Le test clique et exige le même nombre de résultats. Restent du texte ou hors périmètre : le pied « Documentation » (la méthode ne publie aucune adresse de documentation : donnée à publier) ; le lien « 27 ici · 96 au catalogue → » de la Loi et les pastilles de paquet cliquables vers DoD. Limite notée par la revue : DoD → Loi sur un projet dont le paquet dod n'a aucune règle en vigueur ouvre une table vide.

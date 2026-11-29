@@ -56,6 +56,8 @@ export interface VersionsViewProps {
   onOpenFiche: (id: string) => void;
   /** Ouvre Fiches sur les fiches livrées depuis la dernière étiquette (la liste que la méthode publie). */
   onSeeLivrees: (scope: FichesScope) => void;
+  /** Ouvre la page d'un objectif de la version. */
+  onOpenObjectif: (slug: string) => void;
   /** La version ouverte au départ (celle que Board garde pour son fil d'Ariane). */
   initialOpen?: string | null;
   /** Dit à Board quelle version est ouverte, pour son fil d'Ariane. */
@@ -64,7 +66,7 @@ export interface VersionsViewProps {
   now?: Date;
 }
 
-export function VersionsView({ project, onOpenFiche, onSeeLivrees, initialOpen = null, onFocusChange, now }: VersionsViewProps): JSX.Element {
+export function VersionsView({ project, onOpenFiche, onSeeLivrees, onOpenObjectif, initialOpen = null, onFocusChange, now }: VersionsViewProps): JSX.Element {
   const [open, setOpen] = useState<string | null>(initialOpen);
   const page = project.versionsPage;
   const reason =
@@ -87,7 +89,7 @@ export function VersionsView({ project, onOpenFiche, onSeeLivrees, initialOpen =
   const lot = open ? page.lots.find((l) => l.version === open) : undefined;
   if (lot) {
     return (
-      <VersionPage lot={lot} project={project} gate={page.prochaineCoupe.gate} onOpenFiche={onOpenFiche} now={now} />
+      <VersionPage lot={lot} project={project} gate={page.prochaineCoupe.gate} onOpenFiche={onOpenFiche} onOpenObjectif={onOpenObjectif} now={now} />
     );
   }
   const tagged = page.lots.filter((l) => l.etiquette !== null).reverse();
@@ -253,19 +255,28 @@ function VersionPage({
   project,
   gate,
   onOpenFiche,
+  onOpenObjectif,
   now,
 }: {
   lot: VersionLot;
   project: BoardProject;
   gate: ProchaineCoupe['gate'];
   onOpenFiche: (id: string) => void;
+  onOpenObjectif: (slug: string) => void;
   now?: Date;
 }): JSX.Element {
   const [shown, setShown] = useState(FICHES_PAGE);
   const visible = l.livrees.slice(0, shown);
   return (
     <>
-      <PageHead title={l.version} info="Une version est une coupe : une étiquette git posée sur ce qui est livré.">
+      <PageHead
+        title={
+          <>
+            <span className="chip ver vernum">{l.version}</span>
+            {l.nom && ` ${l.nom}`}
+          </>
+        }
+        info="Une version est une coupe : une étiquette git posée sur ce qui est livré.">
         <span className="chip nt">{etatWords(l.etat)}</span>
         {l.etiquette === null && (
           <div className="sp">
@@ -318,7 +329,7 @@ function VersionPage({
             {objectifsOfLot(l, project).map(({ slug, here }) => {
               const o = project.objectifs?.find((x) => x.slug === slug);
               return (
-                <div key={slug} className="ver-obj">
+                <div key={slug} className="ver-obj" {...(o ? openable(() => onOpenObjectif(slug), o.nom ?? slug) : {})}>
                   <span className="chip ms" title={o?.nom ?? 'nom non publié'}>
                     {slug}
                   </span>

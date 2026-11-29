@@ -65,7 +65,10 @@ export function Crumb({ trail }: { trail: CrumbItem[] }): JSX.Element {
 export function Footer(): JSX.Element {
   return (
     <footer className="foot">
-      mega-city · <span>Documentation</span>
+      mega-city ·{' '}
+      <span title="La méthode ne publie pas l'adresse de sa documentation (ni ezk help, ni config show, ni board show) : mission control n'en invente pas.">
+        Documentation
+      </span>
     </footer>
   );
 }

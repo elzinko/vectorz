@@ -59,3 +59,18 @@ describe('Board — Objectifs → Fiches', () => {
     expect(screen.getByText('Vieille livrée sans numéro')).toBeTruthy();
   });
 });
+
+describe('Board — Version → Objectif (fiche 20261129163317024)', () => {
+  it('la tuile d’un objectif de la version ouvre la page de cet objectif, fil d’Ariane compris', async () => {
+    const vectorz = BOARD_DATA.vectorz as BoardProject;
+    const objectifs = [{ slug: 'board', nom: 'Le board', status: 'in-progress', total: 1, shipped: 0, counts: {}, aFaire: ['b'], livrees: [], versions: [] }];
+    const lot = { version: 'v0.1.0', nom: 'Le socle', milestones: ['board'], etat: 'livree', cycleDeVie: 'livree', etiquette: 'v0.1.0', dateEtiquette: null, livrees: [], aFaire: [], pretes: [], bloquees: [] };
+    const versionsPage = { lots: [lot], prochaineCoupe: { derniereEtiquette: 'v0.1.0', livrees: [], nombre: 0, gate: null, numeroPropose: null } };
+    await renderBoardOn({ ...BOARD_DATA, vectorz: { ...vectorz, plan: { state: 'ok' }, objectifs, fiches: {}, versionsPage } });
+    await userEvent.click(screen.getByRole('button', { name: 'Versions' }));
+    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir v0.1.0' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'v0.1.0 Le socle' })).toBeTruthy();
+    await userEvent.click(screen.getByLabelText('Ouvrir Le board'));
+    expect(screen.getByRole('navigation', { name: "Fil d'Ariane" }).textContent).toBe('Projets › vectorz › Objectifs › board');
+  });
+});

@@ -94,4 +94,10 @@ describe('Board — l’habillage commun (fiche 20261126170000101)', () => {
       expect(within(foot).queryByRole('link')).toBeNull();
     }
   });
+
+  it('le pied « Documentation » reste du texte et dit pourquoi : la méthode ne publie pas d’adresse', async () => {
+    await renderBoardOn();
+    const foot = screen.getByRole('contentinfo');
+    expect(within(foot).getByText('Documentation').getAttribute('title')).toMatch(/ne publie pas l'adresse de sa documentation/);
+  });
 });

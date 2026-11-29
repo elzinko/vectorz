@@ -22,14 +22,14 @@ const answer = (status: number, body: unknown) => {
 describe('FileView', () => {
   it('demande le fichier au daemon, avec le projet, le chemin et la racine', async () => {
     const fetchMock = answer(200, { name: 'a.md', path: 'docs/a.md', text: '# T' });
-    render(<FileView projet="vectorz" path="docs/a.md" base="projet" />);
+    render(<FileView projet="vectorz" path="docs/a.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     await screen.findByRole('heading', { level: 1, name: 'T' });
     expect(fetchMock).toHaveBeenCalledWith('/api/file/vectorz?path=docs%2Fa.md&base=projet');
   });
 
   it('montre le nom et le chemin du fichier, puis son Markdown rendu', async () => {
     answer(200, { name: 'SKILL.md', path: 'products/mega-city/skills/ezk-sprint/SKILL.md', text: '# Chef d’atelier\n\n- start\n- close' });
-    render(<FileView projet="vectorz" path="products/mega-city/skills/ezk-sprint/SKILL.md" base="methode" />);
+    render(<FileView projet="vectorz" path="products/mega-city/skills/ezk-sprint/SKILL.md" base="methode" backLabel="Sprints" onBack={() => {}} />);
     expect(await screen.findByRole('heading', { level: 1, name: 'Chef d’atelier' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'SKILL.md' })).toBeTruthy();
     expect(screen.getByText('products/mega-city/skills/ezk-sprint/SKILL.md')).toBeTruthy();
@@ -39,7 +39,7 @@ describe('FileView', () => {
 
   it('« Ouvrir dans l’éditeur » montre la commande sans rien lancer', async () => {
     const fetchMock = answer(200, { name: 'a.md', path: 'docs/a.md', text: 'x' });
-    render(<FileView projet="vectorz" path="docs/a.md" base="projet" />);
+    render(<FileView projet="vectorz" path="docs/a.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     await screen.findByText('x');
     expect(screen.queryByText(/à lancer/)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Ouvrir dans l’éditeur' }));
@@ -49,7 +49,7 @@ describe('FileView', () => {
 
   it('met entre guillemets un chemin qui porte une espace', async () => {
     answer(200, { name: 'a b.md', path: 'docs/a b.md', text: 'x' });
-    render(<FileView projet="vectorz" path="docs/a b.md" base="projet" />);
+    render(<FileView projet="vectorz" path="docs/a b.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     await screen.findByText('x');
     await userEvent.click(screen.getByRole('button', { name: 'Ouvrir dans l’éditeur' }));
     expect(screen.getByRole('status').textContent).toContain('code "docs/a b.md"');
@@ -57,43 +57,43 @@ describe('FileView', () => {
 
   it('un refus du daemon s’affiche avec sa phrase, pas une page vide', async () => {
     answer(403, { error: 'hors_racine', message: 'Ce chemin sort du projet et de la méthode : il ne se lit pas.' });
-    render(<FileView projet="vectorz" path="../x.md" base="projet" />);
+    render(<FileView projet="vectorz" path="../x.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     expect((await screen.findByRole('alert')).textContent).toContain('Ce chemin sort du projet et de la méthode');
   });
 
   it('un fichier absent s’affiche avec sa phrase', async () => {
     answer(404, { error: 'introuvable', message: 'Ce fichier n’existe pas.' });
-    render(<FileView projet="vectorz" path="docs/absent.md" base="projet" />);
+    render(<FileView projet="vectorz" path="docs/absent.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     expect((await screen.findByRole('alert')).textContent).toContain('Ce fichier n’existe pas.');
   });
 
   it('un daemon injoignable donne une phrase claire', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('réseau'); }));
-    render(<FileView projet="vectorz" path="docs/a.md" base="projet" />);
+    render(<FileView projet="vectorz" path="docs/a.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     expect((await screen.findByRole('alert')).textContent).toContain('serveur de mission control injoignable');
   });
 
   it('une réponse illisible donne une phrase claire', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, ok: true, json: async () => { throw new Error('json'); } })));
-    render(<FileView projet="vectorz" path="docs/a.md" base="projet" />);
+    render(<FileView projet="vectorz" path="docs/a.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     expect((await screen.findByRole('alert')).textContent).toContain('réponse illisible');
   });
 
   it('une réponse sans texte donne une phrase claire', async () => {
     answer(200, { name: 'a.md', path: 'docs/a.md' });
-    render(<FileView projet="vectorz" path="docs/a.md" base="projet" />);
+    render(<FileView projet="vectorz" path="docs/a.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     expect((await screen.findByRole('alert')).textContent).toContain('réponse illisible');
   });
 
   it('un fichier vide le dit, au lieu d’une page vide', async () => {
     answer(200, { name: 'a.md', path: 'docs/a.md', text: '  \n' });
-    render(<FileView projet="vectorz" path="docs/a.md" base="projet" />);
+    render(<FileView projet="vectorz" path="docs/a.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Ce fichier est vide.'));
   });
 
   it('dit « lecture du fichier… » pendant le chargement', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)));
-    render(<FileView projet="vectorz" path="docs/a.md" base="projet" />);
+    render(<FileView projet="vectorz" path="docs/a.md" base="projet" backLabel="Sprints" onBack={() => {}} />);
     expect(screen.getByRole('status').textContent).toContain('lecture du fichier');
   });
 });
@@ -122,5 +122,15 @@ describe('FileRow', () => {
     render(<FileRow path="docs/a.md" />);
     expect(screen.getByText('docs/a.md')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('FileView — le retour (fiche 20261129163317024)', () => {
+  it('le bouton nomme la page d’où l’on vient et y ramène', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'a.md', text: '# A' }) }) as Response));
+    const onBack = vi.fn();
+    render(<FileView projet="vectorz" path="docs/a.md" base="projet" backLabel="/ezk-sprint" onBack={onBack} />);
+    await userEvent.click(screen.getByRole('button', { name: '← /ezk-sprint' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
   });
 });

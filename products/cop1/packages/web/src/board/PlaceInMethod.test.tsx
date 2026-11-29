@@ -12,6 +12,7 @@ import type { LawData } from './lawModel.js';
 import { ObjetView } from './ObjetView.js';
 import { type ObjetRef, agentRef, skillRef } from './objetModel.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
+import { NO_PAGE_LINKS } from './testing/noPageLinks.js';
 import type { BoardProject } from './types.js';
 
 afterEach(() => {
@@ -85,7 +86,7 @@ async function ouvrir(objet: ObjetRef, { graph = { state: 'ok', graph: graphe() 
     }),
   );
   const onOpen = vi.fn();
-  render(<ObjetView project={project} objet={objet} onOpen={onOpen} />);
+  render(<ObjetView project={project} objet={objet} onOpen={onOpen} {...NO_PAGE_LINKS} />);
   await screen.findByRole('heading', { level: 2 });
   await vi.waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   return onOpen;

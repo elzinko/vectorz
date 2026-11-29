@@ -11,12 +11,15 @@ import { levelWords } from './configModel.js';
 import { openable } from './clickable.js';
 import { GRAPH_READING, type GraphCheck } from './graphCheck.js';
 import { FileRow, type OpenFile } from './FileView.js';
+import { EMPTY_FILTERS, STAGE_LABEL, applyCriteria, buildRows } from './fichesListModel.js';
+import type { FichesOpen } from './FichesView.js';
 import { markdownDocument } from './markdownDocument.js';
 import { ConvoqueComposeLance, ConvoquePar, PlaceDansLaMethode } from './PlaceInMethod.js';
 import { type DorData, isDorData, isRegleObjet } from './onDemandModel.js';
 import { type OnDemandState, dorUrl, lawObjectUrl, useOnDemand } from './useOnDemand.js';
 import { type LawData, type LawRule, titreClair } from './lawModel.js';
 import {
+  PAQUET_DOD,
   type ObjetRef,
   acteurRef,
   agentDe,
@@ -43,6 +46,12 @@ interface ObjetViewProps {
   onOpen: (ref: ObjetRef) => void;
   /** Ouvre la page d'un fichier Markdown de la méthode. Absent : le chemin s'écrit sans bouton. */
   onOpenFile?: OpenFile;
+  /** Ouvre la Loi sur un paquet (le lien de la page DoD). */
+  onOpenLaw: (paquet: string) => void;
+  /** Ouvre la liste des fiches, déjà filtrée (le lien de la page DoR). */
+  onSeeFiches: (open: FichesOpen) => void;
+  /** Ouvre la page Configuration (le lien de la page d'un agent). */
+  onOpenConfig: () => void;
 }
 
 type Open = (ref: ObjetRef) => void;
@@ -205,7 +214,13 @@ function modeleDansLeProjet(project: BoardProject, id: string): ReactNode {
   return `${resolved.model} · niveau ${mots.niveau} · effort ${mots.effort}`;
 }
 
-function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string; project: BoardProject; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile }): JSX.Element {
+/** Le niveau de l'agent est-il affiché ? Seulement quand la méthode le résout sans erreur pour ce projet. */
+const niveauPublie = (project: BoardProject, id: string): boolean => {
+  const resolved = project.config?.agents?.find((a) => a.agent === id);
+  return resolved !== undefined && !('error' in resolved);
+};
+
+function AgentPage({ id, project, help, law, onOpen, onOpenFile, onOpenConfig }: { id: string; project: BoardProject; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile; onOpenConfig: () => void }): JSX.Element {
   const agent = agentDe(help, id);
   const objet = law?.objets.find((o) => o.id === `agent:${id}`);
   const verifiees = reglesVerifiees(law, id);
@@ -218,7 +233,17 @@ function AgentPage({ id, project, help, law, onOpen, onOpenFile }: { id: string;
       <Card title="Carte d'identité" info="Source : ezk help --json (agents[]), ezk config show --json (agents[]) et ezk law show --json (objets[] : litSesRegles).">
         <Facts>
           <KvFact lab="Rôle">{agent ? agent.description : <NonPublie />}</KvFact>
-          <KvFact lab={`Sur ${project.name}`}>{modeleDansLeProjet(project, id)}</KvFact>
+          <KvFact lab={`Sur ${project.name}`}>
+            {modeleDansLeProjet(project, id)}
+            {niveauPublie(project, id) && (
+              <>
+                {' '}
+                <button type="button" className="linkbtn inlink" onClick={onOpenConfig}>
+                  Réglé dans Configuration
+                </button>
+              </>
+            )}
+          </KvFact>
           <KvFact lab="Lit ses règles au démarrage">
             {objet ? litSesReglesTexte(objet.litSesRegles, (reglesAppliquees(law, 'agent', id) ?? []).length) : <NonPublie />}
           </KvFact>
@@ -342,12 +367,18 @@ function RulePage({ id, projet, law, onOpen }: { id: string; projet: string; law
   );
 }
 
-function DodPage({ project, law, onOpen }: { project: BoardProject; law: LawData | null; onOpen: Open }): JSX.Element {
+function DodPage({ project, law, onOpen, onOpenLaw }: { project: BoardProject; law: LawData | null; onOpen: Open; onOpenLaw: (paquet: string) => void }): JSX.Element {
   const regles = law ? reglesDod(law) : null;
   const revue = revueAdverseTexte(project.config?.adverseReview);
   return (
     <>
-      <PageHead title="DoD — ce que « fini » veut dire">{regles && <span className="note">{comptesDod(regles)}</span>}</PageHead>
+      <PageHead title="DoD — ce que « fini » veut dire">{regles && <span className="note">{comptesDod(regles)}</span>}
+        <div className="sp">
+          <button type="button" className="btn ghost sm" onClick={() => onOpenLaw(PAQUET_DOD)}>
+            Le paquet {PAQUET_DOD} dans la Loi →
+          </button>
+        </div>
+      </PageHead>
       <Card title="Les règles" info="Source : ezk law show --json (regles[] dont bundles contient dod : niveau, portée, verifieePar).">
         {regles === null ? (
           <NonPublie />
@@ -489,9 +520,18 @@ function DorAjouts({ dor }: { dor: DorData }): JSX.Element {
   );
 }
 
-function DorPage({ project }: { project: BoardProject }): JSX.Element {
+/** Le filtre Étape que « voir → » pose sur la page Fiches : le libellé de l'étape, pas son identifiant. */
+const ETAPE_PRETE = [STAGE_LABEL.prete];
+
+function DorPage({ project, onSeeFiches }: { project: BoardProject; onSeeFiches: (open: FichesOpen) => void }): JSX.Element {
   const state = useOnDemand(dorUrl(project.name), 'dor', isDorData);
   const compte = (n: number): ReactNode => (planPublie(project) ? n : <NonPublie />);
+  // Le compte et la liste que « voir → » ouvre viennent de la même source ET du même filtre : les lignes de la
+  // page Fiches, passées par son filtre Étape (qui compare des libellés), parkées masquées comme à son ouverture.
+  const pretes =
+    project.fiches && planPublie(project)
+      ? applyCriteria(buildRows(project), { searches: [], filters: { ...EMPTY_FILTERS, etape: ETAPE_PRETE }, hideParked: true }).length
+      : null;
   return (
     <>
       <PageHead title="DoR — ce qu'une fiche doit avoir pour être tirée" info={DOR_INFO}>
@@ -512,7 +552,17 @@ function DorPage({ project }: { project: BoardProject }): JSX.Element {
         <DorLue state={state}>{(dor) => <DorAjouts dor={dor} />}</DorLue>
       </Card>
       <Card title="Dans ce projet" info="Source : le plan du projet publié par la méthode (ezk backlog --json). Qui remplit la DoR et son étape du process ne sont pas publiés.">
-        <Fact lab="Fiches prêtes">{compte(project.funnel.ready)}</Fact>
+        <Fact lab="Fiches prêtes">
+          {pretes === null ? compte(project.funnel.ready) : pretes}
+          {pretes !== null && pretes > 0 && (
+            <>
+              {' '}
+              <button type="button" className="linkbtn inlink" onClick={() => onSeeFiches({ filters: { etape: ETAPE_PRETE } })}>
+                voir →
+              </button>
+            </>
+          )}
+        </Fact>
         <Fact lab="Idées à groomer">{compte(project.funnel.idea)}</Fact>
         <Fact lab="Qui la remplit">
           <NonPublie />
@@ -526,13 +576,13 @@ function DorPage({ project }: { project: BoardProject }): JSX.Element {
   );
 }
 
-export function ObjetView({ project, objet, onOpen, onOpenFile }: ObjetViewProps): JSX.Element {
-  if (objet.kind === 'dor') return <DorPage project={project} />;
-  return <ObjetDeLaLoi project={project} objet={objet} onOpen={onOpen} onOpenFile={onOpenFile} />;
+export function ObjetView(props: ObjetViewProps): JSX.Element {
+  if (props.objet.kind === 'dor') return <DorPage project={props.project} onSeeFiches={props.onSeeFiches} />;
+  return <ObjetDeLaLoi {...props} />;
 }
 
 /** Les pages qui lisent l'aide et la loi de la méthode. */
-function ObjetDeLaLoi({ project, objet, onOpen, onOpenFile }: ObjetViewProps): JSX.Element {
+function ObjetDeLaLoi({ project, objet, onOpen, onOpenFile, onOpenLaw, onOpenConfig }: ObjetViewProps): JSX.Element {
   const helpState = useDaemonContract<HelpData>(project.name, HELP_READING);
   const lawState = useDaemonContract<LawData>(project.name, LAW_READING);
   if (helpState.kind === 'loading' || lawState.kind === 'loading') {
@@ -552,7 +602,7 @@ function ObjetDeLaLoi({ project, objet, onOpen, onOpenFile }: ObjetViewProps): J
   const help = helpState.kind === 'ok' ? helpState.contract : null;
   const law = lawState.kind === 'ok' ? lawState.contract : null;
   if (objet.kind === 'skill') return <SkillPage id={objet.id} projet={project.name} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
-  if (objet.kind === 'dod') return <DodPage project={project} law={law} onOpen={onOpen} />;
-  if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
+  if (objet.kind === 'dod') return <DodPage project={project} law={law} onOpen={onOpen} onOpenLaw={onOpenLaw} />;
+  if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} onOpenConfig={onOpenConfig} />;
   return <RulePage id={objet.id} projet={project.name} law={law} onOpen={onOpen} />;
 }

@@ -16,8 +16,7 @@ import { ToolConfigView } from './ToolConfigView.js';
 import type { BoardData, BoardProject, FicheDetail, PlanState } from './types.js';
 import { AlertsBell } from './AlertsBell.js';
 import { FichePage, RevuePage, type Pouce } from './FichePage.js';
-import { FichesView, type FichesScope } from './FichesView.js';
-import type { Filters } from './fichesListModel.js';
+import { FichesView, type FichesOpen } from './FichesView.js';
 import { FileView, type FileBase } from './FileView.js';
 import { FleetView } from './FleetView.js';
 import type { TileTarget } from './ProjectCard.js';
@@ -195,7 +194,7 @@ export function Board(): JSX.Element {
   const [versionFocus, setVersionFocus] = useState<string | null>(null);
   const [objectifFocus, setObjectifFocus] = useState<string | null>(null);
   // Les filtres sur lesquels la liste Fiches s'ouvre (depuis un objectif, ou depuis « À versionner »).
-  const [fichesOpen, setFichesOpen] = useState<{ filters?: Partial<Filters>; scope?: FichesScope } | null>(null);
+  const [fichesOpen, setFichesOpen] = useState<FichesOpen | null>(null);
   // La session close ouverte, retrouvée au retour du détail d'un lancement.
   const [sessionFocus, setSessionFocus] = useState<number | null>(null);
   const [retroFocus, setRetroFocus] = useState<RetroFocus | null>(null);
@@ -207,6 +206,7 @@ export function Board(): JSX.Element {
   const [objetStack, setObjetStack] = useState<ObjetRef[]>([]);
   const [objetRoot, setObjetRoot] = useState<ViewId>('annuaire');
   // Le fichier Markdown ouvert par-dessus la page d'où l'on vient — null = aucun (fiche 20261128093846710).
+  const [lawPaquet, setLawPaquet] = useState('');
   const [fileOpen, setFileOpen] = useState<{ path: string; base: FileBase } | null>(null);
   // La fiche dont la page est ouverte — null = aucune ; et, par-dessus, sa page de revue adverse.
   const [ficheOpenId, setFicheOpenId] = useState<string | null>(null);
@@ -318,6 +318,7 @@ export function Board(): JSX.Element {
     setRecipeFocus(null);
     setPluginOpen(false);
     setObjetStack([]);
+    setLawPaquet('');
     setFileOpen(null);
     setView(v);
   }
@@ -328,8 +329,14 @@ export function Board(): JSX.Element {
     setRecipeFocus({ id, title });
   }
 
+  /** Ouvre la page d'un objectif, d'où qu'on vienne. */
+  function openObjectif(slug: string): void {
+    go('objectifs');
+    setObjectifFocus(slug);
+  }
+
   /** Ouvre la liste des fiches, déjà filtrée. */
-  function seeFiches(open: { filters?: Partial<Filters>; scope?: FichesScope }): void {
+  function seeFiches(open: FichesOpen): void {
     go('fiches');
     setFichesOpen(open);
   }
@@ -358,6 +365,7 @@ export function Board(): JSX.Element {
 
   function chooseProject(name: string): void {
     setProjectName(name);
+    setLawPaquet('');
     setRunDetailId(null);
     setFicheOpenId(null);
     setRevueOpen(false);
@@ -532,7 +540,7 @@ export function Board(): JSX.Element {
         <main className="main">
           {crumbTrail && <Crumb trail={crumbTrail} />}
           {fileOpen ? (
-            <FileView projet={project.name} path={fileOpen.path} base={fileOpen.base} />
+            <FileView projet={project.name} path={fileOpen.path} base={fileOpen.base} backLabel={pageTrail?.[pageTrail.length - 1]?.label ?? 'la page précédente'} onBack={() => setFileOpen(null)} />
           ) : ficheOpen ? (
             revueOpen ? (
               <RevuePage project={project} fiche={ficheOpen} />
@@ -569,7 +577,7 @@ export function Board(): JSX.Element {
           ) : view === 'objectifs' ? (
             <ObjectifsView key={objectifFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeFiches={(slug) => seeFiches({ filters: { objectif: [slug] } })} initialOpen={objectifFocus} onFocusChange={setObjectifFocus} />
           ) : view === 'versions' ? (
-            <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeLivrees={(scope) => seeFiches({ scope })} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
+            <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeLivrees={(scope) => seeFiches({ scope })} onOpenObjectif={openObjectif} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
           ) : view === 'sprints' ? (
             <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={() => go('sessions')} onOpenFile={showFile} onOpenRetro={openRetro} />
           ) : view === 'sessions' ? (
@@ -624,9 +632,20 @@ export function Board(): JSX.Element {
           ) : view === 'catalogue' ? (
             <CatalogueView project={project} onOpenRecipe={openRecipePage} />
           ) : view === 'law' ? (
-            <LawView project={project} onOpenObjet={openObjet} />
+            <LawView key={lawPaquet} project={project} onOpenObjet={openObjet} onOpenAnnuaire={() => go('annuaire')} initialPaquet={lawPaquet} />
           ) : view === 'objet' && objet ? (
-            <ObjetView project={project} objet={objet} onOpen={openObjet} onOpenFile={showFile} />
+            <ObjetView
+              project={project}
+              objet={objet}
+              onOpen={openObjet}
+              onOpenFile={showFile}
+              onOpenLaw={(paquet) => {
+                go('law');
+                setLawPaquet(paquet);
+              }}
+              onSeeFiches={seeFiches}
+              onOpenConfig={() => go('config')}
+            />
           ) : view === 'recipes' ? (
             <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} onOpenCatalogue={() => go('catalogue')} />
           ) : view === 'tool' ? (

@@ -62,7 +62,7 @@ function serve(body: unknown) {
 }
 const renderLaw = async (data: LawData = law) => {
   const fetchMock = serve({ state: 'ok', law: data });
-  render(<LawView project={project} onOpenObjet={() => {}} />);
+  render(<LawView project={project} onOpenObjet={() => {}} onOpenAnnuaire={() => {}} />);
   await screen.findByRole('table', { name: 'Règles en vigueur' });
   return fetchMock;
 };
@@ -85,7 +85,7 @@ describe('LawView — ce qui s’applique ici', () => {
 
   it('une loi sans aucune règle publiée affiche « — », jamais 0', async () => {
     serve({ state: 'ok', law: { ...law, regles: [], objets: [] } });
-    render(<LawView project={project} onOpenObjet={() => {}} />);
+    render(<LawView project={project} onOpenObjet={() => {}} onOpenAnnuaire={() => {}} />);
     const box = await screen.findByLabelText("Ce qui s'applique ici");
     expect(within(box).getByLabelText('règles en vigueur : —')).toBeTruthy();
     expect(within(box).getByLabelText('installées : —')).toBeTruthy();
@@ -129,8 +129,9 @@ describe('LawView — les règles en vigueur', () => {
 
   it('le filtre de paquet garde les règles du paquet', async () => {
     await renderLaw();
-    await userEvent.selectOptions(screen.getByLabelText('Paquet'), 'dod');
+    await userEvent.click(within(screen.getByRole('group', { name: 'Paquet :' })).getByRole('button', { name: 'dod' }));
     expect(titles()).toEqual(['no dead code', 'Testing Philosophy']);
+    expect(screen.getByText('2 sur 3 ici · 5 au catalogue')).toBeTruthy();
   });
 
   it('la recherche filtre sur le titre', async () => {
@@ -139,9 +140,47 @@ describe('LawView — les règles en vigueur', () => {
     expect(titles()).toEqual(['Une commande dont le code compte garde son statut']);
   });
 
-  it('aucun lien vers l’Annuaire : sa page n’existe pas', async () => {
+  it('le filtre « Paquet » est une rangée de pastilles, sans liste déroulante', async () => {
     await renderLaw();
-    expect(screen.queryByRole('link', { name: /Annuaire/ })).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    const group = within(screen.getByRole('group', { name: 'Paquet :' }));
+    expect(group.getAllByRole('button').map((b) => b.textContent)).toEqual(['tous', 'base', 'dod']);
+    await userEvent.click(group.getByRole('button', { name: 'base' }));
+    expect(group.getByRole('button', { name: 'base' }).getAttribute('aria-pressed')).toBe('true');
+    await userEvent.click(group.getByRole('button', { name: 'tous' }));
+    expect(titles()).toHaveLength(3);
+  });
+
+  it('s’ouvre sur le paquet demandé (le lien de la page DoD)', async () => {
+    serve({ state: 'ok', law });
+    render(<LawView project={project} onOpenObjet={() => {}} onOpenAnnuaire={() => {}} initialPaquet="dod" />);
+    await screen.findByRole('table', { name: 'Règles en vigueur' });
+    expect(titles()).toEqual(['no dead code', 'Testing Philosophy']);
+    expect(screen.getByText('2 sur 3 ici · 5 au catalogue')).toBeTruthy();
+  });
+
+  it('trie les règles comme la maquette : installées, lues au démarrage, puis MUST avant SHOULD, puis identifiant', async () => {
+    const mixte: LawData = {
+      ...law,
+      regles: [
+        rule('z/dem-should', 'demarrage', { titre: 'dem should' }),
+        rule('b/inst-should', 'partout', { titre: 'inst should b' }),
+        rule('a/dem-must', 'demarrage', { niveau: 'MUST', titre: 'dem must' }),
+        rule('a/inst-should', 'partout', { titre: 'inst should a' }),
+        rule('c/inst-must', 'partout', { niveau: 'MUST', titre: 'inst must' }),
+      ],
+      objets: [],
+    };
+    await renderLaw(mixte);
+    expect(titles()).toEqual(['inst must', 'inst should a', 'inst should b', 'dem must', 'dem should']);
+  });
+
+  it('« Annuaire de la méthode → » ouvre l’Annuaire', async () => {
+    const onOpenAnnuaire = vi.fn();
+    serve({ state: 'ok', law });
+    render(<LawView project={project} onOpenObjet={() => {}} onOpenAnnuaire={onOpenAnnuaire} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuaire de la méthode →' }));
+    expect(onOpenAnnuaire).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -168,7 +207,7 @@ describe('LawView — les paquets', () => {
   it('le paquet dod : « Ouvrir » ouvre la page DoD au lieu de déplier', async () => {
     const onOpenObjet = vi.fn();
     serve({ state: 'ok', law });
-    render(<LawView project={project} onOpenObjet={onOpenObjet} />);
+    render(<LawView project={project} onOpenObjet={onOpenObjet} onOpenAnnuaire={() => {}} />);
     const table = await screen.findByRole('table', { name: 'Paquets' });
     const dodRow = within(table).getAllByRole('row').find((r) => r.querySelector('.chip.pk')?.textContent === 'dod') as HTMLElement;
     await userEvent.click(within(dodRow).getByRole('button', { name: 'Ouvrir' }));
@@ -178,7 +217,7 @@ describe('LawView — les paquets', () => {
 
   it('le nom d’une règle est du texte dans la liste : la ligne est la seule cible (fiche 20261129160038195)', async () => {
     serve({ state: 'ok', law });
-    render(<LawView project={project} onOpenObjet={vi.fn()} />);
+    render(<LawView project={project} onOpenObjet={vi.fn()} onOpenAnnuaire={() => {}} />);
     const table = within(await screen.findByRole('table', { name: 'Règles en vigueur' }));
     const row = table.getByRole('row', { name: 'Ouvrir Testing Philosophy' });
     expectRowIsTheOnlyTarget(row, 'Testing Philosophy');
@@ -188,7 +227,7 @@ describe('LawView — les paquets', () => {
   it('la ligne d’une règle ouvre sa page ; dans le détail d’un paquet, son nom est un lien', async () => {
     const onOpenObjet = vi.fn();
     serve({ state: 'ok', law });
-    render(<LawView project={project} onOpenObjet={onOpenObjet} />);
+    render(<LawView project={project} onOpenObjet={onOpenObjet} onOpenAnnuaire={() => {}} />);
     await userEvent.click(await within(await screen.findByRole('table', { name: 'Règles en vigueur' })).findByRole('row', { name: 'Ouvrir Testing Philosophy' }));
     expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'regle', id: 'testing/philosophy', label: 'Testing Philosophy' });
     await userEvent.click(within(screen.getByRole('table', { name: 'Paquets' })).getAllByRole('button', { name: 'Ouvrir' })[0] as HTMLElement);
@@ -200,7 +239,7 @@ describe('LawView — les paquets', () => {
 describe('LawView — jamais de faux chiffre', () => {
   it('la méthode ne répond pas : la raison, et aucun compteur', async () => {
     serve({ state: 'unavailable', reason: 'ezk a échoué (code 127)' });
-    render(<LawView project={project} onOpenObjet={() => {}} />);
+    render(<LawView project={project} onOpenObjet={() => {}} onOpenAnnuaire={() => {}} />);
     await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('loi indisponible : ezk a échoué (code 127)'));
     expect(screen.queryByLabelText(/règles en vigueur/)).toBeNull();
   });
@@ -210,7 +249,7 @@ describe('LawView — la ligne d’une règle ouvre sa page (fiche 2026112812492
   it('un clic sur n’importe quelle cellule ouvre la règle ; Entrée sur la ligne aussi', async () => {
     const onOpenObjet = vi.fn();
     serve({ state: 'ok', law });
-    render(<LawView project={project} onOpenObjet={onOpenObjet} />);
+    render(<LawView project={project} onOpenObjet={onOpenObjet} onOpenAnnuaire={() => {}} />);
     await screen.findByLabelText("Ce qui s'applique ici");
     const row = within(rulesTable()).getAllByRole('row')[1] as HTMLElement;
     await userEvent.click(within(row).getAllByRole('cell')[2] as HTMLElement);
