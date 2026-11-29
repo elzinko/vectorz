@@ -110,7 +110,7 @@ describe('FichePage — les cartes de la maquette', () => {
   });
 
   it('un texte vide dit « non publié », jamais une carte vide', () => {
-    page({ enclair: '', ctx: '', crit: [], verif: '' });
+    page({ status: 'ready', enclair: '', ctx: '', crit: [], verif: '' });
     for (const name of ['En clair', 'Contexte / problème', "Critères d'acceptation", 'Comment vérifier']) {
       expect(within(screen.getByRole('region', { name })).getByText('non publié')).toBeTruthy();
     }
@@ -334,5 +334,107 @@ describe('Board — la page d’une fiche', () => {
     expect(post?.init?.method).toBe('POST');
     expect(JSON.parse(String(post?.init?.body))).toEqual({ projet: 'vectorz', id: target().id, pouce: 'up' });
     await vi.waitFor(() => expect(boardReads()).toBeGreaterThan(before));
+  });
+});
+
+describe('FichePage — le corps d’une fiche livrée (fiche 20261129134050138)', () => {
+  /** Une fiche livrée comme la liste de la méthode la publie : l'en-tête seul, sans corps. */
+  const enTete: Partial<FicheDetail> = { enclair: '', ctx: '', crit: [], cochees: undefined, verif: '' };
+  const corps = {
+    file: 'features/done/20261102123552181_une-fiche.md',
+    enClair: 'Le **corps** lu à la demande',
+    contexte: 'Le contexte lu',
+    criteres: [
+      { texte: 'critère un', coche: true },
+      { texte: 'critère deux', coche: false },
+    ],
+    commentVerifier: 'pnpm vérifie',
+  };
+  const answering = (body: unknown, status = 200) => {
+    const fetchMock = vi.fn(async (_url: string) => ({ ok: status < 400, status, json: async () => body }) as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+  const card = (name: string): HTMLElement => screen.getByRole('region', { name });
+
+  it('demande le corps de la fiche livrée à la méthode, une seule fois, et montre les mêmes cartes qu’une fiche en cours', async () => {
+    const fetchMock = answering({ state: 'ok', fiche: { id: fiche.id, ...corps } });
+    page(enTete);
+    expect(await screen.findByText('corps')).toBeTruthy();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([`/api/fiche/${project.name}?id=${fiche.id}`]);
+    expect(card('En clair').textContent).toContain('Le corps lu à la demande');
+    expect(card('Contexte / problème').textContent).toContain('Le contexte lu');
+    expect(card('Comment vérifier').textContent).toContain('pnpm vérifie');
+    const crit = card("Critères d'acceptation");
+    expect(crit.textContent).toContain('1 case sur 2 cochée dans la fiche');
+    expect(within(crit).getByLabelText('cochée')).toBeTruthy();
+    expect(within(crit).getByLabelText('non cochée')).toBeTruthy();
+  });
+
+  it('« Ouvrir le fichier » devient actif et ouvre le fichier de la fiche livrée', async () => {
+    answering({ state: 'ok', fiche: { id: fiche.id, ...corps } });
+    const { onOpenFile } = page(enTete);
+    const bouton = screen.getByRole('button', { name: 'Ouvrir le fichier' }) as HTMLButtonElement;
+    expect(bouton.disabled).toBe(true);
+    await vi.waitFor(() => expect(bouton.disabled).toBe(false));
+    await userEvent.click(bouton);
+    expect(onOpenFile).toHaveBeenCalledWith('features/done/20261102123552181_une-fiche.md');
+  });
+
+  it('pendant la lecture, les cartes du corps disent « lecture… »', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+    page(enTete);
+    for (const name of ['En clair', 'Contexte / problème', "Critères d'acceptation", 'Comment vérifier']) {
+      expect(within(card(name)).getByRole('status').textContent).toBe('lecture…');
+    }
+  });
+
+  it('en cas d’échec, les cartes disent « non publié » et pourquoi', async () => {
+    answering({ state: 'unavailable', reason: 'backlog show : fiche introuvable' });
+    page(enTete);
+    await vi.waitFor(() => expect(card('En clair').textContent).toContain('non publié · backlog show : fiche introuvable'));
+    expect(card('Comment vérifier').textContent).toContain('non publié · backlog show : fiche introuvable');
+  });
+
+  it('un identifiant refusé (400) ou une réponse mal formée : « non publié » et la raison', async () => {
+    answering({ error: 'identifiant_refuse', message: 'Identifiant refusé.' }, 400);
+    page(enTete);
+    await vi.waitFor(() => expect(card('En clair').textContent).toContain('non publié · Identifiant refusé.'));
+    cleanup();
+    answering({ state: 'ok', fiche: { id: fiche.id } });
+    page(enTete);
+    await vi.waitFor(() => expect(card('En clair').textContent).toContain('non publié · réponse incomplète de la méthode'));
+  });
+
+  it.each([
+    ['en cours', { status: 'wip' as const }],
+    ['prête', { status: 'ready' as const }],
+    ['parkée', { status: 'parked' as const }],
+    ['livrée dont la liste porte déjà le corps', { status: 'done' as const }],
+  ])('une fiche %s, corps déjà publié, ne déclenche aucun appel de plus', (_nom, over) => {
+    const fetchMock = answering({ state: 'ok', fiche: { id: fiche.id, ...corps } });
+    page(over);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByText('Le contexte')).toBeTruthy();
+  });
+
+  it.each(['idea', 'wip', 'ready', 'parked'] as const)('une fiche « %s » même sans corps ne déclenche aucun appel', (status) => {
+    const fetchMock = answering({});
+    page({ ...enTete, status });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('passer à une autre fiche livrée ne montre jamais le corps de la précédente', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      const id = new URL(url, 'http://x').searchParams.get('id');
+      return { ok: true, status: 200, json: async () => ({ state: 'ok', fiche: { id, ...corps, enClair: `corps de ${id}` } }) } as Response;
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const handlers = { onOpenSprint: vi.fn(), onOpenRevue: vi.fn(), onOpenFile: vi.fn() };
+    const { rerender } = render(<FichePage project={project} fiche={{ ...fiche, ...enTete, id: '1' }} {...handlers} />);
+    expect(await screen.findByText('corps de 1')).toBeTruthy();
+    rerender(<FichePage project={project} fiche={{ ...fiche, ...enTete, id: '2' }} {...handlers} />);
+    expect(screen.queryByText('corps de 1')).toBeNull();
+    expect(await screen.findByText('corps de 2')).toBeTruthy();
   });
 });

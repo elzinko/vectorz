@@ -1,12 +1,13 @@
 /**
- * La route à la demande (fiche 20261129134050107) : GET /api/law-object/<projet>?genre=&id=. Le gestionnaire est branché
+ * Les routes à la demande (fiches 20261129134050107 et 20261129134050138) :
+ * GET /api/law-object/<projet>?genre=&id= et GET /api/fiche/<projet>?id=. Le gestionnaire est branché
  * sur les vrais relais avec un lanceur simulé : on vérifie les codes HTTP, et qu'un identifiant refusé
  * ne lance aucune commande.
  */
 import { request } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EzkExecRunner } from '../../board/ezkExec.js';
-import { readLawObject } from '../../board/ezkObjectRelay.js';
+import { readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
 import { HttpServer } from '../infrastructure/HttpServer.js';
 
 const PORT = 14280; // un port à lui : 14280 à 14289 pour cette fiche
@@ -28,16 +29,18 @@ function get(path: string): Promise<{ status: number; body: string }> {
   });
 }
 
-describe('route à la demande', () => {
+describe('routes à la demande', () => {
   let server: HttpServer;
   let run: ReturnType<typeof vi.fn<EzkExecRunner>>;
 
   beforeEach(async () => {
     server = new HttpServer();
-    run = vi.fn<EzkExecRunner>(async () => ({
+    run = vi.fn<EzkExecRunner>(async (args) => ({
       code: 0,
       stdout: JSON.stringify(
-        { type: 'regle', objet: 'regle:a/b', id: 'a/b', texte: 'Le texte' },
+        args.includes('backlog')
+          ? { id: '42', file: 'features/done/42.md', enClair: 'E', contexte: 'C', criteres: [], commentVerifier: 'V' }
+          : { type: 'regle', objet: 'regle:a/b', id: 'a/b', texte: 'Le texte' },
       ),
       stderr: '',
     }));
@@ -46,6 +49,8 @@ describe('route à la demande', () => {
         projet === 'vectorz'
           ? readLawObject(run, '/racine', genre ?? '', id ?? '')
           : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
+      fiche: (projet, id) =>
+        projet === 'vectorz' ? readFiche(run, '/racine', id ?? '') : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
     });
     await server.start(PORT);
   });
@@ -60,13 +65,20 @@ describe('route à la demande', () => {
     expect(run).toHaveBeenCalledWith(['--root', '/racine', 'law', 'show', 'regle:a/b', '--json']);
   });
 
+  it('rend le corps d’une fiche', async () => {
+    const res = await get('/api/fiche/vectorz?id=42');
+    expect(res.status).toBe(200);
+    expect(JSON.parse(res.body).fiche).toMatchObject({ id: '42', enClair: 'E', file: 'features/done/42.md' });
+  });
+
   it.each([
     '/api/law-object/vectorz?genre=skill&id=a',
     '/api/law-object/vectorz?genre=regle',
     '/api/law-object/vectorz?genre=regle&id=..%2Fx',
     '/api/law-object/vectorz?id=a',
-    '/api/law-object/vectorz?genre=profile&id=a%3Bb',
-    '/api/law-object/vectorz?genre=profile&id=--help',
+    '/api/fiche/vectorz',
+    '/api/fiche/vectorz?id=a%3Bb',
+    '/api/fiche/vectorz?id=--help',
   ])('un genre ou un identifiant mal formé (%s) : 400, aucune commande lancée', async (path) => {
     const res = await get(path);
     expect(res.status).toBe(400);
@@ -75,24 +87,25 @@ describe('route à la demande', () => {
   });
 
   it('un projet inconnu ou un chemin d’une autre forme : 404', async () => {
-    expect((await get('/api/law-object/autre?genre=regle&id=a')).status).toBe(404);
+    expect((await get('/api/fiche/autre?id=42')).status).toBe(404);
     expect((await get('/api/law-object/vectorz%2Fx?genre=regle&id=a')).status).toBe(404);
-    expect((await get('/api/law-object/?genre=regle&id=a')).status).toBe(404);
+    expect((await get('/api/fiche/')).status).toBe(404);
   });
 
   it('sans gestionnaire : 503', async () => {
     await server.stop();
     server = new HttpServer();
     await server.start(PORT);
+    expect((await get('/api/fiche/vectorz?id=42')).status).toBe(503);
     expect((await get('/api/law-object/vectorz?genre=regle&id=a')).status).toBe(503);
   });
 
   it('un gestionnaire qui échoue : 500 avec une phrase, jamais une réponse vide', async () => {
     await server.stop();
     server = new HttpServer();
-    server.setObjectHandler({ lawObject: () => Promise.reject(new Error('boum')) });
+    server.setObjectHandler({ lawObject: () => Promise.reject(new Error('boum')), fiche: () => Promise.reject(new Error('boum')) });
     await server.start(PORT);
-    const res = await get('/api/law-object/vectorz?genre=regle&id=a');
+    const res = await get('/api/fiche/vectorz?id=42');
     expect(res.status).toBe(500);
     expect(JSON.parse(res.body).message).toBeTruthy();
   });

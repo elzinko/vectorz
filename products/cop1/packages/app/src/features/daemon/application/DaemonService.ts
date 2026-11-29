@@ -7,7 +7,7 @@ import { EzkConfigSource } from '../../board/ezkConfigSource.js';
 import { execEzkRunner } from '../../board/ezkExec.js';
 import { EzkHelpSource } from '../../board/ezkHelpSource.js';
 import { EzkLawSource } from '../../board/ezkLawSource.js';
-import { readLawObject } from '../../board/ezkObjectRelay.js';
+import { readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
 import { RelayCache } from '../../board/ezkRelayCache.js';
 import { EzkRecipesSource } from '../../board/ezkRecipesSource.js';
 import { EzkPlanSource } from '../../board/ezkPlanSource.js';
@@ -227,7 +227,7 @@ export class DaemonService {
         return readMarkdownFile({ projectRoot: root, methodRoot }, { path, base });
       },
     });
-    // fiche 20261129134050107 — un objet de la loi, lu à la demande.
+    // fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande.
     const rootOf = (projet: string): string | undefined => this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
     const inconnu = (projet: string): { status: number; body: unknown } => ({
       status: 404,
@@ -237,6 +237,10 @@ export class DaemonService {
       lawObject: async (projet, genre, id) => {
         const root = rootOf(projet);
         return root ? readLawObject(execEzkRunner(this.ezkCommand), root, genre ?? '', id ?? '', this.relayCache) : inconnu(projet);
+      },
+      fiche: async (projet, id) => {
+        const root = rootOf(projet);
+        return root ? readFiche(execEzkRunner(this.ezkCommand), root, id ?? '', this.relayCache) : inconnu(projet);
       },
     });
     // fiche 20261117114544792 — le graphe de la méthode, même motif que les étapes fines.

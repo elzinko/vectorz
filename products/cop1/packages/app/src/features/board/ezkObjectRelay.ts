@@ -1,6 +1,7 @@
 /**
  * ezkObjectRelay — deux lectures à la demande, une par objet (ADR-086) : un objet de la loi
- * (`ezk law show <genre>:<id> --json`, fiche 20261129134050107). La commande est lancée sans shell, après
+ * (`ezk law show <genre>:<id> --json`, fiche 20261129134050107) et une fiche, livrée ou non
+ * (`ezk backlog show <id> --json`, fiche 20261129134050138). La commande est lancée sans shell, après
  * validation de l'identifiant par `validateIdentifier` (refus 400, aucune commande lancée). Un échec ou une
  * réponse mal formée rend « non publié » avec la raison, jamais une page vide.
  */
@@ -18,6 +19,15 @@ export type LawObjectView =
   | { genre: 'regle'; id: string; texte: string }
   | { genre: 'bundle'; id: string; extends: string[]; regles: string[]; skills: string[]; agents: string[]; profils: string[] }
   | { genre: 'profile'; id: string; extends: string[]; bundles: string[]; agents: string[]; skills: string[]; regles: string[] };
+
+export interface FicheBodyView {
+  id: string;
+  file: string;
+  enClair: string;
+  contexte: string;
+  criteres: { texte: string; coche: boolean }[];
+  commentVerifier: string;
+}
 
 const REASON_MAX = 300;
 const MALFORMED = 'réponse mal formée de la méthode';
@@ -38,7 +48,7 @@ function failureReason(code: number, stderr: string): string {
 }
 
 /** Lance la commande, parse le JSON, puis laisse `read` le vérifier ; une chaîne rendue = la raison du refus. */
-async function relay<T extends object>(run: EzkExecRunner, args: string[], read: (json: unknown) => T | string): Promise<RelayReply> {
+async function relay<T extends object>(run: EzkExecRunner, args: string[], read: (json: unknown) => T | string, kind: 'objet' | 'fiche'): Promise<RelayReply> {
   const result = await run(args);
   if (result.code !== 0) return unavailable(failureReason(result.code, result.stderr));
   let json: unknown;
@@ -48,7 +58,7 @@ async function relay<T extends object>(run: EzkExecRunner, args: string[], read:
     return unavailable('réponse illisible de la méthode (JSON invalide)');
   }
   const value = read(json);
-  return typeof value === 'string' ? unavailable(value) : { status: 200, body: { state: 'ok', objet: value } };
+  return typeof value === 'string' ? unavailable(value) : { status: 200, body: { state: 'ok', [kind]: value } };
 }
 
 function readLawObjectView(genre: LawGenre, id: string, json: unknown): LawObjectView | string {
@@ -73,7 +83,29 @@ export async function readLawObject(run: EzkExecRunner, root: string, genre: str
   if (!isLawGenre(genre)) return refused('Genre refusé : regle, bundle ou profile seulement.');
   const check = validateIdentifier(id);
   if (!check.ok) return refused(check.message);
-  const read = (): Promise<RelayReply> => relay(run, ['--root', root, 'law', 'show', `${genre}:${check.id}`, '--json'], (json) => readLawObjectView(genre, check.id, json));
+  const read = (): Promise<RelayReply> => relay(run, ['--root', root, 'law', 'show', `${genre}:${check.id}`, '--json'], (json) => readLawObjectView(genre, check.id, json), 'objet');
   return cache ? cache.get(JSON.stringify([root, 'law show', genre, check.id]), read) : read();
 }
 
+function readFicheBody(id: string, json: unknown): FicheBodyView | string {
+  if (!isRecord(json) || json.id !== id) return MALFORMED;
+  const { file, enClair, contexte, commentVerifier, criteres } = json;
+  if (typeof file !== 'string' || typeof enClair !== 'string' || typeof contexte !== 'string' || typeof commentVerifier !== 'string') return MALFORMED;
+  if (!Array.isArray(criteres) || !criteres.every((c) => isRecord(c) && typeof c.texte === 'string')) return MALFORMED;
+  return {
+    id,
+    file,
+    enClair,
+    contexte,
+    criteres: criteres.map((c: { texte: string; coche?: unknown }) => ({ texte: c.texte, coche: c.coche === true })),
+    commentVerifier,
+  };
+}
+
+/** `GET` d'une fiche, livrée ou non, par son identifiant. */
+export async function readFiche(run: EzkExecRunner, root: string, id: string, cache?: RelayCache): Promise<RelayReply> {
+  const check = validateIdentifier(id);
+  if (!check.ok) return refused(check.message);
+  const read = (): Promise<RelayReply> => relay(run, ['--root', root, 'backlog', 'show', check.id, '--json'], (json) => readFicheBody(check.id, json), 'fiche');
+  return cache ? cache.get(JSON.stringify([root, 'backlog show', 'fiche', check.id]), read) : read();
+}

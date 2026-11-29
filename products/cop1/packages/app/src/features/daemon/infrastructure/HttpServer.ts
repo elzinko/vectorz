@@ -70,9 +70,10 @@ export interface ProjectFileHandler {
   ): Promise<{ status: number; body: unknown }>;
 }
 
-/** fiche 20261129134050107 — un objet de la loi, lu à la demande, un par un. */
+/** fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande, un par un. */
 export interface ProjectObjectHandler {
   lawObject(projet: string, genre: string | null, id: string | null): Promise<{ status: number; body: unknown }>;
+  fiche(projet: string, id: string | null): Promise<{ status: number; body: unknown }>;
 }
 
 /** fiche 20260826222044335 — la loi d'un projet. */
@@ -197,7 +198,7 @@ export class HttpServer {
     this.fileHandler = handler;
   }
 
-  /** fiche 20261129134050107 — GET /api/law-object/<projet>?genre=&id= : un objet de la loi. */
+  /** fiches 20261129134050107 et 20261129134050138 — GET /api/law-object/<projet>?genre=&id= et GET /api/fiche/<projet>?id=. */
   setObjectHandler(handler: ProjectObjectHandler): void {
     this.objectHandler = handler;
   }
@@ -384,8 +385,8 @@ export class HttpServer {
       return;
     }
 
-    // fiche 20261129134050107 — un objet de la loi, lu à la demande
-    if (req.method === 'GET' && req.url?.startsWith('/api/law-object/')) {
+    // fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande
+    if (req.method === 'GET' && (req.url?.startsWith('/api/law-object/') || req.url?.startsWith('/api/fiche/'))) {
       void this.handleObjectRead(req.url, res);
       return;
     }
@@ -491,16 +492,20 @@ export class HttpServer {
       res.end(JSON.stringify(body));
     };
     if (!this.objectHandler) return reply(503, { error: 'object_unavailable' });
+    const isLaw = url.startsWith('/api/law-object/');
     const [pathname = '', query = ''] = url.split('?');
     const params = new URLSearchParams(query);
     let projet = '';
     try {
-      projet = decodeURIComponent(pathname.slice('/api/law-object/'.length));
+      projet = decodeURIComponent(pathname.slice(isLaw ? '/api/law-object/'.length : '/api/fiche/'.length));
     } catch {
       projet = '';
     }
     if (!projet || projet.includes('/')) return reply(404, { error: 'not_found' });
-    const { status, body } = await this.objectHandler.lawObject(projet, params.get('genre'), params.get('id')).catch(() => ({
+    const { status, body } = await (isLaw
+      ? this.objectHandler.lawObject(projet, params.get('genre'), params.get('id'))
+      : this.objectHandler.fiche(projet, params.get('id'))
+    ).catch(() => ({
       status: 500,
       body: { error: 'illisible', message: 'Cet objet n’a pas pu être lu.' },
     }));

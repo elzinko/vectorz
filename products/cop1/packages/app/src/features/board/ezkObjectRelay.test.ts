@@ -1,11 +1,12 @@
 /**
- * Le relais à la demande (fiche 20261129134050107) : un objet de la loi, lu par `ezk law show <genre>:<id> --json`. Le lanceur est
+ * Les relais à la demande (fiches 20261129134050107 et 20261129134050138) : un objet de la loi et une
+ * fiche, lus par `ezk law show <genre>:<id> --json` et `ezk backlog show <id> --json`. Le lanceur est
  * simulé : on vérifie les arguments (sans shell), les refus avant toute commande, et chaque échec dit
  * pourquoi.
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { EzkExecRunner } from './ezkExec.js';
-import { readLawObject } from './ezkObjectRelay.js';
+import { readFiche, readLawObject } from './ezkObjectRelay.js';
 import { RelayCache } from './ezkRelayCache.js';
 
 const ROOT = '/projets/vectorz';
@@ -126,3 +127,75 @@ describe('readLawObject', () => {
   });
 });
 
+describe('readFiche', () => {
+  const published = {
+    schema_version: 1,
+    id: '20261129134050138',
+    title: 'T',
+    file: 'features/done/20261129134050138_x.md',
+    enClair: 'Le résumé.',
+    contexte: 'Le contexte.',
+    criteres: [
+      { texte: 'un', coche: true },
+      { texte: 'deux', coche: false },
+    ],
+    commentVerifier: 'pnpm test',
+  };
+
+  it('rend le corps d’une fiche, la commande étant lancée sans shell', async () => {
+    const run = ok(published);
+    const reply = await readFiche(run, ROOT, '20261129134050138');
+    expect(run).toHaveBeenCalledWith(['--root', ROOT, 'backlog', 'show', '20261129134050138', '--json']);
+    expect(reply).toEqual({
+      status: 200,
+      body: {
+        state: 'ok',
+        fiche: {
+          id: '20261129134050138',
+          file: 'features/done/20261129134050138_x.md',
+          enClair: 'Le résumé.',
+          contexte: 'Le contexte.',
+          criteres: [
+            { texte: 'un', coche: true },
+            { texte: 'deux', coche: false },
+          ],
+          commentVerifier: 'pnpm test',
+        },
+      },
+    });
+  });
+
+  it.each(['', '--help', '../x', 'a b', '1;2', 'x'.repeat(121)])('refuse l’identifiant « %s » : 400, sans commande', async (id) => {
+    const run = ok(published);
+    const reply = await readFiche(run, ROOT, id);
+    expect(reply.status).toBe(400);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('une fiche inconnue : non publié avec la raison de la commande', async () => {
+    const reply = await readFiche(failing(2, 'backlog show : fiche 9999 introuvable'), ROOT, '9999');
+    expect(reply).toEqual({ status: 200, body: { state: 'unavailable', reason: 'backlog show : fiche 9999 introuvable' } });
+  });
+
+  it('une réponse mal formée (sans critères) : non publié, et dit pourquoi', async () => {
+    const reply = await readFiche(ok({ ...published, criteres: 'oups' }), ROOT, '20261129134050138');
+    expect(reply.body).toEqual({ state: 'unavailable', reason: expect.stringMatching(/mal formée/) });
+  });
+
+  it('une fiche d’un autre identifiant que celui demandé : refusée', async () => {
+    const reply = await readFiche(ok({ ...published, id: '1' }), ROOT, '20261129134050138');
+    expect(reply.body).toEqual({ state: 'unavailable', reason: expect.stringMatching(/mal formée/) });
+  });
+
+  it('avec un cache : la deuxième lecture de la même fiche ne relance pas la commande, une erreur n’est pas gardée', async () => {
+    const run = ok(published);
+    const cache = new RelayCache();
+    await readFiche(run, ROOT, '20261129134050138', cache);
+    await readFiche(run, ROOT, '20261129134050138', cache);
+    expect(run).toHaveBeenCalledTimes(1);
+    const failed = failing(2, 'introuvable');
+    await readFiche(failed, ROOT, '9', cache);
+    await readFiche(failed, ROOT, '9', cache);
+    expect(failed).toHaveBeenCalledTimes(2);
+  });
+});

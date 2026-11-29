@@ -6,7 +6,7 @@
  * lancée par le daemon) ; la page n'écrit rien elle-même. « Ouvrir le fichier » ouvre le lecteur de
  * fichiers, il ne lance aucune commande.
  */
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { BlockedChip } from './Blocked.js';
 import { PageHead } from './Chrome.js';
 import { gestesOf } from './ficheGestes.js';
@@ -14,9 +14,11 @@ import { FileCard, useFile, type OpenFile } from './FileView.js';
 import { STATUS_LABEL } from './activity.js';
 import { NON_PUBLIE } from './annuaireModel.js';
 import { inlineMarkdown, markdownBlocks } from './inlineMarkdown.js';
-import { Card, NonPublie } from './ObjetView.js';
+import { Card, NonPublie, NonPublieParce } from './ObjetView.js';
+import { avecCorps, corpsAChercher, isFicheCorps } from './onDemandModel.js';
 import { sprintTitle } from './SprintsView.js';
 import type { BoardProject, FicheDetail, SprintSummary } from './types.js';
+import { type OnDemandState, ficheUrl, useOnDemand } from './useOnDemand.js';
 
 export type Pouce = 'up' | 'down' | 'none';
 
@@ -134,7 +136,22 @@ export interface FichePageProps {
   onVerdict?: (fid: string, pouce: Pouce) => Promise<string | null>;
 }
 
-export function FichePage({ project, fiche, onOpenSprint, onOpenRevue, onOpenFile, onVerdict }: FichePageProps): JSX.Element {
+/** Le contenu d'une carte pendant que le corps de la fiche se lit, ou quand il n'a pas pu l'être ; sinon le contenu. */
+function Lecture({ state, children }: { state: OnDemandState<unknown>; children: ReactNode }): JSX.Element {
+  if (state.kind === 'loading') {
+    return (
+      <span className="meta" role="status">
+        lecture…
+      </span>
+    );
+  }
+  return state.kind === 'unavailable' ? <NonPublieParce reason={state.reason} /> : <>{children}</>;
+}
+
+export function FichePage({ project, fiche: listed, onOpenSprint, onOpenRevue, onOpenFile, onVerdict }: FichePageProps): JSX.Element {
+  // Une fiche livrée n'est qu'un en-tête dans la liste : son corps se demande à la méthode, une seule fois.
+  const lecture = useOnDemand(corpsAChercher(listed) ? ficheUrl(project.name, listed.id) : null, 'fiche', isFicheCorps);
+  const fiche = lecture.kind === 'ok' ? avecCorps(listed, lecture.value) : listed;
   const sprint = sprintLivrant(project, fiche.id);
   const cochees = fiche.cochees?.filter(Boolean).length;
   return (
@@ -185,12 +202,16 @@ export function FichePage({ project, fiche, onOpenSprint, onOpenRevue, onOpenFil
       </Card>
 
       <Card title="En clair" info="Source : ezk backlog show --json (enClair).">
-        <div className="bd">{fiche.enclair.trim() === '' ? <NonPublie /> : <p className="fp-enclair">{inlineMarkdown(fiche.enclair)}</p>}</div>
+        <div className="bd">
+          <Lecture state={lecture}>{fiche.enclair.trim() === '' ? <NonPublie /> : <p className="fp-enclair">{inlineMarkdown(fiche.enclair)}</p>}</Lecture>
+        </div>
       </Card>
 
       <div className="fp-duo">
         <Card title="Contexte / problème" info="Source : ezk backlog show --json (contexte).">
-          <div className="bd">{prose(fiche.ctx)}</div>
+          <div className="bd">
+            <Lecture state={lecture}>{prose(fiche.ctx)}</Lecture>
+          </div>
         </Card>
         <Card title="Proposition" info="La méthode ne publie pas encore la section Proposition d'une fiche : lis-la dans le fichier.">
           <div className="bd">
@@ -201,30 +222,34 @@ export function FichePage({ project, fiche, onOpenSprint, onOpenRevue, onOpenFil
 
       <Card title="Critères d'acceptation" info="Source : ezk backlog show --json (criteres[] : texte, coche).">
         <div className="bd">
-          {fiche.crit.length === 0 ? (
-            <NonPublie />
-          ) : (
-            <>
-              {cochees !== undefined && (
-                <p className="note">
-                  {cochees} case{cochees > 1 ? 's' : ''} sur {fiche.crit.length} cochée{cochees > 1 ? 's' : ''} dans la fiche
-                </p>
-              )}
-              <ul className="crit">
-                {fiche.crit.map((c, i) => (
-                  <li key={i}>
-                    <span className={fiche.cochees?.[i] ? 'box on' : 'box'} aria-label={fiche.cochees?.[i] ? 'cochée' : 'non cochée'} />
-                    <span>{inlineMarkdown(c)}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <Lecture state={lecture}>
+            {fiche.crit.length === 0 ? (
+              <NonPublie />
+            ) : (
+              <>
+                {cochees !== undefined && (
+                  <p className="note">
+                    {cochees} case{cochees > 1 ? 's' : ''} sur {fiche.crit.length} cochée{cochees > 1 ? 's' : ''} dans la fiche
+                  </p>
+                )}
+                <ul className="crit">
+                  {fiche.crit.map((c, i) => (
+                    <li key={i}>
+                      <span className={fiche.cochees?.[i] ? 'box on' : 'box'} aria-label={fiche.cochees?.[i] ? 'cochée' : 'non cochée'} />
+                      <span>{inlineMarkdown(c)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </Lecture>
         </div>
       </Card>
 
       <Card title="Comment vérifier" info="Source : ezk backlog show --json (commentVerifier).">
-        <div className="bd">{fiche.verif.trim() === '' ? <NonPublie /> : <div className="codeblock">{fiche.verif}</div>}</div>
+        <div className="bd">
+          <Lecture state={lecture}>{fiche.verif.trim() === '' ? <NonPublie /> : <div className="codeblock">{fiche.verif}</div>}</Lecture>
+        </div>
       </Card>
 
       <Card title="Notes / décisions" info="La méthode ne publie pas encore la section Notes d'une fiche : lis-la dans le fichier.">

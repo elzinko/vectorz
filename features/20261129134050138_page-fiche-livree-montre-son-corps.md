@@ -43,21 +43,23 @@ que la première. Sur 150 fiches livrées, la page ne montre donc que l'en-tête
 
 ## Critères d'acceptation
 
-- [ ] La page d'une fiche livrée montre les mêmes cartes qu'une fiche en cours : « En clair », contexte,
+- [x] La page d'une fiche livrée montre les mêmes cartes qu'une fiche en cours : « En clair », contexte,
   critères avec leurs cases, « Comment vérifier ».
-- [ ] « Ouvrir le fichier » ouvre le fichier de la fiche livrée dans le lecteur gardé.
-- [ ] Un identifiant mal formé rend un refus clair, sans lancer de commande.
-- [ ] Une fiche en cours ne déclenche aucun appel de plus.
-- [ ] Capture avant / après jointe.
+- [x] « Ouvrir le fichier » ouvre le fichier de la fiche livrée dans le lecteur gardé.
+- [x] Un identifiant mal formé rend un refus clair, sans lancer de commande.
+- [x] Une fiche en cours ne déclenche aucun appel de plus.
+- [x] Capture avant / après jointe.
 
 ## Comment vérifier
 
 - vue Fiche : http://localhost:5274 → Fiches → filtre « livrée » → une fiche
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- preuve d'écran : `docs/pr-evidence/20261129134050138/fiche-livree-before.jpg` → `fiche-livree-after.jpg`
 
 ## Notes / décisions
 
 - 2026-11-29 — Fiche née de la revue de « La fiche s'ouvre en page » : le relecteur a relevé que les cartes
   d'une fiche livrée restent vides.
 - 2026-11-29 — Contrôle « prête » (ezk-pm) : GO. Même validation de l'identifiant que pour les objets de la loi, une seule fonction. « Une fiche en cours ne déclenche aucun appel de plus » se prouve par un test.
+- 2026-11-29 — Livrée. La page ne demande le corps que pour une fiche livrée dont la liste ne le porte pas ; un test prouve qu'une fiche en cours ne lance aucun appel. Restent « non publié » : « Proposition » et « Notes / décisions » (la méthode ne publie pas ces sections). Le corps vient d'un cache de 5 minutes. Sur une machine chargée, la commande a mis jusqu'à 27 secondes ; au-delà de 30, la carte dit « non publié » et pourquoi.

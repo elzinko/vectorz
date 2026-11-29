@@ -1,6 +1,6 @@
 /**
- * Lit UN objet que le serveur local relaie à la demande (`/api/law-object/…` ; fiche
- * 20261129134050107). Contrairement à `useDaemonContract` (un contrat en mémoire,
+ * Lit UN objet que le serveur local relaie à la demande (`/api/law-object/…`, `/api/fiche/…` ; fiches
+ * 20261129134050107 et 20261129134050138). Contrairement à `useDaemonContract` (un contrat en mémoire,
  * relu en boucle), l'objet est demandé une seule fois par adresse : le serveur lance la commande de la
  * méthode, et un échec dit pourquoi (`non publié`), jamais une page vide. Sans adresse (`null`), rien
  * n'est demandé.
@@ -18,6 +18,9 @@ const UNREACHABLE = 'serveur de mission control injoignable';
 /** L'adresse d'un objet de la loi ; le serveur local valide le genre et l'identifiant. */
 export const lawObjectUrl = (projet: string, genre: 'regle' | 'bundle' | 'profile', id: string): string =>
   `/api/law-object/${encodeURIComponent(projet)}?genre=${genre}&id=${encodeURIComponent(id)}`;
+
+/** L'adresse du corps d'une fiche. */
+export const ficheUrl = (projet: string, id: string): string => `/api/fiche/${encodeURIComponent(projet)}?id=${encodeURIComponent(id)}`;
 
 async function fetchOnDemand<T>(url: string, field: string, isUsable: (v: unknown) => v is T): Promise<OnDemandState<T>> {
   try {
