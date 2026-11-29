@@ -3,7 +3,7 @@
  * d'abord, avec leurs propositions et les décisions du PO ; la page d'une rétro ; jamais de faux zéro ;
  * une capture sans proposition s'affiche en mode dégradé ; aucun bouton sans geste côté méthode.
  */
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -42,18 +42,64 @@ const capture = (over: Partial<RetroCapture> = {}): RetroCapture => ({
   ...over,
 });
 
-const serve = (captures: RetroCapture[], problems: unknown[] = []) => {
-  const fetchMock = vi.fn(async () => ({ status: 200, json: async () => ({ state: 'ok', retros: { captures, problems } }) }));
+/**
+ * Le daemon : les captures sur `/api/retros/…`, et le texte d'une capture sur `/api/file/…` quand `files` le
+ * donne ; sans texte pour ce chemin, la lecture gardée refuse comme un fichier introuvable.
+ */
+const serve = (captures: RetroCapture[], problems: unknown[] = [], files: Record<string, string> = {}) => {
+  const fetchMock = vi.fn(async (url: string) => {
+    if (url.startsWith('/api/file/')) {
+      const path = new URL(url, 'http://x').searchParams.get('path') ?? '';
+      const text = files[path];
+      return text === undefined
+        ? { status: 404, json: async () => ({ message: 'fichier introuvable' }) }
+        : { status: 200, json: async () => ({ name: path.split('/').pop(), text }) };
+    }
+    return { status: 200, json: async () => ({ state: 'ok', retros: { captures, problems } }) };
+  });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 };
 
+const CAPTURE_TEXT = `---
+type: retro
+---
+
+**En clair :** les sprints 29 et 30 ont livré trois fiches. Trois propositions attendent.
+
+## 1 · Les faits de départ
+
+- Trois stories livrées en local
+- Une gate dans un dossier jetable
+
+## 2 · Tour 1 — chaque lentille propose
+
+Quatre agents ont travaillé chacun de leur côté.
+
+## 3 · Décisions du PO
+
+Le run s'est arrêté : les propositions attendent.
+`;
+const FILE = 'docs/captures/2026-11-04-retro-sprints-29-30.md';
+
 /** La vue pilotée comme Board la pilote : la page ouverte vit dans le parent. */
-function Harness({ onFocus }: { onFocus?: (f: unknown) => void }): JSX.Element {
+function Harness({
+  onFocus,
+  onOpenFile,
+  onOpenSprint,
+  withProject = project,
+}: {
+  onFocus?: (f: unknown) => void;
+  onOpenFile?: (path: string) => void;
+  onOpenSprint?: (slug: string) => void;
+  withProject?: BoardProject;
+}): JSX.Element {
   const [open, setOpen] = useState<{ file: string; title: string } | null>(null);
   return (
     <RetrosView
-      project={project}
+      project={withProject}
+      onOpenFile={onOpenFile}
+      onOpenSprint={onOpenSprint}
       openFile={open?.file ?? null}
       onOpenChange={(f) => {
         onFocus?.(f);
@@ -138,7 +184,7 @@ describe('RetrosView — la page d’une rétro', () => {
     expect(props.getAllByText('écartée')).toHaveLength(1);
     expect(props.getAllByText('en attente')).toHaveLength(2);
     expect(props.getByText(/Écartée : pas utile/)).toBeTruthy();
-    expect(screen.getByText('Les sprints 29 et 30 du run autonome')).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Capture' })).getByText('Les sprints 29 et 30 du run autonome')).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Sprints relus' })).getByText(/sprints non tracés/)).toBeTruthy();
     expect(screen.getByText('docs/captures/2026-11-04-retro-sprints-29-30.md')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Lancer/ })).toBeNull();
@@ -167,7 +213,78 @@ describe('RetrosView — la page d’une rétro', () => {
     serve([capture({ scope: '' })]);
     render(<Harness />);
     await userEvent.click(await screen.findByRole('button', { name: 'Rétro des sprints 29-30' }));
-    expect(within(screen.getByRole('region', { name: 'Périmètre' })).getByText('non publié')).toBeTruthy();
+    const row = within(screen.getByRole('region', { name: 'Capture' })).getByText('Périmètre').parentElement as HTMLElement;
+    expect(within(row).getByText('non publié')).toBeTruthy();
+  });
+});
+
+describe('RetrosView — la capture lue dans son fichier (fiche 20261128094701657)', () => {
+  const open = async (files: Record<string, string>, over: Partial<RetroCapture> = {}, extra: Parameters<typeof Harness>[0] = {}): Promise<void> => {
+    serve([capture(over)], [], files);
+    render(<Harness {...extra} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Rétro des sprints 29-30' }));
+  };
+  const headings = (): string[] => screen.getAllByRole('heading', { level: 3 }).map((h) => (h.textContent ?? '').replace(/i$/, ''));
+
+  it('montre « En clair », « Les faits de départ » et « Déroulé » quand la capture les contient, avant et après les propositions comme la maquette', async () => {
+    await open({ [FILE]: CAPTURE_TEXT });
+    expect(await screen.findByText(/ont livré trois fiches/)).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Les faits de départ' })).getByText('Une gate dans un dossier jetable')).toBeTruthy();
+    const deroule = within(screen.getByRole('region', { name: 'Déroulé' }));
+    expect(deroule.getByText('Tour 1 — chaque lentille propose')).toBeTruthy();
+    expect(deroule.getByText('Quatre agents ont travaillé chacun de leur côté.')).toBeTruthy();
+    expect(deroule.getByText('Décisions du PO')).toBeTruthy();
+    expect(headings()).toEqual(['En clair', expect.stringMatching(/^Propositions/), 'Les faits de départ', 'Déroulé', 'Sprints relus', 'Capture']);
+  });
+
+  it('une capture sans ces sections n’affiche ni bloc vide ni texte inventé', async () => {
+    await open({ [FILE]: '---\ntype: retro\n---\n\nUn texte libre sans section.\n' });
+    await screen.findByRole('region', { name: 'Capture' });
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    expect(headings().map((h) => h.replace(/ —.*/, ''))).toEqual(['Propositions', 'Sprints relus', 'Capture']);
+  });
+
+  it('un fichier illisible donne « non publié » avec la raison, sans les trois blocs', async () => {
+    await open({});
+    expect(await screen.findByText(/non publié : fichier introuvable/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'En clair' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Déroulé' })).toBeNull();
+  });
+
+  it('« Afficher » ouvre la capture rendue ; « Précédente » mène à la rétro d’avant', async () => {
+    const onOpenFile = vi.fn();
+    serve([capture({ file: 'docs/captures/2026-07-18-retro-a.md', date: '2026-07-18', theme: 'Cinq sprints' }), capture()], [], { [FILE]: CAPTURE_TEXT });
+    render(<Harness onOpenFile={onOpenFile} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Rétro des sprints 29-30' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Afficher' }));
+    expect(onOpenFile).toHaveBeenCalledWith(FILE, undefined);
+    await userEvent.click(screen.getByRole('button', { name: 'Cinq sprints' }));
+    expect(screen.getByRole('heading', { name: 'Cinq sprints' })).toBeTruthy();
+  });
+
+  it('aucun bouton « Trancher » : sans commande côté méthode, la ligne dit que la décision s’écrit dans la capture', async () => {
+    await open({ [FILE]: CAPTURE_TEXT });
+    await screen.findByText(/ont livré trois fiches/);
+    expect(screen.queryByRole('button', { name: /Trancher/ })).toBeNull();
+    const props = within(screen.getByRole('region', { name: 'Propositions' }));
+    expect(props.getAllByText(/la décision s’écrit dans la capture/)).toHaveLength(2);
+    expect(screen.getByText('2 décisions PO en attente')).toBeTruthy();
+  });
+
+  it('« Sprints relus » liste les sprints que la capture nomme, chacun menant à sa page', async () => {
+    const onOpenSprint = vi.fn();
+    const sprintsProject = {
+      ...project,
+      lastSprints: [
+        { slug: 'recettes-par-projet', fichier: 'docs/sprints/2026-11-04-recettes.md', jour: '2026-11-04', fin: null, dureeMs: null, tokens: null, livrees: [], blocages: 0, numero: 29, but: 'Les recettes' },
+        { slug: 'autre-sprint', fichier: 'docs/sprints/2026-11-05-autre.md', jour: '2026-11-05', fin: null, dureeMs: null, tokens: null, livrees: [], blocages: 0 },
+      ],
+    };
+    await open({ [FILE]: CAPTURE_TEXT }, { scope: 'relit le sprint recettes-par-projet du 4 nov.' }, { onOpenSprint, withProject: sprintsProject });
+    const relus = within(screen.getByRole('region', { name: 'Sprints relus' }));
+    await userEvent.click(relus.getByRole('button', { name: 'Sprint 29 — Les recettes' }));
+    expect(onOpenSprint).toHaveBeenCalledWith('recettes-par-projet');
+    expect(relus.queryByText('autre-sprint')).toBeNull();
   });
 });
 

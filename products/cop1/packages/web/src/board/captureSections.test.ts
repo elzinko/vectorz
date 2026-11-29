@@ -48,7 +48,7 @@ Le run s'est arrêté : les propositions attendent.
 
 describe('captureSections', () => {
   it('lit le bloc « En clair » sans son marqueur, sur plusieurs lignes', () => {
-    expect(captureSections(CAPTURE).enClair).toBe('les sprints 29 et 30 ont livré trois fiches. Trois propositions attendent.');
+    expect(captureSections(CAPTURE).enClair).toBe('Les sprints 29 et 30 ont livré trois fiches. Trois propositions attendent.');
   });
 
   it('accepte le marqueur « **En clair.** » et la section « ## En clair »', () => {
@@ -67,6 +67,15 @@ describe('captureSections', () => {
 
   it('chaque étape du déroulé porte son premier paragraphe seulement', () => {
     expect(captureSections(CAPTURE).deroule[0]?.text).toBe('Cinq agents ont travaillé chacun de leur côté.');
+  });
+
+  it('un tableau n’est pas un paragraphe : le déroulé prend le premier vrai paragraphe, ou omet l’étape', () => {
+    const t = '## 1 · Décisions du PO\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nLe PO a tranché.\n\n## 2 · Les mesures\n\n| a | b |\n|---|---|\n';
+    expect(captureSections(t).deroule).toEqual([{ title: 'Décisions du PO', text: 'Le PO a tranché.' }]);
+  });
+
+  it('les faits perdent les liens vers d’autres fichiers et gardent leur texte', () => {
+    expect(captureSections('## 1 · Les faits de départ\n\n- [Une fiche](../../features/a.md)\n').faits).toBe('- Une fiche');
   });
 
   it('une capture sans ces sections n’en donne aucune', () => {

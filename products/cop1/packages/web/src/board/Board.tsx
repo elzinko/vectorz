@@ -560,7 +560,16 @@ export function Board(): JSX.Element {
               onOpenFile={showFile}
             />
           ) : view === 'retros' ? (
-            <RetrosView project={project} openFile={retroFocus?.file ?? null} onOpenChange={setRetroFocus} onOpenFile={showFile} />
+            <RetrosView
+              project={project}
+              openFile={retroFocus?.file ?? null}
+              onOpenChange={setRetroFocus}
+              onOpenFile={showFile}
+              onOpenSprint={(slug) => {
+                setSprintFocus(slug);
+                setView('sprints');
+              }}
+            />
           ) : view === 'fiches' ? (
             <FichesView project={project} onOpenFiche={openFiche} query={query} />
           ) : view === 'config' && pluginOpen && project.config ? (

@@ -53,17 +53,22 @@ function enClairOf(intro: string, sections: Section[]): string | null {
     .map((p) => p.trim())
     .find((p) => EN_CLAIR.test(p));
   const text = paragraph ? oneLine(paragraph.replace(EN_CLAIR, '')) : (sections.find((s) => /^en clair$/i.test(s.title))?.body ?? '');
-  return oneLine(text) === '' ? null : oneLine(text);
+  const line = oneLine(text);
+  // Après « En clair : » la capture continue en minuscule ; seule la majuscule de départ change.
+  return line === '' ? null : line.charAt(0).toUpperCase() + line.slice(1);
 }
+
+/** Un lien Markdown vers un autre fichier du dépôt ne mène nulle part ici : seul son texte reste. */
+const withoutLinks = (text: string): string => text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 
 export function captureSections(text: string): CaptureSections {
   const { intro, sections } = split(text);
   const faits = sections.find((s) => /faits de départ/i.test(s.title))?.body ?? '';
   const deroule = sections
     .filter((s) => DEROULE_TITLE.test(s.title))
-    .map((s): DerouleStep => ({ title: s.title, text: oneLine(s.body.split(/\n\s*\n/)[0] ?? '') }))
+    .map((s): DerouleStep => ({ title: s.title, text: oneLine(s.body.split(/\n\s*\n/).find((p) => !p.trimStart().startsWith('|')) ?? '') }))
     .filter((step) => step.text !== '');
-  return { enClair: enClairOf(intro, sections), faits: faits === '' ? null : faits, deroule };
+  return { enClair: enClairOf(intro, sections), faits: faits === '' ? null : withoutLinks(faits), deroule };
 }
 
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
