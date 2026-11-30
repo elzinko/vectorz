@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261130170402136_finitions-de-lecture-fichier-regle-sprint-recettes.md](../20261130170402136_finitions-de-lecture-fichier-regle-sprint-recettes.md)
+> 🗎 Rendu de la fiche [features/20261130170402136_finitions-de-lecture-fichier-regle-sprint-recettes.md](../done/20261130170402136_finitions-de-lecture-fichier-regle-sprint-recettes.md)
 
 # 20261130170402136 — Finitions de lecture : listes d'un fichier sans doublon, gras bien rendu, page d'un sprint et liste des recettes
 

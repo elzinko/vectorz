@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, finitions]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (246395d5)"
 evidence: before-after
 created: 2026-11-30
 ---
@@ -67,7 +67,7 @@ Relevé du contrôle du 30 novembre, sur l'état final du chantier :
 
 - l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Annuaire → `/ezk-sprint` → Afficher (console du navigateur) ; Sprints → un sprint ; Recettes
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : page d'un sprint [avant](../docs/pr-evidence/20261130170402136/sprint-avant.png) / [après](../docs/pr-evidence/20261130170402136/sprint-apres.png) · liste des recettes [avant](../docs/pr-evidence/20261130170402136/recettes-avant.png) / [après](../docs/pr-evidence/20261130170402136/recettes-apres.png) · règle [avant](../docs/pr-evidence/20261130170402136/regle-avant.png) / [après](../docs/pr-evidence/20261130170402136/regle-apres.png)
+- Preuves d'écran : page d'un sprint [avant](../../docs/pr-evidence/20261130170402136/sprint-avant.png) / [après](../../docs/pr-evidence/20261130170402136/sprint-apres.png) · liste des recettes [avant](../../docs/pr-evidence/20261130170402136/recettes-avant.png) / [après](../../docs/pr-evidence/20261130170402136/recettes-apres.png) · règle [avant](../../docs/pr-evidence/20261130170402136/regle-avant.png) / [après](../../docs/pr-evidence/20261130170402136/regle-apres.png)
 
 ## Notes / décisions
 
