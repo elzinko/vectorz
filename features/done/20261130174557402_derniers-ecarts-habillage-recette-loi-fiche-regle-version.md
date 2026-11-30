@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, finitions]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (bf685b0f)"
 evidence: before-after
 created: 2026-11-30
 ---
@@ -68,7 +68,7 @@ Relevé du contrôle du 30 novembre, après les finitions du sprint précédent 
 
 - l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Recettes → une recette ajoutée ; Loi → paquets ; Fiches → une fiche livrée ; Loi → une règle ; Versions → une version
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : recette [avant](../docs/pr-evidence/20261130174557402/recette-avant.png) / [après](../docs/pr-evidence/20261130174557402/recette-apres.png) · paquets de la Loi [avant](../docs/pr-evidence/20261130174557402/paquets-avant.png) / [après](../docs/pr-evidence/20261130174557402/paquets-apres.png) · critères d'une fiche [avant](../docs/pr-evidence/20261130174557402/fiche-avant.png) / [après](../docs/pr-evidence/20261130174557402/fiche-apres.png) · règle [avant](../docs/pr-evidence/20261130174557402/regle-avant.png) / [après](../docs/pr-evidence/20261130174557402/regle-apres.png) · version [avant](../docs/pr-evidence/20261130174557402/version-avant.png) / [après](../docs/pr-evidence/20261130174557402/version-apres.png)
+- Preuves d'écran : recette [avant](../../docs/pr-evidence/20261130174557402/recette-avant.png) / [après](../../docs/pr-evidence/20261130174557402/recette-apres.png) · paquets de la Loi [avant](../../docs/pr-evidence/20261130174557402/paquets-avant.png) / [après](../../docs/pr-evidence/20261130174557402/paquets-apres.png) · critères d'une fiche [avant](../../docs/pr-evidence/20261130174557402/fiche-avant.png) / [après](../../docs/pr-evidence/20261130174557402/fiche-apres.png) · règle [avant](../../docs/pr-evidence/20261130174557402/regle-avant.png) / [après](../../docs/pr-evidence/20261130174557402/regle-apres.png) · version [avant](../../docs/pr-evidence/20261130174557402/version-avant.png) / [après](../../docs/pr-evidence/20261130174557402/version-apres.png)
 
 ## Notes / décisions
 

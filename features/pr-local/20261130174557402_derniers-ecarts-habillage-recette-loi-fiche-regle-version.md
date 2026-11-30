@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261130174557402_derniers-ecarts-habillage-recette-loi-fiche-regle-version.md](../20261130174557402_derniers-ecarts-habillage-recette-loi-fiche-regle-version.md)
+> 🗎 Rendu de la fiche [features/20261130174557402_derniers-ecarts-habillage-recette-loi-fiche-regle-version.md](../done/20261130174557402_derniers-ecarts-habillage-recette-loi-fiche-regle-version.md)
 
 # 20261130174557402 — Derniers écarts d'habillage : chemin d'une recette, paquets de la Loi, cases cochées, ouverture d'une règle, en-tête d'une version
 
