@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, fiches]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (2105d1be)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -53,7 +53,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 4. Les réglages « Lot », « Afficher » et « Trier » de l'ancienne vue disparaissent : les filtres Version et
    Étape les remplacent. Les parkées suivent la puce « parkée : masquée », comme en Liste.
 5. Les menus de filtre qui se ferment et le tri du menu Version sont dans la fiche sœur
-   [Les menus de filtre des Fiches se ferment, et le menu Version se trie par version](done/20261129191417470_menus-de-filtre-se-ferment-version-triee.md).
+   [Les menus de filtre des Fiches se ferment, et le menu Version se trie par version](20261129191417470_menus-de-filtre-se-ferment-version-triee.md).
 
 ## Critères d'acceptation
 
@@ -72,7 +72,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 - vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → icône « Colonnes »
 - `ezk board process --json` donne les cinq étapes et `reviewIndetermine`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : Colonnes [avant](../docs/pr-evidence/20261129175146804/colonnes-avant.png) / [après](../docs/pr-evidence/20261129175146804/colonnes-apres.png) · [après, filtre P1 posé](../docs/pr-evidence/20261129175146804/colonnes-filtre-p1.png) · [retour en Liste, même filtre](../docs/pr-evidence/20261129175146804/liste-meme-filtre.png)
+- Preuves d'écran : Colonnes [avant](../../docs/pr-evidence/20261129175146804/colonnes-avant.png) / [après](../../docs/pr-evidence/20261129175146804/colonnes-apres.png) · [après, filtre P1 posé](../../docs/pr-evidence/20261129175146804/colonnes-filtre-p1.png) · [retour en Liste, même filtre](../../docs/pr-evidence/20261129175146804/liste-meme-filtre.png)
 
 ## Notes / décisions
 
@@ -84,7 +84,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 - 2026-11-29 — Charge à surveiller : 526 fiches sont affichées d'un coup, dont 474 livrées. La colonne
   « livrée » a besoin d'un « Afficher plus » avec son compte, comme les autres listes longues.
 - 2026-11-29 — Rappel : dans une carte déjà cliquable, le titre reste du texte. La règle est livrée, voir
-  [Dans une ligne ou une tuile cliquable, le titre n'est plus un lien en plus](done/20261129160038195_ligne-cliquable-sans-texte-lien.md).
+  [Dans une ligne ou une tuile cliquable, le titre n'est plus un lien en plus](20261129160038195_ligne-cliquable-sans-texte-lien.md).
 - 2026-11-29 — [ezk-pm] DoR : PAS PRÊTE tant qu'elle n'est pas coupée (8 critères après ajout de celui de la colonne « livrée »). Coupe : le pilote crée une sœur « Les menus de filtre se ferment et la version se trie » (points 5 et 6, critères 5 et 6), à tirer seule, et retire ces deux points de la présente fiche, qui garde la refonte des Colonnes (6 critères).
 - 2026-11-29 — [ezk-pm] Décision, étape « en revue » : une cinquième colonne, toujours présente (la maquette en a cinq). Quand la méthode publie `reviewIndetermine: true`, elle écrit « inconnue : GitHub est coupé » et aucun chiffre ; sinon elle montre ses fiches. Raison : zéro serait faux, l'absence cacherait l'étape. À CONFIRMER PAR LE PO.
 - 2026-11-29 — [ezk-pm] Critère ajouté : la colonne « livrée » (474 fiches) est bornée avec « Afficher plus (N sur M) ». Rappel : dans une carte de colonne, le titre reste du texte (carte déjà cliquable).

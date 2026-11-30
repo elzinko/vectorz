@@ -18,7 +18,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 - Le menu Version est trié par ordre alphabétique (`filterOptions`) : v0.19.0, v0.2.0, v0.20.0.
 
 Cette fiche a été coupée de
-[La vue Colonnes des Fiches garde la recherche, les filtres et le titre de la Liste](../20261129175146804_colonnes-des-fiches-gardent-les-filtres.md),
+[La vue Colonnes des Fiches garde la recherche, les filtres et le titre de la Liste](../done/20261129175146804_colonnes-des-fiches-gardent-les-filtres.md),
 trop grosse pour une story.
 
 ## Proposition

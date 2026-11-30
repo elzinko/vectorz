@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175146804_colonnes-des-fiches-gardent-les-filtres.md](../20261129175146804_colonnes-des-fiches-gardent-les-filtres.md)
+> 🗎 Rendu de la fiche [features/20261129175146804_colonnes-des-fiches-gardent-les-filtres.md](../done/20261129175146804_colonnes-des-fiches-gardent-les-filtres.md)
 
 # 20261129175146804 — La vue Colonnes des Fiches garde la recherche, les filtres et le titre de la Liste
 
