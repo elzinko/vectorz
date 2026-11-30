@@ -1,6 +1,6 @@
 /** lawModel — « ce qui s'applique ici » : règles en vigueur et état des paquets (fiche 20261126170000109). */
 import { describe, expect, it } from 'vitest';
-import { type LawData, type LawRule, enVigueur, loiProjetInstallee, paquets, reglePar, titreClair } from './lawModel.js';
+import { type LawData, type LawRule, enVigueur, loiProjetInstallee, loisQuiPortent, paquets, reglePar, titreClair } from './lawModel.js';
 
 const rule = (id: string, portee: LawRule['portee'], over: Partial<LawRule> = {}): LawRule => ({
   id,
@@ -91,5 +91,48 @@ describe('paquets', () => {
   });
   it('disponible quand aucune règle ne s’applique, réglé par « — »', () => {
     expect(by('libre')).toMatchObject({ enVigueur: 0, par: '—', etat: { kind: 'disponible', texte: 'disponible' } });
+  });
+});
+
+describe('loisQuiPortent — les deux lois d’une règle, d’après sa portée publiée', () => {
+  const lois: LawData['lois'] = {
+    globale: { chemin: '~/.claude/rules/iamthelaw.md', installee: true },
+    projet: { chemin: '.iamthelaw/ENTRY.md', installee: false },
+  };
+  const avecLois = (over: Partial<LawData> = {}): LawData => ({ ...law([]), lois, ...over });
+  const lignes = (portee: LawRule['portee'], data: LawData | null = avecLois()) =>
+    loisQuiPortent(data?.lois, rule('a/x', portee)).map((l) => [l.nom, l.chemin, l.installee, l.porte]);
+
+  it('une règle lue partout : la loi globale la porte, la loi du projet : non publié', () => {
+    expect(lignes('partout')).toEqual([
+      ['globale', '~/.claude/rules/iamthelaw.md', true, 'oui'],
+      ['projet', '.iamthelaw/ENTRY.md', false, 'non publié'],
+    ]);
+  });
+
+  it('une règle propre au projet : la loi du projet la porte, pas la globale', () => {
+    expect(lignes('projet')).toEqual([
+      ['globale', '~/.claude/rules/iamthelaw.md', true, 'non'],
+      ['projet', '.iamthelaw/ENTRY.md', false, 'oui'],
+    ]);
+  });
+
+  it.each(['demarrage', 'citee', 'rangee', 'orpheline'] as const)('une règle « %s » : aucune loi ne la porte', (portee) => {
+    expect(lignes(portee).map((l) => l[3])).toEqual(['non', 'non']);
+  });
+
+  it('une loi que la méthode ne publie pas : chemin et état « non publié », la portée reste dite', () => {
+    const sansProjet = avecLois({ lois: { globale: lois?.globale } });
+    expect(lignes('partout', sansProjet)).toEqual([
+      ['globale', '~/.claude/rules/iamthelaw.md', true, 'oui'],
+      ['projet', null, null, 'non publié'],
+    ]);
+  });
+
+  it('sans l’état des lois : deux lignes, chemins et état « non publié », portée dite', () => {
+    expect(lignes('projet', null)).toEqual([
+      ['globale', null, null, 'non'],
+      ['projet', null, null, 'oui'],
+    ]);
   });
 });

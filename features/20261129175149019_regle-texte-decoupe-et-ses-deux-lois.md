@@ -62,16 +62,16 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code et par command
 
 ## Critères d'acceptation
 
-- [ ] Une règle dont le texte porte « En clair. », « Symptôme fondateur » et « Mesure » s'affiche en trois
+- [x] Une règle dont le texte porte « En clair. », « Symptôme fondateur » et « Mesure » s'affiche en trois
   sections titrées. Un test le vérifie sur le texte d'une règle réelle.
-- [ ] Une règle qui écrit « Origin: » et « Measure (removability): » reçoit les titres « Origine » et
+- [x] Une règle qui écrit « Origin: » et « Measure (removability): » reçoit les titres « Origine » et
   « Mesure » ; son texte n'est pas modifié.
-- [ ] Une règle sans repère s'affiche en un bloc, comme avant.
-- [ ] « Lois qui la portent » montre deux lignes avec les chemins `~/.claude/rules/iamthelaw.md` et
+- [x] Une règle sans repère s'affiche en un bloc, comme avant.
+- [x] « Lois qui la portent » montre deux lignes avec les chemins `~/.claude/rules/iamthelaw.md` et
   `.iamthelaw/ENTRY.md`. Aucun chemin absolu de dossier personnel n'apparaît. Un test du serveur local le prouve.
-- [ ] Pour une règle « partout », la loi globale « la porte » et la loi du projet dit « non publié ». Pour une
+- [x] Pour une règle « partout », la loi globale « la porte » et la loi du projet dit « non publié ». Pour une
   règle « projet », l'inverse est dit en clair.
-- [ ] Capture avant / après jointe, sur une règle « partout » et une règle sans loi.
+- [x] Capture avant / après jointe, sur une règle « partout » et une règle sans loi.
 
 ## Comment vérifier
 
@@ -79,6 +79,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code et par command
 - `ezk law show --json` : `lois` et `regles[].portee`
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : règle récente [avant](../docs/pr-evidence/20261129175149019/regle-recente-avant.png) / [après](../docs/pr-evidence/20261129175149019/regle-recente-apres.png) · règle ancienne [avant](../docs/pr-evidence/20261129175149019/regle-ancienne-avant.png) / [après](../docs/pr-evidence/20261129175149019/regle-ancienne-apres.png)
 
 ## Notes / décisions
 
@@ -93,4 +94,6 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code et par command
   un dossier de travail secondaire. La fiche raccourcit le chemin, elle ne change pas le dossier lu.
 - 2026-11-29 — Le fil d'Ariane de la page et la place de la pastille de niveau ne sont pas traités ici.
 - 2026-11-29 — [ezk-pm] DoR : PRÊTE. Décision : une règle « partout » dit « la loi globale la porte » et, sur la ligne de la loi du projet, « non publié » (la méthode ne le dit pas, l'écran ne devine pas). Pas de volet méthode dans cette story. À CONFIRMER PAR LE PO. Suite : le pilote crée une fiche sœur d'idée « `ezk law show` publie les deux appartenances de chaque règle » (hors sprint 35).
+- 2026-11-29 — [développeur R, sprint 36] Liste retenue après relevé des 96 règles : En clair, Symptôme fondateur, Frontière, Mesure (« Mesure (removability) », « Mesure (retirabilité) », « Measure (removability) »), Origine (« Origine », « Origin »). Un autre repère en gras (« La règle. », « Preuve mince. », « Mesurable : ») ne devient pas une section : son bloc reste du texte et coupe la section d'avant. « Rationale: » n'a pas d'équivalent dans la liste : il reste du texte. Un titre Markdown (`##`) reste un titre du texte. Résultat : 34 règles sur 96 gagnent des sections, 62 restent d'un seul bloc. La méthode publie les chemins des lois en absolu ; le serveur local les raccourcit (`~/…` pour la globale, depuis la racine pour la loi du projet) et laisse tel quel un chemin hors de ces deux dossiers.
 - 2026-11-29 — [ezk-pm] La story touche aussi le serveur local (`products/cop1/packages/app`, route de la loi) : sa gate comprend `pnpm build` puis `npx vitest run products/cop1/packages/app`. Vague 4 (queue du lot).
+2026-11-30 — Livrée. Sur les 96 règles : 34 gagnent des sections, 62 restent en un bloc, parce que leur texte ne porte aucun repère. Titres retenus : En clair, Symptôme fondateur, Frontière, Mesure, Origine ; « Origin » et « Measure (removability) » s'affichent « Origine » et « Mesure », le corps n'est jamais réécrit ; un repère hors liste reste du texte et ferme la section d'avant. « Ce qu'elle impose », que la maquette dessine, n'apparaît pas : aucune règle ne l'écrit. Le serveur local raccourcit les chemins des deux lois. Pour une règle lue partout, la loi du projet dit « non publié » (décision du contrôle « prête », à confirmer par le PO ; la fiche de méthode sur les deux appartenances comblera ce trou). Les captures « après » viennent du serveur du développeur, le seul à porter le changement côté serveur à ce moment-là.

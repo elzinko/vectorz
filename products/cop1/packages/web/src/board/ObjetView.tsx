@@ -17,7 +17,8 @@ import { markdownDocument } from './markdownDocument.js';
 import { ConvoqueComposeLance, ConvoquePar, PlaceDansLaMethode } from './PlaceInMethod.js';
 import { type DorData, isDorData, isRegleObjet } from './onDemandModel.js';
 import { type OnDemandState, dorUrl, lawObjectUrl, useOnDemand } from './useOnDemand.js';
-import { type LawData, type LawRule, titreClair } from './lawModel.js';
+import { type LawData, type LawRule, type LigneLoi, type Porte, loisQuiPortent, titreClair } from './lawModel.js';
+import { aDesSections, decoupeRegle } from './ruleSections.js';
 import {
   PAQUET_DOD,
   type ObjetRef,
@@ -282,12 +283,33 @@ export function NonPublieParce({ reason }: { reason: string }): JSX.Element {
   );
 }
 
+/**
+ * Le texte rendu en Markdown, en sections titrées quand il porte des repères connus (« En clair »,
+ * « Mesure »…). Sans repère, il reste d'un seul bloc ; rien n'est réécrit.
+ */
+function RuleSections({ texte }: { texte: string }): JSX.Element {
+  const segments = decoupeRegle(texte);
+  if (!aDesSections(segments)) return <div className="bd md-doc in-card">{markdownDocument(texte)}</div>;
+  return (
+    <div className="bd md-doc in-card rule-sections">
+      {segments.map((s, i) =>
+        s.titre === null ? (
+          <div key={i}>{markdownDocument(s.corps)}</div>
+        ) : (
+          <div key={i} className="rule-sec">
+            <h4>{s.titre}</h4>
+            {markdownDocument(s.corps)}
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
+
 /** Le texte de la règle, tel que la méthode le publie (`ezk law show regle:<id> --json`), rendu en Markdown. */
 function RuleText({ projet, id }: { projet: string; id: string }): JSX.Element {
   const state = useOnDemand(lawObjectUrl(projet, 'regle', id), 'objet', isRegleObjet);
-  if (state.kind === 'ok' && state.value.texte.trim() !== '') {
-    return <div className="bd md-doc in-card">{markdownDocument(state.value.texte)}</div>;
-  }
+  if (state.kind === 'ok' && state.value.texte.trim() !== '') return <RuleSections texte={state.value.texte} />;
   if (state.kind === 'ok') return <NonPublieParce reason="le texte de cette règle est vide" />;
   if (state.kind === 'unavailable') return <NonPublieParce reason={state.reason} />;
   return (
@@ -297,7 +319,26 @@ function RuleText({ projet, id }: { projet: string; id: string }): JSX.Element {
   );
 }
 
-const lawFile = (law: LawData | null, key: string): string | null => law?.lois?.[key]?.chemin ?? null;
+const LOI_LIBELLE: Record<LigneLoi['nom'], string> = { globale: 'loi globale', projet: 'loi du projet' };
+const PORTE_TEXTE: Record<Exclude<Porte, 'non publié'>, string> = { oui: 'la porte', non: 'ne la porte pas' };
+
+/** Les deux lois d'une règle : chemin court, installée ou absente, la porte ou non. Rien n'est deviné. */
+function LoisQuiLaPortent({ law, rule }: { law: LawData | null; rule: LawRule }): JSX.Element {
+  return (
+    <ul className="loi-list" aria-label="Lois qui la portent">
+      {loisQuiPortent(law?.lois, rule).map((loi) => (
+        <li key={loi.nom}>
+          <span className="chip nt">{LOI_LIBELLE[loi.nom]}</span>
+          {loi.chemin === null ? <NonPublie /> : <span className="cmd">{loi.chemin}</span>}
+          <span className="note"> · </span>
+          {loi.installee === null ? <NonPublie /> : <span className="note">{loi.installee ? 'installée' : 'absente'}</span>}
+          <span className="note"> · </span>
+          {loi.porte === 'non publié' ? <NonPublie /> : <span className="note">{PORTE_TEXTE[loi.porte]}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function RulePage({ id, projet, law, onOpen }: { id: string; projet: string; law: LawData | null; onOpen: Open }): JSX.Element {
   const rule = regleDe(law, id);
@@ -311,7 +352,6 @@ function RulePage({ id, projet, law, onOpen }: { id: string; projet: string; law
       </>
     );
   }
-  const loiProjet = lawFile(law, 'projet');
   return (
     <>
       <PageHead title={titreClair(rule)}>
@@ -326,8 +366,7 @@ function RulePage({ id, projet, law, onOpen }: { id: string; projet: string; law
             <span className={rule.portee === 'partout' ? 'chip done' : 'chip idea'}>{EFFET_LABEL[rule.portee]}</span>
           </KvFact>
           <KvFact lab="Lois qui la portent">
-            <NonPublie />
-            {loiProjet && <span className="note"> · loi du projet : {loiProjet}</span>}
+            <LoisQuiLaPortent law={law} rule={rule} />
           </KvFact>
           <KvFact lab="Paquets">
             {rule.bundles.length === 0

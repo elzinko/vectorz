@@ -1083,3 +1083,10 @@ button.chip.sprint-retro-link:hover { border-color: currentColor; }
 /* --- Fiches en colonnes : l'étape inconnue et « Afficher plus » (fiche 20261129175146804) --- */
 .col-unknown { margin: 0; padding: 10px 13px; font-size: 13px; color: var(--muted); }
 .col-more { margin: 8px 13px; width: calc(100% - 26px); justify-content: center; }
+/* Fiche 20261129175149019 : la page d'une règle découpe son texte en sections titrées et nomme ses deux lois. */
+.rule-sec > h4 { margin: 14px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.rule-sec:first-child > h4 { margin-top: 4px; }
+.rule-sec p:last-child, .rule-sec ul:last-child { margin-bottom: 0; }
+.loi-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.loi-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.loi-list .cmd { margin-right: 0; }

@@ -110,19 +110,46 @@ function readRule(v: unknown): LawRule {
   };
 }
 
-function readLois(v: unknown): Record<string, LawInstalled> | undefined {
+/** Les deux dossiers que seul le serveur local connaît : la racine du projet lu, le dossier personnel. */
+export interface LawPlaces {
+  root?: string;
+  home?: string;
+}
+
+/** `dossier/suite` → `suite` ; `undefined` quand le chemin n'est pas dans ce dossier (un voisin au même préfixe non plus). */
+function sousLeDossier(chemin: string, dossier: string | undefined): string | undefined {
+  if (!dossier) return undefined;
+  const base = dossier.endsWith('/') ? dossier : `${dossier}/`;
+  return chemin.startsWith(base) ? chemin.slice(base.length) : undefined;
+}
+
+/**
+ * La méthode publie des chemins absolus. L'écran en montre la forme courte : la loi du poste depuis le
+ * dossier personnel (`~/.claude/rules/iamthelaw.md`), celle du projet depuis sa racine
+ * (`.iamthelaw/ENTRY.md`). Un chemin hors de ces dossiers reste tel que publié : rien n'est deviné.
+ */
+function cheminCourt(nom: string, chemin: string, { root, home }: LawPlaces): string {
+  if (nom === 'projet') return sousLeDossier(chemin, root) ?? chemin;
+  if (nom === 'globale') {
+    const depuisLeHome = sousLeDossier(chemin, home);
+    return depuisLeHome === undefined ? chemin : `~/${depuisLeHome}`;
+  }
+  return chemin;
+}
+
+function readLois(v: unknown, places: LawPlaces): Record<string, LawInstalled> | undefined {
   if (!isRecord(v)) return undefined;
   const lois: Record<string, LawInstalled> = {};
   for (const [nom, loi] of Object.entries(v)) {
     if (isRecord(loi) && typeof loi.chemin === 'string' && typeof loi.installee === 'boolean') {
-      lois[nom] = { chemin: loi.chemin, installee: loi.installee };
+      lois[nom] = { chemin: cheminCourt(nom, loi.chemin, places), installee: loi.installee };
     }
   }
   return lois;
 }
 
 /** Traduit la réponse ; lève `EzkContractError` si sa forme n'est pas celle du contrat v1. */
-export function translateLaw(json: unknown): LawViewData {
+export function translateLaw(json: unknown, places: LawPlaces = {}): LawViewData {
   if (!isRecord(json)) fail('réponse sans objet JSON');
   if (json.schema_version !== SUPPORTED_SCHEMA_VERSION) {
     fail(
@@ -153,6 +180,6 @@ export function translateLaw(json: unknown): LawViewData {
       regles: ids,
     });
   }
-  const lois = readLois(json.lois);
+  const lois = readLois(json.lois, places);
   return { ...(lois && { lois }), comptes: counts, regles: regles.map(readRule), objets: objects };
 }

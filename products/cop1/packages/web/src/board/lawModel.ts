@@ -109,6 +109,35 @@ export function loiProjetInstallee(law: LawData): 'oui' | 'non' | 'non publié' 
   return projet.installee ? 'oui' : 'non';
 }
 
+/** Une loi porte-t-elle la règle ? « non publié » quand la méthode ne le dit pas. */
+export type Porte = 'oui' | 'non' | 'non publié';
+
+/** Une des deux lois d'une règle : son chemin court, son état, et si elle porte la règle. */
+export interface LigneLoi {
+  nom: 'globale' | 'projet';
+  /** `null` : la méthode ne publie pas cette loi. */
+  chemin: string | null;
+  installee: boolean | null;
+  porte: Porte;
+}
+
+/**
+ * Les deux lois d'une règle, d'après sa portée publiée (contrat `law-show`, règle 4) : `partout` = son titre
+ * est dans la loi globale ; `projet` = dans la loi du projet, pas dans la globale ; toute autre portée = aucune
+ * loi ne l'installe. Pour une règle `partout`, la méthode ne dit pas si la loi du projet la porte aussi : la
+ * ligne du projet dit « non publié » sur ce seul point.
+ */
+export function loisQuiPortent(lois: LawData['lois'], rule: LawRule): LigneLoi[] {
+  const ligne = (nom: LigneLoi['nom'], porte: Porte): LigneLoi => {
+    const loi = lois?.[nom];
+    return { nom, chemin: loi?.chemin ?? null, installee: loi?.installee ?? null, porte };
+  };
+  return [
+    ligne('globale', rule.portee === 'partout' ? 'oui' : 'non'),
+    ligne('projet', rule.portee === 'projet' ? 'oui' : rule.portee === 'partout' ? 'non publié' : 'non'),
+  ];
+}
+
 export interface PaquetRow {
   nom: string;
   total: number;

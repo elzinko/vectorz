@@ -60,7 +60,10 @@ const philosophy = rule('testing/philosophy', { titre: 'Testing Philosophy', niv
 const orpheline = rule('docs/orpheline', { titre: 'Une règle orpheline', portee: 'orpheline' });
 
 const law: LawData = {
-  lois: { projet: { chemin: '.iamthelaw/ENTRY.md', installee: true } },
+  lois: {
+    globale: { chemin: '~/.claude/rules/iamthelaw.md', installee: true },
+    projet: { chemin: '.iamthelaw/ENTRY.md', installee: true },
+  },
   comptes: { total: 3, partout: 1, projet: 0, demarrage: 1, citee: 0, rangee: 0, orpheline: 1 },
   regles: [noDeadCode, philosophy, orpheline],
   objets: [
@@ -128,15 +131,28 @@ describe('page d’une règle', () => {
     expect(en.textContent).toContain('rules/clean-code/no-dead-code.md');
   });
 
-  it('rend le texte publié de la règle en Markdown, demandé une fois pour cette règle', async () => {
-    const texte = '- **En clair.** Un compte qui contredit sa liste ment.\n- **Mesure.** Zéro « pas compris ».';
+  it('découpe le texte publié en sections titrées, demandé une fois pour cette règle', async () => {
+    const texte = '- **En clair.** Un compte qui contredit sa liste ment.\n- **Symptôme fondateur** (rétro du 2026-09-21) : un `MAX_FACTS`.\n- **Mesure.** Zéro « pas compris ».';
     const fetchMock = serve({ objet: { state: 'ok', objet: { genre: 'regle', id: noDeadCode.id, texte } } });
     render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} {...NO_PAGE_LINKS} />);
-    const items = await within(await screen.findByRole('region', { name: 'Le texte' })).findAllByRole('listitem');
-    expect(items.map((i) => i.textContent)).toEqual(['En clair. Un compte qui contredit sa liste ment.', 'Mesure. Zéro « pas compris ».']);
-    expect(within(items[0] as HTMLElement).getByText('En clair.').tagName).toBe('B');
+    const texteCard = await screen.findByRole('region', { name: 'Le texte' });
+    const titres = await within(texteCard).findAllByRole('heading', { level: 4 });
+    expect(titres.map((t) => t.textContent)).toEqual(['En clair', 'Symptôme fondateur', 'Mesure']);
+    expect(titres[0]?.nextElementSibling?.textContent).toBe('Un compte qui contredit sa liste ment.');
+    expect(titres[1]?.nextElementSibling?.textContent).toBe('(rétro du 2026-09-21) : un MAX_FACTS.');
+    expect(within(texteCard).queryAllByRole('listitem')).toEqual([]);
     const demandes = fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/law-object/'));
     expect(demandes.map(([url]) => url)).toEqual([`/api/law-object/${project.name}?genre=regle&id=clean-code%2Fno-dead-code`]);
+  });
+
+  it('un texte sans repère s’affiche d’un seul bloc, comme avant', async () => {
+    const texte = '- Fix bugs with a test that captures them\n- Keep unit tests fast';
+    serve({ objet: { state: 'ok', objet: { genre: 'regle', id: noDeadCode.id, texte } } });
+    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} {...NO_PAGE_LINKS} />);
+    const texteCard = await screen.findByRole('region', { name: 'Le texte' });
+    const items = await within(texteCard).findAllByRole('listitem');
+    expect(items.map((i) => i.textContent)).toEqual(['Fix bugs with a test that captures them', 'Keep unit tests fast']);
+    expect(within(texteCard).queryAllByRole('heading', { level: 4 })).toEqual([]);
   });
 
   it('pendant la lecture du texte, la carte le dit', async () => {
@@ -165,10 +181,51 @@ describe('page d’une règle', () => {
     expect(card('Le texte').textContent).toContain('non publié · Identifiant refusé : lettres, chiffres.');
   });
 
-  it('dit « non publié » pour les lois de la règle et son rôle dans le process', async () => {
+  it('dit « non publié » pour le rôle de la règle dans le process', async () => {
     await ouvrir();
     expect(card('Où elle joue dans le process').textContent).toContain('non publié');
-    expect(card('En-tête').textContent).toContain('Lois qui la portentnon publié');
+  });
+
+  describe('« Lois qui la portent » — les deux lois, avec leur chemin court', () => {
+    const lignesDeLois = () => within(screen.getByRole('list', { name: 'Lois qui la portent' })).getAllByRole('listitem').map((li) => li.textContent);
+
+    it('une règle lue partout : la loi globale la porte, la loi du projet dit « non publié »', async () => {
+      await ouvrir();
+      expect(lignesDeLois()).toEqual([
+        'loi globale~/.claude/rules/iamthelaw.md · installée · la porte',
+        'loi du projet.iamthelaw/ENTRY.md · installée · non publié',
+      ]);
+    });
+
+    it('une règle lue au démarrage : aucune des deux lois ne la porte', async () => {
+      await renderObjet({ kind: 'regle', id: philosophy.id, label: 'Testing Philosophy' });
+      expect(lignesDeLois()).toEqual([
+        'loi globale~/.claude/rules/iamthelaw.md · installée · ne la porte pas',
+        'loi du projet.iamthelaw/ENTRY.md · installée · ne la porte pas',
+      ]);
+    });
+
+    it('une règle propre au projet : la loi du projet la porte, la loi globale non', async () => {
+      const propre = rule('projet/propre', { titre: 'Une règle du projet', portee: 'projet' });
+      await renderObjet({ kind: 'regle', id: propre.id, label: 'Une règle du projet' }, { law: { state: 'ok', law: { ...law, regles: [...law.regles, propre] } } });
+      expect(lignesDeLois()).toEqual([
+        'loi globale~/.claude/rules/iamthelaw.md · installée · ne la porte pas',
+        'loi du projet.iamthelaw/ENTRY.md · installée · la porte',
+      ]);
+    });
+
+    it('une loi absente est dite « absente » ; aucun dossier personnel n’apparaît', async () => {
+      const sansProjet = { ...law, lois: { ...law.lois, projet: { chemin: '.iamthelaw/ENTRY.md', installee: false } } };
+      await ouvrir({ law: { state: 'ok', law: sansProjet } });
+      expect(lignesDeLois()[1]).toBe('loi du projet.iamthelaw/ENTRY.md · absente · non publié');
+      expect(card('En-tête').textContent).not.toContain('/Users/');
+    });
+
+    it('une méthode qui ne publie pas l’état des lois : chemins et état « non publié », la portée reste dite', async () => {
+      const { lois: _lois, ...sansLois } = law;
+      await ouvrir({ law: { state: 'ok', law: sansLois } });
+      expect(lignesDeLois()).toEqual(['loi globalenon publié · non publié · la porte', 'loi du projetnon publié · non publié · non publié']);
+    });
   });
 
   it('appliquée par : un lien vers chaque compétence et agent, sans doublon', async () => {
