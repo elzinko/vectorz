@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, finitions]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (9f478fac)"
 evidence: before-after
 created: 2026-11-30
 ---
@@ -64,7 +64,7 @@ page (`ProcessView.tsx`), mais ne font pas partie du schéma (`ProcessMap.tsx` e
 - l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Process → cliquer chaque case
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - `git diff main -- products/cop1/packages/web/src/board/ProcessMap.tsx products/cop1/packages/web/src/board/ProcessSections.tsx products/cop1/packages/web/src/board/processLayout.ts products/cop1/packages/web/src/board/processCrossings.ts products/cop1/packages/web/src/board/semanticZoom.ts` (vide)
-- Preuves d'écran : page Process [avant](../docs/pr-evidence/20261130174556192/process-avant.png) / [après](../docs/pr-evidence/20261130174556192/process-apres.png) · schéma [avant](../docs/pr-evidence/20261130174556192/schema-avant.png) / [après](../docs/pr-evidence/20261130174556192/schema-apres.png) (même empreinte) · [Fiches ouvertes depuis la case idée](../docs/pr-evidence/20261130174556192/fiches-ouverte-idee.png)
+- Preuves d'écran : page Process [avant](../../docs/pr-evidence/20261130174556192/process-avant.png) / [après](../../docs/pr-evidence/20261130174556192/process-apres.png) · schéma [avant](../../docs/pr-evidence/20261130174556192/schema-avant.png) / [après](../../docs/pr-evidence/20261130174556192/schema-apres.png) (même empreinte) · [Fiches ouvertes depuis la case idée](../../docs/pr-evidence/20261130174556192/fiches-ouverte-idee.png)
 
 ## Notes / décisions
 

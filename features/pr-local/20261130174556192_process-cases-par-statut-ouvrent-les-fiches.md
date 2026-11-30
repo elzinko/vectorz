@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261130174556192_process-cases-par-statut-ouvrent-les-fiches.md](../20261130174556192_process-cases-par-statut-ouvrent-les-fiches.md)
+> 🗎 Rendu de la fiche [features/20261130174556192_process-cases-par-statut-ouvrent-les-fiches.md](../done/20261130174556192_process-cases-par-statut-ouvrent-les-fiches.md)
 
 # 20261130174556192 — Process : les cases « Mes fiches par statut » ouvrent les Fiches, et la case idée dit ses bloquées
 
