@@ -6,7 +6,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { VersionsView } from './VersionsView.js';
+import { VersionsView, repartitionLivrees } from './VersionsView.js';
 import { isPublished } from './testing/methodPublished.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
@@ -246,14 +246,14 @@ describe('VersionsView — la page d’une version', () => {
     const objectifs = screen.getByRole('heading', { name: /Objectifs de cette version/ }).closest('section') as HTMLElement;
     expect(within(objectifs).getByText('board').className).toContain('chip ms');
     expect(objectifs.textContent).toContain('Mission control lisible');
-    expect(objectifs.textContent).toContain('1 fiches ici · 7 / 10 livrées au total');
+    expect(objectifs.textContent).toContain('1 fiches livrées ici · 7 / 10 livrées au total');
     expect(screen.getByText(/la méthode ne publie pas les lancements par version/)).toBeTruthy();
   });
 
   it('un objectif non publié dit « non publié », jamais 0', () => {
     const p = { ...project, objectifs: [] };
     render(<VersionsView project={p} onOpenFiche={() => {}} onSeeLivrees={() => {}} onOpenObjectif={() => {}} initialOpen="v0.2.0" now={now} onFocusChange={() => {}} />);
-    expect(screen.getByText('fiches ici : non publié')).toBeTruthy();
+    expect(screen.getByText('fiches livrées ici : non publié')).toBeTruthy();
   });
 
   it('les fiches livrées s’affichent par pages courtes avec « Afficher plus » et un compteur de ce qui est affiché', async () => {
@@ -345,5 +345,84 @@ describe('VersionsView — les liens de la page d’une version (fiche 202611291
     cleanup();
     render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} onOpenObjectif={() => {}} initialOpen="v0.3.0" now={now} onFocusChange={() => {}} />);
     expect(screen.getByRole('heading', { level: 2, name: /^v0\.3\.0 En cours/ })).toBeTruthy();
+  });
+});
+
+describe('VersionsView — les comptes d’une version se recoupent (fiche 20261130170401032)', () => {
+  const obj = (slug: string, livrees: string[]) => ({ slug, nom: `Objectif ${slug}`, status: 'in-progress', total: 9, shipped: livrees.length, counts: {}, aFaire: [], livrees, versions: ['v0.8.0'] });
+  const ids = ['a1', 'a2', 'a3', 'b1', 'x1', 'x2', 'x3'];
+  const lotMixte = lot('v0.8.0', { livrees: ids, milestones: ['alpha', 'beta'], aFaire: ['z1'] });
+  const mixte: BoardProject = {
+    ...project,
+    objectifs: [obj('alpha', ['a1', 'a2', 'a3', 'hors-version']), obj('beta', ['b1'])],
+    fiches: { ...project.fiches, ...Object.fromEntries([...ids, 'z1'].map((id) => [id, fiche(id, `Fiche ${id}`)])) },
+    versionsPage: { ...page, lots: [lotMixte, ...page.lots] },
+  };
+  const open = (p: BoardProject, onOpenObjectif: (slug: string) => void = () => {}, onOpenFiche: (id: string) => void = () => {}) =>
+    render(<VersionsView project={p} onOpenFiche={onOpenFiche} onSeeLivrees={() => {}} onOpenObjectif={onOpenObjectif} initialOpen="v0.8.0" now={now} onFocusChange={() => {}} />);
+
+  it('la somme des tuiles et de « sans objectif » est le total « N livrées », par la même fonction', () => {
+    const { parObjectif, sansObjectif } = repartitionLivrees(lotMixte, mixte);
+    expect(parObjectif).toEqual([
+      { slug: 'alpha', here: 3 },
+      { slug: 'beta', here: 1 },
+    ]);
+    expect(sansObjectif).toBe(3);
+    expect(parObjectif.reduce((n, o) => n + (o.here ?? 0), 0) + (sansObjectif ?? 0)).toBe(lotMixte.livrees.length);
+  });
+
+  it('une fiche à faire de la version n’entre pas dans les tuiles : elles comptent des livrées, comme le total', () => {
+    const aFaireDansAlpha = { ...mixte, objectifs: [obj('alpha', ['a1', 'a2', 'a3']), obj('beta', ['b1'])].map((o) => (o.slug === 'alpha' ? { ...o, aFaire: ['z1'] } : o)) };
+    expect(repartitionLivrees(lotMixte, aFaireDansAlpha).parObjectif[0]).toEqual({ slug: 'alpha', here: 3 });
+  });
+
+  it('une fiche listée par deux objectifs n’est comptée qu’une fois', () => {
+    const double = { ...mixte, objectifs: [obj('alpha', ['a1', 'a2', 'a3', 'b1']), obj('beta', ['b1'])] };
+    const { parObjectif, sansObjectif } = repartitionLivrees(lotMixte, double);
+    expect(parObjectif.reduce((n, o) => n + (o.here ?? 0), 0) + (sansObjectif ?? 0)).toBe(lotMixte.livrees.length);
+  });
+
+  it('l’écran dit « 3 fiches livrées sans objectif » sous les tuiles, et le total annoncé est 7', () => {
+    open(mixte);
+    const objectifs = screen.getByRole('heading', { name: /Objectifs de cette version/ }).closest('section') as HTMLElement;
+    expect(objectifs.textContent).toContain('3 fiches livrées ici');
+    expect(objectifs.textContent).toContain('1 fiches livrées ici');
+    expect(within(objectifs).getByText('3 fiches livrées sans objectif')).toBeTruthy();
+    expect(screen.getByText(/7 livrées/)).toBeTruthy();
+  });
+
+  it('sans fiche sans objectif, la ligne n’apparaît pas', () => {
+    const complet = { ...mixte, objectifs: [obj('alpha', ids.slice(0, 5)), obj('beta', ids.slice(5))] };
+    open(complet);
+    expect(screen.queryByText(/sans objectif/)).toBeNull();
+  });
+
+  it('un objectif de la version non publié : « sans objectif » dit « non publié », jamais un chiffre deviné', () => {
+    open({ ...mixte, objectifs: [obj('alpha', ['a1'])] });
+    expect(screen.getByText('fiches livrées sans objectif : non publié')).toBeTruthy();
+  });
+
+  it('une version sans objectif : toutes ses livrées sont sans objectif', () => {
+    open({ ...mixte, versionsPage: { ...page, lots: [lot('v0.8.0', { livrees: ['x1', 'x2'] }), ...page.lots] } });
+    expect(screen.getByText('2 fiches livrées sans objectif')).toBeTruthy();
+  });
+
+  it('une fiche livrée porte la pastille de son objectif ; elle l’ouvre et n’ouvre pas la fiche', async () => {
+    const onOpenObjectif = vi.fn();
+    const onOpenFiche = vi.fn();
+    open(mixte, onOpenObjectif, onOpenFiche);
+    const ligne = screen.getByLabelText('Ouvrir Fiche b1');
+    await userEvent.click(within(ligne).getByRole('button', { name: 'beta' }));
+    expect(onOpenObjectif).toHaveBeenCalledWith('beta');
+    expect(onOpenFiche).not.toHaveBeenCalled();
+    await userEvent.click(within(ligne).getByText('Fiche b1'));
+    expect(onOpenFiche).toHaveBeenCalledWith('b1');
+  });
+
+  it('une fiche sans objectif n’a pas de pastille, et sa ligne reste la seule cible de la fiche', () => {
+    open(mixte);
+    const ligne = screen.getByLabelText('Ouvrir Fiche x1');
+    expect(within(ligne).queryAllByRole('button')).toHaveLength(0);
+    expectRowIsTheOnlyTarget(ligne, 'Fiche x1');
   });
 });

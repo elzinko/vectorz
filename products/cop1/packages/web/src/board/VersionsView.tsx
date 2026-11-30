@@ -42,13 +42,24 @@ function contentWords(l: VersionLot): string {
   return parts.join(' · ');
 }
 
-/** Combien de fiches de la version tombent dans chacun de ses objectifs, publiés par la méthode. */
-function objectifsOfLot(l: VersionLot, project: BoardProject): { slug: string; here: number | null }[] {
-  const ids = [...l.livrees, ...l.aFaire];
-  return l.milestones.map((slug) => {
-    const o = project.objectifs?.find((x) => x.slug === slug);
-    return { slug, here: o ? ids.filter((id) => o.livrees.includes(id) || o.aFaire.includes(id)).length : null };
-  });
+/**
+ * Où tombent les fiches LIVRÉES d'une version : une fiche appartient à l'objectif publié (parmi ceux de la version)
+ * qui la liste parmi ses livrées. Une seule fonction, une seule liste (`l.livrees`) : la somme des tuiles et de
+ * « sans objectif » est toujours le total « N livrées ». `sansObjectif` vaut `null` quand un objectif de la version
+ * n'est pas publié : on ne peut pas dire alors quelles fiches n'en ont aucun.
+ */
+export function repartitionLivrees(
+  l: VersionLot,
+  project: BoardProject,
+): { parObjectif: { slug: string; here: number | null }[]; sansObjectif: number | null; objectifDe: (id: string) => string | undefined } {
+  const publies = l.milestones.map((slug) => project.objectifs?.find((x) => x.slug === slug));
+  const objectifDe = (id: string): string | undefined => publies.find((o) => o?.livrees.includes(id))?.slug;
+  const parObjectif = l.milestones.map((slug, i) => ({
+    slug,
+    here: publies[i] ? l.livrees.filter((id) => objectifDe(id) === slug).length : null,
+  }));
+  const sansObjectif = publies.includes(undefined) ? null : l.livrees.filter((id) => objectifDe(id) === undefined).length;
+  return { parObjectif, sansObjectif, objectifDe };
 }
 
 export interface VersionsViewProps {
@@ -267,6 +278,8 @@ function VersionPage({
 }): JSX.Element {
   const [shown, setShown] = useState(FICHES_PAGE);
   const visible = l.livrees.slice(0, shown);
+  const { parObjectif, sansObjectif, objectifDe } = repartitionLivrees(l, project);
+  const sansLine = sansObjectif === null ? 'fiches livrées sans objectif : non publié' : sansObjectif > 0 ? `${sansObjectif} fiches livrées sans objectif` : null;
   return (
     <>
       <PageHead
@@ -326,7 +339,7 @@ function VersionPage({
           </div>
         ) : (
           <div className="ver-objs">
-            {objectifsOfLot(l, project).map(({ slug, here }) => {
+            {parObjectif.map(({ slug, here }) => {
               const o = project.objectifs?.find((x) => x.slug === slug);
               return (
                 <div key={slug} className="ver-obj" {...(o ? openable(() => onOpenObjectif(slug), o.nom ?? slug) : {})}>
@@ -335,12 +348,17 @@ function VersionPage({
                   </span>
                   <span className="ttl">{o?.nom ?? 'nom non publié'}</span>
                   <span className="meta">
-                    {here !== null ? `${here} fiches ici` : 'fiches ici : non publié'}
+                    {here !== null ? `${here} fiches livrées ici` : 'fiches livrées ici : non publié'}
                     {o ? ` · ${o.shipped} / ${o.total} livrées au total` : ''}
                   </span>
                 </div>
               );
             })}
+          </div>
+        )}
+        {sansLine && (
+          <div className="row">
+            <span className="meta">{sansLine}</span>
           </div>
         )}
       </section>
@@ -358,9 +376,24 @@ function VersionPage({
           Fiches livrées
           <InfoButton text="Les fiches livrées dans cette version ; chacune s'ouvre." />
         </h3>
-        {visible.map((id) => (
-          <FicheLine key={id} id={id} project={project} onOpenFiche={onOpenFiche} />
-        ))}
+        {visible.map((id) => {
+          const slug = objectifDe(id);
+          return (
+            <FicheLine
+              key={id}
+              id={id}
+              project={project}
+              onOpenFiche={onOpenFiche}
+              objectif={
+                slug && (
+                  <button type="button" className="chip ms" title="Ouvrir la page de l'objectif" onClick={() => onOpenObjectif(slug)}>
+                    {slug}
+                  </button>
+                )
+              }
+            />
+          );
+        })}
         <div className="ver-foot">
           {visible.length < l.livrees.length ? (
             <button type="button" className="btn ghost sm more-btn" onClick={() => setShown((n) => n + FICHES_PAGE)}>

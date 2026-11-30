@@ -34,9 +34,15 @@ import {
   type Tier,
   type ToolConfig,
 } from './configModel.js';
-import { DOD_REF, DOR_REF, type ObjetRef } from './objetModel.js';
+import { DOD_REF, DOR_REF, type ObjetRef, ajoutsDor, comptesDod, reglesDod } from './objetModel.js';
+import { LAW_READING } from './annuaireModel.js';
+import type { LawData } from './lawModel.js';
+import { isDorData } from './onDemandModel.js';
+import { useDaemonContract } from './useDaemonContract.js';
+import { dorUrl, useOnDemand } from './useOnDemand.js';
 import type { BoardProject, PlanState } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
+import { NonPublieParce } from './ObjetView.js';
 import { CommandHint } from './PlanBits.js';
 import { FILE_SETTINGS, fileSettingText, githubSettingCount, githubState, levelGeste } from './pluginModel.js';
 
@@ -211,7 +217,35 @@ function OtherPasses({ release }: { release: ReleaseData | undefined }): JSX.Ele
   );
 }
 
-function ProcessBlock({ config, onOpenObjet, onOpenProcess }: { config: ProjectConfig; onOpenObjet: (ref: ObjetRef) => void; onOpenProcess: () => void }): JSX.Element {
+/** Ce que dit une ligne quand sa lecture n'a pas rendu de valeur : « lecture… », ou « non publié » avec la raison. */
+function SansValeur({ state }: { state: { kind: string; reason?: string } }): JSX.Element {
+  if (state.kind === 'unavailable') return <NonPublieParce reason={state.reason ?? NOT_PUBLISHED} />;
+  return (
+    <span className="note" role="status">
+      lecture…
+    </span>
+  );
+}
+
+/**
+ * Le compte de règles de la DoD vient de la même lecture et de la même fonction que la page DoD
+ * (`reglesDod`, `comptesDod`) ; « socle seul » ou « socle + N ajouts » de la DoR vient de `ezk dor show --json`.
+ */
+function ProcessBlock({
+  projet,
+  config,
+  onOpenObjet,
+  onOpenProcess,
+}: {
+  projet: string;
+  config: ProjectConfig;
+  onOpenObjet: (ref: ObjetRef) => void;
+  onOpenProcess: () => void;
+}): JSX.Element {
+  const law = useDaemonContract<LawData>(projet, LAW_READING);
+  const dor = useOnDemand(dorUrl(projet), 'dor', isDorData);
+  const dodTexte = law.kind === 'ok' ? comptesDod(reglesDod(law.contract)) : null;
+  const dorTexte = dor.kind === 'ok' ? ajoutsDor(dor.value) : null;
   return (
     <section className="card">
       <h3>
@@ -225,14 +259,16 @@ function ProcessBlock({ config, onOpenObjet, onOpenProcess }: { config: ProjectC
       <SettingRow lab="Grooming" info={`Les techniques que l'agent applique quand il groome une fiche, telles que la config les pré-règle. ${fileSettingText(FILE_SETTINGS.grooming)}`}>
         {groomingText(config.groomingTechniques)}
       </SettingRow>
-      <SettingRow lab="DoR" onOpen={() => onOpenObjet(DOR_REF)} info="Ce que « prête » veut dire pour une fiche : un socle de la méthode, sans champ ajouté par le projet.">
+      <SettingRow lab="DoR" onOpen={() => onOpenObjet(DOR_REF)} info="Ce que « prête » veut dire pour une fiche : le socle de la méthode, plus les ajouts du projet. Source : ezk dor show --json (ajouts[]).">
         <span className="chip ok">oui</span>
-        <span className="note"> · socle de la méthode</span>
+        <span className="note"> · </span>
+        {dorTexte ?? <SansValeur state={dor} />}
       </SettingRow>
       <div className="psub">Construire un sprint</div>
-      <SettingRow lab="DoD" onOpen={() => onOpenObjet(DOD_REF)} info="Ce que « fini » veut dire pour une fiche. Le nombre de règles n'est pas publié par la méthode.">
+      <SettingRow lab="DoD" onOpen={() => onOpenObjet(DOD_REF)} info="Ce que « fini » veut dire pour une fiche. Source : ezk law show --json (règles du paquet dod), la même lecture que la page DoD.">
         <span className="chip ok">oui</span>
-        <span className="note"> · règles : {NOT_PUBLISHED}</span>
+        <span className="note"> · </span>
+        {dodTexte ?? <SansValeur state={law} />}
       </SettingRow>
       <SettingRow
         lab="Revue adverse"
@@ -422,7 +458,7 @@ export function ConfigView({ project, tool, roles, onSetRole, onGotoTool, onOpen
       />
       <div className="cfgcol">
         <ProjectBlock config={c} name={project.name} />
-        <ProcessBlock config={c} onOpenObjet={onOpenObjet} onOpenProcess={onOpenProcess} />
+        <ProcessBlock projet={project.name} config={c} onOpenObjet={onOpenObjet} onOpenProcess={onOpenProcess} />
         <LevelsBlock rows={levels} errors={agentErrors} onGotoTool={c.niveaux ? undefined : onGotoTool} gestes={Boolean(c.niveaux)} />
         {!c.niveaux && <RolesCard roles={roles} tool={tool} onSetRole={onSetRole} />}
         <PluginsBlock config={c} onOpenPlugin={onOpenPlugin} />

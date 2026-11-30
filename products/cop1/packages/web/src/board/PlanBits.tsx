@@ -113,11 +113,14 @@ export function FicheLine({
   onOpenFiche,
   extra,
   tile,
+  objectif,
 }: {
   id: string;
   project: BoardProject;
   onOpenFiche: (id: string) => void;
   extra?: string;
+  /** La pastille de l'objectif de la fiche : un bouton qui ouvre CET objectif (un autre objet que la ligne). */
+  objectif?: ReactNode;
   /** Une tuile de la maquette (titre, puis pastilles) au lieu d'une ligne. */
   tile?: boolean;
 }): JSX.Element {
@@ -145,6 +148,7 @@ export function FicheLine({
         {f?.blocked ? <BlockedChip reason={f.blocked} /> : null}
       </span>
       <span className="meta">
+        {objectif}
         {f ? <span className={`chip ${f.status}`}>{FICHE_STATUS[f.status] ?? f.status}</span> : '—'}
         {extra ? ` · ${extra}` : ''}
       </span>

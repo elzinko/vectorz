@@ -51,23 +51,25 @@ Relevé du contrôle du 30 novembre, sur l'état final du chantier :
 
 ## Critères d'acceptation
 
-- [ ] La page d'une idée n'affiche pas « Livrée par » ; celle d'une fiche livrée l'affiche. Un test couvre les
+- [x] La page d'une idée n'affiche pas « Livrée par » ; celle d'une fiche livrée l'affiche. Un test couvre les
   deux cas.
-- [ ] Sur la page d'une version, la somme des tuiles d'objectifs et de la ligne « sans objectif » égale le
+- [x] Sur la page d'une version, la somme des tuiles d'objectifs et de la ligne « sans objectif » égale le
   total « N livrées ». Un test le vérifie avec des fiches sans objectif.
-- [ ] Une fiche livrée d'une version porte la pastille de son objectif ; un clic ouvre la page de cet objectif.
+- [x] Une fiche livrée d'une version porte la pastille de son objectif ; un clic ouvre la page de cet objectif.
   La ligne reste une seule cible pour la fiche.
-- [ ] La ligne DoD de la Configuration affiche le même nombre de règles que la page DoD. Un test donne aux
+- [x] La ligne DoD de la Configuration affiche le même nombre de règles que la page DoD. Un test donne aux
   deux la même source et compare.
-- [ ] La ligne DoR de la Configuration dit « socle seul » sans ajout, et nomme le nombre d'ajouts quand le projet
+- [x] La ligne DoR de la Configuration dit « socle seul » sans ajout, et nomme le nombre d'ajouts quand le projet
   en a. Un test couvre les deux cas.
-- [ ] Capture avant / après jointe pour la page d'une idée, la page d'une version et la page Configuration.
+- [x] Capture avant / après jointe pour la page d'une idée, la page d'une version et la page Configuration.
 
 ## Comment vérifier
 
 - l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → une idée ; Versions → v0.23.0 ; Configuration
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : idée [avant](../docs/pr-evidence/20261130170401032/idee-avant.png) / [après](../docs/pr-evidence/20261130170401032/idee-apres.png) · version [avant](../docs/pr-evidence/20261130170401032/version-avant.png) / [après](../docs/pr-evidence/20261130170401032/version-apres.png) · Configuration [avant](../docs/pr-evidence/20261130170401032/configuration-avant.png) / [après](../docs/pr-evidence/20261130170401032/configuration-apres.png)
 
 ## Notes / décisions
 
 - 2026-11-30 — Fiche née du dernier tour des 29 pages (rapports du 30 novembre). Écran seul : aucune donnée nouvelle à publier.
+2026-11-30 — Livrée. Sur l'instance du pilote, la version v0.23.0 compte 118 fiches livrées : 87 rangées sous un de ses huit objectifs, 31 sans objectif ; le total était juste, il manquait la ligne qui explique l'écart. Les tuiles d'objectifs comptent maintenant les seules fiches LIVRÉES de la version ; les fiches à faire restent dans « Contenu ». Une fiche listée par deux objectifs est comptée une fois, au premier objectif de la liste publiée. La ligne DoD de la Configuration affiche « 5 règles · 4 MUST, 1 SHOULD », lu comme la page DoD ; la ligne DoR dit « socle seul », lu dans `ezk dor show --json`. Le cas « socle + N ajouts » n'est prouvé que par test : vectorz n'a aucun ajout.

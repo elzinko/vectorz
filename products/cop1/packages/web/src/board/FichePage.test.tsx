@@ -118,6 +118,16 @@ describe('FichePage — les cartes de la maquette', () => {
 });
 
 describe('FichePage — Livrée par', () => {
+  it.each(['idea', 'ready', 'wip', 'parked'] as const)('une fiche à l’étape « %s » n’affiche pas la carte : rien n’est encore livré', (status) => {
+    page({ status });
+    expect(screen.queryByRole('region', { name: 'Livrée par' })).toBeNull();
+  });
+
+  it('une fiche livrée affiche la carte', () => {
+    page({ status: 'done' });
+    expect(screen.getByRole('region', { name: 'Livrée par' })).toBeTruthy();
+  });
+
   it('nomme le sprint que la méthode publie et mène à sa page', async () => {
     const { onOpenSprint } = page();
     const card = screen.getByRole('region', { name: 'Livrée par' });
@@ -446,6 +456,11 @@ describe('Board — la page d’une fiche', () => {
     return first;
   };
   const data = (): BoardData => ({ vectorz: { ...baseProject, plan: { state: 'ok' } } });
+  /** Le même board, dont la fiche cible est livrée : seule une fiche livrée porte « Livrée par ». */
+  const dataLivree = (): BoardData => {
+    const t = target();
+    return { vectorz: { ...baseProject, plan: { state: 'ok' }, fiches: { ...baseProject.fiches, [t.id]: { ...t, status: 'done' } } } };
+  };
 
   it('un clic sur une fiche de la liste ouvre sa page ; le fil d’Ariane ramène à la liste', async () => {
     boardAnswering(data());
@@ -460,7 +475,7 @@ describe('Board — la page d’une fiche', () => {
   });
 
   it('le lien « Revue adverse » ouvre la page de la revue, et son fil d’Ariane revient à la fiche', async () => {
-    boardAnswering(data());
+    boardAnswering(dataLivree());
     render(<Board />);
     await userEvent.click(await screen.findByRole('button', { name: 'Fiches' }));
     await userEvent.click(screen.getByText(target().title));
@@ -475,7 +490,7 @@ describe('Board — la page d’une fiche', () => {
   it('« Livrée par » mène à la page du sprint', async () => {
     const t = target();
     const livre: SprintSummary = { ...sprint, livrees: [{ id: t.id, title: t.title }] };
-    boardAnswering({ vectorz: { ...baseProject, plan: { state: 'ok' }, lastSprints: [livre] } });
+    boardAnswering({ vectorz: { ...dataLivree().vectorz, lastSprints: [livre] } as BoardProject });
     render(<Board />);
     await userEvent.click(await screen.findByRole('button', { name: 'Fiches' }));
     await userEvent.click(screen.getByText(t.title));

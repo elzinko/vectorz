@@ -2,11 +2,73 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigView } from './ConfigView.js';
+import type { DorData } from './onDemandModel.js';
+import type { LawData, LawRule } from './lawModel.js';
+import { ObjetView } from './ObjetView.js';
+import { NO_PAGE_LINKS } from './testing/noPageLinks.js';
 import { defaultToolConfig, effortLabel, projectFolder, tierLabel } from './configModel.js';
 import { DOD_REF, DOR_REF, type ObjetRef } from './objetModel.js';
 import type { BoardProject } from './types.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const regle = (id: string, niveau: string, bundles: string[]): LawRule => ({
+  id,
+  titre: id,
+  niveau,
+  categorie: id.split('/')[0] ?? '',
+  fichier: `rules/${id}.md`,
+  bundles,
+  profils: [],
+  appliqueePar: [],
+  verifieePar: [],
+  portee: 'partout',
+});
+
+/** La loi relayée : cinq règles dans le paquet dod (4 MUST, 1 SHOULD) et une hors paquet. */
+const LOI: LawData = {
+  comptes: { total: 6, partout: 6, projet: 0, demarrage: 0, citee: 0, rangee: 0, orpheline: 0 },
+  regles: [
+    regle('a/un', 'MUST', ['dod']),
+    regle('a/deux', 'MUST', ['dod', 'base']),
+    regle('b/trois', 'MUST', ['dod']),
+    regle('b/quatre', 'MUST', ['dod']),
+    regle('c/cinq', 'SHOULD', ['dod']),
+    regle('d/hors', 'MUST', ['base']),
+  ],
+  objets: [],
+};
+
+const DOR_SOCLE: DorData = {
+  socle: [{ id: 'titre', critere: 'un titre', doitContenir: 'un titre', condition: null, verifiePar: ['script'] }],
+  fichier: null,
+  emplacement: '.vectorz/dor.yml',
+  ajouts: [],
+  seuilDeLot: null,
+};
+const DOR_AJOUTS: DorData = {
+  ...DOR_SOCLE,
+  fichier: '.vectorz/dor.yml',
+  ajouts: [
+    { id: 'a', section: 'Risques', question: 'Quels risques ?', items: [] },
+    { id: 'b', section: 'Mesure', question: 'Comment mesurer ?', items: [] },
+  ],
+};
+
+type Reponse = { state: 'ok'; [champ: string]: unknown } | { state: 'error'; reason: string };
+
+/** Le serveur local de la page : la loi (`/api/law`) et la « prête » (`/api/dor`) ; l'aide reste non publiée. */
+function serveur(law: Reponse = { state: 'ok', law: LOI }, dor: Reponse = { state: 'ok', dor: DOR_SOCLE }) {
+  const fetchMock = vi.fn(async (url: string) => {
+    const body = url.startsWith('/api/law/') ? law : url.startsWith('/api/dor/') ? dor : { state: 'error', reason: 'non servi' };
+    return { ok: true, status: 200, json: async () => body } as Response;
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
 
 type Config = NonNullable<BoardProject['config']>;
 
@@ -139,12 +201,13 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
     ]);
   });
 
-  it('Process : les valeurs publiées sont dites, les autres « non publié »', () => {
+  it('Process : les valeurs publiées sont dites, les autres « non publié »', async () => {
+    serveur();
     renderProject(liveProject());
     expect(val('Grooming')).toBe('menu à chaque grooming');
     expect(val('Revue adverse')).toBe('oui');
     expect(val('Gate de release')).toBe('oui');
-    expect(val('DoD')).toBe('oui · règles : non publié');
+    await screen.findByText('5 règles · 4 MUST, 1 SHOULD');
   });
 
   it('Process : la gate dit ses contrôles, la commande de tests et ses autres contrôles (contrat v2)', () => {
@@ -192,6 +255,7 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
   });
 
   it('Process : les lignes DoD et DoR ouvrent leur page (fiche 20261128093846669)', async () => {
+    serveur();
     const onOpenObjet = vi.fn();
     renderProject(liveProject(), onOpenObjet);
     await userEvent.click(screen.getByRole('button', { name: 'Ouvrir DoD' }));
@@ -407,5 +471,74 @@ describe('ConfigView — projet d’exemple (assistant d’ajout, sans méthode)
     renderProject(sample);
     expect(val('Revue adverse')).toBe('non publié');
     expect(val('Grooming')).toBe('non publié');
+  });
+});
+
+describe('ConfigView — les lignes DoD et DoR disent ce que leur page dit (fiche 20261130170401032)', () => {
+  it('la ligne DoD affiche le même compte que la page DoD, lu à la même source', async () => {
+    serveur();
+    renderProject(liveProject());
+    await vi.waitFor(() => expect(val('DoD')).toBe('oui · 5 règles · 4 MUST, 1 SHOULD'));
+    const ligne = val('DoD').replace('oui · ', '');
+    cleanup();
+    render(<ObjetView project={liveProject()} objet={DOD_REF} onOpen={() => {}} {...NO_PAGE_LINKS} />);
+    expect(await screen.findByText(ligne)).toBeTruthy();
+  });
+
+  it('la ligne DoD change avec la loi : un seul SHOULD dans le paquet dit « 1 règle · 0 MUST, 1 SHOULD »', async () => {
+    serveur({ state: 'ok', law: { ...LOI, regles: [regle('c/cinq', 'SHOULD', ['dod'])] } });
+    renderProject(liveProject());
+    await vi.waitFor(() => expect(val('DoD')).toBe('oui · 1 règle · 0 MUST, 1 SHOULD'));
+  });
+
+  it('pendant la lecture, la ligne DoD dit « lecture… », jamais « non publié » ni un compte', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    renderProject(liveProject());
+    expect(val('DoD')).toBe('oui · lecture…');
+    expect(val('DoR')).toBe('oui · lecture…');
+  });
+
+  it('si la lecture de la loi échoue, la ligne DoD dit « non publié » et la raison', async () => {
+    serveur({ state: 'error', reason: 'ezk law show a échoué' });
+    renderProject(liveProject());
+    await vi.waitFor(() => expect(val('DoD')).toBe('oui · non publié · ezk law show a échoué'));
+  });
+
+  it('la ligne DoR dit « socle seul » quand le projet n’ajoute rien', async () => {
+    serveur();
+    renderProject(liveProject());
+    await vi.waitFor(() => expect(val('DoR')).toBe('oui · socle seul'));
+  });
+
+  it('la ligne DoR nomme le nombre d’ajouts du projet, et plus aucune phrase en dur', async () => {
+    serveur(undefined, { state: 'ok', dor: DOR_AJOUTS });
+    renderProject(liveProject());
+    await vi.waitFor(() => expect(val('DoR')).toBe('oui · socle + 2 ajouts'));
+    expect(document.body.textContent).not.toContain('sans champ ajouté par le projet');
+    expect(document.body.textContent).not.toContain('socle de la méthode');
+  });
+
+  it('un seul ajout s’écrit au singulier', async () => {
+    serveur(undefined, { state: 'ok', dor: { ...DOR_AJOUTS, ajouts: DOR_AJOUTS.ajouts.slice(0, 1) } });
+    renderProject(liveProject());
+    await vi.waitFor(() => expect(val('DoR')).toBe('oui · socle + 1 ajout'));
+  });
+
+  it('si la lecture de la « prête » échoue, la ligne DoR dit « non publié » et la raison', async () => {
+    serveur(undefined, { state: 'error', reason: 'ezk dor show a échoué' });
+    renderProject(liveProject());
+    await vi.waitFor(() => expect(val('DoR')).toBe('oui · non publié · ezk dor show a échoué'));
+  });
+
+  it('la page lit la loi et la « prête » une fois chacune à l’ouverture, pas à chaque rendu', async () => {
+    const fetchMock = serveur();
+    const view = renderProject(liveProject());
+    await vi.waitFor(() => expect(val('DoD')).toBe('oui · 5 règles · 4 MUST, 1 SHOULD'));
+    view.rerender(
+      <ConfigView project={liveProject()} tool={defaultToolConfig()} roles={{}} onSetRole={() => {}} onGotoTool={() => {}} onOpenObjet={() => {}} onOpenPlugin={() => {}} onOpenProcess={() => {}} />,
+    );
+    const lectures = fetchMock.mock.calls.map(([url]) => url);
+    expect(lectures.filter((u) => u.startsWith('/api/law/'))).toHaveLength(1);
+    expect(lectures.filter((u) => u.startsWith('/api/dor/'))).toHaveLength(1);
   });
 });

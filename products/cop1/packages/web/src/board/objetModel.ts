@@ -4,6 +4,7 @@
  * --json`) ; ce qu'elle ne publie pas se dit « non publié », jamais une valeur inventée.
  */
 import type { HelpAgent, HelpData, HelpSkill } from './annuaireModel.js';
+import type { DorData } from './onDemandModel.js';
 import { type LawData, type LawRule, shortName, titreClair } from './lawModel.js';
 
 export type ObjetKind = 'skill' | 'agent' | 'regle' | 'dod' | 'dor';
@@ -68,6 +69,12 @@ export function comptesDod(rules: LawRule[]): string {
   const autres = [...new Set(rules.map((r) => r.niveau))].filter((n) => !NIVEAUX_DOD.includes(n)).sort();
   const parNiveau = [...NIVEAUX_DOD, ...autres].map((n) => `${rules.filter((r) => r.niveau === n).length} ${n}`);
   return `${rules.length} règle${rules.length > 1 ? 's' : ''} · ${parNiveau.join(', ')}`;
+}
+
+/** Ce que `ezk dor show --json` publie des ajouts du projet : « socle seul », ou « socle + N ajouts ». */
+export function ajoutsDor(dor: Pick<DorData, 'ajouts'>): string {
+  const n = dor.ajouts.length;
+  return n === 0 ? 'socle seul' : `socle + ${n} ajout${n > 1 ? 's' : ''}`;
 }
 
 /** Les skills et agents qui appliquent au moins une des règles, sans doublon, avec leur préfixe. */

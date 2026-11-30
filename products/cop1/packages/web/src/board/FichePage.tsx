@@ -307,36 +307,38 @@ export function FichePage({ project, fiche: listed, onOpenSprint, onOpenObjectif
         <span className="note mono">id {fiche.id}</span>
       </div>
 
-      <Card title="Livrée par" info="Source : ezk board show --json (derniersSprints[].livrees[]) · revue adverse : ezk backlog show --json (revue : verdict du relecteur, relecteur, date, fichier).">
-        <div className="bd fp-vigs">
-          {sprint ? (
-            <Vignette title={sprintTitle(sprint)} meta={<span>{sprint.jour}</span>} onOpen={() => onOpenSprint(sprint.slug)} />
-          ) : (
-            <div className="vig">
-              <span className="t">Sprint</span>
-              <span className="m">
-                <NonPublie />
-              </span>
-            </div>
-          )}
-          <Vignette
-            title="Revue adverse"
-            meta={
-              fiche.revue ? (
-                <>
-                  <RevuePar revue={fiche.revue} />
-                  <VerdictChip revue={fiche.revue} />
-                  <StatutDuPack revue={fiche.revue} />
-                  <code>{fiche.revue.fichier}</code>
-                </>
-              ) : (
-                <NonPublie />
-              )
-            }
-            onOpen={onOpenRevue}
-          />
-        </div>
-      </Card>
+      {fiche.status === 'done' && (
+        <Card title="Livrée par" info="Source : ezk board show --json (derniersSprints[].livrees[]) · revue adverse : ezk backlog show --json (revue : verdict du relecteur, relecteur, date, fichier).">
+          <div className="bd fp-vigs">
+            {sprint ? (
+              <Vignette title={sprintTitle(sprint)} meta={<span>{sprint.jour}</span>} onOpen={() => onOpenSprint(sprint.slug)} />
+            ) : (
+              <div className="vig">
+                <span className="t">Sprint</span>
+                <span className="m">
+                  <NonPublie />
+                </span>
+              </div>
+            )}
+            <Vignette
+              title="Revue adverse"
+              meta={
+                fiche.revue ? (
+                  <>
+                    <RevuePar revue={fiche.revue} />
+                    <VerdictChip revue={fiche.revue} />
+                    <StatutDuPack revue={fiche.revue} />
+                    <code>{fiche.revue.fichier}</code>
+                  </>
+                ) : (
+                  <NonPublie />
+                )
+              }
+              onOpen={onOpenRevue}
+            />
+          </div>
+        </Card>
+      )}
 
       <Card title="En clair" info="Source : ezk backlog show --json (enClair).">
         <div className="bd">
