@@ -3,7 +3,10 @@
  * de code, liens. Aucun HTML n'est interprété : une balise dans le texte reste du texte.
  */
 import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { markdownDocument } from './markdownDocument.js';
 
 afterEach(cleanup);
@@ -186,5 +189,33 @@ describe('markdownDocument', () => {
       expect(doc.querySelector('i')).toBeNull();
       expect(doc.querySelector('pre code')?.textContent).toBe('![a](a.png)');
     });
+  });
+});
+
+// fiche 20261130170402136 — aucune clé en double dans les vrais fichiers de la méthode
+describe('markdownDocument — clés uniques', () => {
+  const repoFile = (path: string): string =>
+    readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../../../../..', path), 'utf8');
+
+  const keyWarnings = (text: string): string[] => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<div>{markdownDocument(text)}</div>);
+      return spy.mock.calls.map((call) => String(call[0]) + String(call[1] ?? ''));
+    } finally {
+      spy.mockRestore();
+    }
+  };
+
+  it('le SKILL.md de /ezk-sprint se rend sans avertissement de clé', () => {
+    expect(keyWarnings(repoFile('products/mega-city/skills/ezk-sprint/SKILL.md'))).toEqual([]);
+  });
+
+  it('un paragraphe qui mêle gras, lien et gras ne répète aucune clé', () => {
+    expect(keyWarnings('**a** [l](https://e.test) **b** `c` [m](https://e.test) *d*')).toEqual([]);
+  });
+
+  it('des listes à plusieurs puces avec gras et liens ne répètent aucune clé', () => {
+    expect(keyWarnings('- **a** [l](https://e.test) **b**\n- **c** [m](https://e.test) **d**\n\n1. **e** [n](x) **f**')).toEqual([]);
   });
 });

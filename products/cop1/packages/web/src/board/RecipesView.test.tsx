@@ -63,7 +63,7 @@ describe('RecipesView', () => {
     await screen.findByRole('list', { name: 'Recettes' });
     expect(fetchMock).toHaveBeenCalledWith('/api/recipes/samplerz');
     expect(rows()).toHaveLength(5);
-    const [a, b, c, d, z] = rows().map((r) => within(r));
+    const [a, z, b, d, c] = rows().map((r) => within(r));
     expect(a.getByText('Recette a')).toBeTruthy();
     expect(a.getByText('prête')).toBeTruthy();
     expect(a.getByText('Ajoutée')).toBeTruthy();
@@ -167,6 +167,28 @@ describe('RecipesView', () => {
     expect(rows().map((r) => r.textContent)).toEqual([expect.stringContaining('Recette a'), expect.stringContaining('Recette c')]);
     fireEvent.click(screen.getByRole('button', { name: 'toutes' }));
     expect(rows()).toHaveLength(3);
+  });
+
+  it('range les ajoutées, puis les prêtes, les brouillons complets et les incomplètes ; ordre stable dans un groupe, comptes inchangés', async () => {
+    ok(
+      [
+        recipe('incomplete', { status: 'draft', complete: false, missing: ['source'] }),
+        recipe('draft1', { status: 'draft' }),
+        recipe('ready1', { status: 'ready' }),
+        recipe('added1', { status: 'draft', ici: true }),
+        recipe('draft2', { status: '' }),
+        recipe('ready2', { status: 'ready' }),
+        recipe('added2', { status: 'ready', ici: true }),
+      ],
+      [],
+    );
+    render(view());
+    await screen.findByRole('list', { name: 'Recettes' });
+    expect(rows().map((r) => r.querySelector('.rcp-t')?.textContent?.replace('Recette ', ''))).toEqual(['added1', 'added2', 'ready1', 'ready2', 'draft1', 'draft2', 'incomplete']);
+    expect(screen.getByRole('status').textContent).toBe('7 sur 7 recettes');
+    expect(screen.getByText('7 · 2 ajoutées')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'prêtes' }));
+    expect(rows().map((r) => r.querySelector('.rcp-t')?.textContent?.replace('Recette ', ''))).toEqual(['added2', 'ready1', 'ready2']);
   });
 
   it('la recherche filtre sur le titre et le résumé', async () => {

@@ -522,14 +522,21 @@ function RetroBlock({ sprint, project, state, onOpenRetro }: { sprint: SprintSum
     );
   }
   const { faite, published, precedente } = retroOf(sprint, state.contract.captures);
-  const link = (c: NonNullable<typeof faite>): JSX.Element =>
-    onOpenRetro ? (
-      <button type="button" className="doclink linkbtn" onClick={() => onOpenRetro({ file: c.file, title: c.theme })}>
+  // Le titre tient sur deux lignes au plus ; le titre entier est au survol.
+  const link = (c: NonNullable<typeof faite>): JSX.Element => {
+    const title = (
+      <span className="clamp2" title={c.theme}>
         {c.theme}
+      </span>
+    );
+    return onOpenRetro ? (
+      <button type="button" className="doclink linkbtn" onClick={() => onOpenRetro({ file: c.file, title: c.theme })}>
+        {title}
       </button>
     ) : (
-      <span>{c.theme}</span>
+      title
     );
+  };
   const waiting = requested || pending.includes(sprint.slug);
   const sprints = project.lastSprints ?? [];
   const askable = sprint.retro === null && !waiting;
@@ -552,8 +559,8 @@ function RetroBlock({ sprint, project, state, onOpenRetro }: { sprint: SprintSum
     etat = <span className="chip warn retro-etat">rétro demandée, en attente d’une session</span>;
   } else {
     etat = (
-      <span className="chip warn" title="Aucune capture de rétro ne cite ce sprint">
-        non cité
+      <span className="chip warn retro-etat" title="Aucune capture de rétro ne cite ce sprint">
+        pas encore de rétro
       </span>
     );
   }

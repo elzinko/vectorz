@@ -366,7 +366,7 @@ describe('SessionsView — tuiles, récit et en-tête (retouches du pilote)', ()
 
   it('une fiche citée parkée est masquée par Fiches à l’ouverture : le lien ne la compte pas, et le dit', async () => {
     const summary = await openWith({ ...many, fiches: { ...many.fiches, f5: detail('f5', 'parked') } }, () => {});
-    expect(summary.textContent).toContain('5 fiches citées (sur 8 : 1 parkée masquée, 2 sans titre publié)');
+    expect(summary.textContent).toContain('5 fiches citées (sur 8 : 1 parkée, masquée dans la liste des Fiches, 2 sans titre publié)');
   });
 
   it('aucune fiche citée n’a de titre publié : un texte, pas de lien qui ouvrirait une liste vide', async () => {

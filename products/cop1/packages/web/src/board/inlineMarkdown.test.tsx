@@ -3,6 +3,9 @@
  * forme, jamais de HTML interprété, un signe sans partenaire laissé tel quel.
  */
 import { cleanup, render, screen, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FichePage } from './FichePage.js';
 import { inlineMarkdown } from './inlineMarkdown.js';
@@ -55,6 +58,40 @@ describe('inlineMarkdown', () => {
     expect(p.querySelector('img')).toBeNull();
     expect(p.querySelector('b')).toBeNull();
     expect(p.textContent).toBe('<img src=x onerror=alert(1)> et <b>pas du gras</b>');
+  });
+});
+
+// fiche 20261130170402136 — un gras qui contient du code reste du gras
+describe('inlineMarkdown — gras qui contient du code', () => {
+  it('rend la phrase réelle de la règle « Human-Facing Artefact Lisibility »', () => {
+    const file = join(
+      dirname(fileURLToPath(import.meta.url)),
+      '../../../../../..',
+      'products/mega-city/rules/documentation-guidelines/human-facing-lisibility.md',
+    );
+    const phrase = readFileSync(file, 'utf8')
+      .split('\n')
+      .find((line) => line.startsWith('La **fiche'));
+    expect(phrase).toBeDefined();
+    const p = show(phrase ?? '');
+    expect([...p.querySelectorAll('b')].map((b) => b.textContent)).toEqual([
+      'fiche features/<id>_*.md est la source unique',
+      'corps de PR en est le RENDU',
+    ]);
+    expect(p.querySelector('b code')?.textContent).toBe('features/<id>_*.md');
+    expect(p.textContent).not.toContain('**');
+  });
+
+  it('un gras avec un code, un glob dans le code, et un signe sans partenaire', () => {
+    expect(show('un **gras `a*b` fin** ok').querySelector('b code')?.textContent).toBe('a*b');
+    expect(show('**un ` seul** ok').querySelector('b')?.textContent).toBe('un ` seul');
+    expect(show('**gras `ouvert** sans fin').querySelector('b')?.textContent).toBe('gras `ouvert');
+  });
+
+  it('un <script> dans un gras reste du texte', () => {
+    const p = show('**<script>alert(1)</script> et `x*y`**');
+    expect(p.querySelector('script')).toBeNull();
+    expect(p.querySelector('b')?.textContent).toBe('<script>alert(1)</script> et x*y');
   });
 });
 

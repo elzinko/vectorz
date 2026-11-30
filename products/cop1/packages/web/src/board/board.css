@@ -1090,3 +1090,6 @@ button.chip.sprint-retro-link:hover { border-color: currentColor; }
 .loi-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .loi-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .loi-list .cmd { margin-right: 0; }
+
+/* fiche 20261130170402136 — finitions de lecture : la pastille « pas encore de rétro » passe à la ligne, le lien de la rétro garde le texte à gauche */
+.sprint-block .linkbtn { text-align: left; }

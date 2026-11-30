@@ -81,6 +81,18 @@ function mergeRecipes({ catalogue, projet }: Pick<RecipesData, 'catalogue' | 'pr
   return [...fromCatalogue, ...projectOnly];
 }
 
+/** Le groupe d'une recette dans la liste : ajoutée ici, puis prête, puis brouillon complet, puis incomplète. */
+function groupOf({ recipe: r, added }: Row): number {
+  if (added) return 0;
+  if (!r.complete) return 3;
+  return r.status === 'ready' ? 1 : 2;
+}
+
+/** La liste rangée par groupe ; l'ordre de la méthode est gardé à l'intérieur d'un groupe (tri stable). */
+export function sortRows(rows: Row[]): Row[] {
+  return rows.map((row, i) => ({ row, i })).sort((a, b) => groupOf(a.row) - groupOf(b.row) || a.i - b.i).map(({ row }) => row);
+}
+
 /** Les statuts comptés, dans l'ordre de lecture, avec leur pluriel ; un statut inconnu garde son nom. */
 const STATUS_COUNT_LABEL: Record<string, string> = { ready: 'prêtes', draft: 'brouillons', sans_statut: 'sans statut' };
 
@@ -149,7 +161,7 @@ function RecipeRow({ row, onOpen }: { row: Row; onOpen: (r: Recipe) => void }): 
 function RecipesList({ data, onOpen, onOpenCatalogue }: { data: RecipesData; onOpen: (r: Recipe) => void; onOpenCatalogue: () => void }): JSX.Element {
   const [filter, setFilter] = useState<FilterId>('all');
   const [query, setQuery] = useState('');
-  const rows = mergeRecipes(data);
+  const rows = sortRows(mergeRecipes(data));
   // Le compte du titre vient de la même liste que les lignes et le filtre « ajoutées ».
   const addedCount = rows.filter((r) => r.added).length;
   const needle = query.trim().toLowerCase();

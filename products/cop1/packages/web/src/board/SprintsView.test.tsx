@@ -501,20 +501,28 @@ describe('SprintsView — « Dans le journal », « Session » et « Rétro » (
   it('un texte de capture qui écrit le nom du sprint ne le rend pas « fait » : seul le lien publié compte', async () => {
     serveRetros([retro({ date: '2026-11-25', theme: 'Rétro de pages-objectifs', scope: 'le sprint pages-objectifs', file: 'docs/captures/r.md' })]);
     await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { retro: null })] });
-    await screen.findByText('non cité');
+    await screen.findByText('pas encore de rétro');
     expect(within(bloc(/^Rétro/)).queryByText('faite')).toBeNull();
   });
 
-  it('sans rétro (retro null) : « non cité », « Lancer une rétro », et la précédente est celle d’avant le sprint', async () => {
+  it('sans rétro (retro null) : « pas encore de rétro », « Lancer une rétro », et la précédente est celle d’avant le sprint', async () => {
     serveRetros([retro(), retro({ date: '2026-11-30', theme: 'Rétro après', file: 'docs/captures/apres.md' })]);
     const onOpenRetro = vi.fn();
     await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { retro: null })] }, { onOpenRetro });
-    await screen.findByText('non cité');
+    await screen.findByText('pas encore de rétro');
     expect(within(bloc(/^Rétro/)).getByRole('button', { name: 'Lancer une rétro' })).toBeTruthy();
     expect(within(bloc(/^Rétro/)).queryByText('faite')).toBeNull();
     await userEvent.click(within(bloc(/^Rétro/)).getByRole('button', { name: 'Rétro des sprints 27-28' }));
     expect(onOpenRetro).toHaveBeenCalledWith({ file: 'docs/captures/2026-11-20-retro-x.md', title: 'Rétro des sprints 27-28' });
     expect(within(bloc(/^Rétro/)).queryByRole('button', { name: 'Rétro après' })).toBeNull();
+  });
+
+  it('« Précédente » tient sur deux lignes au plus et garde son titre complet au survol', async () => {
+    serveRetros([retro({ theme: 'Rétro des sprints 27-28' })]);
+    await open({ ...withJournal, lastSprints: [sprint('pages-objectifs', '2026-11-24', { retro: null })] }, { onOpenRetro: vi.fn() });
+    await screen.findByText('pas encore de rétro');
+    const clamp = within(bloc(/^Rétro/)).getByRole('button', { name: 'Rétro des sprints 27-28' }).querySelector('.clamp2');
+    expect(clamp?.getAttribute('title')).toBe('Rétro des sprints 27-28');
   });
 
   it('« Lancer une rétro » ouvre la fenêtre avec ce sprint coché et montre la commande avant tout envoi', async () => {

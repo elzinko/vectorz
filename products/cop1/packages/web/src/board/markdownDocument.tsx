@@ -52,7 +52,7 @@ function inline(text: string, options: MarkdownOptions): ReactNode[] {
     let start = match.index ?? 0;
     const banged = image !== undefined && start > 0 && text[start - 1] === '!' && start - 1 >= last;
     if (banged) start -= 1; // le « ! » appartient à l'image, pas au texte qui précède
-    if (start > last) out.push(...inlineMarkdown(text.slice(last, start)));
+    if (start > last) out.push(...inlineMarkdown(text.slice(last, start), `t${last}-`));
     if (image !== undefined && (banged || imageLink?.(url) === true)) {
       out.push(<span key={`i${start}`}>{image(label, url)}</span>);
       last = start + whole.length + (banged ? 1 : 0);
@@ -69,7 +69,7 @@ function inline(text: string, options: MarkdownOptions): ReactNode[] {
     );
     last = start + whole.length;
   }
-  if (last < text.length) out.push(...inlineMarkdown(text.slice(last)));
+  if (last < text.length) out.push(...inlineMarkdown(text.slice(last), `t${last}-`));
   return out;
 }
 

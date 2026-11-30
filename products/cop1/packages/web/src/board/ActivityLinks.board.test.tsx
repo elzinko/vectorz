@@ -118,7 +118,7 @@ describe('Board — « N fiches citées » sur la page d’une session', () => {
     await userEvent.click(rowOf('Session du 10 novembre'));
     const summary = screen.getByTestId('session-summary');
     const announced = Number(/(\d+) fiches? citées?/.exec(summary.textContent ?? '')?.[1]);
-    expect(summary.textContent).toContain('2 fiches citées (sur 4 : 1 parkée masquée, 1 sans titre publié)');
+    expect(summary.textContent).toContain('2 fiches citées (sur 4 : 1 parkée, masquée dans la liste des Fiches, 1 sans titre publié)');
     await userEvent.click(within(summary).getByRole('button', { name: '2 fiches citées' }));
 
     expect(await h2('Fiches')).toBeTruthy();

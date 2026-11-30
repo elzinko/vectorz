@@ -313,7 +313,7 @@ function CitedFiches({ project, session, onSeeFiches }: { project: BoardProject;
   const { shown, parked, noTitle } = citedInFiches(project, session.fiches);
   const total = new Set(session.fiches).size;
   const noun = (n: number): string => `fiche${n > 1 ? 's' : ''} citée${n > 1 ? 's' : ''}`;
-  const hidden = [parked > 0 ? `${parked} parkée${parked > 1 ? 's' : ''} masquée${parked > 1 ? 's' : ''}` : null, noTitle > 0 ? `${noTitle} sans titre publié` : null].filter(Boolean).join(', ');
+  const hidden = [parked > 0 ? `${parked} parkée${parked > 1 ? 's' : ''}, masquée${parked > 1 ? 's' : ''} dans la liste des Fiches` : null, noTitle > 0 ? `${noTitle} sans titre publié` : null].filter(Boolean).join(', ');
   if (total === 0) return <span>0 fiche citée</span>;
   if (shown === 0) return <span>{`${total} ${noun(total)}, aucune montrée par Fiches (${hidden})`}</span>;
   const aside = hidden === '' ? '' : ` (sur ${total} : ${hidden})`;
