@@ -6,6 +6,9 @@
  * (`ezk board process --json`) et n'invente rien : sans données, elle dit pourquoi.
  */
 import { InfoButton } from './Chrome.js';
+import { openable } from './clickable.js';
+import { applyCriteria, buildRows, EMPTY_FILTERS, HIDE_PARKED_AT_OPEN, STAGE_LABEL, type ListRow } from './fichesListModel.js';
+import type { FichesOpen } from './FichesView.js';
 import { ProcessMap } from './ProcessMap.js';
 import { ProcessSections } from './ProcessSections.js';
 import type { BoardProject, ProcessStageId } from './types.js';
@@ -55,12 +58,58 @@ function EnClair(): JSX.Element {
   );
 }
 
-function StatusTiles({ project }: { project: BoardProject }): JSX.Element {
+/** Le filtre Étape que la case pose sur la page Fiches : le libellé de l'étape, pas son identifiant. */
+const etapeFilter = (stage: ProcessStageId): string[] => [STAGE_LABEL[stage]];
+
+/** Les lignes que la page Fiches montre pour une étape à son ouverture : le compte d'une case vient d'ici, pas d'ailleurs. */
+function rowsAtStage(rows: ListRow[], stage: ProcessStageId): ListRow[] {
+  return applyCriteria(rows, { searches: [], filters: { ...EMPTY_FILTERS, etape: etapeFilter(stage) }, hideParked: HIDE_PARKED_AT_OPEN });
+}
+
+interface TileProps {
+  stage: ProcessStageId;
+  label: string;
+  kicker: string;
+  hint: string;
+  /** Les fiches que la page Fiches montrerait à cette étape ; `null` = compte inconnu. */
+  rows: ListRow[] | null;
+  onSeeFiches: (open: FichesOpen) => void;
+}
+
+function StatusTile({ stage, label, kicker, hint, rows, onSeeFiches }: TileProps): JSX.Element {
+  const blocked = stage === 'idee' && rows ? rows.filter((r) => r.flags.includes('bloquée')).length : 0;
+  const body = (
+    <>
+      <span className="faint">{kicker}</span>
+      <b>{label}</b>
+      <span className="pc-count" data-testid="tile-count">
+        {rows ? rows.length : '—'}
+      </span>
+      <span className="faint">{blocked > 0 ? `${hint} · ${blocked} ${blocked > 1 ? 'bloquées' : 'bloquée'}` : hint}</span>
+    </>
+  );
+  if (!rows) {
+    return (
+      <div className="pc-stat" role="group" aria-label={label}>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <div className="pc-stat" role="button" {...openable(() => onSeeFiches({ filters: { etape: etapeFilter(stage) } }), `les fiches ${label}`)}>
+      {body}
+    </div>
+  );
+}
+
+function StatusTiles({ project, onSeeFiches }: { project: BoardProject; onSeeFiches: (open: FichesOpen) => void }): JSX.Element {
   const reason = unavailableReason(project);
   const process = project.process;
   // Le compte des parkées vient du plan publié ; plan inconnu, on ne l'affiche pas (jamais un faux 0).
   const planKnown = !project.plan || project.plan.state === 'ok';
   const parked = planKnown ? project.funnel.parked : null;
+  // Une case compte ce que la page Fiches montre à son ouverture : mêmes lignes, même filtre. Sans fiches lues, pas de chiffre.
+  const rows = project.fiches && planKnown ? buildRows(project) : null;
   return (
     <section className="card">
       <h3>
@@ -80,19 +129,9 @@ function StatusTiles({ project }: { project: BoardProject }): JSX.Element {
             </p>
           )}
           <div className="pc-stats">
-            {STATUSES.map(({ stage, label, kicker, hint }) => {
-              const total = process.stages.find((s) => s.stage === stage)?.total;
-              const unknown = total === undefined || (stage === 'en-revue' && process.reviewUnknown);
-              return (
-                <div className="pc-stat" role="group" aria-label={label} key={stage}>
-                  <span className="faint">{kicker}</span>
-                  <b>{label}</b>
-                  <span className="pc-count" data-testid="tile-count">
-                    {unknown ? '—' : total}
-                  </span>
-                  <span className="faint">{hint}</span>
-                </div>
-              );
+            {STATUSES.map((status) => {
+              const unknown = rows === null || (status.stage === 'en-revue' && process.reviewUnknown);
+              return <StatusTile key={status.stage} {...status} rows={unknown ? null : rowsAtStage(rows, status.stage)} onSeeFiches={onSeeFiches} />;
             })}
           </div>
           {parked !== null && <ParkedNote parked={parked} />}
@@ -105,9 +144,10 @@ function StatusTiles({ project }: { project: BoardProject }): JSX.Element {
 interface ProcessViewProps {
   project: BoardProject;
   onOpenConfig: () => void;
+  onSeeFiches: (open: FichesOpen) => void;
 }
 
-export function ProcessView({ project, onOpenConfig }: ProcessViewProps): JSX.Element {
+export function ProcessView({ project, onOpenConfig, onSeeFiches }: ProcessViewProps): JSX.Element {
   return (
     <>
       <div className="vh">
@@ -115,7 +155,7 @@ export function ProcessView({ project, onOpenConfig }: ProcessViewProps): JSX.El
         <InfoButton text="Chaque fiche sur son étape, placée par la méthode." />
       </div>
       <EnClair />
-      <StatusTiles project={project} />
+      <StatusTiles project={project} onSeeFiches={onSeeFiches} />
       <ProcessMap project={project} />
       <ProcessSections project={project} onOpenConfig={onOpenConfig} />
     </>

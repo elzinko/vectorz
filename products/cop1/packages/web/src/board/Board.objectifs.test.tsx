@@ -33,6 +33,25 @@ describe('Board — Objectifs → Fiches', () => {
     expect(screen.getByText('Une fiche du board')).toBeTruthy();
   });
 
+  it('un lien vers Fiches vide la recherche restée dans la barre du haut : la page montre ce que le lien annonce', async () => {
+    const vectorz = BOARD_DATA.vectorz as BoardProject;
+    const objectifs = [
+      { slug: 'carte', nom: 'La carte', status: 'in-progress', total: 1, shipped: 0, counts: {}, aFaire: ['a'], livrees: [], versions: [] },
+      { slug: 'board', nom: 'Le board', status: 'in-progress', total: 1, shipped: 0, counts: {}, aFaire: ['b'], livrees: [], versions: [] },
+    ];
+    const fiches = { a: fiche('a', 'Une fiche de la carte'), b: fiche('b', 'Une fiche du board') };
+    await renderBoardOn({ ...BOARD_DATA, vectorz: { ...vectorz, plan: { state: 'ok' }, objectifs, fiches } });
+    const barre = screen.getByRole('textbox', { name: 'Rechercher une fiche' }) as HTMLInputElement;
+    await userEvent.type(barre, 'du board');
+    expect(screen.queryByText('Une fiche de la carte')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Objectifs' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions de l’objectif carte' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Voir ses fiches' }));
+    expect(barre.value).toBe('');
+    expect(screen.getByText('Une fiche de la carte')).toBeTruthy();
+    expect(screen.getByText('1 résultats')).toBeTruthy();
+  });
+
   it('« N fiches livrées » de « À versionner » ouvre Fiches sur CES fiches : autant de lignes que le nombre du lien (fiche 20261128094701684)', async () => {
     const vectorz = BOARD_DATA.vectorz as BoardProject;
     const done = (id: string, title: string, ver: string): FicheDetail => ({ ...fiche(id, title), status: 'done', ver });

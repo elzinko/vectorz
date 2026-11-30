@@ -6,11 +6,12 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { applyCriteria, buildRows, EMPTY_FILTERS, HIDE_PARKED_AT_OPEN, STAGE_LABEL, STAGE_ORDER } from './fichesListModel.js';
 import { ProcessView } from './ProcessView.js';
 import type { ProcessShow } from './processShow.js';
 import { processShowExample } from './testing/processShowExample.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
-import type { BoardProject, ProjectProcess } from './types.js';
+import type { BoardProject, FicheDetail, ProjectProcess } from './types.js';
 
 // La carte a son propre test (ProcessMap.test.tsx) : ici, un repère suffit.
 vi.mock('./ProcessMap.js', () => ({ ProcessMap: () => <div data-testid="process-map" /> }));
@@ -46,12 +47,57 @@ const config = { ...(base.config as NonNullable<BoardProject['config']>), agents
 
 const serve = (body: unknown) => vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => body })));
 
-const show = async (over: Partial<BoardProject> = {}, contract: ProcessShow | null = example, onOpenConfig = vi.fn()) => {
+const show = async (
+  over: Partial<BoardProject> = {},
+  contract: ProcessShow | null = example,
+  onOpenConfig = vi.fn(),
+  onSeeFiches = vi.fn(),
+) => {
   if (contract) serve({ state: 'ok', process: contract });
   else serve({ state: 'unavailable', reason: 'ezk trop ancien' });
-  render(<ProcessView project={{ ...base, name: 'vectorz', processState: { state: 'ok' }, process, config, ...over }} onOpenConfig={onOpenConfig} />);
+  render(
+    <ProcessView
+      project={{ ...base, name: 'vectorz', processState: { state: 'ok' }, process, config, ...over }}
+      onOpenConfig={onOpenConfig}
+      onSeeFiches={onSeeFiches}
+    />,
+  );
   return onOpenConfig;
 };
+
+/** Des fiches dont les comptes diffèrent de ceux du process : 2 idées bloquées, 1 libre, 1 parkée (masquée à l'ouverture). */
+const fiche = (id: string, status: FicheDetail['status'], extra: Partial<FicheDetail> = {}): FicheDetail => ({
+  id,
+  title: `fiche ${id}`,
+  prio: 'P2',
+  status,
+  ver: '',
+  enclair: '—',
+  ctx: '—',
+  crit: [],
+  verif: '—',
+  ...extra,
+});
+const tileFiches: Record<string, FicheDetail> = {
+  i1: fiche('i1', 'idea', { blocked: 'attend i3' }),
+  i2: fiche('i2', 'idea', { blocked: 'attend i3' }),
+  i3: fiche('i3', 'idea'),
+  pk: fiche('pk', 'parked'),
+  r1: fiche('r1', 'ready'),
+  w1: fiche('w1', 'wip'),
+  w2: fiche('w2', 'wip'),
+  d1: fiche('d1', 'done'),
+  d2: fiche('d2', 'done'),
+};
+/** Le process place `w2` en revue ; ses totaux (20 / 336) ne sont pas ceux de la page Fiches. */
+const placed: ProjectProcess = {
+  ...process,
+  stages: process.stages.map((s) =>
+    s.stage === 'en-revue' ? { ...s, fiches: [{ id: 'w2', title: 'fiche w2', priority: 'P2', version: '', branch: null, pr: null, session: null }] } : s,
+  ),
+};
+const tilesOf = (): HTMLElement[] => within(card('Mes fiches par statut')).getAllByRole('button').filter((b) => b.classList.contains('pc-stat'));
+const tileNamed = (stageLabel: string): HTMLElement => within(card('Mes fiches par statut')).getByRole('button', { name: `Ouvrir les fiches ${stageLabel}` });
 const card = (title: string): HTMLElement =>
   screen.getByRole('heading', { level: 3, name: new RegExp(`^${title}`) }).closest('section') as HTMLElement;
 /** La ligne d'un tableau dont l'en-tête de ligne porte ce texte. */
@@ -73,10 +119,105 @@ describe('ProcessView — En clair et fiches par statut', () => {
   });
 
   it('cinq tuiles dans l’ordre idée · prête · en sprint · en revue · livrée, avec leur compteur', async () => {
-    await show();
+    await show({ fiches: tileFiches, process: placed });
+    const tiles = tilesOf();
+    expect(tiles.map((t) => t.getAttribute('aria-label'))).toEqual([
+      'Ouvrir les fiches idée',
+      'Ouvrir les fiches prête',
+      'Ouvrir les fiches en sprint',
+      'Ouvrir les fiches en revue',
+      'Ouvrir les fiches livrée',
+    ]);
+    expect(tiles.map((t) => within(t).getByTestId('tile-count').textContent)).toEqual(['3', '1', '1', '1', '2']);
+  });
+
+  it.each([
+    ['idée', 'idée'],
+    ['prête', 'prête'],
+    ['en sprint', 'en sprint'],
+    ['en revue', 'en revue'],
+    ['livrée', 'livrée'],
+  ])('un clic sur la case « %s » ouvre les Fiches filtrées sur le libellé « %s »', async (name, etape) => {
+    const onSeeFiches = vi.fn();
+    await show({ fiches: tileFiches, process: placed }, example, vi.fn(), onSeeFiches);
+    await userEvent.click(tileNamed(name));
+    expect(onSeeFiches).toHaveBeenCalledTimes(1);
+    expect(onSeeFiches).toHaveBeenCalledWith({ filters: { etape: [etape] } });
+  });
+
+  it('au clavier, Entrée et Espace ouvrent la case', async () => {
+    const onSeeFiches = vi.fn();
+    await show({ fiches: tileFiches, process: placed }, example, vi.fn(), onSeeFiches);
+    tileNamed('prête').focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onSeeFiches).toHaveBeenCalledTimes(2);
+  });
+
+  it('le compte d’une case est celui de la page ouverte, même quand le process publie un autre total', async () => {
+    // Le process annonce 20 idées et 336 livrées ; la page Fiches, parkées masquées, en montre 3 et 2.
+    await show({ fiches: tileFiches, process: placed });
+    const rows = buildRows({ ...base, fiches: tileFiches, process: placed });
+    for (const [i, stageId] of STAGE_ORDER.entries()) {
+      const page = applyCriteria(rows, { searches: [], filters: { ...EMPTY_FILTERS, etape: [STAGE_LABEL[stageId]] }, hideParked: HIDE_PARKED_AT_OPEN }).length;
+      expect(within(tilesOf()[i] as HTMLElement).getByTestId('tile-count').textContent).toBe(String(page));
+    }
+    expect(placed.stages.map((s) => s.total)).toEqual([20, 0, 1, 2, 336]);
+  });
+
+  it('la case idée dit ses fiches bloquées, comptées comme la page Fiches', async () => {
+    await show({ fiches: tileFiches, process: placed });
+    expect(within(tileNamed('idée')).getByText('à groomer · 2 bloquées')).toBeTruthy();
+    expect(within(tileNamed('prête')).getByText('tirable')).toBeTruthy();
+  });
+
+  it('une seule fiche bloquée s’écrit au singulier', async () => {
+    await show({ fiches: { ...tileFiches, i2: { ...tileFiches.i2, blocked: undefined } } as typeof tileFiches, process: placed });
+    expect(within(tileNamed('idée')).getByText('à groomer · 1 bloquée')).toBeTruthy();
+  });
+
+  it('sans fiche bloquée, la case idée n’ajoute rien', async () => {
+    const free = Object.fromEntries(Object.entries(tileFiches).map(([id, fiche]) => [id, { ...fiche, blocked: undefined }]));
+    await show({ fiches: free, process: placed });
+    expect(within(tileNamed('idée')).getByText('à groomer')).toBeTruthy();
+    expect(screen.queryByText(/bloquées/)).toBeNull();
+  });
+
+  it('une fiche parkée bloquée n’entre ni dans le compte ni dans les bloquées, comme dans la page', async () => {
+    const onlyParkedBlocked = { ...tileFiches, i1: { ...tileFiches.i1, blocked: undefined }, i2: { ...tileFiches.i2, blocked: undefined }, pk: { ...tileFiches.pk, blocked: 'attend' } } as typeof tileFiches;
+    await show({ fiches: onlyParkedBlocked, process: placed });
+    expect(screen.queryByText(/bloquées/)).toBeNull();
+  });
+
+  it('fiches pas encore lues : « — », la case ne s’ouvre pas et n’est pas atteignable au clavier', async () => {
+    const onSeeFiches = vi.fn();
+    await show({ fiches: undefined, process: placed }, example, vi.fn(), onSeeFiches);
     const tiles = within(card('Mes fiches par statut')).getAllByRole('group');
-    expect(tiles.map((t) => t.getAttribute('aria-label'))).toEqual(['idée', 'prête', 'en sprint', 'en revue', 'livrée']);
-    expect(tiles.map((t) => within(t).getByTestId('tile-count').textContent)).toEqual(['20', '0', '1', '2', '336']);
+    expect(tiles.map((t) => within(t).getByTestId('tile-count').textContent)).toEqual(['—', '—', '—', '—', '—']);
+    for (const tile of tiles) {
+      expect(tile.hasAttribute('tabindex')).toBe(false);
+      expect(tile.hasAttribute('data-openable')).toBe(false);
+    }
+    await userEvent.click(tiles[0] as HTMLElement);
+    expect(onSeeFiches).not.toHaveBeenCalled();
+    expect(screen.queryByText(/bloquées/)).toBeNull();
+  });
+
+  it('plan inconnu : aucun chiffre venu d’ailleurs, aucune case ouvrable', async () => {
+    await show({ fiches: tileFiches, process: placed, plan: { state: 'loading' } });
+    expect(within(card('Mes fiches par statut')).queryAllByRole('button', { name: /^Ouvrir/ })).toHaveLength(0);
+    expect(screen.getAllByTestId('tile-count').map((c) => c.textContent)).toEqual(['—', '—', '—', '—', '—']);
+  });
+
+  it('chaque case est une cible unique au nom « Ouvrir … », sans lien ni bouton dedans', async () => {
+    await show({ fiches: tileFiches, process: placed });
+    for (const tile of tilesOf()) {
+      expect(tile.getAttribute('tabindex')).toBe('0');
+      expect(tile.hasAttribute('data-openable')).toBe(true);
+      expect(tile.getAttribute('aria-label')).toMatch(/^Ouvrir les fiches /);
+      expect(within(tile).queryAllByRole('link')).toHaveLength(0);
+      expect(within(tile).queryAllByRole('button')).toHaveLength(0);
+    }
   });
 
   it('le kanban des fiches a disparu : plus de colonnes, plus de cartes de fiche', async () => {

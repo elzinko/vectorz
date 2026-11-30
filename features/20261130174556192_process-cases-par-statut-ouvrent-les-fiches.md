@@ -47,26 +47,28 @@ page (`ProcessView.tsx`), mais ne font pas partie du schéma (`ProcessMap.tsx` e
 
 ## Critères d'acceptation
 
-- [ ] Un clic sur chacune des cinq cases ouvre la page Fiches filtrée sur l'étape de la case ; un test le vérifie
+- [x] Un clic sur chacune des cinq cases ouvre la page Fiches filtrée sur l'étape de la case ; un test le vérifie
   pour chaque étape.
-- [ ] Le nombre de résultats de la page ouverte est égal au compte de la case, sur les données réelles du projet
+- [x] Le nombre de résultats de la page ouverte est égal au compte de la case, sur les données réelles du projet
   vectorz ; sinon la case dit l'écart en clair. Un test porte sur l'égalité.
-- [ ] La case « idée » affiche « · N bloquées », avec N égal au nombre de fiches à l'étape idée qui portent le
+- [x] La case « idée » affiche « · N bloquées », avec N égal au nombre de fiches à l'étape idée qui portent le
   drapeau « bloquée » dans la liste des Fiches ; elle n'affiche rien pour zéro.
-- [ ] Une case au compte inconnu n'est ni cliquable ni atteignable au clavier.
-- [ ] Chaque case a une seule cible et un nom accessible « Ouvrir … » ; aucun lien posé à l'intérieur.
-- [ ] `git diff` ne montre aucun changement dans les cinq fichiers du schéma ; une capture du schéma avant et
+- [x] Une case au compte inconnu n'est ni cliquable ni atteignable au clavier.
+- [x] Chaque case a une seule cible et un nom accessible « Ouvrir … » ; aucun lien posé à l'intérieur.
+- [x] `git diff` ne montre aucun changement dans les cinq fichiers du schéma ; une capture du schéma avant et
   après est identique.
-- [ ] Capture avant / après de la page Process jointe.
+- [x] Capture avant / après de la page Process jointe.
 
 ## Comment vérifier
 
 - l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Process → cliquer chaque case
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - `git diff main -- products/cop1/packages/web/src/board/ProcessMap.tsx products/cop1/packages/web/src/board/ProcessSections.tsx products/cop1/packages/web/src/board/processLayout.ts products/cop1/packages/web/src/board/processCrossings.ts products/cop1/packages/web/src/board/semanticZoom.ts` (vide)
+- Preuves d'écran : page Process [avant](../docs/pr-evidence/20261130174556192/process-avant.png) / [après](../docs/pr-evidence/20261130174556192/process-apres.png) · schéma [avant](../docs/pr-evidence/20261130174556192/schema-avant.png) / [après](../docs/pr-evidence/20261130174556192/schema-apres.png) (même empreinte) · [Fiches ouvertes depuis la case idée](../docs/pr-evidence/20261130174556192/fiches-ouverte-idee.png)
 
 ## Notes / décisions
 
 - 2026-11-30 — Fiche née du dernier tour des 29 pages. Le pilote avait gardé ces cases hors du run par prudence :
   elles vivent dans le fichier de la page Process. La consigne du PO porte sur le schéma ; les cases n'en font pas
   partie. À confirmer par le PO : toucher `ProcessView.tsx` hors du schéma.
+2026-11-30 — Livrée. Chaque case ouvre la page Fiches sur son étape, au clic et au clavier. Le compte d'une case se calcule maintenant comme celui de la page ouverte (mêmes lignes, même filtre, parkées masquées) : les deux disent toujours la même chose, même quand le total publié par le process diffère. Sur vectorz : 50 idées dont 17 bloquées, 1 prête, 1 en sprint, 495 livrées ; « en revue » reste inconnue car GitHub est coupé, la case dit « — » et ne s'ouvre pas. Trouvé par la revue : une recherche restée dans la barre du haut filtrait la page ouverte sans que la case le sache ; tout lien qui ouvre les Fiches vide désormais cette recherche (cela vaut aussi pour les liens des Objectifs, des Versions et de la DoR). Le schéma n'a pas bougé : aucun diff sur ses cinq fichiers, les deux captures ont la même empreinte.

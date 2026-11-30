@@ -297,8 +297,12 @@ export function Board(): JSX.Element {
     setObjectifFocus(slug);
   }
 
-  /** Ouvre la liste des fiches, déjà filtrée. */
+  /**
+   * Ouvre la liste des fiches, déjà filtrée. Une recherche restée dans la barre du haut est vidée : le lien
+   * annonce un compte, la page ouverte doit montrer ces fiches-là, pas leur croisement avec une vieille recherche.
+   */
   function seeFiches(open: FichesOpen): void {
+    setQuery('');
     go('fiches');
     setFichesOpen(open);
   }
@@ -621,7 +625,7 @@ export function Board(): JSX.Element {
           ) : view === 'tool' ? (
             <ToolConfigView tool={toolConfig} onChange={setToolConfig} />
           ) : (
-            <ProcessView project={project} onOpenConfig={() => go('config')} />
+            <ProcessView project={project} onOpenConfig={() => go('config')} onSeeFiches={seeFiches} />
           )}
           <Footer />
         </main>
