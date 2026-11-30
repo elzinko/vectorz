@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { LAW_READING, guardiansOf, rulesOfCategory } from './annuaireModel.js';
 import { InfoButton, PageHead } from './Chrome.js';
 import { inlineMarkdown } from './inlineMarkdown.js';
+import { projectFolder } from './configModel.js';
 import type { LawData } from './lawModel.js';
 import { markdownDocument } from './markdownDocument.js';
 import { NonPublie, NonPublieParce } from './ObjetView.js';
@@ -67,6 +68,20 @@ function dateLabel(iso: string): string {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00Z`) : null;
   if (day === null || Number.isNaN(day.getTime())) return iso;
   return day.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+/**
+ * Un chemin dans le dossier du projet s'écrit relatif à ce dossier ; un chemin hors du projet reste entier.
+ * Le dossier vient de la racine que la méthode publie avec la config (`config.root`), telle quelle ou ramenée
+ * à l'arbre principal quand c'est un worktree. Sans racine publiée, rien n'est coupé.
+ */
+export function relativeToProject(path: string, root: string | undefined): string {
+  if (!root) return path;
+  for (const base of [root, projectFolder(root)]) {
+    const prefix = `${base.replace(/\/+$/, '')}/`;
+    if (path.startsWith(prefix) && path.length > prefix.length) return path.slice(prefix.length);
+  }
+  return path;
 }
 
 function useRecipe(projet: string, id: string): DetailState {
@@ -213,7 +228,7 @@ function Body({ sections }: { sections: RecipeSection[] }): JSX.Element {
   );
 }
 
-function Where({ recipe, implementedIn, current }: { recipe: RecipeDetail; implementedIn: string[]; current: string }): JSX.Element {
+function Where({ recipe, implementedIn, current, root }: { recipe: RecipeDetail; implementedIn: string[]; current: string; root: string | undefined }): JSX.Element {
   return (
     <section className="card" aria-label="Où elle est implémentée">
       <h3>
@@ -223,7 +238,13 @@ function Where({ recipe, implementedIn, current }: { recipe: RecipeDetail; imple
       <div className="rcp-where">
         <div className="inl">
           <span className="note">Source :</span>
-          {recipe.source_resolue ? <span className="cmd">{recipe.source_resolue}</span> : <NonPublie />}
+          {recipe.source_resolue ? (
+            <span className="cmd" title={recipe.source_resolue}>
+              {relativeToProject(recipe.source_resolue, root)}
+            </span>
+          ) : (
+            <NonPublie />
+          )}
         </div>
         <div className="inl">
           <span className="note">Implémentée dans :</span>
@@ -346,7 +367,7 @@ export function RecipePage({ project, id, fallbackTitle, known, onOpenRecipe, on
       <Summary recipe={recipe} hereToo={implementedIn.includes(project.name)} />
       <Header recipe={recipe} known={[...known.catalogue, ...known.projet]} onOpenRecipe={onOpenRecipe} />
       <Body sections={recipe.sections} />
-      <Where recipe={recipe} implementedIn={implementedIn} current={project.name} />
+      <Where recipe={recipe} implementedIn={implementedIn} current={project.name} root={project.config?.root} />
       <Who project={project} onOpenObjet={onOpenObjet} onOpenRules={onOpenRules} />
     </>
   );

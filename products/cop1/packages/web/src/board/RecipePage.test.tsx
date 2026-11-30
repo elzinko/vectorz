@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LawData, LawRule } from './lawModel.js';
 import { agentRef } from './objetModel.js';
-import { RecipePage, type RecipeDetail } from './RecipePage.js';
+import { RecipePage, relativeToProject, type RecipeDetail } from './RecipePage.js';
 import type { Recipe } from './RecipesView.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardProject } from './types.js';
@@ -347,5 +347,40 @@ describe('RecipePage', () => {
       open();
       expect((await screen.findByRole('region', { name: 'Le corps' })).querySelector('.rcp-pair')).toBeNull();
     });
+  });
+});
+
+describe('relativeToProject — le chemin d’une recette, court dans le projet, entier dehors', () => {
+  it('un chemin dans le dossier du projet s’écrit relatif à ce dossier', () => {
+    expect(relativeToProject('/home/moi/vectorz/tools/launcher', '/home/moi/vectorz')).toBe('tools/launcher');
+    expect(relativeToProject('/home/moi/vectorz/tools/launcher', '/home/moi/vectorz/')).toBe('tools/launcher');
+  });
+  it('un chemin dans l’arbre principal reste relatif quand la racine publiée est un worktree', () => {
+    expect(relativeToProject('/home/moi/vectorz/tools/launcher', '/home/moi/vectorz/.claude/worktrees/w1')).toBe('tools/launcher');
+    expect(relativeToProject('/home/moi/vectorz/.claude/worktrees/w1/tools/launcher', '/home/moi/vectorz/.claude/worktrees/w1')).toBe('tools/launcher');
+  });
+  it('un chemin hors du projet reste entier, comme un chemin sans racine publiée', () => {
+    expect(relativeToProject('/home/moi/ailleurs/outil', '/home/moi/vectorz')).toBe('/home/moi/ailleurs/outil');
+    expect(relativeToProject('/home/moi/vectorz-autre/x', '/home/moi/vectorz')).toBe('/home/moi/vectorz-autre/x');
+    expect(relativeToProject('/home/moi/vectorz/tools', undefined)).toBe('/home/moi/vectorz/tools');
+  });
+
+  it('la page écrit le chemin court et garde le chemin complet au survol', async () => {
+    ok(detail({ source_resolue: '/home/moi/vectorz/tools/launcher' }));
+    const withRoot = { ...project, config: { ...(project.config as NonNullable<BoardProject['config']>), root: '/home/moi/vectorz' } };
+    render(
+      <RecipePage project={withRoot} id="abc" fallbackTitle="t" known={known} onOpenRecipe={vi.fn()} onOpenObjet={vi.fn()} onOpenRules={vi.fn()} />,
+    );
+    const short = await screen.findByText('tools/launcher');
+    expect(short.getAttribute('title')).toBe('/home/moi/vectorz/tools/launcher');
+  });
+
+  it('la page garde le chemin entier d’une source hors du projet', async () => {
+    ok(detail({ source_resolue: '/home/moi/ailleurs/outil' }));
+    const withRoot = { ...project, config: { ...(project.config as NonNullable<BoardProject['config']>), root: '/home/moi/vectorz' } };
+    render(
+      <RecipePage project={withRoot} id="abc" fallbackTitle="t" known={known} onOpenRecipe={vi.fn()} onOpenObjet={vi.fn()} onOpenRules={vi.fn()} />,
+    );
+    expect((await screen.findAllByText('/home/moi/ailleurs/outil')).length).toBeGreaterThan(0);
   });
 });

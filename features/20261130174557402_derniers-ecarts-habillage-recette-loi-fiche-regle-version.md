@@ -54,22 +54,24 @@ Relevé du contrôle du 30 novembre, après les finitions du sprint précédent 
 
 ## Critères d'acceptation
 
-- [ ] La page d'une recette implémentée dans le projet écrit un chemin relatif au projet, chemin complet au
+- [x] La page d'une recette implémentée dans le projet écrit un chemin relatif au projet, chemin complet au
   survol ; un test couvre un chemin dans le projet et un chemin hors du projet.
-- [ ] Le schéma « Le concept » d'une recette s'affiche sans caractère de coupure, en chasse fixe.
-- [ ] L'onglet des paquets de la Loi liste les paquets installés d'abord ; un test vérifie l'ordre ; les comptes
+- [x] Le schéma « Le concept » d'une recette s'affiche sans caractère de coupure, en chasse fixe.
+- [x] L'onglet des paquets de la Loi liste les paquets installés d'abord ; un test vérifie l'ordre ; les comptes
   sont inchangés.
-- [ ] Un critère coché d'une fiche est vert, de la couleur de la maquette.
-- [ ] L'ouverture d'une règle est titrée comme dans la maquette, ou la fiche note que la maquette n'a pas de titre.
-- [ ] L'en-tête d'une version pose le compte des livrées en grand ; ce compte est celui de la liste de la page.
-- [ ] Capture avant / après jointe pour chaque page touchée, posée à côté de la maquette.
+- [x] Un critère coché d'une fiche est vert, de la couleur de la maquette.
+- [x] L'ouverture d'une règle est titrée comme dans la maquette, ou la fiche note que la maquette n'a pas de titre.
+- [x] L'en-tête d'une version pose le compte des livrées en grand ; ce compte est celui de la liste de la page.
+- [x] Capture avant / après jointe pour chaque page touchée, posée à côté de la maquette.
 
 ## Comment vérifier
 
 - l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Recettes → une recette ajoutée ; Loi → paquets ; Fiches → une fiche livrée ; Loi → une règle ; Versions → une version
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : recette [avant](../docs/pr-evidence/20261130174557402/recette-avant.png) / [après](../docs/pr-evidence/20261130174557402/recette-apres.png) · paquets de la Loi [avant](../docs/pr-evidence/20261130174557402/paquets-avant.png) / [après](../docs/pr-evidence/20261130174557402/paquets-apres.png) · critères d'une fiche [avant](../docs/pr-evidence/20261130174557402/fiche-avant.png) / [après](../docs/pr-evidence/20261130174557402/fiche-apres.png) · règle [avant](../docs/pr-evidence/20261130174557402/regle-avant.png) / [après](../docs/pr-evidence/20261130174557402/regle-apres.png) · version [avant](../docs/pr-evidence/20261130174557402/version-avant.png) / [après](../docs/pr-evidence/20261130174557402/version-apres.png)
 
 ## Notes / décisions
 
 - 2026-11-30 — Fiche née du dernier tour des 29 pages. Écran seul, aucune donnée nouvelle. Restent hors fiche,
   faute de donnée publiée : le verdict des anciennes revues, le nom des objectifs, l'étape du process d'une règle.
+2026-11-30 — Livrée, cinq corrections et un constat. Chemin d'une recette : écrit relatif au dossier du projet (racine publiée par la config du projet), chemin complet au survol ; un chemin hors du projet reste entier. Schéma « Le concept » : déjà conforme, aucun caractère de coupure dans la page, chasse fixe et défilement en largeur ; rien changé. Paquets de la Loi : rangés par état (installé par la loi, lu au démarrage, en partie en vigueur, disponible), alphabétique dans chaque état ; comptes et filtres inchangés. Critères cochés : verts, avec le jeton de couleur existant ; l'ancienne règle bleue est supprimée. Ouverture d'une règle : la maquette titre le bloc sans repère « Ce qu'elle impose » ; ce titre se pose sur l'ouverture seulement, jamais sur un aparté plus bas qui porte son propre libellé (« Preuve mince. »). En-tête d'une version : le compte des livrées en grand, lu dans la même liste que la page. À confirmer par le PO : l'ordre des paquets par état, plus fin que « installés d'abord ».

@@ -78,7 +78,22 @@ describe('paquets', () => {
   const by = (n: string) => rows.find((p) => p.nom === n);
 
   it('une ligne par paquet, jamais un skill ou un agent', () => {
-    expect(rows.map((p) => p.nom)).toEqual(['base', 'dod', 'mixte', 'libre']);
+    expect([...rows.map((p) => p.nom)].sort()).toEqual(['base', 'dod', 'libre', 'mixte']);
+  });
+  it('les paquets se rangent par état : installé, lu au démarrage, en partie en vigueur, puis disponible', () => {
+    expect(rows.map((p) => [p.nom, p.etat.kind])).toEqual([
+      ['base', 'installe'],
+      ['dod', 'lu'],
+      ['mixte', 'partiel'],
+      ['libre', 'disponible'],
+    ]);
+    const inverse = paquets(law(regles, [...objets].reverse()));
+    expect(inverse.map((p) => p.nom)).toEqual(['base', 'dod', 'mixte', 'libre']);
+  });
+  it('deux paquets installés se rangent entre eux par ordre alphabétique, avant tout autre', () => {
+    const deux = [rule('z/1', 'partout', { bundles: ['zeta'] }), rule('y/1', 'partout', { bundles: ['alpha-bis'] }), rule('x/1', 'rangee', { bundles: ['aaa'] })];
+    const objs: LawData['objets'] = ['zeta', 'alpha-bis', 'aaa'].map((n) => ({ id: `bundle:${n}`, type: 'bundle' as const, litSesRegles: false, regles: deux.filter((r) => r.bundles.includes(n)).map((r) => r.id) }));
+    expect(paquets(law(deux, objs)).map((p) => p.nom)).toEqual(['alpha-bis', 'zeta', 'aaa']);
   });
   it('installé par la loi quand toutes ses règles sont installées', () => {
     expect(by('base')).toMatchObject({ total: 2, enVigueur: 2, par: 'profil lié', etat: { kind: 'installe', texte: 'installé par la loi' } });

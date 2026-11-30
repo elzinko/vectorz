@@ -752,7 +752,6 @@ button.vig:hover { border-color: var(--accent); }
 .fp-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
 .fp-duo > .card > .bd, .card > .bd { padding: 0 16px 14px; }
 .fp-enclair { margin: 0; font-size: 14.5px; }
-.crit .box.on { background: var(--accent); border-color: var(--accent); }
 .card .bd .note { font-size: 13.5px; color: var(--muted); }
 .inl .note { font-size: 12px; color: var(--muted); }
 /* === Annuaire et pages d'objet à l'image de la maquette (fiche 20261128124923463) === */
@@ -1093,3 +1092,7 @@ button.chip.sprint-retro-link:hover { border-color: currentColor; }
 
 /* fiche 20261130170402136 — finitions de lecture : la pastille « pas encore de rétro » passe à la ligne, le lien de la rétro garde le texte à gauche */
 .sprint-block .linkbtn { text-align: left; }
+
+/* fiche 20261130174557402 — derniers écarts d'habillage : critère coché en vert (jeton --go), grand compte des livrées d'une version */
+.crit .box.on { background: var(--go); border-color: var(--go); }
+.ver-big { font-family: var(--font-data); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }

@@ -34,12 +34,17 @@ const CYCLE_WORDS: Record<string, string> = {
 
 /** Le contenu d'un lot en mots : livrées, à faire, prêtes, bloquées. */
 function contentWords(l: VersionLot): string {
-  const parts = [`${l.livrees.length} livrées`];
+  return [`${l.livrees.length} livrées`, ...contentRest(l)].join(' · ');
+}
+
+/** Ce que le lot contient en plus de ses livrées : à faire, prêtes, bloquées, ou rien à faire. */
+function contentRest(l: VersionLot): string[] {
+  const parts: string[] = [];
   if (l.aFaire.length > 0) parts.push(`${l.aFaire.length} à faire`);
   if (l.pretes.length > 0) parts.push(`${l.pretes.length} prêtes`);
   if (l.bloquees.length > 0) parts.push(`${l.bloquees.length} bloquées`);
   if (l.aFaire.length === 0) parts.push('rien à faire');
-  return parts.join(' · ');
+  return parts;
 }
 
 /**
@@ -314,7 +319,9 @@ function VersionPage({
         </div>
         <div className="row">
           <span className="meta">Contenu</span>
-          <span>{contentWords(l)}</span>
+          <span>
+            <b className="ver-big">{l.livrees.length}</b> fiches livrées <span className="note">· {contentRest(l).join(' · ')}</span>
+          </span>
           <span />
         </div>
         <div className="row">

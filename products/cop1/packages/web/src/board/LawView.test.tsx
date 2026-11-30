@@ -185,7 +185,7 @@ describe('LawView — les règles en vigueur', () => {
 });
 
 describe('LawView — les paquets', () => {
-  it('une ligne par paquet avec son état ici', async () => {
+  it('une ligne par paquet avec son état ici, de l’installé au disponible', async () => {
     await renderLaw();
     const table = screen.getByRole('table', { name: 'Paquets' });
     const rows = within(table).getAllByRole('row').slice(1).map((r) => [...r.querySelectorAll('td')].slice(0, 4).map((c) => c.textContent));

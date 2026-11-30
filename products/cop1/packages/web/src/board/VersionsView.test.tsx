@@ -250,6 +250,15 @@ describe('VersionsView — la page d’une version', () => {
     expect(screen.getByText(/la méthode ne publie pas les lancements par version/)).toBeTruthy();
   });
 
+  it('l’en-tête pose le compte des livrées en grand, celui de la liste de la page', () => {
+    render(<VersionsView project={project} onOpenFiche={() => {}} onSeeLivrees={() => {}} onOpenObjectif={() => {}} initialOpen="v0.2.0" now={now} onFocusChange={() => {}} />);
+    const header = screen.getByRole('heading', { name: /En-tête/ }).closest('section') as HTMLElement;
+    const big = header.querySelector('.ver-big') as HTMLElement;
+    const lot = project.versionsPage?.lots.find((l) => l.version === 'v0.2.0');
+    expect(big.textContent).toBe(String(lot?.livrees.length));
+    expect(big.closest('span')?.textContent).toContain(`${lot?.livrees.length} fiches livrées`);
+  });
+
   it('un objectif non publié dit « non publié », jamais 0', () => {
     const p = { ...project, objectifs: [] };
     render(<VersionsView project={p} onOpenFiche={() => {}} onSeeLivrees={() => {}} onOpenObjectif={() => {}} initialOpen="v0.2.0" now={now} onFocusChange={() => {}} />);
@@ -388,7 +397,7 @@ describe('VersionsView — les comptes d’une version se recoupent (fiche 20261
     expect(objectifs.textContent).toContain('3 fiches livrées ici');
     expect(objectifs.textContent).toContain('1 fiches livrées ici');
     expect(within(objectifs).getByText('3 fiches livrées sans objectif')).toBeTruthy();
-    expect(screen.getByText(/7 livrées/)).toBeTruthy();
+    expect(screen.getByText('7', { selector: '.ver-big' })).toBeTruthy();
   });
 
   it('sans fiche sans objectif, la ligne n’apparaît pas', () => {

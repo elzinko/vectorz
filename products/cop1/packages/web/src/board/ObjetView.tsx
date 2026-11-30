@@ -18,7 +18,7 @@ import { ConvoqueComposeLance, ConvoquePar, PlaceDansLaMethode } from './PlaceIn
 import { type DorData, isDorData, isRegleObjet } from './onDemandModel.js';
 import { type OnDemandState, dorUrl, lawObjectUrl, useOnDemand } from './useOnDemand.js';
 import { type LawData, type LawRule, type LigneLoi, type Porte, loisQuiPortent, titreClair } from './lawModel.js';
-import { aDesSections, decoupeRegle } from './ruleSections.js';
+import { TITRE_SANS_REPERE, aDesSections, decoupeRegle } from './ruleSections.js';
 import {
   PAQUET_DOD,
   type ObjetRef,
@@ -285,23 +285,26 @@ export function NonPublieParce({ reason }: { reason: string }): JSX.Element {
 
 /**
  * Le texte rendu en Markdown, en sections titrées quand il porte des repères connus (« En clair »,
- * « Mesure »…). Sans repère, il reste d'un seul bloc ; rien n'est réécrit.
+ * « Mesure »…). Une ouverture sans repère prend le titre que lui donne la maquette ; un morceau sans repère
+ * plus bas suit la section qui le précède, sans titre : il porte souvent son propre libellé (« Preuve mince. »).
+ * Sans aucun repère, le texte reste d'un seul bloc ; rien n'est réécrit.
  */
 function RuleSections({ texte }: { texte: string }): JSX.Element {
   const segments = decoupeRegle(texte);
   if (!aDesSections(segments)) return <div className="bd md-doc in-card">{markdownDocument(texte)}</div>;
   return (
     <div className="bd md-doc in-card rule-sections">
-      {segments.map((s, i) =>
-        s.titre === null ? (
+      {segments.map((s, i) => {
+        const titre = s.titre ?? (i === 0 ? TITRE_SANS_REPERE : null);
+        return titre === null ? (
           <div key={i}>{markdownDocument(s.corps)}</div>
         ) : (
           <div key={i} className="rule-sec">
-            <h4>{s.titre}</h4>
+            <h4>{titre}</h4>
             {markdownDocument(s.corps)}
           </div>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }

@@ -145,6 +145,35 @@ describe('page d’une règle', () => {
     expect(demandes.map(([url]) => url)).toEqual([`/api/law-object/${project.name}?genre=regle&id=clean-code%2Fno-dead-code`]);
   });
 
+  it('le morceau sans repère prend le titre de la maquette, « Ce qu’elle impose »', async () => {
+    const texte = '- Fix bugs with a test that captures them\n- Measure (removability): zero silent failures.\n\nOrigin: retro of 2026-10-03.';
+    serve({ objet: { state: 'ok', objet: { genre: 'regle', id: noDeadCode.id, texte } } });
+    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} {...NO_PAGE_LINKS} />);
+    const texteCard = await screen.findByRole('region', { name: 'Le texte' });
+    const titres = await within(texteCard).findAllByRole('heading', { level: 4 });
+    expect(titres.map((t) => t.textContent)).toEqual(['Ce qu’elle impose', 'Mesure', 'Origine']);
+  });
+
+  it('un second morceau sans repère ne répète pas le titre : il suit la section qui le précède', async () => {
+    const texte = '- Fix bugs with a test that captures them\n\nOrigin: retro of 2026-10-03.\n\n- Keep unit tests fast';
+    serve({ objet: { state: 'ok', objet: { genre: 'regle', id: noDeadCode.id, texte } } });
+    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} {...NO_PAGE_LINKS} />);
+    const texteCard = await screen.findByRole('region', { name: 'Le texte' });
+    const titres = await within(texteCard).findAllByRole('heading', { level: 4 });
+    expect(titres.map((t) => t.textContent)).toEqual(['Ce qu’elle impose', 'Origine']);
+    expect(within(texteCard).getByText('Keep unit tests fast')).toBeTruthy();
+  });
+
+  it('une règle qui ouvre par « En clair » ne reçoit pas « Ce qu’elle impose » sur un aparté plus bas', async () => {
+    const texte = '- **En clair.** Un push emporte le travail des autres.\n- **Preuve mince.** Un seul incident.\n- **Mesure (removability).** 0 push sans nommer.';
+    serve({ objet: { state: 'ok', objet: { genre: 'regle', id: noDeadCode.id, texte } } });
+    render(<ObjetView project={project} objet={{ kind: 'regle', id: noDeadCode.id, label: 'Pas de code mort' }} onOpen={vi.fn()} {...NO_PAGE_LINKS} />);
+    const texteCard = await screen.findByRole('region', { name: 'Le texte' });
+    const titres = await within(texteCard).findAllByRole('heading', { level: 4 });
+    expect(titres.map((t) => t.textContent)).toEqual(['En clair', 'Mesure']);
+    expect(within(texteCard).getByText('Preuve mince.')).toBeTruthy();
+  });
+
   it('un texte sans repère s’affiche d’un seul bloc, comme avant', async () => {
     const texte = '- Fix bugs with a test that captures them\n- Keep unit tests fast';
     serve({ objet: { state: 'ok', objet: { genre: 'regle', id: noDeadCode.id, texte } } });

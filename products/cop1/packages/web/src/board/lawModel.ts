@@ -149,6 +149,12 @@ export interface PaquetRow {
 
 const plural = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
+/** Ce qui joue ici d'abord : installé par la loi, lu au démarrage, en partie en vigueur, puis disponible. */
+const RANG: Record<PaquetRow['etat']['kind'], number> = { installe: 0, lu: 1, partiel: 2, disponible: 3 };
+
+/** Les paquets rangés par état, de l'installé au disponible ; l'ordre alphabétique dans chaque état. */
+const installesDabord = (a: PaquetRow, b: PaquetRow): number => RANG[a.etat.kind] - RANG[b.etat.kind] || a.nom.localeCompare(b.nom);
+
 /** Les paquets du catalogue et leur état ici, déduits des règles et de leur portée. */
 export function paquets(law: LawData): PaquetRow[] {
   const byId = new Map(law.regles.map((r) => [r.id, r]));
@@ -174,5 +180,6 @@ export function paquets(law: LawData): PaquetRow[] {
         etat: { kind: 'partiel', texte: `${plural(vigueur.length, 'règle')} sur ${total} en vigueur` },
         regles,
       };
-    });
+    })
+    .sort(installesDabord);
 }

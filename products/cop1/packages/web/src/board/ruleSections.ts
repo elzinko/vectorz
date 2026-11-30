@@ -30,6 +30,9 @@ const TITRES = new Map([
   ['origin', 'Origine'],
 ]);
 
+/** Le titre que la maquette donne au morceau du texte qui ne porte aucun repère (« Ce qu'elle impose »). */
+export const TITRE_SANS_REPERE = 'Ce qu’elle impose';
+
 const BULLET = /^[-*+] +/;
 const ORDERED = /^\d+[.)] /;
 const HEADING = /^#{1,6} /;
