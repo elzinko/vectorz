@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, coherence]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (a97ee708)"
 evidence: before-after
 created: 2026-11-30
 ---
@@ -67,7 +67,7 @@ Relevé du contrôle du 30 novembre, sur l'état final du chantier :
 
 - l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → une idée ; Versions → v0.23.0 ; Configuration
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : idée [avant](../docs/pr-evidence/20261130170401032/idee-avant.png) / [après](../docs/pr-evidence/20261130170401032/idee-apres.png) · version [avant](../docs/pr-evidence/20261130170401032/version-avant.png) / [après](../docs/pr-evidence/20261130170401032/version-apres.png) · Configuration [avant](../docs/pr-evidence/20261130170401032/configuration-avant.png) / [après](../docs/pr-evidence/20261130170401032/configuration-apres.png)
+- Preuves d'écran : idée [avant](../../docs/pr-evidence/20261130170401032/idee-avant.png) / [après](../../docs/pr-evidence/20261130170401032/idee-apres.png) · version [avant](../../docs/pr-evidence/20261130170401032/version-avant.png) / [après](../../docs/pr-evidence/20261130170401032/version-apres.png) · Configuration [avant](../../docs/pr-evidence/20261130170401032/configuration-avant.png) / [après](../../docs/pr-evidence/20261130170401032/configuration-apres.png)
 
 ## Notes / décisions
 

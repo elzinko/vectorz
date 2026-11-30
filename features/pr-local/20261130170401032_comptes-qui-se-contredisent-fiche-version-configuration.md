@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261130170401032_comptes-qui-se-contredisent-fiche-version-configuration.md](../20261130170401032_comptes-qui-se-contredisent-fiche-version-configuration.md)
+> 🗎 Rendu de la fiche [features/20261130170401032_comptes-qui-se-contredisent-fiche-version-configuration.md](../done/20261130170401032_comptes-qui-se-contredisent-fiche-version-configuration.md)
 
 # 20261130170401032 — Trois comptes ne se contredisent plus : une idée sans « Livrée par », une version qui explique son total, la DoD de la Configuration
 
