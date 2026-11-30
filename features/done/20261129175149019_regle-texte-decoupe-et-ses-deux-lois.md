@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, loi]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (415e41c9)"
 evidence: before-after
 created: 2026-11-29
 ---
@@ -79,7 +79,7 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code et par command
 - `ezk law show --json` : `lois` et `regles[].portee`
 - `pnpm build` puis `npx vitest run products/cop1/packages/app`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
-- Preuves d'écran : règle récente [avant](../docs/pr-evidence/20261129175149019/regle-recente-avant.png) / [après](../docs/pr-evidence/20261129175149019/regle-recente-apres.png) · règle ancienne [avant](../docs/pr-evidence/20261129175149019/regle-ancienne-avant.png) / [après](../docs/pr-evidence/20261129175149019/regle-ancienne-apres.png)
+- Preuves d'écran : règle récente [avant](../../docs/pr-evidence/20261129175149019/regle-recente-avant.png) / [après](../../docs/pr-evidence/20261129175149019/regle-recente-apres.png) · règle ancienne [avant](../../docs/pr-evidence/20261129175149019/regle-ancienne-avant.png) / [après](../../docs/pr-evidence/20261129175149019/regle-ancienne-apres.png)
 
 ## Notes / décisions
 

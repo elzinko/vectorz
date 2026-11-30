@@ -26,7 +26,7 @@ l'écran des projets, lit ces sorties et n'invente rien (ADR-086) : ce qui n'est
 ## Contexte / Problème
 
 La page d'une règle montre « Lois qui la portent ». `ezk law show --json` publie `lois.globale`, `lois.projet` et une `portee` par règle. Pour une règle de portée « partout », la ligne de la loi du projet reste « non publié ». Voir
-[La page d'une règle découpe son texte et nomme ses deux lois](20261129175149019_regle-texte-decoupe-et-ses-deux-lois.md).
+[La page d'une règle découpe son texte et nomme ses deux lois](done/20261129175149019_regle-texte-decoupe-et-ses-deux-lois.md).
 
 ## Proposition
 

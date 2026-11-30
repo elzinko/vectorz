@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261129175149019_regle-texte-decoupe-et-ses-deux-lois.md](../20261129175149019_regle-texte-decoupe-et-ses-deux-lois.md)
+> 🗎 Rendu de la fiche [features/20261129175149019_regle-texte-decoupe-et-ses-deux-lois.md](../done/20261129175149019_regle-texte-decoupe-et-ses-deux-lois.md)
 
 # 20261129175149019 — La page d'une règle découpe son texte et nomme ses deux lois
 
