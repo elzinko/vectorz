@@ -213,13 +213,11 @@ a.chip:hover { border-color: currentColor; }
 .mft { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mtrans { font-family: var(--font-data); font-size: 11px; color: var(--muted); }
 
-/* --- Vue Fiches : toolbar, segments, kanban, liste (fiche 20261012231419224) --- */
-.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.toolbar label { font-size: 13px; color: var(--muted); }
+/* --- Vue Fiches : segments, colonnes (fiche 20261012231419224) --- */
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { padding: 6px 12px; background: transparent; border: 0; color: var(--muted); font-size: 13px; }
 .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+.kanban { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .pnote { margin: 0; padding: 9px 13px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--muted); font-size: 13px; }
 .lawcounts { display: flex; flex-wrap: wrap; gap: 8px; }
 .lawcount { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--muted); font-size: 13px; cursor: pointer; }
@@ -237,7 +235,6 @@ a.chip:hover { border-color: currentColor; }
 .lawdetail dt { color: var(--muted); }
 .lawdetail dd { margin: 0; }
 @media (max-width: 760px) { .lawcols { grid-template-columns: 1fr; gap: 12px; } .lawlinks { display: none; } }
-.kanban.k5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 /* --- Vue Recettes (fiche 20261104090518109) --- */
 
 /* --- Vue Process : la ligne des parkées, sous la carte --- */
@@ -253,10 +250,6 @@ a.chip:hover { border-color: currentColor; }
 .fcard.muted { cursor: default; }
 .fcard .ft { font-size: 13px; font-weight: 500; margin-bottom: 5px; }
 .fcard .fm { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
-.flist .fli { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 10px; align-items: center; padding: 11px 16px; border-top: 1px solid var(--line); cursor: pointer; }
-.flist .fli:first-child { border-top: 0; }
-.flist .fli:hover { background: var(--surface-2); }
-.fli .fn { font-size: 13.5px; min-width: 0; }
 
 /* --- Chronologie condensée (fiche 20261012231419237) --- */
 .costtag.hi { background: var(--crit-soft); color: var(--crit); }
@@ -294,12 +287,12 @@ a.chip:hover { border-color: currentColor; }
   .mgrid { grid-template-columns: repeat(2, 1fr); }
   .pmlist { grid-template-columns: 1fr; }
   .metrics4 { grid-template-columns: repeat(2, 1fr); }
-  .kanban, .kanban.k5 { grid-template-columns: repeat(2, 1fr); }
+  .kanban { grid-template-columns: repeat(2, 1fr); }
   .cfg { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 620px) {
-  .kanban, .kanban.k5 { grid-template-columns: 1fr; }
+  .kanban { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
   /* Sans icônes, le menu passe en bandeau au-dessus de la page, comme dans la maquette. */
@@ -1087,3 +1080,6 @@ button.chip.sprint-retro-link:hover { border-color: currentColor; }
 .sprint-title .sprint-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sprint-name code { font-size: 13px; font-weight: 500; }
 .sess-tile-fiche { font-size: 12px; line-height: 1.4; color: var(--fg); overflow-wrap: anywhere; }
+/* --- Fiches en colonnes : l'étape inconnue et « Afficher plus » (fiche 20261129175146804) --- */
+.col-unknown { margin: 0; padding: 10px 13px; font-size: 13px; color: var(--muted); }
+.col-more { margin: 8px 13px; width: calc(100% - 26px); justify-content: center; }

@@ -73,4 +73,25 @@ describe('Board — Version → Objectif (fiche 20261129163317024)', () => {
     await userEvent.click(screen.getByLabelText('Ouvrir Le board'));
     expect(screen.getByRole('navigation', { name: "Fil d'Ariane" }).textContent).toBe('Projets › vectorz › Objectifs › board');
   });
+
+  it('en Colonnes comme en Liste : même titre « Fiches », même fil d’Ariane, même filtre d’ouverture (fiche 20261129175146804)', async () => {
+    const vectorz = BOARD_DATA.vectorz as BoardProject;
+    const objectifs = [
+      { slug: 'carte', nom: 'La carte', status: 'in-progress', total: 1, shipped: 0, counts: {}, aFaire: ['a'], livrees: [], versions: [] },
+    ];
+    const fiches = { a: fiche('a', 'Une fiche de la carte'), b: fiche('b', 'Une fiche libre') };
+    await renderBoardOn({ ...BOARD_DATA, vectorz: { ...vectorz, plan: { state: 'ok' }, objectifs, fiches } });
+    await userEvent.click(screen.getByRole('button', { name: 'Objectifs' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions de l’objectif carte' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Voir ses fiches' }));
+    const crumb = () => screen.getByRole('navigation', { name: "Fil d'Ariane" }).textContent;
+    const enListe = crumb();
+    expect(enListe).toBe('Projets › vectorz › Fiches');
+    await userEvent.click(screen.getByRole('button', { name: 'Colonnes' }));
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Fiches');
+    expect(crumb()).toBe(enListe);
+    expect(screen.getByText('Objectif : carte')).toBeTruthy();
+    expect(screen.getByText('Une fiche de la carte')).toBeTruthy();
+    expect(screen.queryByText('Une fiche libre')).toBeNull();
+  });
 });

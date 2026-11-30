@@ -25,7 +25,8 @@ export const STAGE_CHIP: Record<ProcessStageId, string> = {
   'en-revue': 'rev',
   livree: 'done',
 };
-const STAGES = Object.keys(STAGE_LABEL) as ProcessStageId[];
+/** Les cinq étapes du process, dans l'ordre du travail. */
+export const STAGE_ORDER = Object.keys(STAGE_LABEL) as ProcessStageId[];
 
 const STAGE_OF_STATUS: Record<FicheStatus, ProcessStageId> = {
   idea: 'idee',
@@ -64,7 +65,7 @@ export function buildRows(project: BoardProject): ListRow[] {
       if (!objectif) flags.push('libre');
       return { fiche, stage: stageById.get(fiche.id) ?? STAGE_OF_STATUS[fiche.status], objectif, flags };
     })
-    .sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage) || (PRIO_N[a.fiche.prio] ?? 9) - (PRIO_N[b.fiche.prio] ?? 9) || a.fiche.title.localeCompare(b.fiche.title));
+    .sort((a, b) => STAGE_ORDER.indexOf(a.stage) - STAGE_ORDER.indexOf(b.stage) || (PRIO_N[a.fiche.prio] ?? 9) - (PRIO_N[b.fiche.prio] ?? 9) || a.fiche.title.localeCompare(b.fiche.title));
 }
 
 /** La page Fiches s'ouvre avec les parkées masquées ; un lien qui annonce un compte le lit avec ce défaut. */
@@ -108,7 +109,7 @@ function newestFirst(versions: string[]): string[] {
 export function filterOptions(rows: ListRow[]): Record<FilterKey, string[]> {
   const uniq = (xs: string[]): string[] => [...new Set(xs)].sort();
   return {
-    etape: STAGES.map((s) => STAGE_LABEL[s]),
+    etape: STAGE_ORDER.map((s) => STAGE_LABEL[s]),
     drapeau: FLAGS,
     objectif: uniq(rows.map((r) => r.objectif ?? NO_OBJECTIF)),
     version: newestFirst(uniq(rows.map((r) => r.fiche.ver || NO_VERSION))),

@@ -1,6 +1,7 @@
 /**
- * Page Fiches (fiche 20261126170000103) : la liste filtrable de la maquette, le kanban sous l'icône
- * « Colonnes ». Les parkées sont masquées au départ, avec leur puce. Rien n'est simulé : un geste que la
+ * Page Fiches (fiche 20261126170000103) : la liste filtrable de la maquette. L'icône « Colonnes » ne change que
+ * la forme du bas (fiche 20261129175146804) : titre, recherche, filtres et puces restent ceux de la page.
+ * Les parkées sont masquées au départ, avec leur puce. Rien n'est simulé : un geste que la
  * méthode n'offre pas (parker, lever un blocage) n'est pas dans le menu « ⋯ ».
  */
 import { useCallback, useRef, useState, type ReactNode } from 'react';
@@ -9,7 +10,7 @@ import { openable } from './clickable.js';
 import { InfoButton } from './Chrome.js';
 import { gestesOf, type Geste } from './ficheGestes.js';
 import { CommandHint } from './PlanBits.js';
-import { FichesKanban } from './FichesKanban.js';
+import { FichesColumns } from './FichesColumns.js';
 import { useDismiss } from './useDismiss.js';
 import {
   applyCriteria,
@@ -35,6 +36,8 @@ interface FichesViewProps {
   /** Une liste d'identifiants imposée, avec le nom de sa puce (« livrées depuis v0.23.0 »). */
   initialScope?: FichesScope | null;
 }
+
+type Mode = 'liste' | 'colonnes';
 
 export interface FichesScope {
   label: string;
@@ -172,7 +175,7 @@ function Avis({ r }: { r: ListRow }): JSX.Element | null {
   );
 }
 
-function FichesList({ project, onOpenFiche, query, initialFilters, initialScope, switcher }: FichesViewProps & { switcher: ReactNode }): JSX.Element {
+function FichesPage({ project, onOpenFiche, query, initialFilters, initialScope, mode, switcher }: FichesViewProps & { mode: Mode; switcher: ReactNode }): JSX.Element {
   const [scope, setScope] = useState<FichesScope | null>(initialScope ?? null);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<Filters>({ ...EMPTY_FILTERS, ...initialFilters });
@@ -204,7 +207,7 @@ function FichesList({ project, onOpenFiche, query, initialFilters, initialScope,
       </div>
 
       <section className="card" aria-label="Filtres">
-        <InfoButton text="La liste des fiches du projet, une ligne chacune. Les parkées (mises de côté) sont masquées au départ ; retire leur puce pour les voir." />
+        <InfoButton text="Les fiches du projet, en liste ou en colonnes par étape. Les parkées (mises de côté) sont masquées au départ ; retire leur puce pour les voir." />
         <div className="bd">
           <div className="fbar">
             <input type="search" className="fsearch" aria-label="Rechercher une fiche" placeholder="Rechercher une fiche…" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -257,73 +260,77 @@ function FichesList({ project, onOpenFiche, query, initialFilters, initialScope,
         </div>
       </section>
 
-      <section className="card">
-        <h3 className="fhead">
-          <span>Fiches</span>
-          <span className="fcount">
-            {shown.length} affichées sur {all.length}
-          </span>
-          <InfoButton text="Une ligne par fiche. Le titre complet s'affiche au survol. Les gestes que la méthode n'offre pas ne sont pas proposés." />
-        </h3>
-        <table className="tbl ftbl" aria-label="Fiches">
-          <thead>
-            <tr>
-              <th>
-                Fiche <span className="note">(titre complet au survol)</span>
-              </th>
-              <th>Étape</th>
-              <th>Priorité</th>
-              <th>Objectif</th>
-              <th>Version</th>
-              <th>Bloquée</th>
-              <th>Avis</th>
-              <th>
-                <span className="sr">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.length === 0 ? (
+      {mode === 'liste' ? (
+        <section className="card">
+          <h3 className="fhead">
+            <span>Fiches</span>
+            <span className="fcount">
+              {shown.length} affichées sur {all.length}
+            </span>
+            <InfoButton text="Une ligne par fiche. Le titre complet s'affiche au survol. Les gestes que la méthode n'offre pas ne sont pas proposés." />
+          </h3>
+          <table className="tbl ftbl" aria-label="Fiches">
+            <thead>
               <tr>
-                <td colSpan={8} className="muted">
-                  aucune fiche
-                </td>
+                <th>
+                  Fiche <span className="note">(titre complet au survol)</span>
+                </th>
+                <th>Étape</th>
+                <th>Priorité</th>
+                <th>Objectif</th>
+                <th>Version</th>
+                <th>Bloquée</th>
+                <th>Avis</th>
+                <th>
+                  <span className="sr">Actions</span>
+                </th>
               </tr>
-            ) : (
-              shown.map((r) => (
-                <tr key={r.fiche.id} {...openable(() => onOpenFiche(r.fiche.id), r.fiche.title)}>
-                  <td className="ftitle">
-                    <span className="rowtitle" title={r.fiche.title}>
-                      {r.fiche.title}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={`chip ${STAGE_CHIP[r.stage]}`}>{STAGE_LABEL[r.stage]}</span>
-                  </td>
-                  <td>
-                    <span className={`chip prio ${r.fiche.prio}`}>{r.fiche.prio}</span>
-                  </td>
-                  <td>{r.objectif ? <span className="chip ms" title={objName.get(r.objectif) ?? "nom non publié"}>{r.objectif}</span> : null}</td>
-                  <td>{r.fiche.ver ? <span className="chip ver">{r.fiche.ver}</span> : null}</td>
-                  <td>{r.fiche.blocked ? <BlockedChip reason={r.fiche.blocked} /> : null}</td>
-                  <td>
-                    <Avis r={r} />
-                  </td>
-                  <td className="rowact">
-                    <RowActions fiche={r.fiche} onOpen={() => onOpenFiche(r.fiche.id)} />
+            </thead>
+            <tbody>
+              {shown.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="muted">
+                    aucune fiche
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </section>
+              ) : (
+                shown.map((r) => (
+                  <tr key={r.fiche.id} {...openable(() => onOpenFiche(r.fiche.id), r.fiche.title)}>
+                    <td className="ftitle">
+                      <span className="rowtitle" title={r.fiche.title}>
+                        {r.fiche.title}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`chip ${STAGE_CHIP[r.stage]}`}>{STAGE_LABEL[r.stage]}</span>
+                    </td>
+                    <td>
+                      <span className={`chip prio ${r.fiche.prio}`}>{r.fiche.prio}</span>
+                    </td>
+                    <td>{r.objectif ? <span className="chip ms" title={objName.get(r.objectif) ?? "nom non publié"}>{r.objectif}</span> : null}</td>
+                    <td>{r.fiche.ver ? <span className="chip ver">{r.fiche.ver}</span> : null}</td>
+                    <td>{r.fiche.blocked ? <BlockedChip reason={r.fiche.blocked} /> : null}</td>
+                    <td>
+                      <Avis r={r} />
+                    </td>
+                    <td className="rowact">
+                      <RowActions fiche={r.fiche} onOpen={() => onOpenFiche(r.fiche.id)} />
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </section>
+      ) : (
+        <FichesColumns rows={shown} process={project.process} onOpenFiche={onOpenFiche} />
+      )}
     </>
   );
 }
 
 export function FichesView({ project, onOpenFiche, query, initialFilters, initialScope }: FichesViewProps): JSX.Element {
-  const [mode, setMode] = useState<'liste' | 'colonnes'>('liste');
+  const [mode, setMode] = useState<Mode>('liste');
   const switcher = (
     <span className="vsw" role="group" aria-label="Affichage des fiches">
       <button type="button" className={`icnb${mode === 'liste' ? ' on' : ''}`} title="Liste" aria-label="Liste" aria-pressed={mode === 'liste'} onClick={() => setMode('liste')}>
@@ -338,9 +345,5 @@ export function FichesView({ project, onOpenFiche, query, initialFilters, initia
       </button>
     </span>
   );
-  return mode === 'liste' ? (
-    <FichesList project={project} onOpenFiche={onOpenFiche} query={query} initialFilters={initialFilters} initialScope={initialScope} switcher={switcher} />
-  ) : (
-    <FichesKanban project={project} onOpenFiche={onOpenFiche} query={query} switcher={switcher} />
-  );
+  return <FichesPage project={project} onOpenFiche={onOpenFiche} query={query} initialFilters={initialFilters} initialScope={initialScope} mode={mode} switcher={switcher} />;
 }

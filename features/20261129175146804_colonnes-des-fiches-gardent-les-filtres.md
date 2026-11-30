@@ -57,21 +57,22 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 
 ## Critères d'acceptation
 
-- [ ] En Colonnes, la recherche et les cinq filtres sont visibles et filtrent les colonnes. Un test pose un
+- [x] En Colonnes, la recherche et les cinq filtres sont visibles et filtrent les colonnes. Un test pose un
   filtre en Liste, bascule, et retrouve le même filtre et le même compte.
-- [ ] Le titre est « Fiches » dans les deux vues ; le fil d'Ariane est identique. Un test le vérifie.
-- [ ] Les Colonnes montrent cinq colonnes dans l'ordre du process ; le total des colonnes égale le compte de
+- [x] Le titre est « Fiches » dans les deux vues ; le fil d'Ariane est identique. Un test le vérifie.
+- [x] Les Colonnes montrent cinq colonnes dans l'ordre du process ; le total des colonnes égale le compte de
   résultats.
-- [ ] Avec une étape « en revue » inconnue, la colonne affiche la phrase et aucun chiffre. Un test le vérifie.
-- [ ] La colonne « livrée » n'affiche qu'un début, avec « Afficher plus (N sur M) » ; le total des colonnes reste égal
+- [x] Avec une étape « en revue » inconnue, la colonne affiche la phrase et aucun chiffre. Un test le vérifie.
+- [x] La colonne « livrée » n'affiche qu'un début, avec « Afficher plus (N sur M) » ; le total des colonnes reste égal
   au compte de résultats.
-- [ ] Capture avant / après jointe de la vue Colonnes.
+- [x] Capture avant / après jointe de la vue Colonnes.
 
 ## Comment vérifier
 
 - vue Fiches : l'adresse de l'instance de mission control (son port est celui que `pnpm cop1:dev` affiche) → Fiches → icône « Colonnes »
 - `ezk board process --json` donne les cinq étapes et `reviewIndetermine`
 - `pnpm --dir products/cop1/packages/web exec vitest run`
+- Preuves d'écran : Colonnes [avant](../docs/pr-evidence/20261129175146804/colonnes-avant.png) / [après](../docs/pr-evidence/20261129175146804/colonnes-apres.png) · [après, filtre P1 posé](../docs/pr-evidence/20261129175146804/colonnes-filtre-p1.png) · [retour en Liste, même filtre](../docs/pr-evidence/20261129175146804/liste-meme-filtre.png)
 
 ## Notes / décisions
 
@@ -87,3 +88,4 @@ Relevé du contrôle final du 29 novembre, vérifié dans le code :
 - 2026-11-29 — [ezk-pm] DoR : PAS PRÊTE tant qu'elle n'est pas coupée (8 critères après ajout de celui de la colonne « livrée »). Coupe : le pilote crée une sœur « Les menus de filtre se ferment et la version se trie » (points 5 et 6, critères 5 et 6), à tirer seule, et retire ces deux points de la présente fiche, qui garde la refonte des Colonnes (6 critères).
 - 2026-11-29 — [ezk-pm] Décision, étape « en revue » : une cinquième colonne, toujours présente (la maquette en a cinq). Quand la méthode publie `reviewIndetermine: true`, elle écrit « inconnue : GitHub est coupé » et aucun chiffre ; sinon elle montre ses fiches. Raison : zéro serait faux, l'absence cacherait l'étape. À CONFIRMER PAR LE PO.
 - 2026-11-29 — [ezk-pm] Critère ajouté : la colonne « livrée » (474 fiches) est bornée avec « Afficher plus (N sur M) ». Rappel : dans une carte de colonne, le titre reste du texte (carte déjà cliquable).
+2026-11-30 — Livrée. Sur l'instance du pilote : 50 idées, 1 prête, 3 en sprint, 489 livrées, soit 543 résultats ; « En revue » dit « inconnue : GitHub est coupé », sans chiffre. L'ancienne vue `FichesKanban` est supprimée avec ses réglages « Lot », « Afficher » et « Trier » : les filtres Version et Étape les remplacent. Décisions du développeur : aucun geste (Groomer, menu « ⋯ ») sur une carte de colonne, ils restent en Liste ; chaque colonne montre 20 fiches puis « Afficher plus (N sur M) ». Noté par la revue : une ligne ou une carte cliquable n'annonce pas un rôle de bouton aux lecteurs d'écran, comme partout dans l'écran depuis le sprint 31.
