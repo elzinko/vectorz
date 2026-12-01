@@ -23,6 +23,7 @@
     "ezk": "pnpm --dir products/mega-city ezk",
     "dev": "bash scripts/cop1-dev.sh",
     "cop1:dev": "bash scripts/cop1-dev.sh",
+    "cop1:verifier": "pnpm build && node products/cop1/packages/app/dist/cli/verifier-entry.js",
     "dev:branch": "bash scripts/dev-branch.sh"
   },
   "devDependencies": {

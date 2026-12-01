@@ -65,13 +65,13 @@ elle ajoute Playwright, une dépendance que cop1 n'a pas encore.
 
 ## Critères d'acceptation
 
-- [ ] La commande couvre les quatre routes citées pour chaque projet connu du démon, et liste ce
+- [x] La commande couvre les quatre routes citées pour chaque projet connu du démon, et liste ce
   qu'elle a couvert.
-- [ ] Un écart entre la route et `ezk --json` la fait sortir en code 1, avec la route, le projet, la
+- [x] Un écart entre la route et `ezk --json` la fait sortir en code 1, avec la route, le projet, la
   valeur servie et la valeur attendue.
-- [ ] Le dossier lu s'affiche pour chaque projet ; un dossier de worktree est signalé.
-- [ ] Sur le projet témoin, un test de la gate de cop1 la joue et la voit passer.
-- [ ] Un écart provoqué sur le projet témoin (une recette ajoutée côté méthode seulement) la fait
+- [x] Le dossier lu s'affiche pour chaque projet ; un dossier de worktree est signalé.
+- [x] Sur le projet témoin, un test de la gate de cop1 la joue et la voit passer.
+- [x] Un écart provoqué sur le projet témoin (une recette ajoutée côté méthode seulement) la fait
   échouer, dans un test de la gate.
 
 ## Comment vérifier
