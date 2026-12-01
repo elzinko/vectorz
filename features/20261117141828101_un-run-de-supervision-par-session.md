@@ -4,7 +4,7 @@ title: "Deux sessions qui pilotent le même dépôt ouvrent chacune leur run de 
 type: feature
 priority: P2
 product: mega-city
-milestone: observabilite
+milestone: donnees-justes
 version:
 labels: [supervision, sessions-paralleles]
 status: idea

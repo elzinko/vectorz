@@ -5,7 +5,7 @@ title: La méthode refuse une version de fiche qui n'est pas en semver
 type: bug
 priority: P2
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [scout, backlog, versions]
 status: idea

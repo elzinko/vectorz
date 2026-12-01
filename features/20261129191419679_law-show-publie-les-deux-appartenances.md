@@ -4,7 +4,7 @@ title: "`ezk law show --json` dit si une règle est dans la loi globale, dans ce
 type: feature
 priority: P3
 product: mega-city
-milestone: board
+milestone: donnees-justes
 version:
 labels: [theme:mission-control, contrat]
 status: idea

@@ -4,7 +4,7 @@ title: "L'intégration locale marche quand main est la branche ouverte du dossie
 type: feature
 priority: P2
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [dette]
 status: idea

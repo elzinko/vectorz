@@ -4,7 +4,7 @@ title: "Une commande de la méthode finalise une fiche : critères cochés, preu
 type: feature
 priority: P2
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

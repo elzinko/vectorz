@@ -4,7 +4,7 @@ title: "La commande ezk fait ce que ses skills promettent : un test relie chaque
 type: feature
 priority: P1
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [dette]
 status: idea

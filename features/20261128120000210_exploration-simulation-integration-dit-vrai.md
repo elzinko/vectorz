@@ -4,7 +4,7 @@ title: "Exploration : la simulation d'intégration (--dry-run) n'écrit rien et 
 type: feature
 priority: P3
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

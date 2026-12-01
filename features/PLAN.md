@@ -9,6 +9,42 @@ version est une **étiquette** posée à la construction, dans l'ordre, qui s'in
 La priorité (P0→P3) reste l'importance d'une fiche. Les fiches parkées (`milestone: parked`) et les
 articles sont hors plan. Index (généré en local, non committé) : `BACKLOG.md`.
 
+## 🧭 Ordre de marche du 2026-12-01 — un outil qui dit vrai, lisible et simple
+
+Décidé le 2026-12-01 par le run /goal du PO : « il faut vraiment que la méthode affiche des données
+correctes sur mission control » ; prioriser vers « un outil lisible, compréhensible et simple ». Trois
+objectifs, dans cet ordre. Ils passent devant l'ordre de marche du 2026-10-23 ci-dessous.
+
+**1. Mission control dit vrai** (milestone `donnees-justes`, créé le 2026-12-01) :
+- `20261104204526516` — une commande vérifie que le serveur sert ce que la méthode publie · build
+- `20261129191420785` — `ezk board show --json` sépare le titre d'une fiche livrée de sa référence · groom
+- `20261128120000207` — un test commun vérifie les sorties `--json` au-delà de 64 Ko · groom
+- `20261128120000209` — le compte rendu de sprint compte les intégrations locales · groom
+- `20261201102628614` — chaque sprint est daté par l'outil lui-même · groom
+- `20261129191419679` — `ezk law show --json` dit loi globale, projet ou les deux · groom
+- `20261129191418574` — `ezk retro captures --json` publie la mesure · groom
+- `20261117141828101` — deux sessions sur un dépôt ouvrent chacune leur run · groom
+- `20261128120000206` — chaque donnée d'écran est reliée au champ publié qui la fournit · groom
+- `20261201120000301` — un test de navigateur relit les écrans · groom
+
+**2. Mission control lisible** (milestone `board`) :
+- `20261201120000302` — l'Annuaire de la méthode se lit dans la page Process · build (demande du PO du 2026-12-01)
+- `20261114131612388` — l'émetteur nomme la session et dérive la clé de chantier · groom
+- `20261201101156298` — le verdict de revue se lit sans survol · groom
+- `20261114131614612` — « parked » n'est plus un pseudo-objectif · groom
+- `20261129171614949` — les pages compétence et agent montrent leur usage · groom
+
+**3. La méthode tient debout** (milestone `qualite`) :
+- `20261128111349544` — le lint racine est rouge sur main · groom
+- `20261201102628432` — la commande ezk fait ce que ses skills promettent · groom
+- `20261128120000201` — la vérification refuse une fiche livrée sans critères · groom
+- `20261128120000203` — la gate rejoue les tests des lecteurs d'un contrat · groom
+- `20261128120000204` — les leçons de revue sont gardées dans le projet · groom
+- `20261201101157403` — garde-fou `--root` sur les commandes d'écriture · groom
+- `20261129215402741` — le coût de `avancement` ne croît plus avec les branches · groom
+
+Les fiches parkées (`milestone: parked`) et bloquées gardent leur place : décisions PO, non rouvertes.
+
 ## 🧭 Ordre de marche — par milestone (2026-10-23)
 
 On construit **milestone par milestone**, dans cet ordre (c'est aussi l'ordre de tirage). Le numéro de

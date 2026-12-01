@@ -4,7 +4,7 @@ title: "Les leçons de revue sont gardées dans le projet et données d'office a
 type: feature
 priority: P1
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

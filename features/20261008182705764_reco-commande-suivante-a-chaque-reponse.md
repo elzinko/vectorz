@@ -3,6 +3,7 @@ id: "20261008182705764"
 title: Une reco de commande suivante à chaque réponse, émise par la méthode
 type: feature
 priority: P3
+milestone: board
 product: mega-city
 status: idea
 blocked: design

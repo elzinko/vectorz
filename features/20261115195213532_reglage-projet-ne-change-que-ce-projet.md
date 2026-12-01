@@ -5,7 +5,7 @@ title: Régler un projet ne change que ce projet, et le réglage est enregistré
 type: bug
 priority: P2
 product: cop1
-milestone:
+milestone: qualite
 version:
 labels: [scout, mission-control, config]
 status: idea

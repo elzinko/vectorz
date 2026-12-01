@@ -4,7 +4,7 @@ title: "Au grooming d'une fiche d'écran, chaque donnée dessinée est reliée a
 type: feature
 priority: P2
 product: mega-city
-milestone:
+milestone: donnees-justes
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

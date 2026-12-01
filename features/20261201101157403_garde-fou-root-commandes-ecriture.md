@@ -4,7 +4,7 @@ title: "Garde-fou --root : une commande d'écriture ne vise jamais le dossier co
 type: feature
 priority: P2
 product: mega-city
-milestone: board
+milestone: qualite
 version:
 labels: [theme:mission-control, dette]
 status: idea

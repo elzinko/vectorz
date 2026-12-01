@@ -4,7 +4,7 @@ title: "Un test commun vérifie que chaque commande --json sort en entier au-del
 type: feature
 priority: P2
 product: mega-city
-milestone:
+milestone: donnees-justes
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

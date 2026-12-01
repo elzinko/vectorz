@@ -4,7 +4,7 @@ title: "Le compte rendu de sprint compte les intégrations locales au lieu d'éc
 type: feature
 priority: P2
 product: mega-city
-milestone:
+milestone: donnees-justes
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

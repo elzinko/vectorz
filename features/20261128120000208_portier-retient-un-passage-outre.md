@@ -4,7 +4,7 @@ title: "Le portier retient pour le run un passage outre déjà accordé sur le d
 type: feature
 priority: P3
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

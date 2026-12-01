@@ -4,7 +4,7 @@ title: "Les dettes non bloquantes nommées à l'acceptation vont dans une fiche 
 type: feature
 priority: P2
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

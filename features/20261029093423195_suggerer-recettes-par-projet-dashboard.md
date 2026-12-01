@@ -4,7 +4,7 @@ title: "Suggérer les recettes à implémenter par projet, et les visualiser dan
 type: feature
 priority: P1
 product: mega-city
-milestone:
+milestone: board
 version:
 labels: [recettes]
 status: idea

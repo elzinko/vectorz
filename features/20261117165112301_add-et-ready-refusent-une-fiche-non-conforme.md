@@ -4,7 +4,7 @@ title: "`ezk-backlog add` et `ready` refusent d'écrire une fiche que `backlog c
 type: feature
 priority: P2
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [backlog, sessions-paralleles]
 status: idea

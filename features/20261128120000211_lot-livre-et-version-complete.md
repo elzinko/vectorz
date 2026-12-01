@@ -4,7 +4,7 @@ title: "Distinguer « lot livré », que le run scelle seul, de « version compl
 type: feature
 priority: P3
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

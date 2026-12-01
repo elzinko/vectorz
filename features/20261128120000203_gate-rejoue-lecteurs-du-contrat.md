@@ -4,7 +4,7 @@ title: "Quand une story touche un contrat, la gate rejoue les tests de ses lecte
 type: feature
 priority: P1
 product: mega-city
-milestone:
+milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
 status: idea

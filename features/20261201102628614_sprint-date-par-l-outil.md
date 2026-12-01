@@ -4,7 +4,7 @@ title: "Chaque sprint est daté par l'outil lui-même, même sans serveur de sup
 type: feature
 priority: P2
 product: mega-city
-milestone:
+milestone: donnees-justes
 version:
 labels: [dette]
 status: idea

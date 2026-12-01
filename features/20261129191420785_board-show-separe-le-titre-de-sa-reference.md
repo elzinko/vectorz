@@ -4,7 +4,7 @@ title: "`ezk board show --json` sépare le titre d'une fiche livrée de sa réf�
 type: feature
 priority: P3
 product: mega-city
-milestone: board
+milestone: donnees-justes
 version:
 labels: [theme:mission-control, contrat]
 status: idea

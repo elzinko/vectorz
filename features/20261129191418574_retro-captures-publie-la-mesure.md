@@ -4,7 +4,7 @@ title: "`ezk retro captures --json` publie la mesure de chaque proposition"
 type: feature
 priority: P3
 product: mega-city
-milestone: board
+milestone: donnees-justes
 version:
 labels: [theme:mission-control, contrat]
 status: idea
