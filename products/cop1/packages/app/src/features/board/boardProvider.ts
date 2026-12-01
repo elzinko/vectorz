@@ -27,6 +27,7 @@ import type { EzkPlanSource, PlanSnapshot } from './ezkPlanSource.js';
 import type { EzkProcessSource, ProcessSnapshot } from './ezkProcessSource.js';
 import type { ProcessViewData } from './ezkProcessTranslator.js';
 import type { SourceReading } from './ezkSource.js';
+import { resolveSupervisionRoot } from '../supervision/infrastructure/WorktreeEnumerator.js';
 import type {
   FicheDetailData,
   PlanFunnel,
@@ -179,12 +180,12 @@ const LIVE_CACHE_TTL_MS = 5_000;
 const liveCache = new Map<string, { at: number; value: LiveBoard }>();
 
 /**
- * BORD I/O — lit les journaux de supervision du projet (`<root>/.supervision/runs/*`) et en tire la
+ * BORD I/O — lit les journaux de supervision du projet (`<racine de supervision>/.supervision/runs/*`, le dépôt principal si `root` est un worktree) et en tire la
  * part live (runs/chantiers/timeline) via l'adaptateur. Aucun dossier de runs, ou aucun journal keyé
  * (clé de chantier absente — cas d'avant G5), → part live VIDE : jamais un faux run.
  */
 export function composeLive(root: string, now: number = Date.now()): LiveBoard {
-  const runsDir = join(root, '.supervision', 'runs');
+  const runsDir = join(resolveSupervisionRoot(root), '.supervision', 'runs');
   if (!existsSync(runsDir)) return { runs: {}, chantiers: [] };
   try {
     const inputs: ChantierInput[] = readdirSync(runsDir, { withFileTypes: true })

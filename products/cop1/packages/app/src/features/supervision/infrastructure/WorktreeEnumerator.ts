@@ -38,6 +38,32 @@ function resolveGitCommonDir(baseRoot: string): string | undefined {
 }
 
 /**
+ * `SUPERVISION_PER_WORKTREE` (forçage explicite par-run) et `SUPERVISION_MULTI_SESSION` (défaut
+ * multi-sessions) acceptent '1' ou 'true' — mêmes valeurs que l'émetteur (`project-root.ts` côté
+ * méthode). Dans ces deux modes, l'émetteur écrit dans le `.supervision/` du worktree COURANT.
+ */
+function isPerWorktreeOrMultiSession(env: NodeJS.ProcessEnv): boolean {
+  const on = (v: string | undefined): boolean => v === '1' || v === 'true';
+  return on(env.SUPERVISION_PER_WORKTREE) || on(env.SUPERVISION_MULTI_SESSION);
+}
+
+/**
+ * Racine de supervision d'un projet (fiche 20261201142115136) : `.supervision/` vit au dépôt
+ * PRINCIPAL, partagé par tous les worktrees (comme `.git/ezk/`). Depuis un worktree lié, rend
+ * l'arbre principal ; pour un dépôt normal, hors git ou plomberie illisible, rend `root` tel quel.
+ *
+ * Exception : en mode par-worktree ou multi-sessions, l'émetteur écrit par worktree, pas dans le
+ * principal. Le lecteur DOIT viser le même dossier — il honore donc la MÊME variable que
+ * l'émetteur et rend `root` tel quel, sans normaliser (sinon il lirait le mauvais journal).
+ */
+export function resolveSupervisionRoot(root: string, env: NodeJS.ProcessEnv = process.env): string {
+  if (isPerWorktreeOrMultiSession(env)) return root;
+  const commonDir = resolveGitCommonDir(root);
+  if (commonDir === undefined || basename(commonDir) !== '.git') return root;
+  return dirname(commonDir);
+}
+
+/**
  * Énumère les racines à surveiller pour `baseRoot` : la racine elle-même, l'arbre
  * principal, et chaque worktree lié (lu depuis `<commondir>/worktrees/<name>/gitdir`).
  * Best-effort et tolérant : hors dépôt git, ou plomberie illisible, rend au moins
