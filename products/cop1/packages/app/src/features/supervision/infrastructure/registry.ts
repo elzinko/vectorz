@@ -8,8 +8,9 @@
  * Module PUR : aucun effet de bord global.
  * Lu UNE SEULE FOIS à l'init du daemon — jamais paramètre d'outil.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { parse } from 'yaml';
 
 export const REGISTRY_FILENAME = 'supervision.registry.yaml';
@@ -87,12 +88,64 @@ export function loadRegistry(registryDir: string): Registry | null {
   return { projects };
 }
 
+interface GitPaths {
+  toplevel: string;
+  gitDir: string;
+  commonDir: string;
+}
+
+/** Un seul appel git : racine du worktree, dossier git, dossier git commun. */
+function gitPath(cwd: string): GitPaths | null {
+  try {
+    const out = execFileSync(
+      'git',
+      ['rev-parse', '--path-format=absolute', '--show-toplevel', '--git-dir', '--git-common-dir'],
+      { cwd, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    const [toplevel, gitDir, commonDir] = out.trim().split('\n');
+    if (!toplevel || !gitDir || !commonDir) return null;
+    return { toplevel, gitDir, commonDir };
+  } catch {
+    return null; // hors git, ou git indisponible
+  }
+}
+
+// La topologie des worktrees ne change pas pendant la vie du démon : on la lit
+// une fois par dossier, car cette résolution est appelée à chaque requête HTTP.
+const mainWorktreeCache = new Map<string, string>();
+
+/**
+ * Si `dir` est dans un worktree git lié, renvoie le même sous-dossier du
+ * dossier principal du dépôt ; sinon (dossier principal, hors git) renvoie
+ * `dir` tel quel.
+ */
+function toMainWorktree(dir: string): string {
+  const cached = mainWorktreeCache.get(dir);
+  if (cached !== undefined) return cached;
+  const paths = gitPath(dir);
+  const resolved =
+    paths === null || paths.gitDir === paths.commonDir
+      ? dir
+      : join(dirname(paths.commonDir), relative(paths.toplevel, dir));
+  mainWorktreeCache.set(dir, resolved);
+  return resolved;
+}
+
+/**
+ * Racine d'un projet du registre (fiche 20261201120000303).
+ * Chemin absolu : tel quel. Chemin relatif : résolu contre `registryDir`, puis
+ * ramené au dossier principal du dépôt si le résultat est dans un worktree lié.
+ */
+export function resolveProjectRoot(projectPath: string, registryDir: string): string {
+  if (isAbsolute(projectPath)) return projectPath;
+  return toMainWorktree(resolve(registryDir, projectPath));
+}
+
 /**
  * Résout les racines de watch depuis les projets du registre.
- * Les chemins relatifs sont résolus par rapport au `registryDir`.
  */
 export function resolveWatchRoots(registry: Registry, registryDir: string): string[] {
-  return registry.projects.map((p) => (isAbsolute(p.path) ? p.path : resolve(registryDir, p.path)));
+  return registry.projects.map((p) => resolveProjectRoot(p.path, registryDir));
 }
 
 /**

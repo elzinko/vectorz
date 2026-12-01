@@ -54,11 +54,11 @@ vrai ».
 
 ## Critères d'acceptation
 
-- [ ] Un registre `path: .` lu depuis un worktree lié donne la racine du dossier principal ; un test
+- [x] Un registre `path: .` lu depuis un worktree lié donne la racine du dossier principal ; un test
   le prouve sur un dépôt git jetable avec un worktree.
-- [ ] Un chemin absolu, et un dossier hors git, gardent leur valeur ; un test chacun.
-- [ ] Les trois endroits de `DaemonService.ts` passent par la même fonction.
-- [ ] `pnpm build` puis `pnpm test` à la racine sont verts.
+- [x] Un chemin absolu, et un dossier hors git, gardent leur valeur ; un test chacun.
+- [x] Les trois endroits de `DaemonService.ts` passent par la même fonction.
+- [x] `pnpm build` puis `pnpm test` à la racine sont verts.
 
 ## Comment vérifier
 
@@ -70,3 +70,4 @@ vrai ».
 
 - Fiche créée et groomée le 2026-12-01 par le run /goal du PO, sur un écart vu en direct. Quatre
   critères, une surface (le serveur) : tient dans un sprint.
+- 2026-12-01 — Revue adverse : un NO-GO (git relancé à chaque requête), corrigé par un appel unique gardé en mémoire, puis GO. Suite non bloquante : canonicaliser le dossier (`realpathSync`) avant `relative()`, pour un chemin de registre qui passe par un lien symbolique.

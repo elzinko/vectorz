@@ -1,4 +1,4 @@
-import { basename, isAbsolute, resolve } from 'node:path';
+import { basename } from 'node:path';
 import { EventBus } from '@cop1/shared-kernel';
 import { BlockageService } from '@cop1/sprint-core';
 import { BlocageApiHandler } from '../../blocage-api/application/BlocageApiHandler.js';
@@ -30,7 +30,11 @@ import { SupervisionService } from '../../supervision/application/SupervisionSer
 import { DynamicWatchRoots } from '../../supervision/infrastructure/DynamicWatchRoots.js';
 import { EmitterCliAbandonAdapter } from '../../supervision/infrastructure/EmitterCliAbandonAdapter.js';
 import { EmitterCliAnchorAdapter } from '../../supervision/infrastructure/EmitterCliAnchorAdapter.js';
-import { locateRegistry, resolveWatchRoots } from '../../supervision/infrastructure/registry.js';
+import {
+  locateRegistry,
+  resolveProjectRoot,
+  resolveWatchRoots,
+} from '../../supervision/infrastructure/registry.js';
 import { DEFAULT_PORT } from '../domain/DaemonState.js';
 import { checkAuth } from '../infrastructure/AuthChecker.js';
 import { HttpServer, type SupervisionProjectDto } from '../infrastructure/HttpServer.js';
@@ -395,7 +399,7 @@ export class DaemonService {
         id: p.id,
         path: p.path,
         method: p.method,
-        projectRoot: isAbsolute(p.path) ? p.path : resolve(located.dir, p.path),
+        projectRoot: resolveProjectRoot(p.path, located.dir),
       }));
     } catch {
       return [];
@@ -483,7 +487,7 @@ export class DaemonService {
       if (located !== null && located.registry.projects.length > 0) {
         return located.registry.projects.map((p) => ({
           name: p.id,
-          root: isAbsolute(p.path) ? p.path : resolve(located.dir, p.path),
+          root: resolveProjectRoot(p.path, located.dir),
         }));
       }
     } catch {
