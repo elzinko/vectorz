@@ -1,15 +1,16 @@
 ---
 type: retro
 date: 2026-12-01
-theme: "Run /goal « mission control dit vrai » (12 h 39 – 15 h) : sept stories construites et relues, aucune intégrée, faute d'ouvrir le sprint"
+theme: "Run /goal « mission control dit vrai » : le portier a bloqué l'ouverture du sprint jusqu'au passage outre du PO, puis douze stories intégrées (sprint 105)"
 scope: "Le run autonome du 2026-12-01 après-midi, mode auto : grooming et rangement du backlog en trois objectifs, sept stories construites en parallèle par des développeurs délégués, revues adverses. Rétro légère portée par le pilote seul (pas de round-robin d'agents) ; le PO tranche."
 participants: [architecture, qualite, revue, dev, produit, po]
-sprints: []
+sprints: [mission-control-dit-vrai]
 actions:
   - proposition: "Le portier distingue les alertes qui viennent d'autres sessions de celles qui viennent du run lui-même (ses propres branches de story, ses dossiers de développeurs), et une décision durable du PO sur un dossier précis (ex. le dossier Dependabot) s'écrit une fois dans la config du projet au lieu d'être redonnée à chaque run."
     kind: feature
     by: [produit, dev]
     status: ✅
+    mesure: "sur les 5 prochains runs, 0 blocage du portier causé par les propres stories du run, et 0 passage outre redemandé pour un dossier déjà tranché"
     decision: "PO 2026-12-01 « Oui, les quatre » — fiche existante enrichie : features/20261128120000208_portier-retient-un-passage-outre.md (priorité inchangée)"
     date: 2026-12-01
   - proposition: "Un run ouvre le sprint AVANT de lancer le moindre développeur : construire d'abord fait que le portier voit ensuite les propres stories du run comme « en cours » et le bloque."
@@ -17,6 +18,7 @@ actions:
     target: skill:ezk-product-build
     by: [produit, revue]
     status: ✅
+    mesure: "sur les 5 prochains runs, 0 développeur lancé avant un start réussi"
     decision: "PO 2026-12-01 « Oui, les quatre » — règle development/ouvrir-le-sprint-avant-de-construire, liée à ezk-product-build (applies:) ; suivie par ezk-product-build, partout où il tourne"
     date: 2026-12-01
   - proposition: "Deux runs de la méthode ne construisent pas en même temps sur le même dépôt : leurs gates complètes se disputent la machine et des tests à vrais processus dépassent leur délai. Le second run attend, ou construit sur un autre objectif sans jouer la gate complète en parallèle."
@@ -24,6 +26,7 @@ actions:
     target: projet
     by: [qualite, architecture]
     status: ✅
+    mesure: "sur les 5 prochains runs, 0 gate rouge due à un délai dépassé sous la charge d'un autre run"
     decision: "PO 2026-12-01 « Oui, les quatre » — règle de projet .vectorz/rules/un-seul-run-construit-a-la-fois.md ; ce projet seulement"
     date: 2026-12-01
   - proposition: "Une instance de mission control lancée pour une capture ou une preuve est arrêtée dès la capture faite : chaque instance relance `ezk board show` (13 à 30 s) et aggrave les délais dépassés de toutes les autres."
@@ -31,6 +34,7 @@ actions:
     target: projet
     by: [qualite]
     status: ✅
+    mesure: "0 instance de mission control de preuve encore ouverte à la fin d'un run"
     decision: "PO 2026-12-01 « Oui, les quatre » — règle de projet .vectorz/rules/arreter-instance-de-preuve.md ; ce projet seulement"
     date: 2026-12-01
 ---
