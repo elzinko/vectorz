@@ -7,10 +7,10 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [dette]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (c98f0e6c)"
 created: 2026-12-01
 ---
 
@@ -67,7 +67,7 @@ Sur un dépôt jetable : `sprint start`, puis `sprint close`, puis lire le compt
 - Origine : rétro légère samplerz du 2026-12-01, capture
   `docs/captures/2026-12-01-retro-run-autonome-3-sprints.md` du dépôt samplerz (proposition 6).
   Retenue par le PO le 2026-12-01, priorité P2.
-- Voisine : [20261117141828101](20261117141828101_un-run-de-supervision-par-session.md) traite le
+- Voisine : [20261117141828101](../20261117141828101_un-run-de-supervision-par-session.md) traite le
   cas de deux sessions sur le même dépôt, qui laissait aussi des sprints non datés.
 - 2026-12-01 — Groomée en autonomie (run /goal du PO). Prémisse confrontée au code : 42 sprints sur 104 sans `dureeMs` dans `ezk board show --json`. Trois critères, deux surfaces (la commande, le texte du skill) : tient dans un sprint.
 - 2026-12-01 — Revue adverse : NO-GO (le compte rendu affirmait « 0 fiche livrée, 0 PR »), corrigé, puis GO. Suite P1 : `ezk board show --json` publie `blocages: 0` au lieu de `null` pour un sprint daté par l'ouverture (`sprint-report-summary.ts`, `factsOfJson`).
