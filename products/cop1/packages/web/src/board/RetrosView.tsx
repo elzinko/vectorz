@@ -231,11 +231,18 @@ function RetrosList({
   );
 }
 
-/** La mesure d'une proposition : lue dans le texte de la capture, rattachée par le rang, ou « non publié » avec sa raison. */
+/**
+ * La mesure d'une proposition, faute de mesure publiée : lue dans le texte de la capture, rattachée par le rang,
+ * ou « non publié » avec sa raison.
+ */
 type MeasureReading = MeasurePairing | { kind: 'loading' };
 
+/** La mesure publiée par la méthode (fiche 20261201223349166) ; vide ou absente : on la cherche dans le texte. */
+const publishedMeasure = (action: RetroAction): string | null => (action.mesure?.trim() ? action.mesure : null);
+
 /** `rank` : le rang de la proposition, à partir de 1 (le même que son numéro affiché). */
-function MeasureText({ reading, rank }: { reading: MeasureReading; rank: number }): JSX.Element {
+function MeasureText({ published, reading, rank }: { published: string | null; reading: MeasureReading; rank: number }): JSX.Element {
+  if (published !== null) return <span className="retro-mesure">mesure : {inlineMarkdown(published)}</span>;
   if (reading.kind === 'loading') return <span className="retro-mesure">mesure : lecture…</span>;
   if (reading.kind === 'unpaired') return <span className="retro-mesure" title={reading.reason}>mesure : {NOT_PUBLISHED}</span>;
   return <span className="retro-mesure">mesure : {inlineMarkdown(reading.measures[rank - 1] ?? '')}</span>;
@@ -290,7 +297,7 @@ function ProposalRow({ file, index, action, measure }: { file: string; index: nu
           </span>
         ))}
         {action.decision && <span>· {action.decision}</span>}
-        <MeasureText reading={measure} rank={index} />
+        <MeasureText published={publishedMeasure(action)} reading={measure} rank={index} />
       </span>
       <span className="meta">{action.date ?? ''}</span>
       {shown && <TrancherCommands file={file} rank={index} />}
@@ -449,7 +456,7 @@ function RetroPage({
           </div>
         ) : (
           <>
-            {measure.kind === 'unpaired' && (
+            {measure.kind === 'unpaired' && c.actions.some((a) => publishedMeasure(a) === null) && (
               <div className="row">
                 <span className="meta">
                   mesures : {NOT_PUBLISHED} — {measure.reason}

@@ -24,6 +24,8 @@ export interface RetroActionView {
   status: RetroStatusView;
   decision: string;
   date?: string;
+  /** Comment on saura que la proposition a marché ; `''` = la capture n'en écrit pas, absent = méthode d'avant le champ. */
+  mesure?: string;
 }
 
 export interface RetroCaptureView {
@@ -80,6 +82,7 @@ function readAction(v: Record<string, unknown>): RetroActionView {
   if (!(STATUSES as readonly string[]).includes(status)) fail(`statut ${status} inconnu`);
   const target = optionalText(v, 'target');
   const date = optionalText(v, 'date');
+  const mesure = optionalText(v, 'mesure');
   return {
     proposition: text(v, 'proposition'),
     kind: text(v, 'kind'),
@@ -88,6 +91,7 @@ function readAction(v: Record<string, unknown>): RetroActionView {
     status: status as RetroStatusView,
     decision: text(v, 'decision'),
     ...(date === undefined ? {} : { date }),
+    ...(mesure === undefined ? {} : { mesure }),
   };
 }
 

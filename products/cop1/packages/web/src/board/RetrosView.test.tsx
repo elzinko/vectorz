@@ -422,6 +422,43 @@ describe('RetrosView — la page d’une rétro se lit sans effort (fiche 202611
     for (const row of rows()) expect(row.textContent).toContain('mesure : non publié');
   });
 
+  describe('la mesure publiée par la méthode passe d’abord (fiche 20261201223349166)', () => {
+    const publiees = (mesures: (string | undefined)[]) =>
+      capture().actions.map((a, i) => {
+        const mesure = mesures[i];
+        return mesure === undefined ? a : { ...a, mesure };
+      });
+
+    it('toutes publiées : chaque ligne montre la sienne, sans bandeau, même si le texte n’en écrit aucune', async () => {
+      await open(CAPTURE_TEXT, { actions: publiees(['0 alerte', '0 ouverture forcée', 'une recette visible']) });
+      await screen.findByText(/mesure : 0 alerte/);
+      expect(rows().map((r) => r.querySelector('.retro-mesure')?.textContent)).toEqual([
+        'mesure : 0 alerte',
+        'mesure : 0 ouverture forcée',
+        'mesure : une recette visible',
+      ]);
+      expect(within(proposals()).queryByText(/non publié/)).toBeNull();
+    });
+
+    it('le champ publié l’emporte sur le texte de la capture', async () => {
+      await open(AVEC_MESURES, { actions: publiees(['publiée', undefined, undefined]) });
+      await screen.findByText(/mesure : publiée/);
+      expect(rows()[0]?.textContent).not.toContain('0 alerte du portier');
+      expect(rows()[1]?.textContent).toContain('mesure : 0 ouverture forcée.');
+    });
+
+    it('texte illisible : la mesure publiée reste affichée, seules les autres disent « non publié »', async () => {
+      serve([capture({ actions: publiees(['publiée', '', undefined]) })], [], {});
+      render(<Harness />);
+      await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
+      await screen.findByText(/le texte de la capture ne se lit pas/);
+      const [un, deux, trois] = rows();
+      expect(un?.textContent).toContain('mesure : publiée');
+      expect(deux?.textContent).toContain('mesure : non publié');
+      expect(trois?.textContent).toContain('mesure : non publié');
+    });
+  });
+
   it('type et auteurs d’une proposition sont des pastilles', async () => {
     await open(CAPTURE_TEXT);
     const [premiere] = rows();

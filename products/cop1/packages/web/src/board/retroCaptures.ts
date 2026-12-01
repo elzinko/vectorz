@@ -15,6 +15,8 @@ export interface RetroAction {
   status: RetroStatus;
   decision: string;
   date?: string;
+  /** La mesure publiée par la méthode ; `''` ou absente : l'écran la cherche dans le texte de la capture. */
+  mesure?: string;
 }
 
 export interface RetroCapture {

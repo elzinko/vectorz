@@ -44,6 +44,33 @@ describe('translateRetroCaptures — les sprints relus (fiche 20261114131614801)
   });
 });
 
+describe('translateRetroCaptures — la mesure de chaque proposition (fiche 20261201223349166)', () => {
+  it('relaie la mesure publiée, vide comprise, et accepte une méthode qui ne la publie pas encore', () => {
+    const { captures } = translateRetroCaptures({
+      captures: [
+        capture({
+          actions: [
+            { ...action, mesure: '0 lien cassé sur 5 sprints' },
+            { ...action, mesure: '' },
+            action,
+          ],
+        }),
+      ],
+    });
+    expect(captures[0]?.actions.map((a) => a.mesure)).toEqual([
+      '0 lien cassé sur 5 sprints',
+      '',
+      undefined,
+    ]);
+  });
+
+  it('refuse une mesure qui n’est pas un texte', () => {
+    expect(() =>
+      translateRetroCaptures({ captures: [capture({ actions: [{ ...action, mesure: 3 }] })] }),
+    ).toThrow(/mesure/);
+  });
+});
+
 describe('translateRetroCaptures', () => {
   it('garde chaque champ publié par la méthode, y compris les propositions et leur décision', () => {
     const { captures, problems } = translateRetroCaptures({ captures: [capture()], problems: [] });
