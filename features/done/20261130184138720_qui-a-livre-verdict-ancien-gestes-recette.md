@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, finitions]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (9e2a8281)"
 evidence: before-after
 created: 2026-11-30
 ---
@@ -63,7 +63,7 @@ MONTRE la commande de la méthode à lancer. Un bouton n'existe que si cette com
 - `pnpm --dir products/mega-city gate` puis `pnpm build` et `npx vitest run products/cop1/packages/app`
 - `ezk backlog show 20261104103403956 --json` (revue `approved` du 4 novembre)
 - l'adresse de l'instance de mission control → Versions → v0.23.0 ; Fiches → une fiche du 4 novembre → Revue adverse ; Recettes → une recette
-- Preuves d'écran : version [avant](../docs/pr-evidence/20261130184138720/version-avant.png) / [après](../docs/pr-evidence/20261130184138720/version-apres.png) · fiche à vieille revue [avant](../docs/pr-evidence/20261130184138720/fiche-avant.png) / [après](../docs/pr-evidence/20261130184138720/fiche-apres.png) · page Revue adverse [avant](../docs/pr-evidence/20261130184138720/revue-avant.png) / [après](../docs/pr-evidence/20261130184138720/revue-apres.png) · recette [avant](../docs/pr-evidence/20261130184138720/recette-avant.png) / [après](../docs/pr-evidence/20261130184138720/recette-apres.png) · catalogue [après](../docs/pr-evidence/20261130184138720/catalogue-apres.png)
+- Preuves d'écran : version [avant](../../docs/pr-evidence/20261130184138720/version-avant.png) / [après](../../docs/pr-evidence/20261130184138720/version-apres.png) · fiche à vieille revue [avant](../../docs/pr-evidence/20261130184138720/fiche-avant.png) / [après](../../docs/pr-evidence/20261130184138720/fiche-apres.png) · page Revue adverse [avant](../../docs/pr-evidence/20261130184138720/revue-avant.png) / [après](../../docs/pr-evidence/20261130184138720/revue-apres.png) · recette [avant](../../docs/pr-evidence/20261130184138720/recette-avant.png) / [après](../../docs/pr-evidence/20261130184138720/recette-apres.png) · catalogue [après](../../docs/pr-evidence/20261130184138720/catalogue-apres.png)
 
 ## Notes / décisions
 

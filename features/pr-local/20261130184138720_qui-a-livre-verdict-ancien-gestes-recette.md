@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261130184138720_qui-a-livre-verdict-ancien-gestes-recette.md](../20261130184138720_qui-a-livre-verdict-ancien-gestes-recette.md)
+> 🗎 Rendu de la fiche [features/20261130184138720_qui-a-livre-verdict-ancien-gestes-recette.md](../done/20261130184138720_qui-a-livre-verdict-ancien-gestes-recette.md)
 
 # 20261130184138720 — Quatre données de plus à l'écran : qui a livré une version, le verdict des anciennes revues, les gestes d'une recette
 
