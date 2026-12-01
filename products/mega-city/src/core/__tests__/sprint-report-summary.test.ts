@@ -30,13 +30,33 @@ describe('parseSprintReport', () => {
       fin: '2026-11-03T21:10:58.725Z',
       dureeMs: 2878825,
       tokens: 142236333,
-      livrees: [{ id: '1', title: 'Une fiche' }],
+      livrees: [{ id: '1', title: 'Une fiche', titre: 'Une fiche', integration: '' }],
       blocages: 0,
       numero: null,
       but: null,
       debut: '2026-11-03T20:22:59.900Z',
       branche: null,
     });
+  });
+
+  it('sépare le titre d’une livrée de sa référence d’intégration, et garde `title` tel quel', () => {
+    const lot = [
+      '- `1` — Le tirage reste dans la version (local 20d2e872) — **livrée**',
+      '- `2` — Deux refs (local 0010afbe, ship 1234abcd) — **livrée**',
+      '- `3` — Sans référence — **livrée**',
+      '- `4` — Un diagnostic (superseded — blocage du navigateur) — **livrée**',
+      '- `5` — Local nu (local) — **livrée**',
+      '- `6` — Par PR (#123) — **livrée**',
+    ];
+    const s = parseSprintReport('d', '2026-11-04-sprint-x.md', report({ lot }));
+    expect(s?.livrees).toEqual([
+      { id: '1', title: 'Le tirage reste dans la version (local 20d2e872)', titre: 'Le tirage reste dans la version', integration: 'local 20d2e872' },
+      { id: '2', title: 'Deux refs (local 0010afbe, ship 1234abcd)', titre: 'Deux refs', integration: 'local 0010afbe, ship 1234abcd' },
+      { id: '3', title: 'Sans référence', titre: 'Sans référence', integration: '' },
+      { id: '4', title: 'Un diagnostic (superseded — blocage du navigateur)', titre: 'Un diagnostic (superseded — blocage du navigateur)', integration: '' },
+      { id: '5', title: 'Local nu (local)', titre: 'Local nu', integration: 'local' },
+      { id: '6', title: 'Par PR (#123)', titre: 'Par PR', integration: '#123' },
+    ]);
   });
 
   it('jamais un faux zéro : durée nulle, jetons au grain session ou total nul restent null', () => {
@@ -52,7 +72,7 @@ describe('parseSprintReport', () => {
 
   it('une livrée sans titre compte quand même', () => {
     const s = parseSprintReport('d', '2026-11-04-sprint-x.md', report({ lot: ['- `9` — **livrée**'] }));
-    expect(s?.livrees).toEqual([{ id: '9', title: '' }]);
+    expect(s?.livrees).toEqual([{ id: '9', title: '', titre: '', integration: '' }]);
   });
 
   it('un compte rendu sans détail publie des null, et un autre fichier n’est pas un sprint', () => {
@@ -154,7 +174,7 @@ describe('parseSprintReport — en-tête et début', () => {
       dureeMs: 3600000,
       tokens: 500,
       blocages: 2,
-      livrees: [{ id: '1', title: 'Livrée' }],
+      livrees: [{ id: '1', title: 'Livrée', titre: 'Livrée', integration: '' }],
     });
   });
 

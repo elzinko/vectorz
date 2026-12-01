@@ -203,7 +203,16 @@ const SprintEntrySchema = z.strictObject({
     .number()
     .nullable()
     .describe('Jetons du sprint, au grain `sprint` seulement ; `null` sinon (le grain session compte tout le run).'),
-  livrees: z.array(z.strictObject({ id: z.string(), title: z.string() })).describe('Les fiches livrées du lot scellé.'),
+  livrees: z
+    .array(
+      z.strictObject({
+        id: z.string(),
+        title: z.string().describe('Le titre tel que le lot scellé l’écrit, référence d’intégration comprise. Préfère `titre`.'),
+        titre: z.string().describe('Le titre sans sa référence d’intégration.'),
+        integration: z.string().describe('La référence d’intégration (« local 20d2e872 », « #123 ») ; chaîne vide si le titre n’en porte pas.'),
+      }),
+    )
+    .describe('Les fiches livrées du lot scellé.'),
   blocages: z.number().nullable().describe('Blocages essuyés ; `null` si le compte rendu ne le dit pas.'),
   retro: z
     .string()

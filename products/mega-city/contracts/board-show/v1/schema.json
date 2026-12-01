@@ -752,12 +752,23 @@
                   "type": "string"
                 },
                 "title": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Le titre tel que le lot scellé l’écrit, référence d’intégration comprise. Préfère `titre`."
+                },
+                "titre": {
+                  "type": "string",
+                  "description": "Le titre sans sa référence d’intégration."
+                },
+                "integration": {
+                  "type": "string",
+                  "description": "La référence d’intégration (« local 20d2e872 », « #123 ») ; chaîne vide si le titre n’en porte pas."
                 }
               },
               "required": [
                 "id",
-                "title"
+                "title",
+                "titre",
+                "integration"
               ]
             },
             "description": "Les fiches livrées du lot scellé."
@@ -868,12 +879,23 @@
                   "type": "string"
                 },
                 "title": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Le titre tel que le lot scellé l’écrit, référence d’intégration comprise. Préfère `titre`."
+                },
+                "titre": {
+                  "type": "string",
+                  "description": "Le titre sans sa référence d’intégration."
+                },
+                "integration": {
+                  "type": "string",
+                  "description": "La référence d’intégration (« local 20d2e872 », « #123 ») ; chaîne vide si le titre n’en porte pas."
                 }
               },
               "required": [
                 "id",
-                "title"
+                "title",
+                "titre",
+                "integration"
               ]
             },
             "description": "Les fiches livrées du lot scellé."

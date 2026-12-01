@@ -24,7 +24,12 @@ const REPORT_NAME = /^(\d{4}-\d{2}-\d{2})-sprint-(.+)\.md$/;
 /** Une fiche livrée par le sprint, telle que son lot scellé la nomme. */
 export interface SprintFicheLivree {
   id: string;
+  /** Le titre tel que le lot scellé l'écrit, référence d'intégration comprise (conservé pour ses lecteurs). */
   title: string;
+  /** Le titre sans sa référence d'intégration. */
+  titre: string;
+  /** La référence d'intégration (« local 20d2e872 », « #123 »), ou `''` si le titre n'en porte pas. */
+  integration: string;
 }
 
 /** Un sprint résumé. `null` = non mesuré, ou non dit, par le compte rendu. */
@@ -118,8 +123,17 @@ function lotOf(text: string): SprintLotEntry[] {
   return out;
 }
 
+/** La référence qui clôt un titre : « (local 20d2e872) », « (local) », « (#123) » ou « (PR …) ». Une autre parenthèse reste au titre. */
+const TRAILING_REFERENCE = /\s*\((local\b[^()]*|#\d+|PR\b[^()]*)\)\s*$/;
+
+/** Sépare un titre de livrée en titre seul et référence d'intégration (`''` sans référence). */
+function splitReference(title: string): { titre: string; integration: string } {
+  const m = title.match(TRAILING_REFERENCE);
+  return m ? { titre: title.slice(0, m.index).trim(), integration: m[1].trim() } : { titre: title, integration: '' };
+}
+
 const livreesOf = (lot: readonly SprintLotEntry[]): SprintFicheLivree[] =>
-  lot.filter((e) => e.resultat === 'livree').map((e) => ({ id: e.id, title: e.title }));
+  lot.filter((e) => e.resultat === 'livree').map((e) => ({ id: e.id, title: e.title, ...splitReference(e.title) }));
 
 /** Le corps d'une section `## <titre>` du markdown, ou `null` si elle manque ou est vide. */
 function sectionOf(text: string, title: string): string | null {

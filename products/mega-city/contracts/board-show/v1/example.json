@@ -309,11 +309,15 @@
    "livrees": [
     {
      "id": "20990101000000001",
-     "title": "Une fiche livrée"
+     "title": "Une fiche livrée",
+     "titre": "Une fiche livrée",
+     "integration": ""
     },
     {
      "id": "20990101000000006",
-     "title": "Livrée"
+     "title": "Livrée",
+     "titre": "Livrée",
+     "integration": ""
     }
    ],
    "blocages": 0,
@@ -333,7 +337,9 @@
    "livrees": [
     {
      "id": "20990101000000006",
-     "title": "Livrée"
+     "title": "Livrée",
+     "titre": "Livrée",
+     "integration": ""
     }
    ],
    "blocages": null,
@@ -355,11 +361,15 @@
    "livrees": [
     {
      "id": "20990101000000001",
-     "title": "Une fiche livrée"
+     "title": "Une fiche livrée",
+     "titre": "Une fiche livrée",
+     "integration": ""
     },
     {
      "id": "20990101000000006",
-     "title": "Livrée"
+     "title": "Livrée",
+     "titre": "Livrée",
+     "integration": ""
     }
    ],
    "blocages": 0,
@@ -379,7 +389,9 @@
    "livrees": [
     {
      "id": "20990101000000006",
-     "title": "Livrée"
+     "title": "Livrée",
+     "titre": "Livrée",
+     "integration": ""
     }
    ],
    "blocages": null,

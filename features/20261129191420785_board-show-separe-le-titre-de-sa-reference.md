@@ -40,10 +40,10 @@ Mission control montre aujourd'hui « … (local 20d2e872) » au milieu du titre
 
 ## Critères d'acceptation
 
-- [ ] Une fiche livrée « … (local 0010afbe) » publie le titre seul et la référence à part.
-- [ ] Une fiche sans référence publie une référence vide, sans erreur.
-- [ ] Les comptes rendus de sprint déjà écrits se lisent sans modification.
-- [ ] Schéma et exemple du contrat régénérés ; le lecteur de mission control passe ses tests (`pnpm build`, puis `npx vitest run products/cop1/packages/app`).
+- [x] Une fiche livrée « … (local 0010afbe) » publie le titre seul et la référence à part.
+- [x] Une fiche sans référence publie une référence vide, sans erreur.
+- [x] Les comptes rendus de sprint déjà écrits se lisent sans modification.
+- [x] Schéma et exemple du contrat régénérés ; le lecteur de mission control passe ses tests (`pnpm build`, puis `npx vitest run products/cop1/packages/app`).
 
 ## Comment vérifier
 
@@ -54,3 +54,4 @@ Mission control montre aujourd'hui « … (local 20d2e872) » au milieu du titre
 
 - 2026-11-29 — Idée née du contrôle « prête » du sprint 35 (ezk-pm). En attendant, l'écran affiche le titre tel que publié. À confirmer par le PO.
 - 2026-12-01 — Groomée en autonomie (run /goal du PO). Prémisse confrontée au code : sur `ezk board show --json` de vectorz, 165 fiches livrées sur 202 portent la référence dans leur titre. Quatre critères, une surface (la commande) : tient dans un sprint.
+- 2026-12-01 — Revue adverse GO. Gate de la méthode : 5 délais dépassés sur des tests à vrais processus, reproduits à l'identique sur `main` sous la même charge (défaut d'environnement, hors story). Suite non bloquante : la branche `(PR …)` de `TRAILING_REFERENCE` ne sert jamais, `cleanTitle` l'efface avant.
