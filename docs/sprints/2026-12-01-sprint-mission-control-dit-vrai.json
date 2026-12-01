@@ -1,0 +1,112 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "mission-control-dit-vrai",
+    "product": "mega-city",
+    "numero": 105,
+    "but": "Mission control dit vrai",
+    "branche": "claude/ezk-backlog-list-1886f5"
+  },
+  "generatedAt": "2026-12-01T16:40:37.414Z",
+  "window": {
+    "startTs": "2026-12-01T16:40:37.414Z",
+    "endTs": "2026-12-01T16:40:37.414Z"
+  },
+  "duration": {
+    "ms": 0,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "mode": "local",
+    "note": "fenêtre de supervision absente — durée et tokens non datés (lot seulement)"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 0,
+      "ids": []
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261201120000303",
+        "result": "shipped",
+        "title": "Lancé depuis un worktree, mission control lit quand même le dossier principal du projet (local 2c4078f3)"
+      },
+      {
+        "id": "20261201120000304",
+        "result": "shipped",
+        "title": "Quand la méthode tarde à répondre, mission control garde les dernières fiches lues ou dit « indisponible », jamais « 0 fiche » (local ba9c7111)"
+      },
+      {
+        "id": "20261104204526516",
+        "result": "shipped",
+        "title": "Une commande vérifie que le serveur de mission control sert ce que la méthode publie, projet par projet (local f502bca0)"
+      },
+      {
+        "id": "20261129191420785",
+        "result": "shipped",
+        "title": "`ezk board show --json` sépare le titre d'une fiche livrée de sa référence d'intégration (local 3a40da75)"
+      },
+      {
+        "id": "20261128120000209",
+        "result": "shipped",
+        "title": "Le compte rendu de sprint compte les intégrations locales au lieu d'écrire « 0 PR mergée » (local 5a5c3faa)"
+      },
+      {
+        "id": "20261201102628614",
+        "result": "shipped",
+        "title": "Chaque sprint est daté par l'outil lui-même, même sans serveur de supervision (local c98f0e6c)"
+      },
+      {
+        "id": "20261129191418574",
+        "result": "shipped",
+        "title": "`ezk retro captures --json` publie la mesure de chaque proposition (local e0d0a17e)"
+      },
+      {
+        "id": "20261201101156298",
+        "result": "shipped",
+        "title": "Le verdict déduit d'une revue se lit sans survol (lecteur d'écran, clavier, tactile) (local da9ef1c2)"
+      },
+      {
+        "id": "20261128120000206",
+        "result": "shipped",
+        "title": "Au grooming d'une fiche d'écran, chaque donnée dessinée est reliée au champ publié qui la fournit (local 6ea00014)"
+      },
+      {
+        "id": "20261128120000201",
+        "result": "shipped",
+        "title": "La vérification des fiches refuse une fiche livrée sans sa section « Critères d'acceptation » (local a0372b50)"
+      },
+      {
+        "id": "20261201120000302",
+        "result": "shipped",
+        "title": "L'Annuaire de la méthode se lit dans la page Process, à côté du déroulé (local 8abdd042)"
+      },
+      {
+        "id": "20261128111349544",
+        "result": "shipped",
+        "title": "Le lint racine est rouge sur main : 34 erreurs dans le serveur local de mission control (local df543278)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
