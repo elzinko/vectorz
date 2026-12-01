@@ -3,7 +3,9 @@
  * Aucun contrat versionné n'existe encore : les types suivent la sortie actuelle. Les comptes de la page
  * sortent d'ici, jamais d'un zéro inventé : un compte absent s'écrit « non publié ».
  */
-export type RetroStatus = '✅' | '❌' | '⏳';
+import { shellQuote } from './AddProjectModal.js';
+
+export type RetroStatus ='✅' | '❌' | '⏳';
 
 export interface RetroAction {
   proposition: string;
@@ -45,6 +47,16 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n > 1 ?
 
 /** Les décisions que le PO doit ENCORE prendre : les propositions en attente (⏳). La méthode ne publie que ✅, ❌ et ⏳. */
 export const pendingDecisions = (actions: RetroAction[]): number => actions.filter((a) => a.status === '⏳').length;
+
+/**
+ * Les deux commandes qui écrivent la décision du PO sur une proposition (`ezk retro decide`, fiche 20261130184137614).
+ * `rank` est celui que la commande attend : le rang dans `actions` de la capture, à partir de 1, dans l'ordre
+ * publié. La phrase reste à compléter : la décision est celle du PO, pas la nôtre.
+ */
+export function decideCommands(file: string, rank: number): { accept: string; reject: string } {
+  const command = (verb: 'accept' | 'reject'): string => `ezk retro decide ${shellQuote(file)} ${rank} ${verb} --decision "<ta décision>"`;
+  return { accept: command('accept'), reject: command('reject') };
+}
 
 /** L'info-bulle de la pastille : la règle, dite une fois, la même partout. */
 const DECISIONS_HINT = 'Propositions de cette rétro que le PO doit encore trancher. Sans pastille : tout est tranché.';

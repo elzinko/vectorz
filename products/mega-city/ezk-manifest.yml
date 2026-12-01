@@ -392,6 +392,13 @@ commands:
     root: cwd
     project: true
     writes: true
+  - domain: retro
+    verb: decide
+    run: bin/retro-decide.ts
+    summary: Écrit la décision du PO sur une proposition de rétro. Seul le PO tranche, jamais un agent.
+    root: cwd
+    project: true
+    writes: true
 
   # --- docs : contrôles de liens et de numéros ---
   - domain: docs

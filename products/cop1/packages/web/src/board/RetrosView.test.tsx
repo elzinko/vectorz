@@ -300,13 +300,38 @@ describe('RetrosView — la capture lue dans son fichier (fiche 2026112809470165
     expect(screen.getByRole('heading', { name: 'Cinq sprints' })).toBeTruthy();
   });
 
-  it('aucun bouton « Trancher » : sans commande côté méthode, la ligne dit que la décision s’écrit dans la capture', async () => {
+  // Fiche 20261130184137614 : « Trancher » MONTRE les deux commandes de la méthode ; mission control ne lance rien.
+  it('« Trancher » n’est posé que sur les propositions en attente, jamais sur une proposition tranchée', async () => {
     await open({ [FILE]: CAPTURE_TEXT });
     await screen.findByText(/ont livré trois fiches/);
-    expect(screen.queryByRole('button', { name: /Trancher/ })).toBeNull();
     const props = within(screen.getByRole('region', { name: 'Propositions' }));
-    expect(props.getAllByText(/la décision s’écrit dans la capture/)).toHaveLength(2);
+    expect(props.getAllByRole('button', { name: 'Trancher' })).toHaveLength(2);
+    const rowOf = (n: number): HTMLElement => props.getByText(new RegExp(`^${n} · `)).closest('.row') as HTMLElement;
+    expect(within(rowOf(1)).queryByRole('button', { name: 'Trancher' })).toBeNull();
+    expect(within(rowOf(2)).getByRole('button', { name: 'Trancher' })).toBeTruthy();
+    expect(within(rowOf(3)).getByRole('button', { name: 'Trancher' })).toBeTruthy();
+    expect(props.queryByText(/la décision s’écrit dans la capture/)).toBeNull();
     expect(screen.getByText('2 décisions PO')).toBeTruthy();
+  });
+
+  it('« Trancher » montre accepter et écarter, avec le chemin de la capture et le rang de CETTE proposition (la 1re est tranchée, la 2e en attente)', async () => {
+    const fetchMock = serve([capture()], [], { [FILE]: CAPTURE_TEXT });
+    render(<Harness />);
+    await userEvent.click(await screen.findByRole('listitem', { name: 'Ouvrir Rétro des sprints 29-30' }));
+    await screen.findByText(/ont livré trois fiches/);
+    const props = within(screen.getByRole('region', { name: 'Propositions' }));
+    expect(props.queryByRole('status')).toBeNull();
+    const second = props.getByText(/^2 · /).closest('.row') as HTMLElement;
+    await userEvent.click(within(second).getByRole('button', { name: 'Trancher' }));
+    const shown = within(second).getByRole('status');
+    expect(within(shown).getByText(`ezk retro decide ${FILE} 2 accept --decision "<ta décision>"`)).toBeTruthy();
+    expect(within(shown).getByText(`ezk retro decide ${FILE} 2 reject --decision "<ta décision>"`)).toBeTruthy();
+    expect(shown.textContent).toMatch(/seul le PO tranche/i);
+    const third = props.getByText(/^3 · /).closest('.row') as HTMLElement;
+    await userEvent.click(within(third).getByRole('button', { name: 'Trancher' }));
+    expect(within(within(third).getByRole('status')).getByText(`ezk retro decide ${FILE} 3 accept --decision "<ta décision>"`)).toBeTruthy();
+    // Rien n'est lancé : seules des lectures partent vers le serveur local (un appel sans options, donc un GET).
+    expect(fetchMock.mock.calls.every((call) => call.length === 1)).toBe(true);
   });
 
   it('« Sprints relus » liste les sprints de l’en-tête de la capture, chacun menant à sa page', async () => {

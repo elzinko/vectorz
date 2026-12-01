@@ -18,7 +18,7 @@ const WORKTREE_WARNING =
 /** Une valeur que le shell lit telle quelle ; toute autre est mise entre guillemets simples. */
 const SHELL_SAFE = /^[A-Za-z0-9._/~@%+=:,-]+$/;
 
-function shellQuote(value: string): string {
+export function shellQuote(value: string): string {
   return SHELL_SAFE.test(value) ? value : `'${value.replace(/'/g, "'\\''")}'`;
 }
 

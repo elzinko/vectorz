@@ -220,7 +220,7 @@ jamais par son id nu.
 `docs/captures/AAAA-MM-JJ-retro-<slug>.md`, écrit **sans que le PO le demande**. Pars du gabarit
 [`references/capture-template.md`](references/capture-template.md), source unique : un en-tête YAML
 qui liste les décisions, puis le récit lisible. Renseigne `sprints: [<slug>, …]` avec les sprints relus (ceux d'une demande aussi : c'est ce qui la fait sortir de la cloche, puis verse sa note avec `note.sh verse docs/retro-notes/traitees <id>.md`) (et `relectures:` pour ceux relus exprès avec `--relire`) : `--check` vérifie que chaque slug a son compte rendu. Pose chaque action en `⏳`. Quand le PO tranche, tu
-passes à `✅` ou `❌` avec sa décision et la date — jamais avant. Valide le fichier avant la PR,
+passes à `✅` ou `❌` avec sa décision et la date — jamais avant. `ezk --root "$(git rev-parse --show-toplevel)" retro decide <capture> <rang> accept|reject --decision "<phrase>"` est la façon d'écrire la décision que le PO a prise : seul le PO tranche, aucun agent ne la lance de lui-même. Valide le fichier avant la PR,
 **lisibilité comprise** (`--lens` : le récit ouvre par « En clair », sans code interne nu dedans) :
 `ezk --root "$(git rev-parse --show-toplevel)" retro captures --check docs/captures/<fichier>.md --lens`. La PR de
 rangement **cite la capture** dans son corps. Pas de capture, pas de rangement.

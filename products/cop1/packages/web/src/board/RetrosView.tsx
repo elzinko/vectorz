@@ -6,8 +6,9 @@
  * La méthode publie les sprints que chaque capture a relus (`sprints:`, fiche 20261114131614801) ; elle ne
  * publie pas le récit : la page le lit (« En clair », faits de départ, déroulé) dans le fichier, par la
  * lecture gardée du daemon, et dit « non tracés » pour une capture qui ne nomme aucun sprint. « Lancer une
- * rétro » dépose une demande par la commande de la méthode (fiche 20261114131617010) ; aucun bouton
- * « Trancher » : aucune commande de la méthode ne le porte.
+ * rétro » dépose une demande par la commande de la méthode (fiche 20261114131617010). « Trancher » MONTRE les
+ * deux commandes `ezk retro decide` d'une proposition en attente (fiche 20261130184137614) : mission control ne
+ * lance rien, seul le PO tranche.
  */
 import { useState } from 'react';
 import { InfoButton, PageHead } from './Chrome.js';
@@ -24,6 +25,7 @@ import {
   type RetroCaptures,
   type RetroStatus,
   RETROS_READING,
+  decideCommands,
   decisionsChip,
   newestFirst,
   proposalsPhrase,
@@ -239,16 +241,46 @@ function MeasureText({ reading, rank }: { reading: MeasureReading; rank: number 
   return <span className="retro-mesure">mesure : {inlineMarkdown(reading.measures[rank - 1] ?? '')}</span>;
 }
 
-function ProposalRow({ index, action, measure }: { index: number; action: RetroAction; measure: MeasureReading }): JSX.Element {
+/**
+ * « Trancher » : posé sur une proposition EN ATTENTE, jamais sur une proposition tranchée (la méthode refuse de
+ * réécrire sans `--force`). Il MONTRE les deux commandes ; mission control ne lance rien (ADR-086), et seul le PO
+ * tranche. `rank` est celui que la commande attend.
+ */
+function TrancherButton({ open, onToggle }: { open: boolean; onToggle: () => void }): JSX.Element {
+  return (
+    <button type="button" className="btn po sm" aria-expanded={open} title="Accepter ou écarter la proposition : montre la commande qui écrit la décision dans la capture" onClick={onToggle}>
+      Trancher
+    </button>
+  );
+}
+
+function TrancherCommands({ file, rank }: { file: string; rank: number }): JSX.Element {
+  const { accept, reject } = decideCommands(file, rank);
+  return (
+    <span role="status" className="retro-trancher">
+      <span className="meta">À lancer dans le projet une fois la décision prise : seul le PO tranche, aucun agent ne lance cette commande de lui-même. Complète la phrase de la décision.</span>
+      <span>
+        accepter : <code>{accept}</code>
+      </span>
+      <span>
+        écarter : <code>{reject}</code>
+      </span>
+    </span>
+  );
+}
+
+function ProposalRow({ file, index, action, measure }: { file: string; index: number; action: RetroAction; measure: MeasureReading }): JSX.Element {
   const { word, tag } = STATE[action.status];
-  const pending = action.status === '⏳' ? 'à trancher : la décision s’écrit dans la capture' : null;
-  const notes = [action.decision || null, pending].filter((f): f is string => f !== null);
+  const [shown, setShown] = useState(false);
   return (
     <div className="row">
       <span className="ttl">
         {index} · {action.proposition}
       </span>
-      <span className={`chip ${tag}`}>{word}</span>
+      <span className="r">
+        <span className={`chip ${tag}`}>{word}</span>
+        {action.status === '⏳' && <TrancherButton open={shown} onToggle={() => setShown((now) => !now)} />}
+      </span>
       <span className="meta retro-facts">
         <span className="chip nt">{action.kind}</span>
         {action.by.length > 0 && <span>proposée par</span>}
@@ -257,12 +289,11 @@ function ProposalRow({ index, action, measure }: { index: number; action: RetroA
             {who}
           </span>
         ))}
-        {notes.map((note) => (
-          <span key={note}>· {note}</span>
-        ))}
+        {action.decision && <span>· {action.decision}</span>}
         <MeasureText reading={measure} rank={index} />
       </span>
       <span className="meta">{action.date ?? ''}</span>
+      {shown && <TrancherCommands file={file} rank={index} />}
     </div>
   );
 }
@@ -426,7 +457,7 @@ function RetroPage({
               </div>
             )}
             {c.actions.map((a, i) => (
-              <ProposalRow key={`${i}-${a.proposition}`} index={i + 1} action={a} measure={measure} />
+              <ProposalRow key={`${i}-${a.proposition}`} file={c.file} index={i + 1} action={a} measure={measure} />
             ))}
           </>
         )}
