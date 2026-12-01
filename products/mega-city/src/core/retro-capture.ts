@@ -9,7 +9,7 @@
  * PUR : aucune I/O. Le bord est `bin/retro-captures.ts`.
  *
  * Le format d'une action : `proposition`, `kind`, `target` (règles), `by` (qui a proposé), `status`
- * (✅ ❌ ⏳), `decision`, `date`. La case du PO n'est jamais pré-remplie : un ✅ ou un ❌ porte une
+ * (✅ ❌ ⏳), `decision`, `date`, et `mesure` (facultative). La case du PO n'est jamais pré-remplie : un ✅ ou un ❌ porte une
  * décision ET une date, un ⏳ n'en porte aucune.
  */
 import { parse as parseYaml } from 'yaml';
@@ -33,6 +33,8 @@ export interface RetroAction {
   status: RetroStatus;
   decision: string;
   date?: string;
+  /** Le chiffre qui dira si la proposition a marché (facultatif dans l'en-tête) ; `''` quand la capture n'en porte pas. */
+  mesure: string;
 }
 
 export interface RetroCapture {
@@ -175,6 +177,10 @@ function parseAction(
     if (date) fail('date', 'un ⏳ ne porte pas de date : la case du PO reste vide tant qu’il n’a pas tranché');
   }
 
+  if (raw.mesure !== undefined && typeof raw.mesure !== 'string') {
+    fail('mesure', 'texte attendu (le chiffre qui dira si la proposition a marché)');
+  }
+
   if (!ok) return undefined;
   return {
     proposition,
@@ -184,6 +190,7 @@ function parseAction(
     status: status as RetroStatus,
     decision,
     ...(date ? { date } : {}),
+    mesure: text(raw.mesure),
   };
 }
 

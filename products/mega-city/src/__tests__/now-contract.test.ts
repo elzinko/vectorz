@@ -30,8 +30,8 @@ const capture = (over: Partial<RetroCapture> = {}): RetroCapture => ({
   sprints: [],
   relectures: [],
   actions: [
-    { proposition: 'Décidée', kind: 'regle', target: 'global', by: ['dev'], status: '✅', decision: 'oui', date: '2026-11-11' },
-    { proposition: 'En attente', kind: 'action', by: ['qa'], status: '⏳', decision: '' },
+    { proposition: 'Décidée', kind: 'regle', target: 'global', by: ['dev'], status: '✅', decision: 'oui', date: '2026-11-11', mesure: '' },
+    { proposition: 'En attente', kind: 'action', by: ['qa'], status: '⏳', decision: '', mesure: '' },
   ],
   ...over,
 });
@@ -171,6 +171,7 @@ const prop = (proposition: string, status: '✅' | '⏳' = '⏳') => ({
   by: ['qa'],
   status,
   decision: status === '⏳' ? '' : 'oui',
+  mesure: '',
   ...(status === '⏳' ? {} : { date: '2026-11-01' }),
 });
 const dated = (jour: string, actions: ReturnType<typeof prop>[]) =>

@@ -33,6 +33,7 @@ actions:
     kind: regle
     target: projet
     by: [architecture, qualite]
+    mesure: "le chiffre qui dira si ça a marché"
     status: ⏳
 ---
 ```
@@ -49,6 +50,7 @@ actions:
 | `kind` | oui | `regle`, `feature`, `action`, `spike` ou `recette` |
 | `target` | oui pour une `regle` | `projet` (le défaut), `global`, `agent:<nom>` ou `skill:<nom>` |
 | `by` | non | qui a proposé : les lentilles du tour 1 |
+| `mesure` | non | le chiffre qui dira si la proposition a marché, en un texte. Publié par `ezk retro captures --json` ; absent, la valeur publiée est vide. Une valeur qui n'est pas un texte est refusée par `--check` |
 | `status` | oui | `⏳` en attente, `✅` retenue, `❌` écartée |
 | `decision` | oui si `✅` ou `❌`, **interdite** si `⏳` | ce que le PO a décidé, et où cela atterrit |
 | `date` (de l'action) | oui si `✅` ou `❌`, **interdite** si `⏳` | date de la décision |

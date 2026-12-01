@@ -41,10 +41,10 @@ La page d'une rétro devine la mesure d'une proposition par son rang dans le tex
 
 ## Critères d'acceptation
 
-- [ ] Une capture qui porte `mesure` dans son en-tête la publie ; une capture ancienne publie une valeur vide, sans erreur.
-- [ ] Le gabarit de capture et `retro captures --check` connaissent le champ.
-- [ ] Schéma et exemple du contrat régénérés ; `board:contract --check` passe.
-- [ ] Les 64 captures existantes passent sans modification.
+- [x] Une capture qui porte `mesure` dans son en-tête la publie ; une capture ancienne publie une valeur vide, sans erreur.
+- [x] Le gabarit de capture et `retro captures --check` connaissent le champ.
+- [x] Schéma et exemple du contrat régénérés ; `board:contract --check` passe.
+- [x] Les 64 captures existantes passent sans modification.
 
 ## Comment vérifier
 

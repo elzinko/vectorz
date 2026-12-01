@@ -66,8 +66,22 @@ describe('parseRetroCapture — une capture valide', () => {
         status: '✅',
         decision: 'Adoptée, obligatoire',
         date: '2026-10-01',
+        mesure: '',
       },
     ]);
+  });
+
+  it('publie la mesure d’une proposition quand l’en-tête la porte, vide sinon', () => {
+    const withMesure = `${ACTION_OK}\n    mesure: "0 push qui emporte des commits d'autrui sur 5 runs"`;
+    const { capture: c, problems } = parseRetroCapture('x-retro.md', capture(withMesure));
+    expect(problems).toEqual([]);
+    expect(c?.actions[0]?.mesure).toBe("0 push qui emporte des commits d'autrui sur 5 runs");
+    expect(parseRetroCapture('x-retro.md', capture()).capture?.actions[0]?.mesure).toBe('');
+  });
+
+  it('refuse une mesure qui n’est pas un texte, en nommant le champ', () => {
+    const bad = `${ACTION_OK}\n    mesure: [1, 2]`;
+    expect(problemsOf(capture(bad))).toEqual([expect.stringMatching(at('mesure', 'texte attendu'))]);
   });
 
   it('accepte une feature sans cible et une action en attente sans date', () => {
