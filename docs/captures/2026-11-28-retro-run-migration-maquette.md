@@ -320,7 +320,7 @@ Aucune n'est à retirer. Il est trop tôt pour en mesurer l'effet, puisqu'aucune
 | 6. Donnée d'écran reliée à sa source | ✅ retenue : [fiche idée](../../features/20261128120000206_donnee-ecran-reliee-a-sa-source.md) (20261128120000206) | 2026-11-28 |
 | 7. Test commun des sorties JSON | ✅ retenue : [fiche idée](../../features/20261128120000207_test-commun-sorties-json-longues.md) (20261128120000207) | 2026-11-28 |
 | 8. Le portier retient un passage outre | ✅ retenue : [fiche idée](../../features/20261128120000208_portier-retient-un-passage-outre.md) (20261128120000208) | 2026-11-28 |
-| 9. Le compte rendu compte les intégrations locales | ✅ retenue : [fiche idée](../../features/20261128120000209_compte-rendu-compte-integrations-locales.md) (20261128120000209) | 2026-11-28 |
+| 9. Le compte rendu compte les intégrations locales | ✅ retenue : [fiche idée](../../features/done/20261128120000209_compte-rendu-compte-integrations-locales.md) (20261128120000209) | 2026-11-28 |
 | 10. Exploration : la simulation d'intégration dit vrai | ✅ retenue : [fiche idée](../../features/20261128120000210_exploration-simulation-integration-dit-vrai.md) (20261128120000210) | 2026-11-28 |
 | 11. Lot livré et version complète | ✅ retenue : [fiche idée](../../features/20261128120000211_lot-livre-et-version-complete.md) (20261128120000211) | 2026-11-28 |
 | 12. Découper les gros fichiers de l'écran | ❌ écartée : conflits simples, à rouvrir après trois conflits difficiles | 2026-11-28 |

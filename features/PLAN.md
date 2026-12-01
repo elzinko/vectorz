@@ -21,7 +21,7 @@ objectifs, dans cet ordre. Ils passent devant l'ordre de marche du 2026-10-23 ci
 - ~~`20261104204526516` — une commande vérifie que le serveur sert ce que la méthode publie · build~~ — shipped
 - ~~`20261129191420785` — `ezk board show --json` sépare le titre d'une fiche livrée de sa référence · build~~ — shipped
 - `20261128120000207` — un test commun vérifie les sorties `--json` au-delà de 64 Ko · build
-- `20261128120000209` — le compte rendu de sprint compte les intégrations locales · build
+- ~~`20261128120000209` — le compte rendu de sprint compte les intégrations locales · build~~ — shipped
 - `20261201102628614` — chaque sprint est daté par l'outil lui-même · build
 - `20261129191419679` — `ezk law show --json` dit loi globale, projet ou les deux · build
 - `20261129191418574` — `ezk retro captures --json` publie la mesure · build
