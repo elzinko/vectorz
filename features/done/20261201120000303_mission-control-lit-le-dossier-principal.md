@@ -7,8 +7,8 @@ product: cop1
 milestone: donnees-justes
 version:
 labels: [theme:mission-control]
-status: ready
-pr:
+status: shipped
+pr: "local (2c4078f3)"
 evidence: none # correctif du serveur ; l'effet se lit dans les chiffres, pas dans la mise en page
 created: 2026-12-01
 ---
