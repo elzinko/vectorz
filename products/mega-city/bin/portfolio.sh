@@ -82,8 +82,8 @@ emit_table() {
   # le signal avec la vue web process et `ezk dor health`. git absent → liste vide (« rien en cours »).
   inprog_ids="$("$TSX" "$MC/bin/in-progress-ids.ts" 2>/dev/null || true)"
   if [ -n "$inprog_ids" ]; then
-    inprog="$(printf '%s' "$rows" | awk -F"$SEP" -v ids="$inprog_ids" '
-      BEGIN { n = split(ids, a, "\n"); for (i = 1; i <= n; i++) if (a[i] != "") want[a[i]] = 1 }
+    inprog="$(printf '%s' "$rows" | ids="$inprog_ids" awk -F"$SEP" '
+      BEGIN { n = split(ENVIRON["ids"], a, "\n"); for (i = 1; i <= n; i++) if (a[i] != "") want[a[i]] = 1 }
       ($1 in want)' | sort -t"$SEP" -k4,4 -k9,9 -k1,1)"
   else
     inprog=""
