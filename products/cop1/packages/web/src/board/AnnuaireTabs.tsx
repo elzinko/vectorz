@@ -32,7 +32,9 @@ import { type GlossaireData, type GlossaireTerm, VERDICT_WORD, filterTermes, ter
 import { type LawData, titreClair } from './lawModel.js';
 import { inlineMarkdown } from './inlineMarkdown.js';
 import { markdownDocument } from './markdownDocument.js';
-import { NonPublieParce } from './ObjetView.js';
+import { NON_CITE, NonPublieParce, etapesDeLAgent } from './ObjetView.js';
+import { PROCESS_READING, type ProcessShow } from './processShow.js';
+import { type ContractState, useDaemonContract } from './useDaemonContract.js';
 import { type ProfilObjet, isProfilObjet } from './onDemandModel.js';
 import { type ObjetRef, agentRef, regleRef, skillRef } from './objetModel.js';
 import { lawObjectUrl, useOnDemand } from './useOnDemand.js';
@@ -43,7 +45,7 @@ const COMMANDS_PAGE = 15;
 const SOURCE_COMPETENCES =
   "Source : ezk help --json (skills[].description) et ezk law show --json (objets[] : litSesRegles, regles[]). Non publié : le détail d'une compétence.";
 const SOURCE_AGENTS =
-  'Source : ezk help --json (agents[].description) et ezk law show --json (objets[type = agent]). Non publié par la méthode : qui convoque l’agent.';
+  'Source : ezk help --json (agents[].description) et ezk law show --json (objets[type = agent]). Qui convoque l’agent : ezk process show --json (skills[].etapes[].agents), les étapes qui le citent.';
 const SOURCE_REGLES =
   "Le catalogue de la méthode, pas la Loi du projet : la Loi ne montre que les règles qui s'appliquent à ce projet. Source : ezk law show --json.";
 const SOURCE_PROFILS =
@@ -119,8 +121,17 @@ export function SkillsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
   );
 }
 
-export function AgentsTab({ help, law, onOpenObjet }: { help: HelpData; law: LawData | null; onOpenObjet: OpenObjet }): JSX.Element {
+/** « skill · n · titre » des étapes du process qui citent l'agent ; « lecture… » ou la raison tant que le process manque. */
+function convoquePar(process: ContractState<ProcessShow>, agent: string): string {
+  if (process.kind === 'loading') return 'lecture…';
+  if (process.kind === 'unavailable') return `process indisponible : ${process.reason}`;
+  const etapes = etapesDeLAgent(process.contract, agent);
+  return etapes.length === 0 ? NON_CITE : etapes.map((e) => `${e.skill} · ${e.etape.num} · ${e.etape.titre}`).join(' ; ');
+}
+
+export function AgentsTab({ help, law, projectName, onOpenObjet }: { help: HelpData; law: LawData | null; projectName: string; onOpenObjet: OpenObjet }): JSX.Element {
   const rows = agentRows(help, law);
+  const process = useDaemonContract<ProcessShow>(projectName, PROCESS_READING);
   return (
     <section className="card tabpanel" aria-label="Agents">
       <h3>
@@ -146,7 +157,7 @@ export function AgentsTab({ help, law, onOpenObjet }: { help: HelpData; law: Law
                 </td>
                 <td><span className="clamp2" title={r.description}>{r.description}</span></td>
                 <td>{litSesReglesTexte(r.litSesRegles, r.nbRegles)}</td>
-                <td className="note">{NON_PUBLIE}</td>
+                <td className="note">{convoquePar(process, r.id)}</td>
               </tr>
             ))}
           </tbody>

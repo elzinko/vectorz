@@ -562,12 +562,29 @@ describe('page DoD (fiche 20261128093846669)', () => {
     expect(onOpen).toHaveBeenLastCalledWith(agentRef('ezk-reviewer'));
   });
 
-  it('« Qui l’applique, qui la contrôle » : appliquée par, contrôlée par, étape non publiée', async () => {
-    await ouvrirDod();
+  it('« Qui l’applique, qui la contrôle » : appliquée par, contrôlée par, étape lue dans le process', async () => {
+    const avecRevueAdverse: ProcessShow = {
+      ...processShow,
+      skills: processShow.skills.map((s) =>
+        s.id === 'ezk-sprint' ? { ...s, etapes: [...s.etapes, etape('revue-adverse', 7, 'Revue adverse', { regles: ['testing/philosophy'] })] } : s,
+      ),
+    };
+    await ouvrirDod({ process: { state: 'ok', process: avecRevueAdverse } });
     const qui = card("Qui l'applique, qui la contrôle");
     expect(qui.textContent).toContain('Appliquée par/ezk-sprint, ezk-reviewer, ezk-dev');
     expect(qui.textContent).toContain('Contrôlée parezk-reviewer');
-    expect(qui.textContent).toContain('Étape du processnon publié');
+    await vi.waitFor(() => expect(qui.textContent).toContain('Étape du processezk-sprint · 7 · Revue adverse'));
+    // une étape qui ne cite que des règles hors du paquet dod n'y figure pas
+    expect(qui.textContent).not.toContain('Capturer');
+    expect(qui.textContent).not.toContain('non publié');
+  });
+
+  it('« Étape du process » : aucune étape ne cite une règle dod → « non cité dans le process » ; process indisponible → la raison', async () => {
+    await ouvrirDod({ process: { state: 'ok', process: processShow } });
+    await vi.waitFor(() => expect(card("Qui l'applique, qui la contrôle").textContent).toContain('Étape du processnon cité dans le process'));
+    cleanup();
+    await ouvrirDod();
+    await vi.waitFor(() => expect(card("Qui l'applique, qui la contrôle").textContent).toContain('process indisponible : process show : introuvable'));
   });
 
   it('la revue adverse dit active ou sautée d’après la config publiée, le verdict reste non publié', async () => {
@@ -631,9 +648,11 @@ describe('page DoR (fiches 20261128093846669 et 20261129163317180)', () => {
     ]);
   });
 
-  it('demande la DoR du projet au serveur local, une seule fois', async () => {
+  it('demande la DoR du projet au serveur local, une seule fois, et lit le process', async () => {
     const fetchMock = await ouvrirDor({ state: 'ok', dor: publiee });
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([`/api/dor/${project.name}`]);
+    const urls = fetchMock.mock.calls.map(([url]) => url);
+    expect(urls.filter((u) => u === `/api/dor/${project.name}`)).toHaveLength(1);
+    expect(urls).toContain(`/api/process/${project.name}`);
   });
 
   it('le socle publié s’affiche : un critère par ligne, ce qu’il faut, qui le vérifie, sa condition', async () => {
@@ -711,7 +730,42 @@ describe('page DoR (fiches 20261128093846669 et 20261129163317180)', () => {
     const ici = card('Dans ce projet').textContent ?? '';
     expect(ici).toContain('Fiches prêtes7');
     expect(ici).toContain('Idées à groomer12');
-    expect(ici).toContain('Qui la remplitnon publié');
+    expect(ici).not.toContain('non publié');
+  });
+
+  it('« Étape du process » et « Qui la remplit » lisent le process : les étapes Groomer et Prête d’ezk-backlog, leurs commandes et agents', async () => {
+    const backlog: ProcessShow = {
+      ...processShow,
+      skills: [
+        {
+          id: 'ezk-backlog', nom: 'ezk-backlog', enClair: '', outil: false,
+          etapes: [
+            etape('capturer', 1, 'Capturer', { commandes: ['/ezk-backlog add'] }),
+            etape('groomer', 2, 'Groomer', { commandes: ['/ezk-backlog groom'], agents: ['ezk-pm'] }),
+            etape('prete', 3, 'Prête', { commandes: ['/ezk-backlog ready'] }),
+          ],
+        },
+      ],
+    };
+    const fetchMock = vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => (url.startsWith('/api/process/') ? { state: 'ok', process: backlog } : { state: 'ok', dor: publiee }) }) as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    render(<ObjetView project={project} objet={DOR_REF} onOpen={() => {}} {...NO_PAGE_LINKS} />);
+    await vi.waitFor(() => expect(card('Dans ce projet').textContent).toContain('ezk-backlog · 2 · Groomer'));
+    const ici = card('Dans ce projet').textContent ?? '';
+    expect(ici).toContain('ezk-backlog · 3 · Prête');
+    expect(ici).not.toContain('Capturer');
+    expect(ici).toContain('Qui la remplit/ezk-backlog groomezk-pm/ezk-backlog ready');
+    expect(ici).not.toContain('non publié');
+  });
+
+  it('process indisponible : la raison ; sans étape de grooming dans le process : « non cité dans le process »', async () => {
+    await ouvrirDor({ state: 'ok', dor: publiee });
+    await vi.waitFor(() => expect(card('Dans ce projet').textContent).toContain('process indisponible'));
+    cleanup();
+    const fetchMock = vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => (url.startsWith('/api/process/') ? { state: 'ok', process: { ...processShow, skills: [] } } : { state: 'ok', dor: publiee }) }) as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    render(<ObjetView project={project} objet={DOR_REF} onOpen={() => {}} {...NO_PAGE_LINKS} />);
+    await vi.waitFor(() => expect(card('Dans ce projet').textContent).toContain('Étape du processnon cité dans le process'));
   });
 
   it('« voir → » ouvre les Fiches filtrées sur « prête », et le compte est celui de cette liste', async () => {

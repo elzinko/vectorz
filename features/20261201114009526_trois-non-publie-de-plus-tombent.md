@@ -38,18 +38,20 @@ Relevé du contrôle du 1er déc. (rapport `scratchpad/controle-final-4/rapport.
 
 ## Critères d'acceptation
 
-- [ ] Annuaire Agents : chaque agent cité dans le process affiche ses étapes ; un test avec un agent cité et un agent non cité.
-- [ ] DoR : « Étape du process » et « Qui la remplit » lisent le process ; un test.
-- [ ] DoD : « Étape du process » liste les étapes qui citent une règle du paquet dod ; un test (attendu « Revue adverse »).
-- [ ] Un bloc sans donnée dit « non cité dans le process », jamais « non publié ».
-- [ ] `git diff` vide sur les six fichiers du diagramme.
-- [ ] Capture avant / après des trois endroits.
+- [x] Annuaire Agents : chaque agent cité dans le process affiche ses étapes ; un test avec un agent cité et un agent non cité.
+- [x] DoR : « Étape du process » et « Qui la remplit » lisent le process ; un test.
+- [x] DoD : « Étape du process » liste les étapes qui citent une règle du paquet dod ; un test (attendu « Revue adverse »).
+- [x] Un bloc sans donnée dit « non cité dans le process », jamais « non publié ».
+- [x] `git diff` vide sur les six fichiers du diagramme.
+- [x] Capture avant / après des trois endroits.
 
 ## Comment vérifier
 
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - l'adresse de l'instance de mission control → Annuaire → Agents ; Loi → DoR ; Loi → DoD
+- Preuves d'écran : Annuaire Agents [avant](../docs/pr-evidence/20261201114009526/avant-1-annuaire-agents.png) / [après](../docs/pr-evidence/20261201114009526/apres-1-annuaire-agents.png) · DoR [avant](../docs/pr-evidence/20261201114009526/avant-2-dor.png) / [après](../docs/pr-evidence/20261201114009526/apres-2-dor.png) · DoD [avant](../docs/pr-evidence/20261201114009526/avant-3-dod.png) / [après](../docs/pr-evidence/20261201114009526/apres-3-dod.png)
 
 ## Notes / décisions
 
 - 2026-12-01 — Écarts 1 à 3 du contrôle final. Écran seul, donnée déjà publiée par `process show`. Restent « non publié » FIDÈLES à la maquette ou à publier par la méthode : Lancements/Fil d'une vieille session et journal d'un sprint (journal de supervision absent pour la période), règle appliquée par /ezk-product-build (absent du graphe du process). Le schéma du diagramme reste celui que le PO a gardé.
+2026-12-01 — Livrée, écran seul. Trois blocs disaient « non publié » alors que ezk process show --json porte la donnée : la colonne « Convoqué par » des Agents (les étapes qui citent l'agent, en id nu), l'« Étape du process » et « Qui la remplit » de la DoR (les étapes groomer et prête d'ezk-backlog et leurs commandes), l'« Étape du process » de la DoD (les étapes dont une règle du paquet dod est citée). Un bloc sans donnée dit « non cité dans le process », jamais « non publié ». Honnêteté : la DoD affiche « ezk-sprint · 4 · Code » et non « Revue adverse », parce que la seule règle du paquet dod rattachée à une étape dans la vraie donnée est no-dead-code, à l'étape Code ; le rattachement de la revue adverse à son étape manque CÔTÉ MÉTHODE. L'écran montre la vraie donnée, sans la forcer. Le diagramme n'a pas bougé (diff vide sur ses six fichiers).

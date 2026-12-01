@@ -42,7 +42,7 @@ import {
 } from './objetModel.js';
 import type { BoardProject } from './types.js';
 import { PROCESS_READING, type ProcessEtape, type ProcessShow } from './processShow.js';
-import { useDaemonContract } from './useDaemonContract.js';
+import { type ContractState, useDaemonContract } from './useDaemonContract.js';
 
 interface ObjetViewProps {
   project: BoardProject;
@@ -174,7 +174,7 @@ function RulesCard({ title, info, rules, onOpen }: { title: string; info: string
 const PROCESS_INFO = 'Source : ezk process show --json (skills[].etapes : titre, agents, règles).';
 
 /** Une étape du process, avec le skill qui la porte. */
-interface EtapeDuSkill {
+export interface EtapeDuSkill {
   skill: string;
   etape: ProcessEtape;
 }
@@ -185,10 +185,27 @@ const etapesDe = (process: ProcessShow): EtapeDuSkill[] => process.skills.flatMa
 const etapesDuSkill = (process: ProcessShow, id: string): EtapeDuSkill[] => etapesDe(process).filter((e) => e.skill === id);
 
 /** Les étapes dont `agents` cite l'identifiant nu de l'agent (`ezk-dev`, pas `agent:ezk-dev`). */
-const etapesDeLAgent = (process: ProcessShow, id: string): EtapeDuSkill[] => etapesDe(process).filter((e) => e.etape.agents.includes(id));
+export const etapesDeLAgent = (process: ProcessShow, id: string): EtapeDuSkill[] => etapesDe(process).filter((e) => e.etape.agents.includes(id));
 
 /** Les étapes dont `regles` cite l'identifiant exact de la règle. */
 const etapesDeLaRegle = (process: ProcessShow, id: string): EtapeDuSkill[] => etapesDe(process).filter((e) => e.etape.regles.includes(id));
+
+/** Les étapes dont `regles` cite au moins une des règles données (les règles du paquet dod, par exemple). */
+const etapesDesRegles = (process: ProcessShow, ids: string[]): EtapeDuSkill[] => etapesDe(process).filter((e) => e.etape.regles.some((r) => ids.includes(r)));
+
+/** Les étapes d'ezk-backlog qui préparent une fiche et la passent « prête » : le grooming et la prête. */
+const ETAPES_DOR = ['groomer', 'prete'];
+const etapesDeLaDor = (process: ProcessShow): EtapeDuSkill[] => etapesDuSkill(process, 'ezk-backlog').filter((e) => ETAPES_DOR.includes(e.etape.id));
+
+/** Les commandes et les agents de ces étapes : ce qui remplit la DoR, tel que le process le publie. */
+const acteursDesEtapes = (etapes: EtapeDuSkill[]): string[] => [...new Set(etapes.flatMap((e) => [...e.etape.commandes, ...e.etape.agents]))];
+
+/** Une valeur lue dans `process show` : « lecture… », la raison d'un process indisponible, ou la donnée. */
+function ProcessLu({ state, children }: { state: ContractState<ProcessShow>; children: (process: ProcessShow) => ReactNode }): JSX.Element {
+  if (state.kind === 'loading') return <span className="note">lecture…</span>;
+  if (state.kind === 'unavailable') return <span className="note">process indisponible : {state.reason}</span>;
+  return <>{children(state.contract)}</>;
+}
 
 /** Une carte « où ça joue dans le process » : lit `process show`, liste les étapes, un seul lien vers Process. */
 function ProcessPlaces({ projet, title, pick, avecSkill, vide, onOpenProcess }: { projet: string; title: string; pick: (process: ProcessShow) => EtapeDuSkill[]; avecSkill: boolean; vide: string; onOpenProcess: () => void }): JSX.Element {
@@ -220,6 +237,21 @@ function ProcessPlacesList({ etapes, avecSkill, vide }: { etapes: EtapeDuSkill[]
     </ul>
   );
 }
+export const NON_CITE = 'non cité dans le process';
+
+function ActeursCites({ acteurs }: { acteurs: string[] }): JSX.Element {
+  if (acteurs.length === 0) return <span className="note">{NON_CITE}</span>;
+  return (
+    <>
+      {acteurs.map((a) => (
+        <span key={a} className="chip nt">
+          {a}
+        </span>
+      ))}
+    </>
+  );
+}
+
 const SOURCE_REGLES_ACTEUR = 'Source : ezk law show --json (objets[] : regles).';
 
 function SkillPage({ id, projet, help, law, onOpen, onOpenFile, onOpenProcess }: { id: string; projet: string; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile; onOpenProcess: () => void }): JSX.Element {
@@ -458,6 +490,7 @@ function RulePage({ id, projet, law, onOpen, onOpenProcess }: { id: string; proj
 
 function DodPage({ project, law, onOpen, onOpenLaw }: { project: BoardProject; law: LawData | null; onOpen: Open; onOpenLaw: (paquet: string) => void }): JSX.Element {
   const regles = law ? reglesDod(law) : null;
+  const processState = useDaemonContract<ProcessShow>(project.name, PROCESS_READING);
   const revue = revueAdverseTexte(project.config?.adverseReview);
   return (
     <>
@@ -507,11 +540,15 @@ function DodPage({ project, law, onOpen, onOpenLaw }: { project: BoardProject; l
         )}
       </Card>
       <div className="grid2">
-      <Card title="Qui l'applique, qui la contrôle" info="Source : ezk law show --json (regles[] : appliqueePar, verifieePar). L'étape du process n'est pas publiée.">
+      <Card title="Qui l'applique, qui la contrôle" info="Source : ezk law show --json (regles[] : appliqueePar, verifieePar) et ezk process show --json (skills[].etapes[].regles : les étapes qui citent une règle du paquet dod).">
         <Fact lab="Appliquée par">{regles ? <LinkList items={appliqueursDeToutes(regles).map((o) => acteurLink(o, onOpen))} /> : <NonPublie />}</Fact>
         <Fact lab="Contrôlée par">{regles ? <LinkList items={verificateursDeToutes(regles).map((a) => acteurLink(`agent:${a}`, onOpen))} /> : <NonPublie />}</Fact>
         <Fact lab="Étape du process">
-          <NonPublie />
+          {regles ? (
+            <ProcessLu state={processState}>{(p) => <ProcessPlacesList etapes={etapesDesRegles(p, regles.map((r) => r.id))} avecSkill vide={NON_CITE} />}</ProcessLu>
+          ) : (
+            <NonPublie />
+          )}
         </Fact>
       </Card>
       <Card title="Dans ce projet" info="Source : ezk config show --json (revue adverse). Le dernier verdict de revue n'est pas publié.">
@@ -616,6 +653,7 @@ const ETAPE_PRETE = [STAGE_LABEL.prete];
 
 function DorPage({ project, onSeeFiches }: { project: BoardProject; onSeeFiches: (open: FichesOpen) => void }): JSX.Element {
   const state = useOnDemand(dorUrl(project.name), 'dor', isDorData);
+  const processState = useDaemonContract<ProcessShow>(project.name, PROCESS_READING);
   const compte = (n: number): ReactNode => (planPublie(project) ? n : <NonPublie />);
   // Le compte et la liste que « voir → » ouvre viennent de la même source ET du même filtre : les lignes de la
   // page Fiches, passées par son filtre Étape (qui compare des libellés), parkées masquées comme à son ouverture.
@@ -642,7 +680,7 @@ function DorPage({ project, onSeeFiches }: { project: BoardProject; onSeeFiches:
       >
         <DorLue state={state}>{(dor) => <DorAjouts dor={dor} />}</DorLue>
       </Card>
-      <Card title="Dans ce projet" info="Source : le plan du projet publié par la méthode (ezk backlog --json). Qui remplit la DoR et son étape du process ne sont pas publiés.">
+      <Card title="Dans ce projet" info="Source : le plan du projet publié par la méthode (ezk backlog --json) et ezk process show --json. La DoR se remplit aux étapes Groomer et Prête d’ezk-backlog : le process ne publie pas de lien plus fin entre une règle de la DoR et une étape.">
         <Fact lab="Fiches prêtes">
           {pretes === null ? compte(project.funnel.ready) : pretes}
           {pretes !== null && pretes > 0 && (
@@ -656,10 +694,10 @@ function DorPage({ project, onSeeFiches }: { project: BoardProject; onSeeFiches:
         </Fact>
         <Fact lab="Idées à groomer">{compte(project.funnel.idea)}</Fact>
         <Fact lab="Qui la remplit">
-          <NonPublie />
+          <ProcessLu state={processState}>{(p) => <ActeursCites acteurs={acteursDesEtapes(etapesDeLaDor(p))} />}</ProcessLu>
         </Fact>
         <Fact lab="Étape du process">
-          <NonPublie />
+          <ProcessLu state={processState}>{(p) => <ProcessPlacesList etapes={etapesDeLaDor(p)} avecSkill vide={NON_CITE} />}</ProcessLu>
         </Fact>
       </Card>
       </div>

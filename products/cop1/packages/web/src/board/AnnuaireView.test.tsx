@@ -10,6 +10,7 @@ import type { HelpCommand, HelpData } from './annuaireModel.js';
 import type { GlossaireData, GlossaireTerm } from './glossaireModel.js';
 import type { LawData, LawRule } from './lawModel.js';
 import type { ObjetRef } from './objetModel.js';
+import type { ProcessEtape, ProcessShow } from './processShow.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import type { BoardProject } from './types.js';
@@ -105,11 +106,25 @@ interface Served {
   glossaire?: unknown;
   /** La réponse de `/api/law-object/…` selon l'adresse demandée (le contenu d'un profil) ; par défaut, une méthode plus ancienne. */
   objet?: (url: string) => unknown;
+  /** La réponse de `/api/process/…` ; par défaut, le process de la méthode est indisponible. */
+  process?: unknown;
 }
+const etape = (id: string, num: number, titre: string, over: Partial<ProcessEtape> = {}): ProcessEtape => ({
+  id, num, titre, enClair: '', joueePar: [], agents: [], commandes: [], regles: [], reglages: [], ...over,
+});
+const processShow: ProcessShow = {
+  schema_version: 1,
+  skills: [
+    { id: 'ezk-sprint', nom: 'ezk-sprint', enClair: '', outil: false, etapes: [etape('code', 4, 'Code', { agents: ['ezk-dev'] })] },
+    { id: 'ezk-retro', nom: 'ezk-retro', enClair: '', outil: false, etapes: [etape('round-robin', 2, 'Round-robin', { agents: ['ezk-dev', 'ezk-qa'] })] },
+  ],
+  liens: [],
+  boucles: [],
+};
 const METHODE_ANCIENNE = { state: 'unavailable', reason: 'law show : objet inconnu' };
-function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law }, glossaire: g = { state: 'ok', glossaire }, objet = () => METHODE_ANCIENNE }: Served = {}) {
+function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law }, glossaire: g = { state: 'ok', glossaire }, objet = () => METHODE_ANCIENNE, process: pr = { state: 'unavailable', reason: 'process show : introuvable' } }: Served = {}) {
   const fetchMock = vi.fn(async (url: string) => {
-    const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : url.startsWith('/api/glossaire/') ? g : url.startsWith('/api/law-object/') ? objet(url) : {};
+    const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : url.startsWith('/api/glossaire/') ? g : url.startsWith('/api/law-object/') ? objet(url) : url.startsWith('/api/process/') ? pr : {};
     return { ok: true, status: 200, json: async () => body } as Response;
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -188,15 +203,36 @@ describe('AnnuaireView — Compétences', () => {
 });
 
 describe('AnnuaireView — Agents', () => {
-  it('Agent, Rôle, Lit ses règles, Convoqué par (non publié)', async () => {
-    await renderAnnuaire();
+  it('Convoqué par : les étapes du process qui citent l’agent ; un agent non cité le dit, sans « non publié »', async () => {
+    await renderAnnuaire({ process: { state: 'ok', process: processShow } });
     await openTab(/^Agents/);
     const table = screen.getByRole('table', { name: 'Agents' });
     expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Agent', 'Rôle', 'Lit ses règles', 'Convoqué par']);
-    expect(bodyRows(table)).toEqual([
-      ['ezk-dev', 'Implémente le cœur en TDD.', 'oui · 1 règle', 'non publié'],
-      ['ezk-chef aussi un skill', 'Gardien des recettes.', 'non', 'non publié'],
-    ]);
+    await vi.waitFor(() =>
+      expect(bodyRows(table)).toEqual([
+        ['ezk-dev', 'Implémente le cœur en TDD.', 'oui · 1 règle', 'ezk-sprint · 4 · Code ; ezk-retro · 2 · Round-robin'],
+        ['ezk-chef aussi un skill', 'Gardien des recettes.', 'non', 'non cité dans le process'],
+      ]),
+    );
+    expect(table.textContent).not.toContain('non publié');
+  });
+
+  it('Convoqué par : process indisponible, la raison ; jamais « non cité » à tort', async () => {
+    await renderAnnuaire();
+    await openTab(/^Agents/);
+    const table = screen.getByRole('table', { name: 'Agents' });
+    await vi.waitFor(() => expect(table.textContent).toContain('process indisponible : process show : introuvable'));
+    expect(table.textContent).not.toContain('non cité');
+  });
+
+  it('Convoqué par : « lecture… » tant que le process n’est pas arrivé', async () => {
+    const fetchMock = serve();
+    const repondre = fetchMock.getMockImplementation() as (url: string) => Promise<Response>;
+    fetchMock.mockImplementation((url: string) => (url.startsWith('/api/process/') ? new Promise<Response>(() => {}) : repondre(url)));
+    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenCatalogue={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
+    await screen.findByRole('tab', { name: /^Compétences/ });
+    await openTab(/^Agents/);
+    expect(bodyRows(screen.getByRole('table', { name: 'Agents' }))[0]?.[3]).toBe('lecture…');
   });
 });
 

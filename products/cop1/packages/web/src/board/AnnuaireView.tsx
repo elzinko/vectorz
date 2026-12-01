@@ -175,7 +175,7 @@ export function AnnuaireView({ project, onOpenGraph, onOpenCatalogue, onOpenLaw,
     }
     if (!help) return waiting(helpState, TAB_LABEL[tab]);
     if (tab === 'skills') return <SkillsTab help={help} law={law} onOpenObjet={onOpenObjet} />;
-    if (tab === 'agents') return <AgentsTab help={help} law={law} onOpenObjet={onOpenObjet} />;
+    if (tab === 'agents') return <AgentsTab help={help} law={law} projectName={project.name} onOpenObjet={onOpenObjet} />;
     return <CommandsTab help={help} onOpen={setCommand} />;
   };
 
