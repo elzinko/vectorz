@@ -185,26 +185,69 @@ describe('EzkPlanSource — jamais de faux chiffre', () => {
     expect(reason).toMatch(/schema_version 2/);
   });
 
-  it('un échec après un succès remplace l’ancien plan par la raison, et un nouvel essai reste possible', async () => {
-    let now = 0;
-    let broken = false;
-    const run: EzkRunner = async (args) => {
-      if (broken) throw Object.assign(new Error('x'), { code: 1 });
-      return args.includes('board') ? BOARD : BACKLOG;
+  describe('une relecture qui échoue après une lecture réussie', () => {
+    const timeout = Object.assign(new Error('timed out'), { killed: true, signal: 'SIGTERM' });
+
+    const staleReasonOf = (source: EzkPlanSource): string | undefined => {
+      const reading = source.get('/p');
+      return reading.state === 'ok' ? reading.staleReason : undefined;
     };
-    const source = new EzkPlanSource({ command: ['ezk'], run, now: () => now });
-    source.get('/p');
-    await vi.waitFor(() => expect(source.get('/p').state).toBe('ok'));
 
-    broken = true;
-    now += 31_000;
-    source.get('/p');
-    await vi.waitFor(() => expect(source.get('/p').state).toBe('unavailable'));
+    /** Une source déjà lue avec succès ; `breakIt(error)` fait échouer les relectures, `fix()` les répare. */
+    async function readOnce() {
+      let now = 0;
+      let failure: Error | null = null;
+      const run: EzkRunner = async (args) => {
+        if (failure) throw failure;
+        return args.includes('board') ? BOARD : BACKLOG;
+      };
+      const source = new EzkPlanSource({ command: ['ezk'], run, now: () => now });
+      source.get('/p');
+      await vi.waitFor(() => expect(source.get('/p').state).toBe('ok'));
+      return {
+        source,
+        breakIt: (error: Error) => {
+          failure = error;
+        },
+        fix: () => {
+          failure = null;
+        },
+        pass: () => {
+          now += 31_000;
+        },
+      };
+    }
 
-    broken = false;
-    now += 31_000;
-    source.get('/p');
-    await vi.waitFor(() => expect(source.get('/p').state).toBe('ok'));
+    it('garde la dernière lecture réussie, relue (`refreshing`) et avec la raison de l’échec', async () => {
+      const { source, breakIt, pass } = await readOnce();
+      const before = source.get('/p');
+      breakIt(timeout);
+      pass();
+      source.get('/p');
+      await vi.waitFor(() => expect(staleReasonOf(source)).toMatch(/trop long|délai/));
+      const kept = source.get('/p');
+      expect(kept.state).toBe('ok');
+      expect(kept.refreshing).toBe(true);
+      expect(kept).toMatchObject({ plan: (before as { plan: unknown }).plan });
+    });
+
+    it('la lecture réussie suivante efface la raison et rend la main', async () => {
+      const { source, breakIt, fix, pass } = await readOnce();
+      breakIt(timeout);
+      pass();
+      source.get('/p');
+      await vi.waitFor(() => expect(staleReasonOf(source)).toBeDefined());
+      fix();
+      pass();
+      source.get('/p');
+      await vi.waitFor(() => expect(staleReasonOf(source)).toBeUndefined());
+      expect(source.get('/p').state).toBe('ok');
+    });
+
+    it('sans lecture réussie, reste « unavailable » avec la raison (rien ne change)', async () => {
+      const reason = await unavailableReason(failing(timeout));
+      expect(reason).toMatch(/trop long|délai/);
+    });
   });
 
   it('une commande à plusieurs mots passe tous ses mots à l’exécuteur par défaut', async () => {

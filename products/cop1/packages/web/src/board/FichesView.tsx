@@ -7,9 +7,9 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { BlockedChip } from './Blocked.js';
 import { openable } from './clickable.js';
-import { InfoButton } from './Chrome.js';
+import { InfoButton, PageHead } from './Chrome.js';
 import { gestesOf, type Geste } from './ficheGestes.js';
-import { CommandHint } from './PlanBits.js';
+import { CommandHint, Unavailable } from './PlanBits.js';
 import { FichesColumns } from './FichesColumns.js';
 import { useDismiss } from './useDismiss.js';
 import {
@@ -329,8 +329,29 @@ function FichesPage({ project, onOpenFiche, query, initialFilters, initialScope,
   );
 }
 
+/** Le plan n'est pas là : on le dit, au lieu de compter zéro fiche. */
+function FichesPlanMissing({ plan }: { plan: Exclude<NonNullable<BoardProject['plan']>, { state: 'ok' }> }): JSX.Element {
+  return (
+    <>
+      <PageHead title="Fiches" />
+      {plan.state === 'loading' ? (
+        <section className="card">
+          <div className="row">
+            <span className="ttl" role="status">
+              Fiches : lecture en cours
+            </span>
+          </div>
+        </section>
+      ) : (
+        <Unavailable what="Fiches" reason={plan.reason} />
+      )}
+    </>
+  );
+}
+
 export function FichesView({ project, onOpenFiche, query, initialFilters, initialScope }: FichesViewProps): JSX.Element {
   const [mode, setMode] = useState<Mode>('liste');
+  if (project.plan && project.plan.state !== 'ok') return <FichesPlanMissing plan={project.plan} />;
   const switcher = (
     <span className="vsw" role="group" aria-label="Affichage des fiches">
       <button type="button" className={`icnb${mode === 'liste' ? ' on' : ''}`} title="Liste" aria-label="Liste" aria-pressed={mode === 'liste'} onClick={() => setMode('liste')}>

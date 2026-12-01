@@ -191,6 +191,20 @@ describe('shapeProject — une relecture en cours se voit, pour que la page rede
     expect(p.configState).toEqual({ state: 'ok', refreshing: true });
   });
 
+  it('plan gardé après un échec de relecture → ok, `refreshing: true` et la raison, fiches servies', () => {
+    const p = shapeProject('vectorz', '', {
+      ...ok,
+      refreshing: true,
+      staleReason: 'ezk a mis trop longtemps à répondre (délai dépassé)',
+    });
+    expect(p.plan).toEqual({
+      state: 'ok',
+      refreshing: true,
+      reason: 'ezk a mis trop longtemps à répondre (délai dépassé)',
+    });
+    expect(p.fiches).toEqual(shapeProject('vectorz', '', ok).fiches);
+  });
+
   it('indisponible et relu → la raison, et `refreshing: true`', () => {
     const p = shapeProject('vectorz', '', {
       state: 'unavailable',

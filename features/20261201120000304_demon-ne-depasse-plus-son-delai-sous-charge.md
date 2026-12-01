@@ -57,15 +57,15 @@ même quand la machine est chargée.
 
 ## Critères d'acceptation
 
-- [ ] Après une lecture réussie, une relecture en délai dépassé laisse les fiches servies ; un test du
+- [x] Après une lecture réussie, une relecture en délai dépassé laisse les fiches servies ; un test du
   démon le prouve.
-- [ ] Sans lecture réussie, le démon sert `unavailable` et sa raison, comme aujourd'hui ; un test le
+- [x] Sans lecture réussie, le démon sert `unavailable` et sa raison, comme aujourd'hui ; un test le
   garde.
-- [ ] La page Fiches affiche « indisponible » et la raison quand `plan.state` vaut `unavailable`, et
+- [x] La page Fiches affiche « indisponible » et la raison quand `plan.state` vaut `unavailable`, et
   « lecture en cours » pour `loading` ; un test web chacun.
-- [ ] La page Fiches ne montre jamais « 0 affichées sur 0 » quand le plan n'est pas `ok` ; un test le
+- [x] La page Fiches ne montre jamais « 0 affichées sur 0 » quand le plan n'est pas `ok` ; un test le
   prouve.
-- [ ] `pnpm build`, `pnpm test` à la racine et `pnpm vitest run` du web sont verts.
+- [x] `pnpm build`, `pnpm test` à la racine et `pnpm vitest run` du web sont verts.
 
 ## Comment vérifier
 

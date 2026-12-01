@@ -55,7 +55,7 @@ export interface BoardSources {
 /** L'état d'une lecture de la méthode (le plan, la config), tel que la page l'affiche.
  *  `refreshing` : la méthode est en train d'être relue, la page redemande bientôt. */
 export type BoardPlanState = (
-  | { state: 'ok' }
+  | { state: 'ok'; reason?: string }
   | { state: 'loading' }
   | { state: 'unavailable'; reason: string }
 ) & { refreshing?: true };
@@ -119,7 +119,9 @@ function readState(snapshot: SourceReading<unknown>): BoardPlanState {
   const state: BoardPlanState =
     snapshot.state === 'unavailable'
       ? { state: 'unavailable', reason: snapshot.reason }
-      : { state: snapshot.state };
+      : snapshot.state === 'ok' && snapshot.staleReason !== undefined
+        ? { state: 'ok', reason: snapshot.staleReason }
+        : { state: snapshot.state };
   // « loading » dit déjà à la page de redemander : `refreshing` n'y ajoute rien.
   return snapshot.refreshing && snapshot.state !== 'loading'
     ? { ...state, refreshing: true }

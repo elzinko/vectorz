@@ -15,10 +15,11 @@ import { EzkContractError } from './ezkPlanTranslator.js';
 /** Lance `ezk` avec ces arguments (déjà préfixés de `--root <projet>`) et rend sa sortie standard. */
 export type EzkRunner = (args: string[]) => Promise<string>;
 
-/** L'état d'une lecture : en chargement, reçue (avec sa date), ou indisponible (avec la raison). */
+/** L'état d'une lecture : en chargement, reçue (avec sa date), ou indisponible (avec la raison).
+ *  `staleReason` : la dernière relecture a échoué ; la lecture reçue plus tôt reste servie, avec la raison. */
 export type SourceSnapshot<T> =
   | { state: 'loading' }
-  | ({ state: 'ok'; at: number } & T)
+  | ({ state: 'ok'; at: number; staleReason?: string } & T)
   | { state: 'unavailable'; reason: string };
 
 /** Ce que `get()` rend : l'état de la lecture, et si une relecture d'`ezk` est en route. */
@@ -112,7 +113,8 @@ export class EzkSource<T> {
     }
     const stale = this.now() - entry.lastAttemptAt > this.ttlMs;
     if (!entry.refreshing && (stale || entry.lastAttemptAt === 0)) void this.refresh(root, entry);
-    return { ...entry.snapshot, refreshing: entry.refreshing };
+    const keptAfterFailure = entry.snapshot.state === 'ok' && entry.snapshot.staleReason !== undefined;
+    return { ...entry.snapshot, refreshing: entry.refreshing || keptAfterFailure };
   }
 
   /**
@@ -132,7 +134,12 @@ export class EzkSource<T> {
       const value = await this.fetch(root, this.run);
       entry.snapshot = { state: 'ok', at: this.now(), ...value };
     } catch (error) {
-      entry.snapshot = { state: 'unavailable', reason: describeFailure(error, this.command) };
+      const reason = describeFailure(error, this.command);
+      // Une lecture réussie reste meilleure qu'un trou : on la garde, avec la raison de l'échec.
+      entry.snapshot =
+        entry.snapshot.state === 'ok'
+          ? { ...entry.snapshot, staleReason: reason }
+          : { state: 'unavailable', reason };
     } finally {
       entry.refreshing = false;
     }

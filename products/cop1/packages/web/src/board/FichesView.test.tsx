@@ -64,6 +64,34 @@ const titles = () =>
     .getAllByRole('row', { name: /^Ouvrir (Idée|Prête|En revue|Livrée)/ })
     .map((r) => r.getAttribute('aria-label')?.replace(/^Ouvrir /, ''));
 
+describe('FichesView — le plan n’est pas là', () => {
+  const withoutFiches = (plan: BoardProject['plan']): BoardProject => ({ ...makeProject(), fiches: {}, plan });
+  const renderWithPlan = (plan: BoardProject['plan']) => setup({ project: withoutFiches(plan) });
+
+  it('« unavailable » dit « indisponible » et la raison, pas « 0 affichées sur 0 »', () => {
+    renderWithPlan({ state: 'unavailable', reason: 'ezk a mis trop longtemps à répondre (délai dépassé)' });
+    expect(screen.getByRole('status').textContent).toBe('Fiches indisponible : ezk a mis trop longtemps à répondre (délai dépassé)');
+    expect(screen.queryByText(/affichées sur/)).toBeNull();
+    expect(screen.queryByText(/aucune fiche/)).toBeNull();
+  });
+
+  it('« loading » dit « lecture en cours », pas « 0 affichées sur 0 »', () => {
+    renderWithPlan({ state: 'loading' });
+    expect(screen.getByRole('status').textContent).toBe('Fiches : lecture en cours');
+    expect(screen.queryByText(/affichées sur/)).toBeNull();
+  });
+
+  it('un plan « ok » garde le compteur et la liste', () => {
+    renderWithPlan({ state: 'ok' });
+    expect(screen.getByText(/affichées sur 0/)).toBeTruthy();
+  });
+
+  it('un plan « ok » qui se relit garde ses fiches affichées', () => {
+    setup({ project: { ...makeProject(), plan: { state: 'ok', refreshing: true } } });
+    expect(screen.getByText(/affichées sur 7/)).toBeTruthy();
+  });
+});
+
 describe('FichesView — la liste', () => {
   it('la colonne Objectif montre l\'identifiant en pastille, le nom au survol, et rien pour une fiche libre', () => {
     setup();
