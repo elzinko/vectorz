@@ -22,7 +22,7 @@ sans fenêtre, relit un compteur visible par vue, et le compare à la même sour
 ## Contexte / Problème
 
 - Fiche née du découpage de
-  [Une commande vérifie que le serveur de mission control sert ce que la méthode publie](20261104204526516_controle-auto-des-ecrans-mission-control.md),
+  [Une commande vérifie que le serveur de mission control sert ce que la méthode publie](done/20261104204526516_controle-auto-des-ecrans-mission-control.md),
   le 2026-12-01 : le contrôle du serveur part d'abord, l'écran ensuite.
 - cop1 n'a aucune dépendance de navigateur (Playwright). L'ajouter demande une décision d'architecte :
   où vit la configuration, comment la gate la joue sans ralentir.

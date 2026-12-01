@@ -132,7 +132,7 @@ pnpm --dir products/mega-city test -- src/__tests__/board-contract.test.ts src/c
   [Mission control montre une recette](../done/20261114131616451_mission-control-montre-une-recette.md).
 - Fiches voisines :
   [Découvrir les recettes applicables depuis un projet hôte](../done/20261023120000001_declarer-outils-recettes-methodes-projet.md) ;
-  [Un test vérifie que chaque écran montre ce que la méthode publie](../20261104204526516_controle-auto-des-ecrans-mission-control.md),
+  [Un test vérifie que chaque écran montre ce que la méthode publie](../done/20261104204526516_controle-auto-des-ecrans-mission-control.md),
   qui a consigné le piège « 2 recettes au lieu de 3 selon le dossier lu ».
 - À trancher au grooming : les noms exacts des clés (`source_resolue`, `comptes`, `sections`), en
   français comme `ici` ou en anglais comme le reste du contrat ; et la grammaire `recipes show <id>`

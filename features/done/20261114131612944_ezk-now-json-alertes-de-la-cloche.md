@@ -151,7 +151,7 @@ Pas de preuve d'écran : la fiche livre une commande et un contrat. L'écran vie
   [Le board range une version « à clore »](20261102100505774_board-version-a-clore-rangee-a-venir.md), livrée, l'état que `version-a-poser` projette ;
   [Rétro systématique en fin d'itération](20260911224102584_retro-systematique-fin-iteration-multi-sprint.md), livrée, la « rétro due » dont `sprint-sans-retro` descend ;
   [Demander une rétro depuis mission control](20261114131617010_demander-une-retro-depuis-mission-control.md), qui ajoutera un type d'alerte `retro-demandee` ;
-  [Un test vérifie que chaque écran montre ce que la méthode publie](../20261104204526516_controle-auto-des-ecrans-mission-control.md), la preuve écran ↔ JSON ;
+  [Un test vérifie que chaque écran montre ce que la méthode publie](20261104204526516_controle-auto-des-ecrans-mission-control.md), la preuve écran ↔ JSON ;
   [Une reco de commande suivante à chaque réponse](../20261008182705764_reco-commande-suivante-a-chaque-reponse.md), même famille, à ne pas dédoubler ;
   [Les raisons de blocked : un mot anglais](20261027180541168_raisons-blocked-mot-anglais.md), dont la décision du 27 octobre porte sur la valeur écrite, pas sur le libellé affiché.
 - Risques : la cloche déborde si on publie les 57 propositions ⏳, d'où « dernière rétro seulement ».

@@ -7,8 +7,8 @@ product: cop1
 milestone: donnees-justes
 version:
 labels: [theme:mission-control, theme:qualite]
-status: ready
-pr:
+status: shipped
+pr: "local (f502bca0)"
 evidence: none # une commande de contrôle de plus, aucun écran modifié
 created: 2026-11-04
 ---
@@ -60,7 +60,7 @@ vrai » : les autres fiches de l'objectif ajoutent des routes à cette même com
   projets.
 
 Hors de cette fiche : ouvrir les écrans dans un navigateur et relire ce qu'ils affichent. C'est la
-fiche suivante [Un test de navigateur relit les écrans de mission control](20261201120000301_test-navigateur-relit-les-ecrans.md) :
+fiche suivante [Un test de navigateur relit les écrans de mission control](../20261201120000301_test-navigateur-relit-les-ecrans.md) :
 elle ajoute Playwright, une dépendance que cop1 n'a pas encore.
 
 ## Critères d'acceptation
@@ -93,5 +93,5 @@ elle ajoute Playwright, une dépendance que cop1 n'a pas encore.
   les dépendances » : aucune nouvelle. « Avis d'architecte », porté par le pilote : la commande vit
   dans cop1, à côté du démon, pas dans la méthode, car elle teste le relais de cop1. Nom choisi :
   `cop1:verifier`.
-- Lien utile : [la vue Recettes](done/20261104090518109_mission-control-montre-les-recettes.md), où
+- Lien utile : [la vue Recettes](20261104090518109_mission-control-montre-les-recettes.md), où
   l'écart 2 contre 3 a été vu.

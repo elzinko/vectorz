@@ -146,7 +146,7 @@ Captures rangées (1440 px) : [menu avant](../../docs/pr-evidence/20261114131616
   [`ezk glossaire show --json`](../done/20261114131616634_ezk-glossaire-show-json.md).
 - Fiches voisines : [Une page d'accueil, une ligne par projet](../20261002115451451_page-une-ligne-par-projet.md),
   qui devient l'entrée « Projets » ;
-  [Un test vérifie que chaque écran montre ce que la méthode publie](../20261104204526516_controle-auto-des-ecrans-mission-control.md),
+  [Un test vérifie que chaque écran montre ce que la méthode publie](../done/20261104204526516_controle-auto-des-ecrans-mission-control.md),
   qui porte déjà le contrôle « tout vient de `ezk --json` ».
 - Risque restant : le « i » de l'entrée grisée est un texte figé, contre le critère strict « aucun
   texte figé » de l'écart I2. Écart assumé tant que `ezk glossaire show --json` n'existe pas.

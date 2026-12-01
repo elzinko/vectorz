@@ -49,7 +49,7 @@ Ce que le code fait le 14 novembre :
 Comptes du 4 novembre, selon
 [Les recettes du catalogue rattachées au projet qui les implémente](../done/20261104103403956_recettes-rattachees-au-projet-qui-les-implemente.md) :
 muti 6, samplerz 1, vectorz 3. Piège consigné dans
-[Un test vérifie que chaque écran montre ce que la méthode publie](../20261104204526516_controle-auto-des-ecrans-mission-control.md) :
+[Un test vérifie que chaque écran montre ce que la méthode publie](../done/20261104204526516_controle-auto-des-ecrans-mission-control.md) :
 une instance lancée depuis un worktree voit 2 recettes pour vectorz, le dossier principal en voit 3.
 
 ## Proposition
