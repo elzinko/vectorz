@@ -7,7 +7,7 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [supervision, sessions-paralleles]
-status: idea
+status: ready
 blocked:
 pr:
 evidence: none # le journal de supervision, aucun écran modifié
@@ -43,6 +43,10 @@ journal (ADR-0068). ADR-079 a séparé le run de la session et posé un journal 
 - Toutes les sessions écrivent donc dans le même `.supervision/runs/`, et `run_start` refuse le second
   run (`products/mega-city/src/supervision/runtime.ts:300`).
 
+## Valeur
+
+Le 2026-12-01, trois sessions travaillaient en même temps sur vectorz (vectorz, samplerz, « pilote »). Sans run par session, les sprints parallèles sortent non datés : mission control affiche « non mesuré » pour leur durée. C'est une donnée manquante que la méthode pourrait fournir.
+
 ## Proposition
 
 1. En mode multi-sessions, la base est le worktree de la session, même quand `SUPERVISION_PROJECT_ROOT`
@@ -71,3 +75,4 @@ pnpm --dir products/mega-city test -- src/supervision   # le cas « deux worktre
 - Origine : [rétro du 17 novembre, deux pilotes sur un dépôt](../docs/captures/2026-11-17-retro-sprint-objectifs-versions-deux-pilotes.md), proposition P2.
 - Priorité P2 tranchée par ezk-pm le 17 novembre, par délégation du PO.
 - Voisine : [L'émetteur nomme la session et dérive la clé de chantier](20261114131612388_session-nommee-cle-de-chantier-derivee.md).
+- 2026-12-01 — Groomée en autonomie (run /goal du PO). Cause déjà trouvée le 17 novembre (`project-root.ts`). Trois critères, une surface (le serveur de supervision) : tient dans un sprint. Le changement du `.mcp.json` de vectorz reste un geste du PO, hors fiche.
