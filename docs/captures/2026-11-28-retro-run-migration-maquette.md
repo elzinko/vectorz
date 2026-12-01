@@ -317,7 +317,7 @@ Aucune n'est à retirer. Il est trop tôt pour en mesurer l'effet, puisqu'aucune
 | 3. Gate et contrats, en trois tranches | ✅ retenue : [fiche idée](../../features/20261128120000203_gate-rejoue-lecteurs-du-contrat.md) (20261128120000203) | 2026-11-28 |
 | 4. Leçons de revue gardées dans le projet | ✅ retenue : [fiche idée](../../features/20261128120000204_lecons-de-revue-gardees-dans-le-projet.md) (20261128120000204) | 2026-11-28 |
 | 5. Une fiche de dettes par run | ✅ retenue : [fiche idée](../../features/20261128120000205_une-fiche-de-dettes-par-run.md) (20261128120000205) | 2026-11-28 |
-| 6. Donnée d'écran reliée à sa source | ✅ retenue : [fiche idée](../../features/20261128120000206_donnee-ecran-reliee-a-sa-source.md) (20261128120000206) | 2026-11-28 |
+| 6. Donnée d'écran reliée à sa source | ✅ retenue : [fiche idée](../../features/done/20261128120000206_donnee-ecran-reliee-a-sa-source.md) (20261128120000206) | 2026-11-28 |
 | 7. Test commun des sorties JSON | ✅ retenue : [fiche idée](../../features/20261128120000207_test-commun-sorties-json-longues.md) (20261128120000207) | 2026-11-28 |
 | 8. Le portier retient un passage outre | ✅ retenue : [fiche idée](../../features/20261128120000208_portier-retient-un-passage-outre.md) (20261128120000208) | 2026-11-28 |
 | 9. Le compte rendu compte les intégrations locales | ✅ retenue : [fiche idée](../../features/done/20261128120000209_compte-rendu-compte-integrations-locales.md) (20261128120000209) | 2026-11-28 |

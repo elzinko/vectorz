@@ -7,10 +7,10 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (6ea00014)"
 evidence: none
 created: 2026-11-28
 ---
@@ -49,5 +49,5 @@ Le gabarit de fiche d'écran porte une table « donnée affichée → contrat et
 
 ## Notes / décisions
 
-- 2026-11-28 — Née de [la rétro du 28 novembre](../docs/captures/2026-11-28-retro-run-migration-maquette.md), proposition retenue par le PO.
+- 2026-11-28 — Née de [la rétro du 28 novembre](../../docs/captures/2026-11-28-retro-run-migration-maquette.md), proposition retenue par le PO.
 - 2026-12-01 — Groomée en autonomie (run /goal du PO). Trois critères, deux surfaces textuelles (le gabarit de fiche, les consignes de grooming) : tient dans un sprint. Voisine : la règle projet « vérifie avant de dire impossible » rangée le 2026-12-01.
