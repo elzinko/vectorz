@@ -7,7 +7,7 @@ product: mega-city
 milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -22,6 +22,10 @@ created: 2026-11-28
 ## Contexte / Problème
 
 `ezk backlog check` contrôle le schéma des fiches, pas leurs sections. Une fiche livrée sans critères n'a plus la trace de ce qui a été prouvé. Les sept fiches ont été réparées à la main sur `main` (commit 00979e9c).
+
+## Valeur
+
+Une fiche livrée sans ses critères perd la trace de ce qui a été prouvé ; mission control affiche alors une fiche « livrée » vide de preuve. Le contrôle rend la perte visible le jour même, pas des semaines après.
 
 ## Proposition
 
@@ -46,3 +50,4 @@ created: 2026-11-28
 ## Notes / décisions
 
 - 2026-11-28 — Née de [la rétro du 28 novembre](../docs/captures/2026-11-28-retro-run-migration-maquette.md), proposition retenue par le PO.
+- 2026-12-01 — Groomée en autonomie (run /goal du PO). Quatre critères, une surface (la commande) : tient dans un sprint.
