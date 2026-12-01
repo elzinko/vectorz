@@ -39,7 +39,7 @@ objectifs, dans cet ordre. Ils passent devant l'ordre de marche du 2026-10-23 ci
 **3. La méthode tient debout** (milestone `qualite`) :
 - `20261128111349544` — le lint racine est rouge sur main · groom
 - `20261201102628432` — la commande ezk fait ce que ses skills promettent · groom
-- `20261128120000201` — la vérification refuse une fiche livrée sans critères · groom
+- ~~`20261128120000201` — la vérification refuse une fiche livrée sans critères · groom~~ — shipped
 - `20261128120000203` — la gate rejoue les tests des lecteurs d'un contrat · groom
 - `20261128120000204` — les leçons de revue sont gardées dans le projet · groom
 - `20261201101157403` — garde-fou `--root` sur les commandes d'écriture · groom

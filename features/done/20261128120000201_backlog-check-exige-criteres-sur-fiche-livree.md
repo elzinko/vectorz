@@ -7,10 +7,10 @@ product: mega-city
 milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (a0372b50)"
 evidence: none
 created: 2026-11-28
 ---
@@ -49,5 +49,5 @@ Une fiche livrée sans ses critères perd la trace de ce qui a été prouvé ; m
 
 ## Notes / décisions
 
-- 2026-11-28 — Née de [la rétro du 28 novembre](../docs/captures/2026-11-28-retro-run-migration-maquette.md), proposition retenue par le PO.
+- 2026-11-28 — Née de [la rétro du 28 novembre](../../docs/captures/2026-11-28-retro-run-migration-maquette.md), proposition retenue par le PO.
 - 2026-12-01 — Groomée en autonomie (run /goal du PO). Quatre critères, une surface (la commande) : tient dans un sprint.

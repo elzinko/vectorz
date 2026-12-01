@@ -312,7 +312,7 @@ Aucune n'est à retirer. Il est trop tôt pour en mesurer l'effet, puisqu'aucune
 
 | Proposition | Décision | Date |
 |---|---|---|
-| 1. Filet sur la section « Critères d'acceptation » | ✅ retenue : [fiche idée](../../features/20261128120000201_backlog-check-exige-criteres-sur-fiche-livree.md) (20261128120000201) | 2026-11-28 |
+| 1. Filet sur la section « Critères d'acceptation » | ✅ retenue : [fiche idée](../../features/done/20261128120000201_backlog-check-exige-criteres-sur-fiche-livree.md) (20261128120000201) | 2026-11-28 |
 | 2. Commande pour finaliser une fiche | ✅ retenue : [fiche idée](../../features/20261128120000202_commande-finaliser-une-fiche.md) (20261128120000202) | 2026-11-28 |
 | 3. Gate et contrats, en trois tranches | ✅ retenue : [fiche idée](../../features/20261128120000203_gate-rejoue-lecteurs-du-contrat.md) (20261128120000203) | 2026-11-28 |
 | 4. Leçons de revue gardées dans le projet | ✅ retenue : [fiche idée](../../features/20261128120000204_lecons-de-revue-gardees-dans-le-projet.md) (20261128120000204) | 2026-11-28 |
