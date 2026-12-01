@@ -7,7 +7,7 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [dette]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -32,6 +32,10 @@ rendu le dit, et ses mesures restent vides.
 - La consigne « pose `sprint-<slug>-checkpoint` avant `close` » vit dans le texte de
   `ezk-product-build`. Elle dépend de la mémoire de l'agent et d'un serveur de supervision branché.
 - Sans durée ni jetons, le PO ne peut pas piloter le coût d'un run.
+
+## Valeur
+
+Sans durée, mission control affiche « non mesuré » sur près d'un sprint sur deux : 42 sprints sur 104 publiés par `ezk board show --json` n'ont pas de durée (constaté le 2026-12-01). Le PO ne peut pas piloter le coût d'un run.
 
 ## Proposition
 
@@ -65,3 +69,4 @@ Sur un dépôt jetable : `sprint start`, puis `sprint close`, puis lire le compt
   Retenue par le PO le 2026-12-01, priorité P2.
 - Voisine : [20261117141828101](20261117141828101_un-run-de-supervision-par-session.md) traite le
   cas de deux sessions sur le même dépôt, qui laissait aussi des sprints non datés.
+- 2026-12-01 — Groomée en autonomie (run /goal du PO). Prémisse confrontée au code : 42 sprints sur 104 sans `dureeMs` dans `ezk board show --json`. Trois critères, deux surfaces (la commande, le texte du skill) : tient dans un sprint.

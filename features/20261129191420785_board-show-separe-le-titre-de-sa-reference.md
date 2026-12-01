@@ -7,7 +7,7 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [theme:mission-control, contrat]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -27,6 +27,10 @@ l'écran des projets, lit ces sorties et n'invente rien (ADR-086) : ce qui n'est
 
 `ezk board show --json` publie, pour chaque sprint, ses fiches livrées. Le titre y est recopié du journal de sprint, référence comprise. L'écran ne découpe pas un texte à la main : il l'affiche tel quel. Voir
 [Un sprint montre son but, pas son nom de fichier](done/20261129175153442_sprint-montre-son-but.md).
+
+## Valeur
+
+Mission control montre aujourd'hui « … (local 20d2e872) » au milieu du titre de chaque fiche livrée. C'est une donnée fausse à l'écran : un titre qui n'est pas le titre. L'objectif « Mission control dit vrai » commence par là, car chaque page Sprint en est touchée.
 
 ## Proposition
 
@@ -49,3 +53,4 @@ l'écran des projets, lit ces sorties et n'invente rien (ADR-086) : ce qui n'est
 ## Notes / décisions
 
 - 2026-11-29 — Idée née du contrôle « prête » du sprint 35 (ezk-pm). En attendant, l'écran affiche le titre tel que publié. À confirmer par le PO.
+- 2026-12-01 — Groomée en autonomie (run /goal du PO). Prémisse confrontée au code : sur `ezk board show --json` de vectorz, 165 fiches livrées sur 202 portent la référence dans leur titre. Quatre critères, une surface (la commande) : tient dans un sprint.

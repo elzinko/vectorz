@@ -7,7 +7,7 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -23,19 +23,28 @@ created: 2026-11-28
 
 Cause : un `process.exit()` juste après l'écriture coupe la sortie quand elle part dans un tuyau. La règle `testing/sortie-machine-verifiee-par-un-tuyau` le dit, et un test existe pour `backlog show` (`json-output-large.test.ts`). Rien ne couvre automatiquement une commande `--json` nouvelle.
 
+## Valeur
+
+Le défaut est revenu deux fois, et chaque fois mission control a lu un JSON coupé, donc des écrans vides ou faux. Un test qui couvre toute commande, sans liste à tenir, empêche le troisième retour.
+
 ## Proposition
 
-Un test qui parcourt toutes les commandes `--json` déclarées dans l'aide de `ezk`. Il fait produire à chacune une sortie de plus de 64 Ko, la lit par un tuyau et vérifie qu'elle se lit en entier. Une commande `--json` absente du test le fait échouer.
+Un test parcourt les sources des commandes `ezk` (`products/mega-city/bin` et `src`). Il refuse tout
+`process.exit()` appelé juste après une écriture sur la sortie standard, sans attendre que la sortie
+soit vidée. Il s'appuie sur le motif déjà corrigé dans `backlog show`. Le test de tuyau existant
+(`json-output-large.test.ts`) reste la preuve de bout en bout pour les deux grosses sorties.
 
 ## Critères d'acceptation
 
-- [ ] Le test couvre toutes les commandes `--json` de l'aide de `ezk`.
-- [ ] Réintroduire un `process.exit()` après écriture dans une commande fait échouer le test.
-- [ ] Ajouter une commande `--json` sans la couvrir fait échouer le test.
+- [ ] Le test parcourt toutes les sources des commandes `ezk` et passe sur `main`.
+- [ ] Réintroduire un `process.exit()` juste après une écriture dans une commande le fait échouer, en
+  nommant le fichier et la ligne.
+- [ ] Une commande nouvelle est couverte sans qu'on l'ajoute à une liste.
 
 ## Comment vérifier
 
 - `pnpm --dir products/mega-city test` : le test passe sur `main`.
+- Ajouter un `process.exit(0)` après un `console.log` dans une commande : le test échoue et nomme la ligne.
 
 ## Hors périmètre
 
@@ -44,3 +53,4 @@ Un test qui parcourt toutes les commandes `--json` déclarées dans l'aide de `e
 ## Notes / décisions
 
 - 2026-11-28 — Née de [la rétro du 28 novembre](../docs/captures/2026-11-28-retro-run-migration-maquette.md), proposition retenue par le PO.
+- 2026-12-01 — Groomée en autonomie (run /goal du PO). Coupe : l'aide de `ezk` ne cite que 10 fois `--json` et faire produire 64 Ko à chaque commande est coûteux ; le test vérifie donc la cause (un `process.exit()` après écriture) dans les sources, pour toutes les commandes. Trois critères, une surface : tient dans un sprint.
