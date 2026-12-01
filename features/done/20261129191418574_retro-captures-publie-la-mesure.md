@@ -7,10 +7,10 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [theme:mission-control, contrat]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (e0d0a17e)"
 evidence: none # sortie de commande, aucun écran dans cette fiche
 created: 2026-11-29
 ---
@@ -26,7 +26,7 @@ l'écran des projets, lit ces sorties et n'invente rien (ADR-086) : ce qui n'est
 ## Contexte / Problème
 
 La page d'une rétro, dans mission control, montre la mesure sous chaque proposition. Faute de champ publié, elle la lit dans le texte de la capture, par le rang de la proposition. Si les comptes diffèrent, elle dit « non publié ». Voir
-[La page d'une rétro se lit sans effort](done/20261129175144587_page-retro-se-lit-sans-effort.md).
+[La page d'une rétro se lit sans effort](20261129175144587_page-retro-se-lit-sans-effort.md).
 Les 64 captures déjà archivées n'ont pas de champ `mesure` dans leur en-tête.
 
 ## Valeur

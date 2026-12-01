@@ -24,7 +24,7 @@ objectifs, dans cet ordre. Ils passent devant l'ordre de marche du 2026-10-23 ci
 - ~~`20261128120000209` — le compte rendu de sprint compte les intégrations locales · build~~ — shipped
 - ~~`20261201102628614` — chaque sprint est daté par l'outil lui-même · build~~ — shipped
 - `20261129191419679` — `ezk law show --json` dit loi globale, projet ou les deux · build
-- `20261129191418574` — `ezk retro captures --json` publie la mesure · build
+- ~~`20261129191418574` — `ezk retro captures --json` publie la mesure · build~~ — shipped
 - `20261117141828101` — deux sessions sur un dépôt ouvrent chacune leur run · groom
 - `20261128120000206` — chaque donnée d'écran est reliée au champ publié qui la fournit · groom
 - `20261201120000301` — un test de navigateur relit les écrans · groom
