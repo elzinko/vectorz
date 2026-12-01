@@ -7,10 +7,10 @@ product: cop1
 milestone: qualite
 version:
 labels: [qualite, lint]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (df543278)"
 evidence: none # mise en forme du code, aucun écran
 created: 2026-11-28
 ---

@@ -37,7 +37,7 @@ objectifs, dans cet ordre. Ils passent devant l'ordre de marche du 2026-10-23 ci
 - `20261129171614949` — les pages compétence et agent montrent leur usage · groom
 
 **3. La méthode tient debout** (milestone `qualite`) :
-- `20261128111349544` — le lint racine est rouge sur main · groom
+- ~~`20261128111349544` — le lint racine est rouge sur main · groom~~ — shipped
 - `20261201102628432` — la commande ezk fait ce que ses skills promettent · groom
 - ~~`20261128120000201` — la vérification refuse une fiche livrée sans critères · groom~~ — shipped
 - `20261128120000203` — la gate rejoue les tests des lecteurs d'un contrat · groom
