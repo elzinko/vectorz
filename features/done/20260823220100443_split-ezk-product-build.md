@@ -38,6 +38,14 @@ chaque mention historique du skill (le piège de corruption documenté des renam
 L'ancien nom part en tombstone. Si le PO veut ensuite renommer l'agent `ezk-pm` en
 `ezk-product-builder`, c'est désormais un rename SÛR (filet en place) — décision séparée.
 
+## Critères d'acceptation
+
+> Section reconstituée le 2026-12-01 d'après le texte de la fiche (elle n'en avait jamais eu) ; cases vérifiées exactes par la revue adverse du même jour, pas reprouvées à la livraison.
+
+- [x] Le skill s'appelle `ezk-product-build` ; le rôle décideur reste l'agent `ezk-pm`.
+- [x] `renames.yml` porte l'entrée `ezk-product-builder → ezk-product-build`.
+- [x] Le graphe et la carte recompilés ne comptent aucun lien cassé.
+
 ## Comment vérifier
 
 ```bash

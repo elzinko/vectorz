@@ -69,6 +69,14 @@ product: mega-city
 6. **Avec le ship de [0168](0168-run-orphelin-verrou-sans-cle.md)** (verrou orphelin) :
    **fermer l’issue GitHub #63** — ne pas la fermer avant.
 
+## Critères d'acceptation
+
+> Section reconstituée le 2026-12-01 d'après le texte de la fiche (elle n'en avait jamais eu) ; cases vérifiées exactes par la revue adverse du même jour, pas reprouvées à la livraison.
+
+- [x] Le Moniteur ne bascule plus en « Silence prolongé » à tort : les méthodes émettent un `heartbeat` (fiche 0103).
+- [x] Une session peut être expliquée après coup par `supervision:analyze` (fiche 0104).
+- [x] Le dogfood humain du 2026-07-30 rend un verdict `healthy` (voir « Résolution »).
+
 ## Issue GitHub
 
 - https://github.com/elzinko/vectorz/issues/63

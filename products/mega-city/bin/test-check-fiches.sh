@@ -51,6 +51,31 @@ else
   fail "--strict a bloqué un corpus pourtant conforme"
 fi
 
+echo "=== Cas 2a — fiche livrée : les « Critères d'acceptation » sont exigés, le fichier est nommé ==="
+mk_fiche "$WORK/shipped-bad" "shipped"
+SHIPPED_BAD_OUT="$( cd "$MC" && pnpm -s exec tsx bin/check-fiches.ts --strict --root "$WORK/shipped-bad" 2>&1 )"
+if strict_root "$WORK/shipped-bad"; then
+  fail "--strict a accepté une fiche livrée sans « Critères d'acceptation »"
+elif grep -q "20260101000000000_fixture.md" <<<"$SHIPPED_BAD_OUT"; then
+  ok "--strict bloque une fiche livrée sans critères et nomme le fichier"
+else
+  fail "--strict a bloqué mais sans nommer le fichier"
+fi
+mk_fiche "$WORK/shipped-good" "shipped"
+printf "\n## Critères d'acceptation\n\n- [x] prouvé\n" >> "$WORK/shipped-good/features/20260101000000000_fixture.md"
+if strict_root "$WORK/shipped-good"; then
+  ok "--strict passe une fiche livrée qui a sa section"
+else
+  fail "--strict a bloqué une fiche livrée pourtant conforme"
+fi
+mkdir -p "$WORK/pr-bad/features/pr-local"
+printf "# Rendu sans critères\n" > "$WORK/pr-bad/features/pr-local/20260101000000000_fixture.md"
+if strict_root "$WORK/pr-bad"; then
+  fail "--strict a accepté un corps de PR local sans « Critères d'acceptation »"
+else
+  ok "--strict bloque un corps de PR local sans critères"
+fi
+
 echo "=== Cas 2b — une déclaration d'objectif (features/milestones/) n'est pas lue comme une fiche ==="
 # ADR-0088 §7 : `features/milestones/<slug>.md` n'a ni id ni statut. Un slug qui commence par des
 # chiffres (`2027-cap`) ressemble à un nom de fiche : seul le fait de ne pas descendre dans le

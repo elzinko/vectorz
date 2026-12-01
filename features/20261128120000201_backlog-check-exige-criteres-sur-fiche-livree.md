@@ -33,10 +33,10 @@ Une fiche livrée sans ses critères perd la trace de ce qui a été prouvé ; m
 
 ## Critères d'acceptation
 
-- [ ] Une fiche livrée sans la section fait échouer `ezk backlog check`, avec le nom du fichier.
-- [ ] Une fiche livrée qui a la section passe.
-- [ ] Une fiche `idea` sans la section ne déclenche pas d'erreur.
-- [ ] Les fiches livrées actuelles passent toutes, ou la liste des fautives est traitée dans la même story.
+- [x] Une fiche livrée sans la section fait échouer `ezk backlog check`, avec le nom du fichier.
+- [x] Une fiche livrée qui a la section passe.
+- [x] Une fiche `idea` sans la section ne déclenche pas d'erreur.
+- [x] Les fiches livrées actuelles passent toutes, ou la liste des fautives est traitée dans la même story.
 
 ## Comment vérifier
 

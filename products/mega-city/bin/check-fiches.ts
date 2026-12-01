@@ -20,6 +20,7 @@ import {
   findDuplicateIds,
   findInvalidProvenanceIds,
   findProvenanceMismatches,
+  validateAcceptanceCriteria,
   validateFicheFrontMatter,
 } from '../src/backlog/fiche-validator.js';
 import { isFicheFileName } from '../src/backlog/fiche-file-name.js';
@@ -60,9 +61,20 @@ function listFicheFiles(root: string): string[] {
   return files.sort();
 }
 
+/** Corps de PR locaux (`features/pr-local/`) : rendus de fiches livrées, sans front-matter. */
+function listPrLocalFiles(root: string): string[] {
+  const dir = join(root, 'features', 'pr-local');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter(isFicheFileName)
+    .map((name) => join(dir, name))
+    .sort();
+}
+
 function main(): number {
   const monorepo = isMonorepo(repoRoot);
   const files = listFicheFiles(repoRoot);
+  const prLocalFiles = listPrLocalFiles(repoRoot);
   const anomalies: FicheAnomaly[] = [];
   const idEntries: { file: string; id: string }[] = [];
   const provenanceEntries: ProvenanceEntry[] = [];
@@ -71,6 +83,7 @@ function main(): number {
     const relative = path.slice(repoRoot.length + 1);
     const text = readFileSync(path, 'utf8');
     anomalies.push(...validateFicheFrontMatter(relative, text, { monorepo }));
+    anomalies.push(...validateAcceptanceCriteria(relative, text));
     idEntries.push({ file: relative, id: readField(text, 'id') });
     const head = frontMatter(text); // la provenance se lit dans le front-matter, jamais dans le corps
     provenanceEntries.push({
@@ -82,6 +95,12 @@ function main(): number {
       splitFrom: readField(head, 'split_from'),
     });
   }
+  for (const path of prLocalFiles) {
+    const relative = path.slice(repoRoot.length + 1);
+    anomalies.push(
+      ...validateAcceptanceCriteria(relative, readFileSync(path, 'utf8'), { prLocal: true }),
+    );
+  }
   anomalies.push(...findDuplicateIds(idEntries));
   const knownIds = new Set(idEntries.map((e) => e.id).filter(Boolean));
   anomalies.push(...findInvalidProvenanceIds(provenanceEntries, knownIds));
@@ -90,7 +109,7 @@ function main(): number {
   // En clair d'abord (règle human-facing-lisibility).
   if (anomalies.length === 0) {
     console.log(
-      `En clair : ${files.length} fiches contrôlées, aucune anomalie de front-matter.`,
+      `En clair : ${files.length} fiches contrôlées, aucune anomalie.`,
     );
     return 0;
   }

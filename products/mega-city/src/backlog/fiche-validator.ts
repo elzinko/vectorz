@@ -112,6 +112,43 @@ export function validateFicheFrontMatter(
   return anomalies;
 }
 
+export interface AcceptanceCriteriaOptions {
+  /** Corps de PR local (`features/pr-local/`) : rendu d'une fiche livrée, sans front-matter. */
+  prLocal?: boolean;
+}
+
+const ACCEPTANCE_HEADING = /^##[ \t]+Crit[èe]res d['’]acceptation\b.*$/m;
+const NEXT_HEADING = /^##[ \t]/m;
+const CHECKBOX = /^[ \t]*[-*][ \t]+\[[ xX]\]/m;
+
+/**
+ * Une fiche LIVRÉE garde la trace de ce qui a été prouvé : un titre « ## Critères d'acceptation »
+ * suivi d'au moins une case (`- [ ]` ou `- [x]`) avant le titre `##` suivant (fiche 20261128120000201 :
+ * un script de finalisation avait effacé ce titre dans sept fiches, sans qu'aucun contrôle le voie).
+ * Seules les `shipped` sont visées, ainsi que les corps de PR locaux (`prLocal`). Pur.
+ */
+export function validateAcceptanceCriteria(
+  file: string,
+  text: string,
+  opts: AcceptanceCriteriaOptions = {},
+): FicheAnomaly[] {
+  if (!opts.prLocal && readField(text, 'status') !== 'shipped') return [];
+  const heading = ACCEPTANCE_HEADING.exec(text);
+  const afterHeading = heading ? text.slice(heading.index + heading[0].length) : '';
+  const nextHeading = NEXT_HEADING.exec(afterHeading);
+  const section = nextHeading ? afterHeading.slice(0, nextHeading.index) : afterHeading;
+  if (heading && CHECKBOX.test(section)) return [];
+  return [
+    {
+      file,
+      field: 'critères',
+      message: heading
+        ? 'section « Critères d’acceptation » sans aucune case (- [ ] ou - [x])'
+        : 'fiche livrée sans titre « ## Critères d’acceptation » suivi d’au moins une case',
+    },
+  ];
+}
+
 /**
  * Détecte les ids en double sur l'ENSEMBLE des fiches (contrôle inter-fichiers, pur).
  * Le fléau historique du dépôt : deux fiches mintées avec le même id. Un id vide est

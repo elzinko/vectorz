@@ -4,6 +4,7 @@ import {
   findDuplicateIds,
   findInvalidProvenanceIds,
   findProvenanceMismatches,
+  validateAcceptanceCriteria,
   validateFicheFrontMatter,
 } from '../fiche-validator.js';
 
@@ -293,5 +294,42 @@ describe('provenance dans les deux sens (fiche 20260910231201744 — merged_from
 
   it('un id absent des fiches est ignoré ici (c’est un id fantôme, signalé ailleurs)', () => {
     expect(findProvenanceMismatches([E('1', { mergedFrom: ['999'], mergedInto: '888', splitFrom: '777' })])).toEqual([]);
+  });
+});
+
+describe('validateAcceptanceCriteria — une fiche livrée garde sa section « Critères d’acceptation » (fiche 20261128120000201)', () => {
+  const SECTION = "## Critères d'acceptation\n\n- [x] Le comportement est prouvé.\n";
+  const shipped = (body: string) => fm({ ...VALID_FIELDS, status: 'shipped' }) + body;
+
+  it('fiche livrée sans la section → anomalie qui nomme le fichier', () => {
+    const anomalies = validateAcceptanceCriteria('features/done/x.md', shipped('## Contexte\n\nrien\n'));
+    expect(anomalies).toEqual([expect.objectContaining({ file: 'features/done/x.md', field: 'critères' })]);
+  });
+
+  it('fiche livrée avec la section et une case cochée ou non → aucune anomalie', () => {
+    expect(validateAcceptanceCriteria('x.md', shipped(SECTION))).toEqual([]);
+    expect(validateAcceptanceCriteria('x.md', shipped("## Critères d'acceptation\n\n- [ ] à prouver\n"))).toEqual([]);
+  });
+
+  it('apostrophe typographique et titre suivi d’une précision acceptés', () => {
+    expect(validateAcceptanceCriteria('x.md', shipped('## Critères d’acceptation (révisés)\n- [x] ok\n'))).toEqual([]);
+  });
+
+  it('titre présent mais aucune case dans sa section → anomalie', () => {
+    const body = "## Critères d'acceptation\n\nDu texte, pas de case.\n\n## Suite\n\n- [x] case hors section\n";
+    expect(validateAcceptanceCriteria('x.md', shipped(body))).toHaveLength(1);
+  });
+
+  it('fiche idea sans la section → aucune anomalie', () => {
+    expect(validateAcceptanceCriteria('x.md', fm({ ...VALID_FIELDS, status: 'idea' }))).toEqual([]);
+  });
+
+  it.each(['superseded', 'merged', 'split', 'ready', 'parked'])('statut %s sans la section → aucune anomalie', (status) => {
+    expect(validateAcceptanceCriteria('x.md', fm({ ...VALID_FIELDS, status }))).toEqual([]);
+  });
+
+  it('corps de PR local (sans front-matter) : exigé même sans statut', () => {
+    expect(validateAcceptanceCriteria('features/pr-local/x.md', '# Titre\n\ntexte\n', { prLocal: true })).toHaveLength(1);
+    expect(validateAcceptanceCriteria('features/pr-local/x.md', `# Titre\n\n${SECTION}`, { prLocal: true })).toEqual([]);
   });
 });

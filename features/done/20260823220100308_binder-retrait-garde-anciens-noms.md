@@ -32,6 +32,14 @@ Extraite du volet binder de la fiche `20260813131737962` (lot 3.1 du plan
 - 6 tests (`apply-global-renames.test.ts`) : nettoyage, homonyme utilisateur préservé,
   agent réel préservé / symlink retiré, pas de purge hors-registre, refus sans preuve.
 
+## Critères d'acceptation
+
+> Section reconstituée le 2026-12-01 d'après le texte de la fiche (elle n'en avait jamais eu) ; cases vérifiées exactes par la revue adverse du même jour, pas reprouvées à la livraison.
+
+- [x] Après un renommage du catalogue, le re-bind retire l'ancien nom (registre `renames.yml`).
+- [x] Le retrait est gardé : jamais de purge hors registre, homonyme utilisateur préservé.
+- [x] Les 6 tests de `apply-global-renames.test.ts` passent.
+
 ## Comment vérifier
 
 ```bash

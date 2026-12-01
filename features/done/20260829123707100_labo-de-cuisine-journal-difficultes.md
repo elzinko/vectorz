@@ -103,6 +103,12 @@ un nom conventional qui rend le tout **retrouvable et rapprochable** de la featu
 - Sœur : [`20260829123707200`](20260829123707200_reunifier-tagger-cluster-recette.md)
   (réunifier + tagger le cluster recette).
 
+## Critères d'acceptation
+
+Case non cochée : la preuve n'est pas retrouvable dans cette fiche, à confirmer par le PO.
+
+- [ ] Une clôture de session produit un récit `docs/sessions/` clé sur l'id de fiche, avec au moins une entrée « galère → geste d'interface → pourquoi », retrouvable par `git log --grep=<id>` (MVP « capture seule » du grooming du 2026-08-30).
+
 ## Notes
 
 Origine : session samplerz du 2026-08-29 (câblage domaine + Vercel : Root Directory oublié,

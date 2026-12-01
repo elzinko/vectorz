@@ -65,7 +65,11 @@ beforeEach(() => {
   put('features/20260101000000001_f1.md', fm(I(1), 'labels: [bmad]\n'));
   put('features/20260101000000002_f2.md', fm(I(2), 'labels: [bmad]\n'));
   put('features/20260101000000003_f3.md', fm(I(3), '', 'idea'));
-  put('features/done/20260101000000004_f4.md', fm(I(4), '', 'shipped'));
+  // Une fiche livrée garde ses critères d'acceptation (fiche 20261128120000201).
+  put(
+    'features/done/20260101000000004_f4.md',
+    `${fm(I(4), '', 'shipped')}\n## Critères d'acceptation\n\n- [x] livrée\n`,
+  );
   put('features/PLAN.md', `# Plan\n\n## NOW\n\n- \`${I(2)}\` — la fiche 2 · \`build\`\n`);
   git('add', '.');
   git('commit', '--quiet', '-m', 'chore: seed');
