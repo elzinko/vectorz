@@ -7,10 +7,10 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [theme:mission-control, contrat]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (3a40da75)"
 evidence: none # sortie de commande, aucun écran dans cette fiche
 created: 2026-11-29
 ---
@@ -26,7 +26,7 @@ l'écran des projets, lit ces sorties et n'invente rien (ADR-086) : ce qui n'est
 ## Contexte / Problème
 
 `ezk board show --json` publie, pour chaque sprint, ses fiches livrées. Le titre y est recopié du journal de sprint, référence comprise. L'écran ne découpe pas un texte à la main : il l'affiche tel quel. Voir
-[Un sprint montre son but, pas son nom de fichier](done/20261129175153442_sprint-montre-son-but.md).
+[Un sprint montre son but, pas son nom de fichier](20261129175153442_sprint-montre-son-but.md).
 
 ## Valeur
 
