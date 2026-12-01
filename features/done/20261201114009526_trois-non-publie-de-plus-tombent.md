@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, finitions]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (8f29fc1e)"
 evidence: before-after
 created: 2026-12-01
 ---
@@ -49,7 +49,7 @@ Relevé du contrôle du 1er déc. (rapport `scratchpad/controle-final-4/rapport.
 
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - l'adresse de l'instance de mission control → Annuaire → Agents ; Loi → DoR ; Loi → DoD
-- Preuves d'écran : Annuaire Agents [avant](../docs/pr-evidence/20261201114009526/avant-1-annuaire-agents.png) / [après](../docs/pr-evidence/20261201114009526/apres-1-annuaire-agents.png) · DoR [avant](../docs/pr-evidence/20261201114009526/avant-2-dor.png) / [après](../docs/pr-evidence/20261201114009526/apres-2-dor.png) · DoD [avant](../docs/pr-evidence/20261201114009526/avant-3-dod.png) / [après](../docs/pr-evidence/20261201114009526/apres-3-dod.png)
+- Preuves d'écran : Annuaire Agents [avant](../../docs/pr-evidence/20261201114009526/avant-1-annuaire-agents.png) / [après](../../docs/pr-evidence/20261201114009526/apres-1-annuaire-agents.png) · DoR [avant](../../docs/pr-evidence/20261201114009526/avant-2-dor.png) / [après](../../docs/pr-evidence/20261201114009526/apres-2-dor.png) · DoD [avant](../../docs/pr-evidence/20261201114009526/avant-3-dod.png) / [après](../../docs/pr-evidence/20261201114009526/apres-3-dod.png)
 
 ## Notes / décisions
 
