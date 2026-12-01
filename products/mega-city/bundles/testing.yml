@@ -8,3 +8,4 @@ rules:
   - testing/capped-list-filter-scenario
   - testing/confinement-contract-at-boundary
   - testing/sortie-machine-verifiee-par-un-tuyau
+  - testing/test-prouve-capable-d-echouer

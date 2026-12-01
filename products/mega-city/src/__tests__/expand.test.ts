@@ -179,7 +179,7 @@ const MIGRATED_BUNDLES = [
 ];
 
 describe('expandProfile — 8 bundles migrés depuis iamthelaw (fiche 0006, -2 orphelins 2026-08-30)', () => {
-  it('charge les 8 bundles sans erreur et résout 64 règles distinctes (48 + 5 le 2026-09-05 + 2 le 2026-09-20 + 1 le 2026-10-01 + 2 le 2026-10-03 + 2 le 2026-10-04 + 4 le 2026-10-10)', () => {
+  it('charge les 8 bundles sans erreur et résout 64 règles distinctes (48 + 5 le 2026-09-05 + 2 le 2026-09-20 + 1 le 2026-10-01 + 2 le 2026-10-03 + 2 le 2026-10-04 + 4 le 2026-10-10 + 1 le 2026-12-01)', () => {
     const catalog = loadCatalog(repoRoot);
     const profile = { id: 'iamthelaw-full', bundles: MIGRATED_BUNDLES, agents: [], skills: [] };
     const resolved = expandProfile(profile, catalog);
@@ -201,10 +201,11 @@ describe('expandProfile — 8 bundles migrés depuis iamthelaw (fiche 0006, -2 o
     //  development/tenter-decoupage-et-local-avant-ecarter.
     // +2 le 2026-11-01 : rétro légère du run des contrats JSON → development/story-dans-un-worktree-dedie,
     //  testing/sortie-machine-verifiee-par-un-tuyau (les deux règles globales du jour vivent dans `base`).
+    // +1 le 2026-12-01 : rétro légère du run samplerz du 2026-11-30 → testing/test-prouve-capable-d-echouer.
     // NB : agent-ops/preuve-mince-question-pas-veto (2026-10-28) vit dans `base`, PAS dans ces 8
     //  bundles de catégorie — le socle reste à l'écart de ce décompte (cf. mobile/base plus haut).
-    expect(resolved.rules).toHaveLength(70);
+    expect(resolved.rules).toHaveLength(71);
     // pas de doublon d'id malgré 8 bundles distincts
-    expect(new Set(resolved.rules.map((r) => r.id)).size).toBe(70);
+    expect(new Set(resolved.rules.map((r) => r.id)).size).toBe(71);
   });
 });

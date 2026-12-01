@@ -192,6 +192,9 @@ PR** jusqu'à traitement.
 - `testing/sortie-machine-verifiee-par-un-tuyau` — une commande dont la sortie est **lue par un autre
   programme** (`--json`, un contrat) a été **vérifiée en vrai, par un tuyau, sur le plus gros projet du
   registre** ; un `process.exit()` juste après une grosse sortie la coupe à 64 Ko → NO-GO.
+- `testing/test-prouve-capable-d-echouer` — chaque test nouveau **sait échouer** : il tombe quand on
+  retire le correctif. Un test qui ne vérifie que sa propre installation (le nom d'une fixture), ou
+  une option de test sans effet (plugin absent) servie comme preuve → NO-GO.
 
 <!--
   competences[] et interactions[] (frontmatter) sont DES LISTES = data.
