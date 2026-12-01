@@ -7,10 +7,10 @@ product: mega-city
 milestone: board
 version:
 labels: [theme:mission-control, finitions]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (d3eb7db1)"
 evidence: before-after
 created: 2026-11-30
 ---
@@ -57,7 +57,7 @@ avec un état : en attente, retenue ou écartée, puis la décision en clair et 
 - sur un clone jetable : `ezk --root <clone> retro decide <capture> 1 accept --decision "Retenue."` puis
   `ezk --root <clone> retro captures --check <capture>`
 - l'adresse de l'instance de mission control → Rétros → une rétro avec une proposition en attente
-- Preuves d'écran : page d'une rétro [avant](../docs/pr-evidence/20261130184137614/retro-avant.png) / [après](../docs/pr-evidence/20261130184137614/retro-apres.png)
+- Preuves d'écran : page d'une rétro [avant](../../docs/pr-evidence/20261130184137614/retro-avant.png) / [après](../../docs/pr-evidence/20261130184137614/retro-apres.png)
 
 ## Notes / décisions
 

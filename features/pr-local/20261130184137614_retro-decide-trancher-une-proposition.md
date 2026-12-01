@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261130184137614_retro-decide-trancher-une-proposition.md](../20261130184137614_retro-decide-trancher-une-proposition.md)
+> 🗎 Rendu de la fiche [features/20261130184137614_retro-decide-trancher-une-proposition.md](../done/20261130184137614_retro-decide-trancher-une-proposition.md)
 
 # 20261130184137614 — Trancher une proposition de rétro : une commande écrit la décision dans la capture, la page la montre
 
