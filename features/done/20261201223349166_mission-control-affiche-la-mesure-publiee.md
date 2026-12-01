@@ -7,10 +7,10 @@ product: cop1
 milestone: donnees-justes
 version:
 labels: [theme:mission-control, origine:verif-po-2026-12-01]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (2116950f)"
 evidence: none # flux local sans PR ; capture « après » envoyée au PO le 2026-12-01, « avant » = « mesure : non publié » sur les 4 lignes
 created: 2026-12-01
 ---
@@ -23,7 +23,7 @@ created: 2026-12-01
 
 ## Contexte / Problème
 
-Le 1er décembre, le PO a relu la rétro du run « Mission control dit vrai » dans mission control. Ses quatre propositions affichaient « mesure : non publié ». Pourtant, `ezk retro captures --json` publie bien le champ `mesure`, depuis [la commande des rétros publie la mesure](done/20261129191418574_retro-captures-publie-la-mesure.md).
+Le 1er décembre, le PO a relu la rétro du run « Mission control dit vrai » dans mission control. Ses quatre propositions affichaient « mesure : non publié ». Pourtant, `ezk retro captures --json` publie bien le champ `mesure`, depuis [la commande des rétros publie la mesure](20261129191418574_retro-captures-publie-la-mesure.md).
 
 Le serveur ne relaie que six champs par proposition. `mesure` n'en fait pas partie. L'écran retombe alors sur une lecture du texte de la capture, par le rang. Cette lecture échoue sur la capture du jour.
 
