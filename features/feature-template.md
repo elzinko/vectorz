@@ -62,6 +62,19 @@ réécrire côté PR. Ne recopier ni le Gherkin ni les critères : orienter et l
 # ex. pnpm --dir <pkg> test -- <chemin pertinent>
 ```
 
+## Données affichées et leur source
+
+<CONDITIONNEL : réservé aux fiches qui touchent un écran. Retire toute la section sinon. Une ligne
+par donnée que l'écran montre. Mets la commande et le champ que la méthode publie, par exemple
+`ezk board show --json` → `sprints[].livrees[].titre`. Bannis la donnée « qu'on trouvera plus
+tard » : un écran n'invente rien, il affiche ce qui est publié. Une ligne « à publier » nomme une
+dépendance ; une ligne « retiré » dit que la donnée sort de l'écran. Ces lignes se signalent dans la
+fiche et ne bloquent pas son passage à « prête ».>
+
+| donnée affichée | commande et champ publiés | statut (publié / à publier / retiré) |
+|---|---|---|
+| <ce que l'écran montre> | <`ezk … --json` → `chemin.du[].champ`> | <publié / à publier / retiré> |
+
 ## Glossaire
 
 <CONDITIONNEL : obligatoire si la fiche emploie du jargon interne, un sigle ou un terme inventé

@@ -35,9 +35,9 @@ Le gabarit de fiche d'écran porte une table « donnée affichée → contrat et
 
 ## Critères d'acceptation
 
-- [ ] Le gabarit de fiche d'écran porte la table des sources.
-- [ ] Les consignes de grooming demandent de la remplir.
-- [ ] Une donnée sans source est signalée dans la fiche, sans bloquer son passage à « prête ».
+- [x] Le gabarit de fiche d'écran porte la table des sources.
+- [x] Les consignes de grooming demandent de la remplir.
+- [x] Une donnée sans source est signalée dans la fiche, sans bloquer son passage à « prête ».
 
 ## Comment vérifier
 

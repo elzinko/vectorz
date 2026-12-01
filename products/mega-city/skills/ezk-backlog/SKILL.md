@@ -325,6 +325,10 @@ sur un backlog vide ou minuscule, les étapes 2-3 sont triviales — ne les sur-
    rétro 2026-07-18, symptôme : une fiche ready dépendant d'un repo externe jamais vérifié),
    **plus les slots du projet** s'il en déclare (section suivante : `ezk dor show` les liste ;
    chacun a une section attendue dans la fiche, une question à trancher, une liste à balayer).
+   **Fiche d'écran** : remplis la table « Données affichées et leur source » du gabarit, une ligne
+   par donnée dessinée. Une donnée sans source publiée se signale dans la fiche : tu écris une
+   dépendance (statut « à publier ») ou un retrait. Ce signalement ne bloque pas le passage à
+   « prête ».
 2. **Boucle de raffinement guidée** (fiche 20260825161522791). Au lieu d'un brainstorm libre,
    une boucle « propose, l'opérateur choisit, tu appliques, tu re-proposes ». Prior art : BMAD
    `advanced-elicitation` (50 méthodes, `methods.csv`) — voir le
