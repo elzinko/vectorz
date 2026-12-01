@@ -11,3 +11,4 @@ rules:
   - agent-ops/preuve-mince-question-pas-veto
   - agent-ops/pipe-garde-le-code-de-sortie
   - agent-ops/push-nomme-les-commits-d-autrui
+  - agent-ops/refus-shell-pas-de-contournement

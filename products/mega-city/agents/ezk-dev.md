@@ -7,6 +7,7 @@ isolation: worktree
 color: green
 interactions:
   - dod # applique le contrat « done » partagé (bundle, déplié par F1) — ADR-0071
+  - agent-ops/refus-shell-pas-de-contournement # un refus du shell se rapporte, jamais contourné (rétro 2026-12-01)
 ---
 
 **Avant d'agir, lis tes règles :** `ezk --root "$(git rev-parse --show-toplevel)" law show agent:ezk-dev`. Elle affiche le texte complet des règles de cet agent que ta loi installée ne porte pas.

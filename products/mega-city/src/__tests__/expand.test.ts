@@ -53,6 +53,7 @@ describe('expandProfile(mobile)', () => {
       'agent-ops/pipe-garde-le-code-de-sortie',
       'agent-ops/preuve-mince-question-pas-veto',
       'agent-ops/push-nomme-les-commits-d-autrui',
+      'agent-ops/refus-shell-pas-de-contournement',
       'agent-ops/verify-access-before-asking',
       'clean-code/no-dead-code',
       'conventional-commits/format',
@@ -86,6 +87,7 @@ describe('expandProfile(mobile)', () => {
       'agent-ops/pipe-garde-le-code-de-sortie',
       'agent-ops/preuve-mince-question-pas-veto',
       'agent-ops/push-nomme-les-commits-d-autrui',
+      'agent-ops/refus-shell-pas-de-contournement',
       'agent-ops/verify-access-before-asking',
       'clean-code/no-dead-code',
       'conventional-commits/format',
@@ -179,7 +181,7 @@ const MIGRATED_BUNDLES = [
 ];
 
 describe('expandProfile — 8 bundles migrés depuis iamthelaw (fiche 0006, -2 orphelins 2026-08-30)', () => {
-  it('charge les 8 bundles sans erreur et résout 64 règles distinctes (48 + 5 le 2026-09-05 + 2 le 2026-09-20 + 1 le 2026-10-01 + 2 le 2026-10-03 + 2 le 2026-10-04 + 4 le 2026-10-10 + 1 le 2026-12-01)', () => {
+  it('charge les 8 bundles sans erreur et résout 65 règles distinctes (48 + 5 le 2026-09-05 + 2 le 2026-09-20 + 1 le 2026-10-01 + 2 le 2026-10-03 + 2 le 2026-10-04 + 4 le 2026-10-10 + 2 le 2026-12-01)', () => {
     const catalog = loadCatalog(repoRoot);
     const profile = { id: 'iamthelaw-full', bundles: MIGRATED_BUNDLES, agents: [], skills: [] };
     const resolved = expandProfile(profile, catalog);
