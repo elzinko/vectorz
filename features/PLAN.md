@@ -30,7 +30,7 @@ objectifs, dans cet ordre. Ils passent devant l'ordre de marche du 2026-10-23 ci
 - `20261201120000301` — un test de navigateur relit les écrans · groom
 
 **2. Mission control lisible** (milestone `board`) :
-- `20261201120000302` — l'Annuaire de la méthode se lit dans la page Process · build (demande du PO du 2026-12-01)
+- ~~`20261201120000302` — l'Annuaire de la méthode se lit dans la page Process · build (demande du PO du 2026-12-01)~~ — shipped
 - `20261114131612388` — l'émetteur nomme la session et dérive la clé de chantier · groom
 - ~~`20261201101156298` — le verdict de revue se lit sans survol · build~~ — shipped
 - `20261114131614612` — « parked » n'est plus un pseudo-objectif · groom

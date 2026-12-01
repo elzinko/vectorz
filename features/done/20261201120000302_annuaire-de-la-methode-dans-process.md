@@ -7,8 +7,8 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control]
-status: ready
-pr:
+status: shipped
+pr: "local (8abdd042)"
 evidence: before-after
 created: 2026-12-01
 ---
@@ -60,8 +60,8 @@ bascule sur les définitions sans changer de page. C'est l'objectif « Mission c
 
 ## Comment vérifier
 
-- Avant : ![L'Annuaire dans le menu Global](../docs/pr-evidence/20261201120000302/annuaire-before.png)
-- Après : ![L'Annuaire en onglet de Process](../docs/pr-evidence/20261201120000302/annuaire-after.png)
+- Avant : ![L'Annuaire dans le menu Global](../../docs/pr-evidence/20261201120000302/annuaire-before.png)
+- Après : ![L'Annuaire en onglet de Process](../../docs/pr-evidence/20261201120000302/annuaire-after.png)
 
 - `pnpm cop1:dev`, ouvrir mission control : le menu Global n'a plus l'Annuaire.
 - vue process : ouvrir Process d'un projet, basculer sur « L'annuaire », ouvrir une règle, revenir.
