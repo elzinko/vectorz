@@ -196,7 +196,7 @@ export interface Warning {
   text: string;
 }
 
-const plural = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
+export const plural = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 /** Les avertissements que les comptes publiés permettent de dire : jamais un avertissement inventé. */
 export function warnings(law: LawData | null): Warning[] {

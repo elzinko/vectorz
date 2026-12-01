@@ -161,10 +161,12 @@ export type FicheDetailStatus = 'idea' | 'ready' | 'wip' | 'done' | 'parked';
 /**
  * La revue adverse d'une fiche, publiée par la méthode (`revue` de `ezk backlog show --json`, fiche
  * 20261114131615719). Le verdict est celui du RELECTEUR : le pouce du PO reste `verdict` de la fiche.
- * Un pack d'avant le verdict structuré a `verdict: null` et son `status` ; rien n'est déduit.
+ * Un pack d'avant le verdict structuré a un verdict DÉDUIT de son `status` par la méthode (`verdictSource: 'status'`).
  */
 export interface RevueData {
   verdict: 'GO' | 'NO-GO' | null;
+  /** D'où vient le verdict : écrit par le relecteur (`verdict`), ou déduit du statut d'un ancien pack (`status`). */
+  verdictSource: 'verdict' | 'status' | null;
   status: string | null;
   date: string | null;
   relecteur: string | null;

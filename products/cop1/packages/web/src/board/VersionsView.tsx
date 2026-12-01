@@ -12,6 +12,9 @@ import { openable } from './clickable.js';
 import type { FichesScope } from './FichesView.js';
 import { nextVersions } from './nextVersions.js';
 import { CommandHint, FicheLine, Unavailable, ageLabel, planUnavailable } from './PlanBits.js';
+import { plural } from './annuaireModel.js';
+import { SprintTitle, sprintTitle } from './SprintsView.js';
+import { type Livraison, livraisonDeVersion } from './versionLivraison.js';
 import type { BoardProject, ProchaineCoupe, VersionLot } from './types.js';
 
 const NOT_PUBLISHED = 'non publié';
@@ -74,6 +77,10 @@ export interface VersionsViewProps {
   onSeeLivrees: (scope: FichesScope) => void;
   /** Ouvre la page d'un objectif de la version. */
   onOpenObjectif: (slug: string) => void;
+  /** Ouvre la page d'un sprint qui a livré des fiches de la version. */
+  onOpenSprint?: (slug: string) => void;
+  /** Ouvre la page d'une session close qui cite des fiches de la version (rang dans `pilotage.sessions`). */
+  onOpenSession?: (index: number) => void;
   /** La version ouverte au départ (celle que Board garde pour son fil d'Ariane). */
   initialOpen?: string | null;
   /** Dit à Board quelle version est ouverte, pour son fil d'Ariane. */
@@ -82,7 +89,7 @@ export interface VersionsViewProps {
   now?: Date;
 }
 
-export function VersionsView({ project, onOpenFiche, onSeeLivrees, onOpenObjectif, initialOpen = null, onFocusChange, now }: VersionsViewProps): JSX.Element {
+export function VersionsView({ project, onOpenFiche, onSeeLivrees, onOpenObjectif, initialOpen = null, onFocusChange, onOpenSprint, onOpenSession, now }: VersionsViewProps): JSX.Element {
   const [open, setOpen] = useState<string | null>(initialOpen);
   const page = project.versionsPage;
   const reason =
@@ -105,7 +112,7 @@ export function VersionsView({ project, onOpenFiche, onSeeLivrees, onOpenObjecti
   const lot = open ? page.lots.find((l) => l.version === open) : undefined;
   if (lot) {
     return (
-      <VersionPage lot={lot} project={project} gate={page.prochaineCoupe.gate} onOpenFiche={onOpenFiche} onOpenObjectif={onOpenObjectif} now={now} />
+      <VersionPage lot={lot} project={project} gate={page.prochaineCoupe.gate} onOpenFiche={onOpenFiche} onOpenObjectif={onOpenObjectif} onOpenSprint={onOpenSprint} onOpenSession={onOpenSession} now={now} />
     );
   }
   const tagged = page.lots.filter((l) => l.etiquette !== null).reverse();
@@ -266,12 +273,96 @@ function ToVersion({
 
 const FICHES_PAGE = 8;
 
+/** Les sprints montrés d'abord, puis par « Afficher plus » : le même motif que « Fiches livrées ». */
+const SPRINTS_PAGE = 5;
+
+/** Le compte du recoupement : ce qui est relié, ce qui ne l'est pas, et sur combien de sprints il s'appuie. */
+function reliees(l: Livraison): string {
+  const lus = `${l.sprintsPublies} sprints publiés lus`;
+  const compte = `${plural(l.reliees, 'fiche')} sur ${l.total} reliée${l.reliees > 1 ? 's' : ''} à un sprint`;
+  return l.reliees === l.total
+    ? `${compte} (${lus}).`
+    : `${compte} (${lus}) ; ${plural(l.total - l.reliees, 'autre')} ne figure${l.total - l.reliees > 1 ? 'nt' : ''} dans aucun sprint publié.`;
+}
+
+/** « Qui l'a livrée » : le résumé, les sessions, puis les sprints repliés ; une ligne = une cible (fiche 20261130184138720). */
+function QuiALivree({
+  livraison: l,
+  onOpenSprint,
+  onOpenSession,
+}: {
+  livraison: Livraison;
+  onOpenSprint?: (slug: string) => void;
+  onOpenSession?: (index: number) => void;
+}): JSX.Element {
+  const [shown, setShown] = useState(SPRINTS_PAGE);
+  if (l.sprintsPublies === null || l.total === 0 || (l.sprints.length === 0 && l.sessions.length === 0)) {
+    const reason =
+      l.sprintsPublies === null
+        ? 'la méthode ne publie pas les sprints.'
+        : l.total === 0
+          ? 'aucune fiche livrée dans cette version.'
+          : 'aucun sprint ni aucune session publiés ne livrent ou ne citent une fiche de cette version.';
+    return (
+      <div className="row">
+        <span className="meta">non publié : {reason}</span>
+      </div>
+    );
+  }
+  const visible = l.sprints.slice(0, shown);
+  return (
+    <div className="qui-livre">
+      <p className="note">{reliees(l)}</p>
+      {l.sessions.length > 0 && <div className="qui-sub">Sessions closes qui citent ces fiches</div>}
+      {l.sessions.map(({ index, session, fiches }) => (
+        <div key={index} className="vig" {...(onOpenSession ? openable(() => onOpenSession(index), session.title) : {})}>
+          <span className="t">{session.title}</span>
+          <span className="m">
+            <span>{session.date}</span>
+            <span>·</span>
+            <span>{plural(fiches, 'fiche')} de cette version citée{fiches > 1 ? 's' : ''}</span>
+          </span>
+        </div>
+      ))}
+      {l.sprints.length > 0 && <div className="qui-sub">Sprints qui ont livré ces fiches</div>}
+      {visible.map(({ sprint, fiches }) => (
+        <div key={sprint.slug} className="vig" {...(onOpenSprint ? openable(() => onOpenSprint(sprint.slug), sprintTitle(sprint)) : {})}>
+          <span className="t">
+            <SprintTitle s={sprint} />
+          </span>
+          <span className="m">
+            <span>{sprint.jour}</span>
+            <span>·</span>
+            <span>{plural(fiches, 'fiche')} de cette version</span>
+          </span>
+        </div>
+      ))}
+      {l.sprints.length > 0 && (
+        <div className="ver-foot">
+          {visible.length < l.sprints.length ? (
+            <button type="button" className="btn ghost sm more-btn" onClick={() => setShown((n) => n + SPRINTS_PAGE)}>
+              Afficher plus
+            </button>
+          ) : (
+            <span />
+          )}
+          <span className="meta">
+            {visible.length} sur {plural(l.sprints.length, 'sprint')}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function VersionPage({
   lot: l,
   project,
   gate,
   onOpenFiche,
   onOpenObjectif,
+  onOpenSprint,
+  onOpenSession,
   now,
 }: {
   lot: VersionLot;
@@ -279,6 +370,8 @@ function VersionPage({
   gate: ProchaineCoupe['gate'];
   onOpenFiche: (id: string) => void;
   onOpenObjectif: (slug: string) => void;
+  onOpenSprint?: (slug: string) => void;
+  onOpenSession?: (index: number) => void;
   now?: Date;
 }): JSX.Element {
   const [shown, setShown] = useState(FICHES_PAGE);
@@ -372,11 +465,9 @@ function VersionPage({
       <section className="card">
         <h3>
           Qui l'a livrée
-          <InfoButton text="Les lancements et sessions qui ont livré cette version." />
+          <InfoButton text="Source : ezk board show --json (sprints[].livrees[] et sessions[].fiches[]) recoupé avec les fiches livrées de la version. Le journal de supervision n'est pas lu ici." />
         </h3>
-        <div className="row">
-          <span className="meta">non publié : la méthode ne publie pas les lancements par version.</span>
-        </div>
+        <QuiALivree livraison={livraisonDeVersion(l, project)} onOpenSprint={onOpenSprint} onOpenSession={onOpenSession} />
       </section>
       <section className="card">
         <h3>

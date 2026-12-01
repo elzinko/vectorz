@@ -23,8 +23,8 @@ export interface FicheCorps {
   commentVerifier: string;
   proposition?: string;
   notes?: string;
-  /** La revue adverse de la fiche, quand la méthode en publie une (fiche 20261114131615719). */
-  revue?: RevueData;
+  /** La revue adverse de la fiche (fiche 20261114131615719), telle que reçue : `avecCorps` ne la garde que si `isRevueData` l'accepte. */
+  revue?: unknown;
 }
 
 /** La « prête » du projet (fiche 20261129163317180) : le socle de la méthode, les ajouts du projet, le seuil de lot. */
@@ -65,6 +65,7 @@ const isNullableText = (v: unknown): boolean => v === null || typeof v === 'stri
 export const isRevueData = (v: unknown): v is RevueData =>
   isRecord(v) &&
   (v.verdict === null || v.verdict === 'GO' || v.verdict === 'NO-GO') &&
+  (v.verdictSource === null || v.verdictSource === 'verdict' || v.verdictSource === 'status') &&
   isNullableText(v.status) &&
   isNullableText(v.date) &&
   isNullableText(v.relecteur) &&
@@ -79,7 +80,6 @@ export const isFicheCorps = (v: unknown): v is FicheCorps =>
   typeof v.commentVerifier === 'string' &&
   (v.proposition === undefined || typeof v.proposition === 'string') &&
   (v.notes === undefined || typeof v.notes === 'string') &&
-  (v.revue === undefined || isRevueData(v.revue)) &&
   Array.isArray(v.criteres) &&
   v.criteres.every((c) => isRecord(c) && typeof c.texte === 'string' && typeof c.coche === 'boolean');
 
@@ -102,6 +102,6 @@ export function avecCorps(fiche: FicheDetail, corps: FicheCorps): FicheDetail {
     ...(corps.proposition ? { proposition: corps.proposition } : {}),
     ...(corps.notes ? { notes: corps.notes } : {}),
     ...(corps.file ? { file: corps.file } : {}),
-    ...(corps.revue ? { revue: corps.revue } : {}),
+    ...(isRevueData(corps.revue) ? { revue: corps.revue } : {}),
   };
 }

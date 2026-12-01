@@ -7,6 +7,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CatalogueView } from './CatalogueView.js';
 import type { Recipe } from './RecipesView.js';
+import { isPublished } from './testing/methodPublished.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardProject } from './types.js';
 
@@ -173,12 +174,6 @@ describe('CatalogueView', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('ne propose aucun « Proposer une recette » : aucune commande ne le fait', async () => {
-    serve([recipe('a')]);
-    await show();
-    expect(screen.queryByRole('button', { name: /Proposer/ })).toBeNull();
-  });
-
   it('un filtre sans carte le dit ; un catalogue vide le dit aussi', async () => {
     serve([recipe('a')]);
     await show();
@@ -196,5 +191,18 @@ describe('CatalogueView', () => {
     render(<CatalogueView project={project} onOpenRecipe={open} />);
     expect(await screen.findByText('recettes indisponibles : ezk absent')).toBeTruthy();
     expect(screen.queryByRole('list', { name: 'Cartes des recettes' })).toBeNull();
+  });
+});
+
+describe('CatalogueView — « Proposer une recette » (fiche 20261130184138720)', () => {
+  it('montre la commande suggest du skill, avec ses deux chemins à fournir, sans rien lancer', async () => {
+    const fetchMock = serve(SIXTEEN);
+    await show();
+    const calls = fetchMock.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Proposer une recette' }));
+    const hint = screen.getByRole('button', { name: 'Proposer une recette' }).closest('.cmdhint') as HTMLElement;
+    expect(within(hint).getByRole('status').textContent).toBe('à lancer : /ezk-chef suggest <rapport.json> <récit.md>');
+    expect(isPublished('/ezk-chef suggest <rapport.json> <récit.md>')).toBe(true);
+    expect(fetchMock.mock.calls.length).toBe(calls);
   });
 });

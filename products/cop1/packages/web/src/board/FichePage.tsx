@@ -194,12 +194,16 @@ function Prose({ text, projet, ficheFile }: { text: string; projet: string; fich
 
 /**
  * La pastille du verdict du RELECTEUR (fiche 20261114131615719) : GO, NO-GO, ou « non publié » quand le
- * pack n'a pas de verdict structuré. Distincte du pouce du PO, qui garde sa ligne et ses boutons.
+ * pack n'a aucun verdict (en attente de revue). Un ancien pack porte un verdict déduit de son statut par la méthode ;
+ * le survol le dit. Distincte du pouce du PO, qui garde sa ligne et ses boutons.
  */
 function VerdictChip({ revue }: { revue: RevueData }): JSX.Element {
   if (revue.verdict === null) return <span className="chip nt">verdict : {NON_PUBLIE}</span>;
   return (
-    <span className={`chip ${revue.verdict === 'GO' ? 'ok' : 'crit'}`} title="Verdict du relecteur">
+    <span
+      className={`chip ${revue.verdict === 'GO' ? 'ok' : 'crit'}`}
+      title={revue.verdictSource === 'status' ? `Verdict déduit du statut du dossier de revue : ${revue.status}` : 'Verdict du relecteur'}
+    >
       {revue.verdict}
     </span>
   );

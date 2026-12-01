@@ -247,7 +247,7 @@ describe('VersionsView — la page d’une version', () => {
     expect(within(objectifs).getByText('board').className).toContain('chip ms');
     expect(objectifs.textContent).toContain('Mission control lisible');
     expect(objectifs.textContent).toContain('1 fiches livrées ici · 7 / 10 livrées au total');
-    expect(screen.getByText(/la méthode ne publie pas les lancements par version/)).toBeTruthy();
+    expect(screen.getByText('non publié : la méthode ne publie pas les sprints.')).toBeTruthy();
   });
 
   it('l’en-tête pose le compte des livrées en grand, celui de la liste de la page', () => {
@@ -433,5 +433,119 @@ describe('VersionsView — les comptes d’une version se recoupent (fiche 20261
     const ligne = screen.getByLabelText('Ouvrir Fiche x1');
     expect(within(ligne).queryAllByRole('button')).toHaveLength(0);
     expectRowIsTheOnlyTarget(ligne, 'Fiche x1');
+  });
+});
+
+describe('VersionsView — « Qui l’a livrée » recoupe les sprints et les sessions (fiche 20261130184138720)', () => {
+  const sprint = (slug: string, numero: number, livrees: string[]) => ({
+    slug,
+    fichier: `docs/sprints/${slug}.md`,
+    jour: '2026-11-02',
+    fin: null,
+    dureeMs: null,
+    tokens: null,
+    livrees: livrees.map((id) => ({ id, title: `Fiche ${id}` })),
+    blocages: null,
+    numero,
+    but: `But du sprint ${numero}`,
+  });
+  const session = (title: string, fiches: string[]) => ({ date: '2026-11-04', title, file: 'docs/sessions/s.md', fiches, prs: [] });
+  const lotLivre = lot('v0.9.0', { livrees: ['a1', 'a2', 'a3'] });
+  const base: BoardProject = {
+    ...project,
+    versionsPage: { ...page, lots: [lotLivre, ...page.lots] },
+    lastSprints: [sprint('s-deux', 2, ['a2', 'hors-version']), sprint('s-un', 1, ['a1']), sprint('s-autre', 3, ['zz'])],
+    pilotage: { milestones: [], sessions: [session('Session des deux premières', ['a1', 'a2', 'a2']), session('Session sans rapport', ['zz'])] },
+  };
+  const open = (p: BoardProject, onOpenSprint = vi.fn(), onOpenSession = vi.fn()) => {
+    render(<VersionsView project={p} onOpenFiche={() => {}} onSeeLivrees={() => {}} onOpenObjectif={() => {}} onOpenSprint={onOpenSprint} onOpenSession={onOpenSession} initialOpen="v0.9.0" now={now} onFocusChange={() => {}} />);
+    return { onOpenSprint, onOpenSession, bloc: screen.getByRole('heading', { name: /Qui l'a livrée/ }).closest('section') as HTMLElement };
+  };
+
+  it('liste les sprints qui ont livré une fiche de la version, pas les autres, et dit le compte partiel', () => {
+    const { bloc } = open(base);
+    expect(within(bloc).getByText('Sprint 2 — But du sprint 2')).toBeTruthy();
+    expect(within(bloc).getByText('Sprint 1 — But du sprint 1')).toBeTruthy();
+    expect(within(bloc).queryByText(/Sprint 3/)).toBeNull();
+    expect(within(bloc).getByText('2 fiches sur 3 reliées à un sprint (3 sprints publiés lus) ; 1 autre ne figure dans aucun sprint publié.')).toBeTruthy();
+  });
+
+  it('une fiche de la version reliée à aucun sprint n’est rangée sous aucun sprint', () => {
+    const { bloc } = open({ ...base, lastSprints: [sprint('s-un', 1, ['a1'])] });
+    expect(within(bloc).getAllByText(/fiches? de cette version$/)).toHaveLength(1);
+    expect(within(bloc).getByText(/1 fiche sur 3 reliée à un sprint/)).toBeTruthy();
+  });
+
+  it('liste les sessions qui citent la version, une fiche citée deux fois comptée une fois', () => {
+    const { bloc } = open(base);
+    expect(within(bloc).getByText('Session des deux premières')).toBeTruthy();
+    expect(within(bloc).getByText('2 fiches de cette version citées')).toBeTruthy();
+    expect(within(bloc).queryByText('Session sans rapport')).toBeNull();
+  });
+
+  it('chaque ligne n’a qu’une cible : elle ouvre son sprint ou sa session', async () => {
+    const { bloc, onOpenSprint, onOpenSession } = open(base);
+    const ligneSprint = within(bloc).getByRole('generic', { name: 'Ouvrir Sprint 2 — But du sprint 2' });
+    expectRowIsTheOnlyTarget(ligneSprint, 'Sprint 2 — But du sprint 2');
+    await userEvent.click(ligneSprint);
+    expect(onOpenSprint).toHaveBeenCalledWith('s-deux');
+    const ligneSession = within(bloc).getByRole('generic', { name: 'Ouvrir Session des deux premières' });
+    expectRowIsTheOnlyTarget(ligneSession, 'Session des deux premières');
+    await userEvent.click(ligneSession);
+    expect(onOpenSession).toHaveBeenCalledWith(0);
+  });
+
+  it('sans sprint publié : « non publié » avec sa raison, jamais un 0', () => {
+    const { lastSprints: _omis, ...sans } = base;
+    const { bloc } = open(sans);
+    expect(within(bloc).getByText('non publié : la méthode ne publie pas les sprints.')).toBeTruthy();
+  });
+
+  it('rien ne relie la version : « non publié » avec sa raison', () => {
+    const { bloc } = open({ ...base, lastSprints: [sprint('s-autre', 3, ['zz'])], pilotage: { milestones: [], sessions: [] } });
+    expect(within(bloc).getByText(/non publié : aucun sprint ni aucune session publiés/)).toBeTruthy();
+  });
+
+  const beaucoup = (n: number): BoardProject => {
+    const ids = Array.from({ length: n }, (_, i) => `b${i}`);
+    return {
+      ...base,
+      versionsPage: { ...page, lots: [lot('v0.9.0', { livrees: ids }), ...page.lots] },
+      lastSprints: ids.map((id, i) => sprint(`s-${i}`, n - i, [id])),
+      pilotage: { milestones: [], sessions: [session('Une session', ['b0', 'b1'])] },
+    };
+  };
+
+  it('replie les sprints : 5 affichés sur N, « Afficher plus » montre le reste, le compte dit la troncature', async () => {
+    const { bloc } = open(beaucoup(7));
+    expect(within(bloc).getAllByRole('generic', { name: /^Ouvrir Sprint/ })).toHaveLength(5);
+    expect(within(bloc).getByText('5 sur 7 sprints')).toBeTruthy();
+    await userEvent.click(within(bloc).getByRole('button', { name: 'Afficher plus' }));
+    expect(within(bloc).getAllByRole('generic', { name: /^Ouvrir Sprint/ })).toHaveLength(7);
+    expect(within(bloc).getByText('7 sur 7 sprints')).toBeTruthy();
+    expect(within(bloc).queryByRole('button', { name: 'Afficher plus' })).toBeNull();
+  });
+
+  it('l’ordre est le résumé, puis les sessions, puis les sprints', () => {
+    const { bloc } = open(beaucoup(7));
+    const text = bloc.textContent ?? '';
+    const resume = text.indexOf('fiches sur 7 reliées à un sprint');
+    const sessions = text.indexOf('Sessions closes qui citent ces fiches');
+    const sprints = text.indexOf('Sprints qui ont livré ces fiches');
+    expect(resume).toBeGreaterThan(-1);
+    expect(resume).toBeLessThan(sessions);
+    expect(sessions).toBeLessThan(sprints);
+  });
+
+  it('accorde le nombre : 1 fiche, 1 sprint, 2 fiches citées', () => {
+    const { bloc } = open({ ...base, lastSprints: [sprint('s-un', 1, ['a1'])] });
+    expect(within(bloc).getByText('1 fiche de cette version')).toBeTruthy();
+    expect(within(bloc).getByText('1 sur 1 sprint')).toBeTruthy();
+    expect(within(bloc).getByText('2 fiches de cette version citées')).toBeTruthy();
+  });
+
+  it('un sprint s’écrit comme dans la liste des Sprints : SprintTitle', () => {
+    const { bloc } = open(base);
+    expect(within(bloc).getByText('Sprint 2 — But du sprint 2').className).toBe('sprint-name');
   });
 });

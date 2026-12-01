@@ -550,7 +550,7 @@ export function Board(): JSX.Element {
           ) : view === 'objectifs' ? (
             <ObjectifsView key={objectifFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeFiches={(slug) => seeFiches({ filters: { objectif: [slug] } })} initialOpen={objectifFocus} onFocusChange={setObjectifFocus} />
           ) : view === 'versions' ? (
-            <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeLivrees={(scope) => seeFiches({ scope })} onOpenObjectif={openObjectif} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
+            <VersionsView key={versionFocus ?? 'liste'} project={project} onOpenFiche={openFiche} onSeeLivrees={(scope) => seeFiches({ scope })} onOpenObjectif={openObjectif} onOpenSprint={(slug) => { setSprintFocus(slug); setView('sprints'); }} onOpenSession={openSession} initialOpen={versionFocus} onFocusChange={setVersionFocus} />
           ) : view === 'sprints' ? (
             <SprintsView key={sprintFocus ?? 'liste'} project={project} onOpenFiche={openFiche} initialOpen={sprintFocus} onFocusChange={setSprintFocus} onOpenSession={openSession} onOpenFile={showFile} onOpenRetro={openRetro} />
           ) : view === 'sessions' ? (

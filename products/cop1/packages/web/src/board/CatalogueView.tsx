@@ -17,6 +17,9 @@ import type { BoardProject } from './types.js';
 const INFO =
   'Toutes les recettes de la méthode. « ici » = implémentée dans ce projet. « source manquante » = la recette ne pointe pas encore vers du vrai code. Chaque chiffre est le nombre de cartes que le filtre correspondant montre. Source : ezk recipes --json.';
 
+/** `suggest` du skill ezk-chef : lecture seule, deux chemins à fournir (rapport de sprint, récits de session) ; sans eux il refuse. */
+const SUGGEST_COMMAND = '/ezk-chef suggest <rapport.json> <récit.md>';
+
 type FilterId = 'all' | 'first' | 'ready' | 'draft' | 'ici' | 'incomplete';
 
 /** Les filtres de la maquette ; une tuile pose le filtre de ce qu'elle compte. */
@@ -112,7 +115,11 @@ export function CatalogueView({ project, onOpenRecipe }: Props): JSX.Element {
   const toggle = (id: FilterId): void => setFilter((now) => (now === id ? 'all' : id));
   return (
     <>
-      <PageHead title="Catalogue des recettes" />
+      <PageHead title="Catalogue des recettes">
+        <div className="sp">
+          <CommandHint label="Proposer une recette" command={SUGGEST_COMMAND} />
+        </div>
+      </PageHead>
       <section className="card" aria-label="Recettes du catalogue">
         <h3>
           <span>{rows.length} recettes</span>

@@ -126,6 +126,21 @@
               ],
               "description": "Le verdict du RELECTEUR (`method-review@0.2`) ; null pour un pack au contrat 0.1 ou pas encore jugé. Ce n'est pas le pouce du PO."
             },
+            "verdictSource": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "verdict",
+                    "status"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "D'où vient le verdict : `verdict` (écrit par le relecteur, 0.2) ou `status` (déduit du statut d'un pack 0.1 par la règle d'accord du contrat) ; null sans verdict."
+            },
             "status": {
               "anyOf": [
                 {
@@ -163,6 +178,7 @@
           },
           "required": [
             "verdict",
+            "verdictSource",
             "status",
             "date",
             "relecteur",

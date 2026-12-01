@@ -16,11 +16,19 @@ import { inlineMarkdown } from './inlineMarkdown.js';
 import { projectFolder } from './configModel.js';
 import type { LawData } from './lawModel.js';
 import { markdownDocument } from './markdownDocument.js';
+import { shellQuote } from './AddProjectModal.js';
 import { NonPublie, NonPublieParce } from './ObjetView.js';
+import { CommandHint } from './PlanBits.js';
 import { type ObjetRef, agentRef } from './objetModel.js';
 import type { Recipe, RecipesData } from './RecipesView.js';
 import type { BoardProject } from './types.js';
 import { useDaemonContract } from './useDaemonContract.js';
+
+/** La commande qui revalide une recette : `check` du skill ezk-chef prend l'`id` du front-matter (SKILL.md, tableau « Usage »). */
+const checkCommand = (id: string): string => `/ezk-chef check ${id}`;
+
+/** La commande qui ouvre le dossier d'implémentation, comme « Ouvrir dans l'éditeur » d'un fichier : `code` ouvre aussi un dossier. */
+const openFolderCommand = (path: string): string => `code ${shellQuote(path)}`;
 
 /** Une section du corps, telle que la méthode la publie. */
 export interface RecipeSection {
@@ -239,9 +247,12 @@ function Where({ recipe, implementedIn, current, root }: { recipe: RecipeDetail;
         <div className="inl">
           <span className="note">Source :</span>
           {recipe.source_resolue ? (
-            <span className="cmd" title={recipe.source_resolue}>
-              {relativeToProject(recipe.source_resolue, root)}
-            </span>
+            <>
+              <span className="cmd" title={recipe.source_resolue}>
+                {relativeToProject(recipe.source_resolue, root)}
+              </span>
+              {implementedIn.includes(current) && <CommandHint label="Ouvrir le dossier" command={openFolderCommand(relativeToProject(recipe.source_resolue, root))} />}
+            </>
           ) : (
             <NonPublie />
           )}
@@ -363,7 +374,11 @@ export function RecipePage({ project, id, fallbackTitle, known, onOpenRecipe, on
   const { recipe, implementedIn } = state;
   return (
     <>
-      <PageHead title={recipe.title || fallbackTitle} />
+      <PageHead title={recipe.title || fallbackTitle}>
+        <div className="sp">
+          <CommandHint label="Vérifier la recette" command={checkCommand(recipe.id)} />
+        </div>
+      </PageHead>
       <Summary recipe={recipe} hereToo={implementedIn.includes(project.name)} />
       <Header recipe={recipe} known={[...known.catalogue, ...known.projet]} onOpenRecipe={onOpenRecipe} />
       <Body sections={recipe.sections} />

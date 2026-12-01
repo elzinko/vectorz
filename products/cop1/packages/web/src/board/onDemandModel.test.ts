@@ -49,21 +49,27 @@ describe('avecCorps', () => {
 });
 
 describe('la revue adverse relayée avec le corps (fiche 20261114131615719)', () => {
-  const revue = { verdict: 'GO', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/1/REVIEW.md' } as const;
+  const revue = { verdict: 'GO', verdictSource: 'verdict', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/1/REVIEW.md' } as const;
 
-  it('un corps qui porte une revue valide passe la garde, une revue mal formée la refuse', () => {
-    expect(isFicheCorps({ ...corps, revue })).toBe(true);
-    expect(isFicheCorps({ ...corps, revue: { ...revue, verdict: 'up' } })).toBe(false);
-    expect(isFicheCorps({ ...corps, revue: { ...revue, fichier: '' } })).toBe(false);
-    expect(isFicheCorps({ ...corps, revue: 'features/reviews/1/REVIEW.md' })).toBe(false);
+  it('une revue mal formée n’abat pas le corps : la garde le garde, la revue est écartée seule', () => {
+    const sans = { ...revue, verdictSource: undefined };
+    const mauvaises = [sans, { ...revue, verdictSource: 'devine' }, { ...revue, verdict: 'up' }, { ...revue, fichier: '' }, 'features/reviews/1/REVIEW.md'];
+    for (const mal of mauvaises) {
+      expect(isFicheCorps({ ...corps, revue: mal })).toBe(true);
+      const fiche = avecCorps(liste, { ...corps, revue: mal });
+      expect(fiche.enclair).toBe('E');
+      expect(fiche.crit).toEqual(['a']);
+      expect(fiche).not.toHaveProperty('revue');
+    }
   });
 
-  it('un pack sans verdict reste valide : verdict nul, statut publié', () => {
-    expect(isFicheCorps({ ...corps, revue: { verdict: null, status: 'approved', date: null, relecteur: null, fichier: 'f.md' } })).toBe(true);
+  it('une revue valide est gardée, avec ou sans verdict', () => {
+    expect(avecCorps(liste, { ...corps, revue }).revue).toEqual(revue);
+    const attente = { verdict: null, verdictSource: null, status: 'ready-for-review', date: null, relecteur: null, fichier: 'f.md' };
+    expect(avecCorps(liste, { ...corps, revue: attente }).revue).toEqual(attente);
   });
 
   it('la fiche reçoit la revue du corps, et reste sans revue quand la méthode n’en publie pas', () => {
-    expect(avecCorps(liste, { ...corps, revue }).revue).toEqual(revue);
     expect(avecCorps(liste, corps)).not.toHaveProperty('revue');
   });
 });

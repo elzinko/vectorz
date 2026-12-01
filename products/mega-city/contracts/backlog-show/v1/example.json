@@ -25,7 +25,8 @@
    "proposition": "",
    "notes": "",
    "revue": {
-    "verdict": null,
+    "verdict": "GO",
+    "verdictSource": "status",
     "status": "approved",
     "date": null,
     "relecteur": null,
@@ -66,6 +67,7 @@
    "notes": "",
    "revue": {
     "verdict": "NO-GO",
+    "verdictSource": "verdict",
     "status": "changes-requested",
     "date": "2026-11-20",
     "relecteur": "ezk-reviewer",

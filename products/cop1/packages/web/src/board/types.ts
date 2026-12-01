@@ -223,11 +223,13 @@ export interface FicheDetail {
 
 /**
  * La revue adverse d'une fiche, publiée par la méthode (fiche 20261114131615719). Le verdict est celui du
- * RELECTEUR ; le pouce du PO reste `verdict` de la fiche. Un pack d'avant le verdict structuré a
- * `verdict: null` et son `status` : l'écran n'en déduit rien.
+ * RELECTEUR ; le pouce du PO reste `verdict` de la fiche. Un pack d'avant le verdict structuré a un verdict
+ * que la méthode déduit de son `status` (`verdictSource: 'status'`) : l'écran ne déduit rien lui-même.
  */
 export interface RevueData {
   verdict: 'GO' | 'NO-GO' | null;
+  /** D'où vient le verdict : écrit par le relecteur (`verdict`), ou déduit du statut d'un ancien pack (`status`). */
+  verdictSource: 'verdict' | 'status' | null;
   status: string | null;
   date: string | null;
   relecteur: string | null;

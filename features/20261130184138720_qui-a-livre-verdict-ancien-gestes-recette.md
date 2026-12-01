@@ -48,21 +48,22 @@ MONTRE la commande de la méthode à lancer. Un bouton n'existe que si cette com
 
 ## Critères d'acceptation
 
-- [ ] La page d'une version liste les sprints et sessions qui l'ont livrée, par recoupement ; un compte partiel
+- [x] La page d'une version liste les sprints et sessions qui l'ont livrée, par recoupement ; un compte partiel
   est dit ; un test avec des données où une fiche n'est reliée à aucun sprint.
-- [ ] Une revue `approved` sans verdict affiche GO, « déduit du statut » au survol ; `ready-for-review` n'affiche
+- [x] Une revue `approved` sans verdict affiche GO, « déduit du statut » au survol ; `ready-for-review` n'affiche
   aucun verdict ; un test par cas, côté méthode et côté écran ; le contrat et son exemple sont à jour.
-- [ ] La page d'une recette montre « Vérifier la recette » avec son identifiant, et « Ouvrir le dossier » si elle
+- [x] La page d'une recette montre « Vérifier la recette » avec son identifiant, et « Ouvrir le dossier » si elle
   est implémentée ici ; le catalogue montre « Proposer une recette ».
-- [ ] Chaque commande montrée existe dans le skill ou la méthode ; la note de livraison cite la ligne qui le prouve.
-- [ ] Gate complète de la méthode verte ; tests du serveur local verts.
-- [ ] Capture avant / après : une version, une fiche à vieille revue, une recette, le catalogue.
+- [x] Chaque commande montrée existe dans le skill ou la méthode ; la note de livraison cite la ligne qui le prouve.
+- [x] Gate complète de la méthode verte ; tests du serveur local verts.
+- [x] Capture avant / après : une version, une fiche à vieille revue, une recette, le catalogue.
 
 ## Comment vérifier
 
 - `pnpm --dir products/mega-city gate` puis `pnpm build` et `npx vitest run products/cop1/packages/app`
 - `ezk backlog show 20261104103403956 --json` (revue `approved` du 4 novembre)
 - l'adresse de l'instance de mission control → Versions → v0.23.0 ; Fiches → une fiche du 4 novembre → Revue adverse ; Recettes → une recette
+- Preuves d'écran : version [avant](../docs/pr-evidence/20261130184138720/version-avant.png) / [après](../docs/pr-evidence/20261130184138720/version-apres.png) · fiche à vieille revue [avant](../docs/pr-evidence/20261130184138720/fiche-avant.png) / [après](../docs/pr-evidence/20261130184138720/fiche-apres.png) · page Revue adverse [avant](../docs/pr-evidence/20261130184138720/revue-avant.png) / [après](../docs/pr-evidence/20261130184138720/revue-apres.png) · recette [avant](../docs/pr-evidence/20261130184138720/recette-avant.png) / [après](../docs/pr-evidence/20261130184138720/recette-apres.png) · catalogue [après](../docs/pr-evidence/20261130184138720/catalogue-apres.png)
 
 ## Notes / décisions
 
@@ -70,3 +71,4 @@ MONTRE la commande de la méthode à lancer. Un bouton n'existe que si cette com
   de tirer un GO d'un statut : on déplace la déduction dans la méthode, qui porte déjà la règle, et on la dit
   à l'écran. À confirmer par le PO.
 - 2026-11-30 — Réserves du product-owner virtuel (DoR, GO). Avant de figer la déduction, échantillonner les anciennes revues `approved` et vérifier que l'accord statut / verdict valait déjà à leur date ; sinon la limiter aux revues où il vaut. « Ouvrir le dossier » : une commande réelle, ou pas de bouton, décidé avant de coder. Si le sprint déborde, le volet recette se coupe en premier.
+2026-12-01 — Livrée, trois volets. La méthode déduit le verdict d'une vieille revue (schéma 0.1) de son statut : approved donne GO, changes-requested donne NO-GO ; un champ dit que le verdict est déduit. Le relecteur a relu les 68 anciennes revues approved : aucune ne conclut à un refus. L'écran affiche la pastille et dit « déduit du statut » au survol ; relecteur et date restent « non publié ». La page d'une version dit qui l'a livrée : les sprints et les sessions reliés aux fiches de la version, par recoupement des données publiées, avec un compte partiel en clair (« 88 fiches sur 118 reliées à un sprint ») et le repli à cinq sprints. Une recette montre « Vérifier la recette » (/ezk-chef check), « Ouvrir le dossier » (si implémentée ici) et le catalogue « Proposer une recette » (/ezk-chef suggest), chacune vérifiée dans le texte du skill ; mission control les montre, ne les lance pas. Écart assumé : « Proposer une recette » liste des candidats depuis un rapport de sprint, elle ne lit pas le code du projet comme le promet la maquette ; l'écran ne fait pas cette promesse.

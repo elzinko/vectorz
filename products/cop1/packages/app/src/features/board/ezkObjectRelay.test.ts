@@ -177,7 +177,7 @@ describe('readFiche', () => {
   });
 
   it('rend la revue adverse de la fiche quand la méthode la publie, sans la deviner sinon', async () => {
-    const revue = { verdict: 'GO', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
+    const revue = { verdict: 'GO', verdictSource: 'verdict', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
     const withRevue = await readFiche(ok({ ...published, revue }), ROOT, '20261129134050138');
     expect(withRevue.body).toMatchObject({ state: 'ok', fiche: { revue } });
     const sans = await readFiche(ok({ ...published, revue: null }), ROOT, '20261129134050138');

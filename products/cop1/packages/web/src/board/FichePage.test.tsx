@@ -256,9 +256,10 @@ describe('FichePage — le pouce de revue', () => {
 });
 
 // La revue adverse publiée par la méthode (fiche 20261114131615719) : le verdict du relecteur, pas le pouce du PO.
-const GO: RevueData = { verdict: 'GO', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
+const GO: RevueData = { verdict: 'GO', verdictSource: 'verdict', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
 const NO_GO: RevueData = { ...GO, verdict: 'NO-GO', status: 'changes-requested', relecteur: 'codex', date: '2026-11-20' };
-const SANS_VERDICT: RevueData = { verdict: null, status: 'approved', date: null, relecteur: null, fichier: 'features/reviews/old/REVIEW.md' };
+const DEDUIT: RevueData = { verdict: 'GO', verdictSource: 'status', status: 'approved', date: null, relecteur: null, fichier: 'features/reviews/old/REVIEW.md' };
+const SANS_VERDICT: RevueData = { verdict: null, verdictSource: null, status: 'ready-for-review', date: null, relecteur: null, fichier: 'features/reviews/old/REVIEW.md' };
 
 function vignetteRevue(): HTMLElement {
   return within(screen.getByRole('region', { name: 'Livrée par' })).getByRole('button', { name: /Revue adverse/ });
@@ -287,10 +288,23 @@ describe('FichePage — la carte « Revue adverse »', () => {
     expect(vignette.getByText('codex')).toBeTruthy();
   });
 
-  it('un pack sans verdict structuré : le statut du pack tel que publié, et aucune pastille GO', () => {
+  it('une ancienne revue approuvée : la pastille GO dit au survol que le verdict est déduit du statut', () => {
+    page({ revue: DEDUIT });
+    const vignette = within(vignetteRevue());
+    expect(vignette.getByText('GO').className).toContain('ok');
+    expect(vignette.getByText('GO').getAttribute('title')).toBe('Verdict déduit du statut du dossier de revue : approved');
+    expect(vignette.queryByText('verdict : non publié')).toBeNull();
+  });
+
+  it('un verdict écrit par le relecteur ne se dit pas déduit', () => {
+    page({ revue: GO });
+    expect(within(vignetteRevue()).getByText('GO').getAttribute('title')).toBe('Verdict du relecteur');
+  });
+
+  it('un pack en attente de revue : le statut du pack tel que publié, et aucune pastille GO', () => {
     page({ revue: SANS_VERDICT });
     const vignette = within(vignetteRevue());
-    expect(vignette.getByText('statut du pack : approved')).toBeTruthy();
+    expect(vignette.getByText('statut du pack : ready-for-review')).toBeTruthy();
     expect(vignette.getByText('verdict : non publié')).toBeTruthy();
     expect(vignette.queryByText('GO')).toBeNull();
   });
@@ -319,11 +333,20 @@ describe('RevuePage', () => {
     expect(screen.getByText('NO-GO').className).toContain('crit');
   });
 
-  it('un pack sans verdict : « verdict : non publié » et le statut du pack, jamais un GO', () => {
+  it('une ancienne revue approuvée : GO déduit du statut ; relecteur et date restent « non publié »', () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'REVIEW.md', text: 'x' }) })));
+    render(<RevuePage project={project} fiche={{ ...fiche, revue: DEDUIT }} />);
+    expect(screen.getByText('GO').getAttribute('title')).toBe('Verdict déduit du statut du dossier de revue : approved');
+    expect(screen.getByText('relecteur : non publié')).toBeTruthy();
+    expect(screen.getByText('date : non publié')).toBeTruthy();
+    expect(screen.queryByText('verdict : non publié')).toBeNull();
+  });
+
+  it('un pack en attente de revue : « verdict : non publié » et le statut du pack, jamais un GO', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'REVIEW.md', text: 'x' }) })));
     render(<RevuePage project={project} fiche={{ ...fiche, revue: SANS_VERDICT }} />);
     expect(screen.getByText('verdict : non publié')).toBeTruthy();
-    expect(screen.getByText('statut du pack : approved')).toBeTruthy();
+    expect(screen.getByText('statut du pack : ready-for-review')).toBeTruthy();
     expect(screen.getByText('relecteur : non publié')).toBeTruthy();
     expect(screen.getByText('date : non publié')).toBeTruthy();
     expect(screen.queryByText('GO')).toBeNull();
@@ -389,12 +412,12 @@ describe('RevuePage — la revue que la fiche annonce (fiche 20261129175141257)'
     expect(screen.queryByText('aucune revue publiée pour cette fiche')).toBeNull();
   });
 
-  it('revue sans verdict : le fichier et le statut du pack, « verdict : non publié », aucun GO', async () => {
+  it('revue en attente : le fichier et le statut du pack, « verdict : non publié », aucun GO', async () => {
     repond(() => corps(SANS_VERDICT));
     render(<RevuePage project={project} fiche={enTete} />);
     expect(await screen.findByRole('heading', { name: 'Périmètre' })).toBeTruthy();
     expect(screen.getByText('verdict : non publié')).toBeTruthy();
-    expect(screen.getByText('statut du pack : approved')).toBeTruthy();
+    expect(screen.getByText('statut du pack : ready-for-review')).toBeTruthy();
     expect(screen.getByText('features/reviews/old/REVIEW.md')).toBeTruthy();
     expect(screen.queryByText('GO')).toBeNull();
   });
@@ -403,6 +426,14 @@ describe('RevuePage — la revue que la fiche annonce (fiche 20261129175141257)'
     repond(() => corps());
     render(<RevuePage project={project} fiche={enTete} />);
     expect(await screen.findByText('aucune revue publiée pour cette fiche')).toBeTruthy();
+  });
+
+  it('une revue sans provenance (serveur d’avant) est écartée seule : « aucune revue publiée », pas une lecture en échec', async () => {
+    const { verdictSource: _omis, ...sansProvenance } = GO;
+    repond(() => corps(sansProvenance as unknown as RevueData));
+    render(<RevuePage project={project} fiche={enTete} />);
+    expect(await screen.findByText('aucune revue publiée pour cette fiche')).toBeTruthy();
+    expect(screen.queryByText(/indisponible|illisible/)).toBeNull();
   });
 
   it('la méthode en échec : « non publié » avec la raison, jamais « aucune revue »', async () => {

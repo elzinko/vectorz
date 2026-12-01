@@ -168,6 +168,7 @@ describe('translatePlan — même détail', () => {
       // Et la revue adverse du relecteur, un champ à part (fiche 20261114131615719).
       revue: {
         verdict: 'NO-GO',
+        verdictSource: 'verdict',
         status: 'changes-requested',
         date: '2026-11-20',
         relecteur: 'ezk-reviewer',
@@ -178,7 +179,7 @@ describe('translatePlan — même détail', () => {
 
   it("la page d'une fiche lit objectif, étiquettes et revue adverse quand la méthode les publie", () => {
     const b = backlog();
-    const revue = { verdict: 'GO', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
+    const revue = { verdict: 'GO', verdictSource: 'verdict', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
     Object.assign(b.fiches[1], { milestone: 'board', labels: ['a', 'b', 3], revue });
     const fiche = translatePlan(board(), b).fiches['20990101000000002'];
     expect(fiche?.objectif).toBe('board');
@@ -202,10 +203,11 @@ describe('translatePlan — même détail', () => {
     expect(fiche?.verdict).toBe('up');
   });
 
-  it("un pack d'avant le verdict structuré garde son statut, sans verdict ni relecteur", () => {
+  it("un pack d'avant le verdict structuré porte le verdict que la méthode déduit de son statut, sans relecteur ni date", () => {
     const fiche = translatePlan(board(), backlog()).fiches['20990101000000001'];
     expect(fiche?.revue).toEqual({
-      verdict: null,
+      verdict: 'GO',
+      verdictSource: 'status',
       status: 'approved',
       date: null,
       relecteur: null,

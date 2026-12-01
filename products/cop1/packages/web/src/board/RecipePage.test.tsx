@@ -9,6 +9,7 @@ import type { LawData, LawRule } from './lawModel.js';
 import { agentRef } from './objetModel.js';
 import { RecipePage, relativeToProject, type RecipeDetail } from './RecipePage.js';
 import type { Recipe } from './RecipesView.js';
+import { isPublished } from './testing/methodPublished.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardProject } from './types.js';
 
@@ -382,5 +383,51 @@ describe('relativeToProject — le chemin d’une recette, court dans le projet,
       <RecipePage project={withRoot} id="abc" fallbackTitle="t" known={known} onOpenRecipe={vi.fn()} onOpenObjet={vi.fn()} onOpenRules={vi.fn()} />,
     );
     expect((await screen.findAllByText('/home/moi/ailleurs/outil')).length).toBeGreaterThan(0);
+  });
+});
+
+describe('RecipePage — les gestes montrés, jamais lancés (fiche 20261130184138720)', () => {
+  const lancer = (name: string): string => {
+    fireEvent.click(screen.getByRole('button', { name }));
+    return screen.getByRole('status').textContent ?? '';
+  };
+
+  it('« Vérifier la recette » montre /ezk-chef check avec l’identifiant de la recette, et cette commande existe', async () => {
+    ok(detail());
+    open();
+    await screen.findByRole('heading', { name: 'Ranger des secrets' });
+    expect(lancer('Vérifier la recette')).toBe('à lancer : /ezk-chef check abc');
+    expect(isPublished('/ezk-chef check abc')).toBe(true);
+  });
+
+  it('« Ouvrir le dossier » montre la commande de l’éditeur sur la source, seulement si la recette est implémentée ici', async () => {
+    ok(detail({ source_resolue: '/home/moi/vectorz/recipes/secrets' }), ['vectorz']);
+    open();
+    await screen.findByRole('heading', { name: 'Ranger des secrets' });
+    expect(screen.getByRole('button', { name: 'Ouvrir le dossier' }).getAttribute('title')).toBe('code /home/moi/vectorz/recipes/secrets');
+    cleanup();
+    ok(detail(), ['muti']);
+    open();
+    await screen.findByRole('heading', { name: 'Ranger des secrets' });
+    expect(screen.queryByRole('button', { name: 'Ouvrir le dossier' })).toBeNull();
+  });
+
+  it('« Ouvrir le dossier » protège un chemin à espace ou à apostrophe, et laisse un chemin simple nu', async () => {
+    ok(detail({ source_resolue: "/p/dossier d'essai/recette" }), ['vectorz']);
+    open();
+    await screen.findByRole('heading', { name: 'Ranger des secrets' });
+    expect(screen.getByRole('button', { name: 'Ouvrir le dossier' }).getAttribute('title')).toBe("code '/p/dossier d'\\''essai/recette'");
+    cleanup();
+    ok(detail({ source_resolue: '/p/tools/launcher' }), ['vectorz']);
+    open();
+    await screen.findByRole('heading', { name: 'Ranger des secrets' });
+    expect(screen.getByRole('button', { name: 'Ouvrir le dossier' }).getAttribute('title')).toBe('code /p/tools/launcher');
+  });
+
+  it('sans source résolue, pas de « Ouvrir le dossier » : la méthode n’a pas de dossier à donner', async () => {
+    ok(detail({ source_resolue: null }), ['vectorz']);
+    open();
+    await screen.findByRole('heading', { name: 'Ranger des secrets' });
+    expect(screen.queryByRole('button', { name: 'Ouvrir le dossier' })).toBeNull();
   });
 });
