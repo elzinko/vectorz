@@ -407,6 +407,9 @@ function PluginsBlock({ config, onOpenPlugin }: { config: ProjectConfig; onOpenP
         {g.detail && <span className="note"> {g.detail}</span>}
         {count > 0 && <span className="note">{count === 1 ? '1 réglage' : `${count} réglages`}</span>}
       </SettingRow>
+      <p className="bd pc-pad faint" role="note">
+        GitHub est le seul plugin de la méthode. En installer un autre n'est pas encore possible.
+      </p>
     </section>
   );
 }

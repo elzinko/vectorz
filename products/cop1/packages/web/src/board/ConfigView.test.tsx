@@ -353,6 +353,14 @@ describe('ConfigView — quatre blocs (fiche 20261126170000110)', () => {
     expect(within(card(/^Niveaux/)).getByText(/ezk-qa · config invalide : Tier inconnu pour ezk-qa/)).toBeTruthy();
   });
 
+  it('Plugins : dit que GitHub est le seul plugin, sans inventer un plugin à installer', () => {
+    renderProject(liveProject());
+    const p = card(/^Plugins/);
+    expect(within(p).getByText(/GitHub est le seul plugin de la méthode/)).toBeTruthy();
+    expect(within(p).queryByText(/PLUGIN DISPONIBLE/)).toBeNull();
+    expect(within(p).queryByRole('button', { name: /Installer/ })).toBeNull();
+  });
+
   it('Plugins : GitHub dit activé ou coupé', () => {
     renderProject(liveProject());
     expect(within(card(/^Plugins/)).getByText('coupé')).toBeTruthy();
