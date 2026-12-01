@@ -21,5 +21,6 @@ rules:
   - development/tenter-avant-de-parker
   - development/machine-ne-tranche-pas-version-ni-depark
   - development/decision-informee-au-depart
+  - development/ouvrir-le-sprint-avant-de-construire
   - development/tenter-decoupage-et-local-avant-ecarter
   - development/story-dans-un-worktree-dedie

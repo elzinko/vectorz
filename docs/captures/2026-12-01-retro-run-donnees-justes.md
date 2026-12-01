@@ -9,22 +9,30 @@ actions:
   - proposition: "Le portier distingue les alertes qui viennent d'autres sessions de celles qui viennent du run lui-même (ses propres branches de story, ses dossiers de développeurs), et une décision durable du PO sur un dossier précis (ex. le dossier Dependabot) s'écrit une fois dans la config du projet au lieu d'être redonnée à chaque run."
     kind: feature
     by: [produit, dev]
-    status: ⏳
+    status: ✅
+    decision: "PO 2026-12-01 « Oui, les quatre » — fiche existante enrichie : features/20261128120000208_portier-retient-un-passage-outre.md (priorité inchangée)"
+    date: 2026-12-01
   - proposition: "Un run ouvre le sprint AVANT de lancer le moindre développeur : construire d'abord fait que le portier voit ensuite les propres stories du run comme « en cours » et le bloque."
     kind: regle
     target: skill:ezk-product-build
     by: [produit, revue]
-    status: ⏳
+    status: ✅
+    decision: "PO 2026-12-01 « Oui, les quatre » — règle development/ouvrir-le-sprint-avant-de-construire, liée à ezk-product-build (applies:) ; suivie par ezk-product-build, partout où il tourne"
+    date: 2026-12-01
   - proposition: "Deux runs de la méthode ne construisent pas en même temps sur le même dépôt : leurs gates complètes se disputent la machine et des tests à vrais processus dépassent leur délai. Le second run attend, ou construit sur un autre objectif sans jouer la gate complète en parallèle."
     kind: regle
     target: projet
     by: [qualite, architecture]
-    status: ⏳
+    status: ✅
+    decision: "PO 2026-12-01 « Oui, les quatre » — règle de projet .vectorz/rules/un-seul-run-construit-a-la-fois.md ; ce projet seulement"
+    date: 2026-12-01
   - proposition: "Une instance de mission control lancée pour une capture ou une preuve est arrêtée dès la capture faite : chaque instance relance `ezk board show` (13 à 30 s) et aggrave les délais dépassés de toutes les autres."
     kind: regle
     target: projet
     by: [qualite]
-    status: ⏳
+    status: ✅
+    decision: "PO 2026-12-01 « Oui, les quatre » — règle de projet .vectorz/rules/arreter-instance-de-preuve.md ; ce projet seulement"
+    date: 2026-12-01
 ---
 
 # Rétro du run « mission control dit vrai » — 2026-12-01
@@ -61,7 +69,7 @@ sont corrigées sur leur branche. Quatre propositions attendent ta décision.
   worktree : 2 fiches prêtes à l'écran pour 10 publiées. (2) Quand `ezk board show` dépassait 30 s, la
   page Fiches affichait « 0 affichées sur 0 » pour vectorz et muti. Les deux sont des stories GO.
 
-## Les propositions (en attente de ta décision)
+## Les propositions (acceptées par le PO le 2026-12-01)
 
 1. **Feature — le portier sépare « les autres » de « moi », et retient une décision durable.**
    Mesure : sur les 5 prochains runs, 0 blocage du portier causé par les propres stories du run, et
@@ -75,6 +83,8 @@ sont corrigées sur leur branche. Quatre propositions attendent ta décision.
 
 ## Ce que ça veut dire pour toi
 
-Deux décisions d'abord, pour que le travail de ce run arrive sur la branche principale : autoriser le
-passage outre du portier pour ce run, puis trancher ces quatre propositions. Rien n'est rangé tant que
-tu n'as pas tranché.
+Tu as autorisé le passage outre du portier (« Oui, passe outre ») : les douze stories du run sont sur
+la branche principale (sprint 105). Tu as accepté les quatre propositions (« Oui, les quatre ») :
+- la 1 enrichit la fiche existante [Le portier retient un passage outre](../../features/20261128120000208_portier-retient-un-passage-outre.md) ;
+- la 2 devient la règle `development/ouvrir-le-sprint-avant-de-construire`, suivie par ezk-product-build ;
+- la 3 et la 4 deviennent deux règles de ce projet, dans `.vectorz/rules/`.

@@ -206,8 +206,9 @@ describe('expandProfile — 8 bundles migrés depuis iamthelaw (fiche 0006, -2 o
     // +1 le 2026-12-01 : rétro légère du run samplerz du 2026-11-30 → testing/test-prouve-capable-d-echouer.
     // NB : agent-ops/preuve-mince-question-pas-veto (2026-10-28) vit dans `base`, PAS dans ces 8
     //  bundles de catégorie — le socle reste à l'écart de ce décompte (cf. mobile/base plus haut).
-    expect(resolved.rules).toHaveLength(71);
+    // +1 le 2026-12-01 : rétro légère du run « Mission control dit vrai » → development/ouvrir-le-sprint-avant-de-construire.
+    expect(resolved.rules).toHaveLength(72);
     // pas de doublon d'id malgré 8 bundles distincts
-    expect(new Set(resolved.rules.map((r) => r.id)).size).toBe(71);
+    expect(new Set(resolved.rules.map((r) => r.id)).size).toBe(72);
   });
 });

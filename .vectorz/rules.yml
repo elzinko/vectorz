@@ -3,3 +3,5 @@ bundles: []
 bindings:
   # SHOULD sans binding = un conseil (pas de gate ni de review).
   verifie-avant-de-dire-impossible: advisory
+  un-seul-run-construit-a-la-fois: advisory
+  arreter-instance-de-preuve: advisory
