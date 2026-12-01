@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, dette]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -23,6 +23,10 @@ created: 2026-12-01
 ## Contexte / Problème
 
 Relevé par le product-owner virtuel à la recette du sprint 39 (fiche 20261130184138720 livrée). La pastille du verdict déduit porte sa provenance dans son `title` seulement. Un `title` ne se lit ni au clavier, ni par un lecteur d'écran, ni au toucher.
+
+## Valeur
+
+Un « GO » déduit d'un statut n'a pas le poids d'un « GO » écrit par un relecteur. Si l'écran les montre pareil au clavier et au lecteur d'écran, il dit une chose fausse à ces lecteurs. C'est aussi « Mission control lisible ».
 
 ## Proposition
 
@@ -43,4 +47,4 @@ La pastille d'un verdict déduit porte sa provenance dans son texte lu : un nom 
 ## Notes / décisions
 
 - 2026-12-01 — Dette notée à la recette du sprint 39. La fiche mère 20261130184138720 posait la distinction au survol, conforme à ce qu'elle demandait ; cette fiche la rend accessible.
-
+- 2026-12-01 — Groomée en autonomie (run /goal du PO). Quatre critères, une surface (l'écran) : tient dans un sprint.

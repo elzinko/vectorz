@@ -7,7 +7,7 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [theme:mission-control, contrat]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -27,6 +27,10 @@ l'écran des projets, lit ces sorties et n'invente rien (ADR-086) : ce qui n'est
 
 La page d'une règle montre « Lois qui la portent ». `ezk law show --json` publie `lois.globale`, `lois.projet` et une `portee` par règle. Pour une règle de portée « partout », la ligne de la loi du projet reste « non publié ». Voir
 [La page d'une règle découpe son texte et nomme ses deux lois](done/20261129175149019_regle-texte-decoupe-et-ses-deux-lois.md).
+
+## Valeur
+
+La page d'une règle affiche aujourd'hui « non publié » pour la loi du projet de chaque règle lue partout. Le PO ne sait pas si son projet porte la règle. Publier les deux appartenances remplace un trou par un oui ou un non vérifiés.
 
 ## Proposition
 
@@ -49,3 +53,4 @@ La page d'une règle montre « Lois qui la portent ». `ezk law show --json` pub
 ## Notes / décisions
 
 - 2026-11-29 — Idée née du contrôle « prête » du sprint 35 (ezk-pm). En attendant, la page d'une règle dit « non publié » pour la loi du projet d'une règle lue partout. À confirmer par le PO.
+- 2026-12-01 — Groomée en autonomie (run /goal du PO). Quatre critères, une surface (la commande) : tient dans un sprint. Le PO ne l'a pas confirmée ; elle comble un « non publié » sans rien inventer, dans le droit fil de l'objectif « Mission control dit vrai ».
