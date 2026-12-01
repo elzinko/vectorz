@@ -10,7 +10,7 @@
 import type { BoardProjectInput } from './boardProvider.js';
 import type { EzkExecRunner } from './ezkExec.js';
 import { validateIdentifier } from './ezkIdentifier.js';
-import { methodMessage, type VerdictResponse } from './verdictWriter.js';
+import { type VerdictResponse, methodMessage } from './verdictWriter.js';
 
 export interface AlertCloserDeps {
   /** Les projets du registre (`name` = id du projet, `root` = sa racine). */
@@ -33,7 +33,10 @@ const ALERT_TYPES = [
 /** Le rang d'une proposition de rétro dans sa capture. */
 const RANK = /^\d{1,4}$/;
 
-const refuse = (status: 400 | 404 | 502, error: string): VerdictResponse => ({ status, body: { ok: false, error } });
+const refuse = (status: 400 | 404 | 502, error: string): VerdictResponse => ({
+  status,
+  body: { ok: false, error },
+});
 
 /**
  * L'identifiant d'une alerte, vérifié. Celui d'une proposition de rétro est `<capture>#<rang>` : le
@@ -47,11 +50,16 @@ function checkAlertId(type: string, id: string): string | null {
   }
   const at = id.lastIndexOf('#');
   const file = validateIdentifier(at < 0 ? null : id.slice(0, at));
-  return file.ok && RANK.test(id.slice(at + 1)) ? null : 'Identifiant refusé : <capture>#<rang> attendu pour une proposition de rétro.';
+  return file.ok && RANK.test(id.slice(at + 1))
+    ? null
+    : 'Identifiant refusé : <capture>#<rang> attendu pour une proposition de rétro.';
 }
 
 /** Contrôle le corps `{ projet, type, id }`, lance la commande de la méthode, rend sa réponse. */
-export async function closeAlertThroughEzk(body: unknown, deps: AlertCloserDeps): Promise<VerdictResponse> {
+export async function closeAlertThroughEzk(
+  body: unknown,
+  deps: AlertCloserDeps,
+): Promise<VerdictResponse> {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return refuse(400, 'corps invalide : un objet { projet, type, id } est attendu');
   }

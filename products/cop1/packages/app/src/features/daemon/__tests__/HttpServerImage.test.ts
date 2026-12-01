@@ -13,7 +13,10 @@ import { HttpServer } from '../infrastructure/HttpServer.js';
 import { readImageFile } from '../infrastructure/imageFileReader.js';
 
 const PORT = 14340; // un port à lui : 14340 à 14349 sont à cette fiche
-const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('pixels')]);
+const PNG = Buffer.concat([
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  Buffer.from('pixels'),
+]);
 
 interface Reply {
   status: number;
@@ -24,11 +27,24 @@ interface Reply {
 function send(method: string, path: string): Promise<Reply> {
   return new Promise((resolve, reject) => {
     const req = request(
-      { host: '127.0.0.1', port: PORT, method, path, agent: false, headers: { host: `127.0.0.1:${PORT}` } },
+      {
+        host: '127.0.0.1',
+        port: PORT,
+        method,
+        path,
+        agent: false,
+        headers: { host: `127.0.0.1:${PORT}` },
+      },
       (res) => {
         const chunks: Buffer[] = [];
         res.on('data', (c: Buffer) => chunks.push(c));
-        res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks) }));
+        res.on('end', () =>
+          resolve({
+            status: res.statusCode ?? 0,
+            headers: res.headers,
+            body: Buffer.concat(chunks),
+          }),
+        );
       },
     );
     req.on('error', reject);
@@ -55,7 +71,10 @@ describe('GET /api/image/<projet>', () => {
       read: (projet, path) =>
         projet === 'vectorz'
           ? readImageFile({ projectRoot: project }, { path })
-          : Promise.resolve({ status: 404, body: { error: 'projet_inconnu', message: `projet inconnu : ${projet}` } }),
+          : Promise.resolve({
+              status: 404,
+              body: { error: 'projet_inconnu', message: `projet inconnu : ${projet}` },
+            }),
     });
     await server.start(PORT);
   });
@@ -112,7 +131,10 @@ describe('GET /api/image/<projet>', () => {
 
   it('une écriture sur la route : refusée, rien n’est lu', async () => {
     for (const method of ['POST', 'PUT', 'DELETE']) {
-      expect((await send(method, '/api/image/vectorz?path=docs%2Favant.png')).status, method).not.toBe(200);
+      expect(
+        (await send(method, '/api/image/vectorz?path=docs%2Favant.png')).status,
+        method,
+      ).not.toBe(200);
     }
   });
 });

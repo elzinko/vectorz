@@ -21,7 +21,10 @@ const DEFAULT_TTL_MS = 5 * 60_000;
 const DEFAULT_MAX_ENTRIES = 200;
 
 const isPublished = (reply: CachedReply): boolean =>
-  reply.status === 200 && typeof reply.body === 'object' && reply.body !== null && (reply.body as { state?: unknown }).state === 'ok';
+  reply.status === 200 &&
+  typeof reply.body === 'object' &&
+  reply.body !== null &&
+  (reply.body as { state?: unknown }).state === 'ok';
 
 export class RelayCache {
   private readonly ttlMs: number;
@@ -30,7 +33,11 @@ export class RelayCache {
   private readonly kept = new Map<string, { at: number; reply: CachedReply }>();
   private readonly running = new Map<string, Promise<CachedReply>>();
 
-  constructor({ ttlMs = DEFAULT_TTL_MS, maxEntries = DEFAULT_MAX_ENTRIES, now = Date.now }: RelayCacheOptions = {}) {
+  constructor({
+    ttlMs = DEFAULT_TTL_MS,
+    maxEntries = DEFAULT_MAX_ENTRIES,
+    now = Date.now,
+  }: RelayCacheOptions = {}) {
     this.ttlMs = ttlMs;
     this.maxEntries = maxEntries;
     this.now = now;

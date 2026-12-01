@@ -192,7 +192,12 @@ function optionalLabels(value: unknown): string[] | undefined {
 }
 
 /** Ce que la page d'une fiche lit en plus du résumé. Le milestone « parked » est une place, pas un objectif. */
-function pageExtras(f: Pick<BacklogFiche, 'type' | 'milestone' | 'labels' | 'file' | 'revue' | 'parkee' | 'proposition' | 'notes'>): Partial<FicheDetailData> {
+function pageExtras(
+  f: Pick<
+    BacklogFiche,
+    'type' | 'milestone' | 'labels' | 'file' | 'revue' | 'parkee' | 'proposition' | 'notes'
+  >,
+): Partial<FicheDetailData> {
   const type = optionalText(f.type);
   const objectif = f.parkee === true ? undefined : optionalText(f.milestone);
   const labels = optionalLabels(f.labels);
@@ -271,16 +276,24 @@ function readHistory(value: unknown): PlanData['history'] {
   return { sprints: value.sprints, retros: value.retros };
 }
 
-const isNullableCount = (value: unknown): value is number | null => value === null || isCount(value);
+const isNullableCount = (value: unknown): value is number | null =>
+  value === null || isCount(value);
 
 function readSprint(value: unknown): PlanSprint | undefined {
-  if (!isRecord(value) || typeof value.slug !== 'string' || typeof value.fichier !== 'string') return undefined;
-  if (typeof value.jour !== 'string' || !(value.fin === null || typeof value.fin === 'string')) return undefined;
-  if (!isNullableCount(value.dureeMs) || !isNullableCount(value.tokens) || !isNullableCount(value.blocages))
+  if (!isRecord(value) || typeof value.slug !== 'string' || typeof value.fichier !== 'string')
+    return undefined;
+  if (typeof value.jour !== 'string' || !(value.fin === null || typeof value.fin === 'string'))
+    return undefined;
+  if (
+    !isNullableCount(value.dureeMs) ||
+    !isNullableCount(value.tokens) ||
+    !isNullableCount(value.blocages)
+  )
     return undefined;
   if (!Array.isArray(value.livrees)) return undefined;
   const livrees = value.livrees.filter(
-    (f): f is { id: string; title: string } => isRecord(f) && typeof f.id === 'string' && typeof f.title === 'string',
+    (f): f is { id: string; title: string } =>
+      isRecord(f) && typeof f.id === 'string' && typeof f.title === 'string',
   );
   if (livrees.length !== value.livrees.length) return undefined;
   return {
@@ -295,7 +308,9 @@ function readSprint(value: unknown): PlanSprint | undefined {
     // Publiés plus tard par la méthode (fiche 20261114131612204) : relayés s'ils sont bien formés.
     ...(isCount(value.numero) ? { numero: value.numero } : {}),
     ...(typeof value.but === 'string' && value.but !== '' ? { but: value.but } : {}),
-    ...(typeof value.branche === 'string' && value.branche !== '' ? { branche: value.branche } : {}),
+    ...(typeof value.branche === 'string' && value.branche !== ''
+      ? { branche: value.branche }
+      : {}),
     // Publié par la méthode (fiche 20261114131614801) : la capture qui a relu le sprint, ou `null`. Absent = non publié.
     ...(typeof value.retro === 'string' || value.retro === null ? { retro: value.retro } : {}),
   };
@@ -332,7 +347,8 @@ function readSession(value: unknown): PlanSession | undefined {
   return { date, title, file, fiches, prs, ...readSessionHeader(value) };
 }
 
-const isTextOrNull = (value: unknown): value is string | null => value === null || typeof value === 'string';
+const isTextOrNull = (value: unknown): value is string | null =>
+  value === null || typeof value === 'string';
 
 /**
  * L'en-tête structuré d'un récit (fiche 20261114131614243), champ par champ : un champ absent ou mal formé
@@ -385,7 +401,8 @@ function readObjectif(value: unknown): PlanObjectif | undefined {
   if (nom === undefined || counts === undefined) return undefined;
   if (!isCount(value.total) || !isCount(value.shipped)) return undefined;
   const { children, livrees, versions } = value;
-  if (!isStringArray(children) || !isStringArray(livrees) || !isStringArray(versions)) return undefined;
+  if (!isStringArray(children) || !isStringArray(livrees) || !isStringArray(versions))
+    return undefined;
   return {
     slug: value.milestone,
     nom,
@@ -415,8 +432,19 @@ const isNullableString = (value: unknown): value is string | null =>
 function readVersionLot(value: unknown): PlanVersionLot | undefined {
   if (!isRecord(value) || typeof value.version !== 'string') return undefined;
   const nom = readNom(value.nom);
-  const { milestones, etat, cycleDeVie, etiquette, dateEtiquette, livrees, aFaire, pretes, bloquees } = value;
-  if (nom === undefined || typeof etat !== 'string' || typeof cycleDeVie !== 'string') return undefined;
+  const {
+    milestones,
+    etat,
+    cycleDeVie,
+    etiquette,
+    dateEtiquette,
+    livrees,
+    aFaire,
+    pretes,
+    bloquees,
+  } = value;
+  if (nom === undefined || typeof etat !== 'string' || typeof cycleDeVie !== 'string')
+    return undefined;
   if (!isNullableString(etiquette) || !isNullableString(dateEtiquette)) return undefined;
   if (
     !isStringArray(milestones) ||
@@ -443,7 +471,8 @@ function readVersionLot(value: unknown): PlanVersionLot | undefined {
 
 function readGate(value: unknown): PlanProchaineCoupe['gate'] | undefined {
   if (value === null) return null;
-  if (!isRecord(value) || typeof value.version !== 'string' || typeof value.date !== 'string') return undefined;
+  if (!isRecord(value) || typeof value.version !== 'string' || typeof value.date !== 'string')
+    return undefined;
   if (value.verdict !== 'GO' && value.verdict !== 'NO-GO') return undefined;
   if (!Array.isArray(value.passes)) return undefined;
   const passes = value.passes.filter(
@@ -470,7 +499,10 @@ function readProchaineCoupe(value: unknown): PlanProchaineCoupe | undefined {
   if (!isNullableCount(nombre) || !Array.isArray(livrees)) return undefined;
   const fiches = livrees.filter(
     (f): f is { id: string; titre: string; objectif: string } =>
-      isRecord(f) && typeof f.id === 'string' && typeof f.titre === 'string' && typeof f.objectif === 'string',
+      isRecord(f) &&
+      typeof f.id === 'string' &&
+      typeof f.titre === 'string' &&
+      typeof f.objectif === 'string',
   );
   if (fiches.length !== livrees.length) return undefined;
   const gate = readGate(value.gate);

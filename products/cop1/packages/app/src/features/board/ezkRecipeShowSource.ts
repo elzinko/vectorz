@@ -59,7 +59,8 @@ function strings(v: unknown, field: string): string[] {
 }
 
 function readSection(v: unknown): RecipeSection {
-  if (!isRecord(v) || typeof v.titre !== 'string' || typeof v.texte !== 'string') fail('section mal formée');
+  if (!isRecord(v) || typeof v.titre !== 'string' || typeof v.texte !== 'string')
+    fail('section mal formée');
   return { titre: v.titre, texte: v.texte };
 }
 
@@ -67,7 +68,9 @@ function readSection(v: unknown): RecipeSection {
 export function translateRecipeShow(json: unknown): RecipeShow {
   if (!isRecord(json)) fail('réponse mal formée');
   if (json.schema_version !== SUPPORTED_SCHEMA_VERSION)
-    fail(`schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`);
+    fail(
+      `schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`,
+    );
   const text = (k: string): string => {
     const value = json[k];
     return typeof value === 'string' ? value : fail(`champ ${k} absent`);
@@ -102,12 +105,21 @@ export class EzkRecipeShowSource {
   constructor(private readonly options: EzkSourceOptions) {}
 
   get(root: string, id: string): RecipeShowSnapshot {
-    if (!isRecipeId(id)) return { state: 'unavailable', reason: `identifiant de recette refusé : « ${id.slice(0, 40)} »` };
+    if (!isRecipeId(id))
+      return {
+        state: 'unavailable',
+        reason: `identifiant de recette refusé : « ${id.slice(0, 40)} »`,
+      };
     let source = this.byId.get(id);
     if (!source) {
-      source = new EzkSource({ ttlMs: RECIPE_TTL_MS, ...this.options }, async (projectRoot, run) => ({
-        recipe: translateRecipeShow(JSON.parse(await run(['--root', projectRoot, 'recipes', 'show', id, '--json']))),
-      }));
+      source = new EzkSource(
+        { ttlMs: RECIPE_TTL_MS, ...this.options },
+        async (projectRoot, run) => ({
+          recipe: translateRecipeShow(
+            JSON.parse(await run(['--root', projectRoot, 'recipes', 'show', id, '--json'])),
+          ),
+        }),
+      );
       this.byId.set(id, source);
     }
     return source.get(root);

@@ -51,7 +51,10 @@ describe('enumerateWorktrees', () => {
     const main = join(tmp, 'main');
     mkdirSync(join(main, '.git', 'worktrees', 'wt-gone'), { recursive: true });
     // gitdir pointe une racine qui n'existe pas
-    writeFileSync(join(main, '.git', 'worktrees', 'wt-gone', 'gitdir'), `${join(tmp, 'disparu', '.git')}\n`);
+    writeFileSync(
+      join(main, '.git', 'worktrees', 'wt-gone', 'gitdir'),
+      `${join(tmp, 'disparu', '.git')}\n`,
+    );
 
     const roots = enumerateWorktrees(main);
     expect(roots).toContain(main);

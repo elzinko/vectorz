@@ -32,6 +32,8 @@ try {
   process.exitCode = rapport.ecarts.length === 0 ? 0 : 1;
 } catch (erreur) {
   const detail = erreur instanceof Error ? erreur.message : String(erreur);
-  console.error(`✗ le daemon ne répond pas à ${adresse} (${detail}). Lance « pnpm cop1:dev » d'abord.`);
+  console.error(
+    `✗ le daemon ne répond pas à ${adresse} (${detail}). Lance « pnpm cop1:dev » d'abord.`,
+  );
   process.exitCode = 1;
 }

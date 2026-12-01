@@ -10,10 +10,18 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MAX_IMAGE_BYTES, readImageFile } from '../infrastructure/imageFileReader.js';
 
-const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
+const PNG = Buffer.concat([
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  Buffer.alloc(16),
+]);
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(16)]);
 const GIF = Buffer.concat([Buffer.from('GIF89a'), Buffer.alloc(16)]);
-const WEBP = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP'), Buffer.alloc(8)]);
+const WEBP = Buffer.concat([
+  Buffer.from('RIFF'),
+  Buffer.alloc(4),
+  Buffer.from('WEBP'),
+  Buffer.alloc(8),
+]);
 const SECRET = Buffer.from('SECRET-DEHORS');
 
 let sandbox: string;
@@ -24,7 +32,8 @@ beforeEach(() => {
   sandbox = realpathSync(mkdtempSync(join(tmpdir(), 'cop1-img-')));
   project = join(sandbox, 'projet');
   outside = join(sandbox, 'dehors');
-  for (const dir of [join(project, 'docs', 'pr-evidence', 'x'), outside]) mkdirSync(dir, { recursive: true });
+  for (const dir of [join(project, 'docs', 'pr-evidence', 'x'), outside])
+    mkdirSync(dir, { recursive: true });
   writeFileSync(join(project, 'docs', 'pr-evidence', 'x', 'avant.png'), PNG);
   writeFileSync(join(outside, 'secret.png'), PNG);
   writeFileSync(join(outside, 'secret.txt'), SECRET);
@@ -36,7 +45,8 @@ afterEach(() => {
 });
 
 const read = (path: string | null) => readImageFile({ projectRoot: project }, { path });
-const bodyText = (res: Awaited<ReturnType<typeof read>>): string => JSON.stringify('body' in res ? res.body : '');
+const bodyText = (res: Awaited<ReturnType<typeof read>>): string =>
+  JSON.stringify('body' in res ? res.body : '');
 
 describe('readImageFile — ce qui se lit', () => {
   it('rend les octets d’un png du projet avec son type', async () => {
@@ -131,19 +141,27 @@ describe('readImageFile — attaques de chemin', () => {
 
 describe('readImageFile — extension et contenu trompeurs', () => {
   it('un svg est refusé : il peut porter du script', async () => {
-    writeFileSync(join(project, 'a.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+    writeFileSync(
+      join(project, 'a.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+    );
     const res = await read('a.svg');
     expect(res.status).toBe(415);
     expect('body' in res && res.body).toMatchObject({ error: 'pas_une_image' });
   });
 
-  it.each(['notes.txt', 'page.html', 'LICENSE', 'arch.tar.gz', 'faux.png.md', 'image.bmp', 'image.ico'])(
-    'l’extension de %s n’est pas une image acceptée : 415',
-    async (name) => {
-      writeFileSync(join(project, name), PNG);
-      expect((await read(name)).status).toBe(415);
-    },
-  );
+  it.each([
+    'notes.txt',
+    'page.html',
+    'LICENSE',
+    'arch.tar.gz',
+    'faux.png.md',
+    'image.bmp',
+    'image.ico',
+  ])('l’extension de %s n’est pas une image acceptée : 415', async (name) => {
+    writeFileSync(join(project, name), PNG);
+    expect((await read(name)).status).toBe(415);
+  });
 
   it('un fichier .png qui est en fait du HTML : 415, jamais servi', async () => {
     writeFileSync(join(project, 'piege.png'), '<html><script>alert(1)</script></html>');
@@ -175,7 +193,10 @@ describe('readImageFile — taille', () => {
   });
 
   it('un fichier à la borne exacte se lit', async () => {
-    writeFileSync(join(project, 'borne.png'), Buffer.concat([PNG, Buffer.alloc(MAX_IMAGE_BYTES - PNG.length)]));
+    writeFileSync(
+      join(project, 'borne.png'),
+      Buffer.concat([PNG, Buffer.alloc(MAX_IMAGE_BYTES - PNG.length)]),
+    );
     expect((await read('borne.png')).status).toBe(200);
   });
 });

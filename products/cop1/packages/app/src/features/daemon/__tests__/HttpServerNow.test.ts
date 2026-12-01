@@ -17,7 +17,14 @@ const DAEMON_PORT = 14270;
 function get(port: number, path: string): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const req = request(
-      { host: '127.0.0.1', port, method: 'GET', path, agent: false, headers: { host: `127.0.0.1:${port}` } },
+      {
+        host: '127.0.0.1',
+        port,
+        method: 'GET',
+        path,
+        agent: false,
+        headers: { host: `127.0.0.1:${port}` },
+      },
       (res) => {
         let text = '';
         res.on('data', (c) => {
@@ -41,7 +48,9 @@ describe('GET /api/now/<projet>', () => {
   });
 
   it('rend l’état de la cloche du projet, tel que le daemon le tient', async () => {
-    server.setNowHandler({ read: (projet) => ({ status: 200, body: { state: 'loading', projet } }) });
+    server.setNowHandler({
+      read: (projet) => ({ status: 200, body: { state: 'loading', projet } }),
+    });
     await server.start(PORT);
     const res = await get(PORT, '/api/now/vectorz');
     expect(res.status).toBe(200);

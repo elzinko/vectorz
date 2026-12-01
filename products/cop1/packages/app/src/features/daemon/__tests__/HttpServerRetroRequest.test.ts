@@ -9,7 +9,10 @@ import { HttpServer } from '../infrastructure/HttpServer.js';
 
 const PORT = 14320; // la plage 14320-14329 est à cette fiche
 
-function post(headers: Record<string, string>, body: string): Promise<{ status: number; body: string }> {
+function post(
+  headers: Record<string, string>,
+  body: string,
+): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const req = request(
       {
@@ -64,7 +67,10 @@ describe('POST /api/retro-request', () => {
   it('une requête d’un autre site est refusée, sans lancer la commande', async () => {
     server.setRetroRequestHandler({ execute });
     await server.start(PORT);
-    const res = await post({ 'content-type': 'application/json', origin: 'https://exemple.test' }, BODY);
+    const res = await post(
+      { 'content-type': 'application/json', origin: 'https://exemple.test' },
+      BODY,
+    );
     expect(res.status).toBe(403);
     expect(execute).not.toHaveBeenCalled();
   });

@@ -19,10 +19,20 @@ import { HttpServer } from '../infrastructure/HttpServer.js';
 
 const PORT = 14300; // un port à lui : 14300 à 14309 sont à cette fiche
 
-function post(headers: Record<string, string>, body: string): Promise<{ status: number; body: string }> {
+function post(
+  headers: Record<string, string>,
+  body: string,
+): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const req = request(
-      { host: '127.0.0.1', port: PORT, method: 'POST', path: '/api/now/close', agent: false, headers: { host: `127.0.0.1:${PORT}`, ...headers } },
+      {
+        host: '127.0.0.1',
+        port: PORT,
+        method: 'POST',
+        path: '/api/now/close',
+        agent: false,
+        headers: { host: `127.0.0.1:${PORT}`, ...headers },
+      },
       (res) => {
         let text = '';
         res.on('data', (c) => {
@@ -48,7 +58,12 @@ describe('POST /api/now/close — seul `ezk` est lancé', () => {
     server = new HttpServer();
     const run = execEzkRunner(['ezk']);
     server.setAlertCloseHandler({
-      execute: (body) => closeAlertThroughEzk(body, { projects: () => [{ name: 'vectorz', root: '/repos/vectorz' }], run, onWritten }),
+      execute: (body) =>
+        closeAlertThroughEzk(body, {
+          projects: () => [{ name: 'vectorz', root: '/repos/vectorz' }],
+          run,
+          onWritten,
+        }),
     });
     await server.start(PORT);
   });
@@ -57,21 +72,44 @@ describe('POST /api/now/close — seul `ezk` est lancé', () => {
   });
 
   it('une fermeture valide lance UN processus : `ezk`, sans shell, arguments en liste', async () => {
-    const res = await post(JSON_HEADERS, JSON.stringify({ projet: 'vectorz', type: 'fiche-bloquee', id: '20261008182705779' }));
+    const res = await post(
+      JSON_HEADERS,
+      JSON.stringify({ projet: 'vectorz', type: 'fiche-bloquee', id: '20261008182705779' }),
+    );
     expect(res.status).toBe(200);
     expect(execFileSpy).toHaveBeenCalledTimes(1);
-    const [file, args, options] = execFileSpy.mock.calls[0] as [string, string[], Record<string, unknown>];
+    const [file, args, options] = execFileSpy.mock.calls[0] as [
+      string,
+      string[],
+      Record<string, unknown>,
+    ];
     expect(file).toBe('ezk');
-    expect(args).toEqual(['--root', '/repos/vectorz', 'now', 'close', 'fiche-bloquee', '20261008182705779']);
+    expect(args).toEqual([
+      '--root',
+      '/repos/vectorz',
+      'now',
+      'close',
+      'fiche-bloquee',
+      '20261008182705779',
+    ]);
     expect(options.shell).toBeUndefined();
     expect(onWritten).toHaveBeenCalledWith('/repos/vectorz');
   });
 
   it.each([
-    ['un identifiant à injection', { projet: 'vectorz', type: 'fiche-bloquee', id: '1; touch /tmp/x' }],
-    ['une substitution de commande', { projet: 'vectorz', type: 'fiche-bloquee', id: '$(touch /tmp/x)' }],
+    [
+      'un identifiant à injection',
+      { projet: 'vectorz', type: 'fiche-bloquee', id: '1; touch /tmp/x' },
+    ],
+    [
+      'une substitution de commande',
+      { projet: 'vectorz', type: 'fiche-bloquee', id: '$(touch /tmp/x)' },
+    ],
     ['un type piégé', { projet: 'vectorz', type: 'fiche-bloquee --root /', id: '1' }],
-    ['un chemin à la place du projet', { projet: '/repos/vectorz', type: 'fiche-bloquee', id: '1' }],
+    [
+      'un chemin à la place du projet',
+      { projet: '/repos/vectorz', type: 'fiche-bloquee', id: '1' },
+    ],
   ])('%s : refusé, aucun processus lancé', async (_what, body) => {
     const res = await post(JSON_HEADERS, JSON.stringify(body));
     expect([400, 404]).toContain(res.status);
@@ -80,7 +118,9 @@ describe('POST /api/now/close — seul `ezk` est lancé', () => {
 
   it('une requête d’un autre site, ou qui n’est pas du JSON, est refusée par la garde : aucun processus lancé', async () => {
     const body = JSON.stringify({ projet: 'vectorz', type: 'fiche-bloquee', id: '1' });
-    expect((await post({ ...JSON_HEADERS, origin: 'https://exemple.test' }, body)).status).toBe(403);
+    expect((await post({ ...JSON_HEADERS, origin: 'https://exemple.test' }, body)).status).toBe(
+      403,
+    );
     expect((await post({ 'content-type': 'text/plain' }, body)).status).toBe(415);
     expect(execFileSpy).not.toHaveBeenCalled();
   });
@@ -89,7 +129,10 @@ describe('POST /api/now/close — seul `ezk` est lancé', () => {
     await server.stop();
     server = new HttpServer();
     await server.start(PORT);
-    const res = await post(JSON_HEADERS, JSON.stringify({ projet: 'vectorz', type: 'fiche-bloquee', id: '1' }));
+    const res = await post(
+      JSON_HEADERS,
+      JSON.stringify({ projet: 'vectorz', type: 'fiche-bloquee', id: '1' }),
+    );
     expect(res.status).toBe(503);
     expect(execFileSpy).not.toHaveBeenCalled();
   });

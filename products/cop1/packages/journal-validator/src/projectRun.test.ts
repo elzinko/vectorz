@@ -173,7 +173,12 @@ describe('projectRun — read-model de projection live (fiche 0031 / ADR-028)', 
     ];
     writeFileSync(join(dir, 'events.jsonl'), `${lines.map((l) => JSON.stringify(l)).join('\n')}\n`);
     try {
-      expect(projectRun(dir).params).toEqual({ mode: 'auto', review: false, maxSprints: 3, tokens: 'lean' });
+      expect(projectRun(dir).params).toEqual({
+        mode: 'auto',
+        review: false,
+        maxSprints: 3,
+        tokens: 'lean',
+      });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

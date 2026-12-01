@@ -60,12 +60,14 @@ describe('translateProcessShow', () => {
 
   it('une méthode d’avant les boucles (champs absents) se lit sans boucle ni outil ; mal formés, ils sont refusés', () => {
     const older = example();
-    delete older.boucles;
-    for (const s of older.skills as Record<string, unknown>[]) delete s.outil;
+    Reflect.deleteProperty(older, 'boucles');
+    for (const s of older.skills as Record<string, unknown>[]) Reflect.deleteProperty(s, 'outil');
     const out = translateProcessShow(older);
     expect(out.boucles).toEqual([]);
     expect(out.skills.some((s) => s.outil)).toBe(false);
-    expect(() => translateProcessShow({ ...example(), boucles: [{ de: 'a' }] })).toThrow(/champ vers absent/);
+    expect(() => translateProcessShow({ ...example(), boucles: [{ de: 'a' }] })).toThrow(
+      /champ vers absent/,
+    );
     expect(() =>
       translateProcessShow({
         ...example(),

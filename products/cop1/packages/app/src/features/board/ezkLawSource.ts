@@ -22,7 +22,10 @@ export interface EzkLawSourceOptions extends EzkSourceOptions {
 export class EzkLawSource extends EzkSource<{ law: LawViewData }> {
   constructor({ home = homedir(), ...options }: EzkLawSourceOptions) {
     super({ ttlMs: LAW_TTL_MS, ...options }, async (root, run) => ({
-      law: translateLaw(JSON.parse(await run(['--root', root, 'law', 'show', '--json'])), { root, home }),
+      law: translateLaw(JSON.parse(await run(['--root', root, 'law', 'show', '--json'])), {
+        root,
+        home,
+      }),
     }));
   }
 }

@@ -17,7 +17,11 @@ describe('translateGraphCheck', () => {
   it('lit l’exemple rangé du contrat : les briques, leurs liens et les comptes', () => {
     const graph = translateGraphCheck(example());
     expect(graph.nodes).toHaveLength(8);
-    expect(graph.nodes[3]).toEqual({ kind: 'command', id: 'ezk forge integrate', fichier: 'ezk-manifest.yml' });
+    expect(graph.nodes[3]).toEqual({
+      kind: 'command',
+      id: 'ezk forge integrate',
+      fichier: 'ezk-manifest.yml',
+    });
     expect(graph.edges).toContainEqual({
       from: 'ezk-sprint',
       fromKind: 'skill',
@@ -26,29 +30,42 @@ describe('translateGraphCheck', () => {
       to: 'clean-code/no-dead-code',
       toKind: 'rule',
     });
-    expect(graph.nodes).toContainEqual({ kind: 'recipe', id: 'brancher-domaine', fichier: 'recipes/brancher-domaine.md' });
+    expect(graph.nodes).toContainEqual({
+      kind: 'recipe',
+      id: 'brancher-domaine',
+      fichier: 'recipes/brancher-domaine.md',
+    });
     expect(graph.nodeCount.command).toBe(2);
     expect(graph.nodeCount.recipe).toBe(3);
     expect(graph.edgeCount).toBe(5);
   });
 
   it('refuse un schema_version inconnu, une sorte inconnue ou un lien mal formé', () => {
-    expect(() => translateGraphCheck({ ...example(), schema_version: 2 })).toThrow(/schema_version 2 inconnu/);
-    expect(() => translateGraphCheck({ ...example(), nodes: [{ kind: 'gadget', id: 'x' }] })).toThrow(
-      /ezk graph check --json : sorte gadget inconnue/,
+    expect(() => translateGraphCheck({ ...example(), schema_version: 2 })).toThrow(
+      /schema_version 2 inconnu/,
     );
-    expect(() => translateGraphCheck({ ...example(), edges: [{ from: 'a' }] })).toThrow(/champ fromKind absent/);
-    expect(() => translateGraphCheck({ schema_version: 1, nodes: 'x' })).toThrow(/champ nodes mal formé/);
+    expect(() =>
+      translateGraphCheck({ ...example(), nodes: [{ kind: 'gadget', id: 'x' }] }),
+    ).toThrow(/ezk graph check --json : sorte gadget inconnue/);
+    expect(() => translateGraphCheck({ ...example(), edges: [{ from: 'a' }] })).toThrow(
+      /champ fromKind absent/,
+    );
+    expect(() => translateGraphCheck({ schema_version: 1, nodes: 'x' })).toThrow(
+      /champ nodes mal formé/,
+    );
   });
 
   it('accepte le graphe d’une méthode plus ancienne : une sorte récente absente de nodeCount vaut 0', () => {
     const old = example();
     const nodeCount = { ...(old.nodeCount as Record<string, unknown>) };
-    delete nodeCount.recipe;
-    delete nodeCount.command;
-    const nodes = (old.nodes as { kind: string }[]).filter((n) => n.kind !== 'recipe' && n.kind !== 'command');
+    Reflect.deleteProperty(nodeCount, 'recipe');
+    Reflect.deleteProperty(nodeCount, 'command');
+    const nodes = (old.nodes as { kind: string }[]).filter(
+      (n) => n.kind !== 'recipe' && n.kind !== 'command',
+    );
     const edges = (old.edges as { fromKind: string; toKind: string }[]).filter(
-      (e) => !['recipe', 'command'].includes(e.fromKind) && !['recipe', 'command'].includes(e.toKind),
+      (e) =>
+        !['recipe', 'command'].includes(e.fromKind) && !['recipe', 'command'].includes(e.toKind),
     );
     const graph = translateGraphCheck({ ...old, nodeCount, nodes, edges });
     expect(graph.nodeCount.recipe).toBe(0);

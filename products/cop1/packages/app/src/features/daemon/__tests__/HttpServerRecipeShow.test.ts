@@ -12,7 +12,14 @@ const PORT = 14290; // un port à lui : cette suite prend 14290 à 14299
 function get(path: string, port = PORT): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const req = request(
-      { host: '127.0.0.1', port, method: 'GET', path, agent: false, headers: { host: `127.0.0.1:${port}` } },
+      {
+        host: '127.0.0.1',
+        port,
+        method: 'GET',
+        path,
+        agent: false,
+        headers: { host: `127.0.0.1:${port}` },
+      },
       (res) => {
         let text = '';
         res.on('data', (c) => {
@@ -28,7 +35,10 @@ function get(path: string, port = PORT): Promise<{ status: number; body: string 
 
 describe('GET /api/recipes/<projet>/<id>', () => {
   let server: HttpServer;
-  const show = vi.fn((projet: string, id: string) => ({ status: 200, body: { state: 'ok', projet, id } }));
+  const show = vi.fn((projet: string, id: string) => ({
+    status: 200,
+    body: { state: 'ok', projet, id },
+  }));
   const list = vi.fn((projet: string) => ({ status: 200, body: { state: 'ok', liste: projet } }));
 
   beforeEach(async () => {

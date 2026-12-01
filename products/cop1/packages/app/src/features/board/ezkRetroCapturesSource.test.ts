@@ -22,18 +22,25 @@ const capture = (over: Record<string, unknown> = {}): Record<string, unknown> =>
   theme: 'Cinq sprints autonomes du jour',
   scope: 'Les 5 sprints du 18 juillet',
   participants: ['architecture', 'po'],
-  actions: [action, { proposition: 'En attente', kind: 'action', by: [], status: '⏳', decision: '' }],
+  actions: [
+    action,
+    { proposition: 'En attente', kind: 'action', by: [], status: '⏳', decision: '' },
+  ],
   ...over,
 });
 
 describe('translateRetroCaptures — les sprints relus (fiche 20261114131614801)', () => {
   it('garde les slugs publiés, et dit « non tracés » (liste vide) quand le champ manque ou est vide', () => {
-    const { captures } = translateRetroCaptures({ captures: [capture({ sprints: ['a', 'b'] }), capture(), capture({ sprints: [] })] });
+    const { captures } = translateRetroCaptures({
+      captures: [capture({ sprints: ['a', 'b'] }), capture(), capture({ sprints: [] })],
+    });
     expect(captures.map((c) => c.sprints)).toEqual([['a', 'b'], [], []]);
   });
 
   it('refuse un champ sprints qui n’est pas une liste de textes', () => {
-    expect(() => translateRetroCaptures({ captures: [capture({ sprints: 'a' })] })).toThrow(/sprints/);
+    expect(() => translateRetroCaptures({ captures: [capture({ sprints: 'a' })] })).toThrow(
+      /sprints/,
+    );
   });
 });
 
@@ -55,31 +62,50 @@ describe('translateRetroCaptures', () => {
   });
 
   it('relaie les défauts de lisibilité publiés', () => {
-    const problem = { file: 'docs/captures/x-retro-y.md', where: 'actions', message: 'tableau absent' };
-    expect(translateRetroCaptures({ captures: [], problems: [problem] }).problems).toEqual([problem]);
+    const problem = {
+      file: 'docs/captures/x-retro-y.md',
+      where: 'actions',
+      message: 'tableau absent',
+    };
+    expect(translateRetroCaptures({ captures: [], problems: [problem] }).problems).toEqual([
+      problem,
+    ]);
   });
 
   it('accepte une réponse sans problems, et un schema_version 1', () => {
-    expect(translateRetroCaptures({ schema_version: 1, captures: [] })).toEqual({ captures: [], problems: [] });
+    expect(translateRetroCaptures({ schema_version: 1, captures: [] })).toEqual({
+      captures: [],
+      problems: [],
+    });
   });
 
   it('refuse un format inconnu ou mal formé', () => {
     expect(() => translateRetroCaptures(null)).toThrow(/ezk retro captures --json/);
-    expect(() => translateRetroCaptures({ captures: [], schema_version: 2 })).toThrow(/schema_version 2 inconnu/);
-    expect(() => translateRetroCaptures({})).toThrow(/champ captures/);
-    expect(() => translateRetroCaptures({ captures: [capture({ theme: undefined })] })).toThrow(/champ theme absent/);
-    expect(() => translateRetroCaptures({ captures: [capture({ actions: [{ ...action, status: '?' }] })] })).toThrow(
-      /statut/,
+    expect(() => translateRetroCaptures({ captures: [], schema_version: 2 })).toThrow(
+      /schema_version 2 inconnu/,
     );
-    expect(() => translateRetroCaptures({ captures: [capture({ participants: 'po' })] })).toThrow(/participants/);
+    expect(() => translateRetroCaptures({})).toThrow(/champ captures/);
+    expect(() => translateRetroCaptures({ captures: [capture({ theme: undefined })] })).toThrow(
+      /champ theme absent/,
+    );
+    expect(() =>
+      translateRetroCaptures({ captures: [capture({ actions: [{ ...action, status: '?' }] })] }),
+    ).toThrow(/statut/);
+    expect(() => translateRetroCaptures({ captures: [capture({ participants: 'po' })] })).toThrow(
+      /participants/,
+    );
   });
 });
 
 describe('retroCapturesOutput — une capture mal formée ne fait pas tomber la page', () => {
-  const failWith = (stdout: unknown) => () => Promise.reject(Object.assign(new Error('ezk a échoué (code 1)'), { stdout }));
+  const failWith = (stdout: unknown) => () =>
+    Promise.reject(Object.assign(new Error('ezk a échoué (code 1)'), { stdout }));
 
   it('garde la sortie complète quand ezk sort en code 1 parce qu’une capture est mal formée', async () => {
-    const full = JSON.stringify({ captures: [], problems: [{ file: 'docs/captures/x.md', message: 'pas de tableau normé' }] });
+    const full = JSON.stringify({
+      captures: [],
+      problems: [{ file: 'docs/captures/x.md', message: 'pas de tableau normé' }],
+    });
     await expect(retroCapturesOutput(failWith(full), '/projet')).resolves.toBe(full);
   });
 

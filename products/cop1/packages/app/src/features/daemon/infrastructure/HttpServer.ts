@@ -93,7 +93,11 @@ export interface RecipeShowHandler {
 
 /** fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande, un par un. */
 export interface ProjectObjectHandler {
-  lawObject(projet: string, genre: string | null, id: string | null): Promise<{ status: number; body: unknown }>;
+  lawObject(
+    projet: string,
+    genre: string | null,
+    id: string | null,
+  ): Promise<{ status: number; body: unknown }>;
   fiche(projet: string, id: string | null): Promise<{ status: number; body: unknown }>;
   /** fiche 20261129163317180 — la « prête » du projet (`ezk dor show --json`) : aucun identifiant. */
   dor(projet: string): Promise<{ status: number; body: unknown }>;
@@ -410,7 +414,13 @@ export class HttpServer {
 
     // fiche 20261129144920465 — le glossaire de la méthode, servi depuis la mémoire du daemon
     if (req.method === 'GET' && req.url?.startsWith('/api/glossaire/')) {
-      this.handleProjectRead('/api/glossaire/', 'glossaire_unavailable', this.glossaireHandler, req.url, res);
+      this.handleProjectRead(
+        '/api/glossaire/',
+        'glossaire_unavailable',
+        this.glossaireHandler,
+        req.url,
+        res,
+      );
       return;
     }
 
@@ -420,7 +430,13 @@ export class HttpServer {
         this.handleRecipeShow(req.url, res);
         return;
       }
-      this.handleProjectRead('/api/recipes/', 'recipes_unavailable', this.recipesHandler, req.url, res);
+      this.handleProjectRead(
+        '/api/recipes/',
+        'recipes_unavailable',
+        this.recipesHandler,
+        req.url,
+        res,
+      );
       return;
     }
 
@@ -467,14 +483,25 @@ export class HttpServer {
     }
 
     // fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande
-    if (req.method === 'GET' && (req.url?.startsWith('/api/law-object/') || req.url?.startsWith('/api/fiche/') || req.url?.startsWith('/api/dor/'))) {
+    if (
+      req.method === 'GET' &&
+      (req.url?.startsWith('/api/law-object/') ||
+        req.url?.startsWith('/api/fiche/') ||
+        req.url?.startsWith('/api/dor/'))
+    ) {
       void this.handleObjectRead(req.url, res);
       return;
     }
 
     // fiche 20260826072532537 — les rétros capturées, servies depuis la mémoire du daemon
     if (req.method === 'GET' && req.url?.startsWith('/api/retros/')) {
-      this.handleProjectRead('/api/retros/', 'retros_unavailable', this.retrosHandler, req.url, res);
+      this.handleProjectRead(
+        '/api/retros/',
+        'retros_unavailable',
+        this.retrosHandler,
+        req.url,
+        res,
+      );
       return;
     }
 
@@ -538,7 +565,9 @@ export class HttpServer {
       projet = '';
     }
     const { status, body } =
-      projet && !projet.includes('/') ? handler.read(projet) : { status: 404, body: { error: 'not_found' } };
+      projet && !projet.includes('/')
+        ? handler.read(projet)
+        : { status: 404, body: { error: 'not_found' } };
     res.writeHead(status, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(body));
   }
@@ -549,16 +578,24 @@ export class HttpServer {
       res.writeHead(status, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(body));
     };
-    if (!this.recipeShowHandler) return reply(503, { error: 'recipes_unavailable' });
+    if (!this.recipeShowHandler) {
+      reply(503, { error: 'recipes_unavailable' });
+      return;
+    }
     let segments: string[] = [];
     try {
-      segments = (url.split('?')[0] ?? '').slice('/api/recipes/'.length).split('/').map(decodeURIComponent);
+      segments = (url.split('?')[0] ?? '')
+        .slice('/api/recipes/'.length)
+        .split('/')
+        .map(decodeURIComponent);
     } catch {
       segments = [];
     }
     const [projet, id] = segments;
-    if (segments.length !== 2 || !projet || !id || projet.includes('/') || id.includes('/'))
-      return reply(404, { error: 'not_found' });
+    if (segments.length !== 2 || !projet || !id || projet.includes('/') || id.includes('/')) {
+      reply(404, { error: 'not_found' });
+      return;
+    }
     const { status, body } = this.recipeShowHandler.read(projet, id);
     reply(status, body);
   }
@@ -601,9 +638,14 @@ export class HttpServer {
       projet = '';
     }
     if (!projet || projet.includes('/')) return refuse(404, { error: 'not_found' });
-    const reading = await this.imageHandler.read(projet, new URLSearchParams(query).get('path')).catch(
-      (): ImageReading => ({ status: 500, body: { error: 'illisible', message: 'Cette image n’a pas pu être lue.' } }),
-    );
+    const reading = await this.imageHandler
+      .read(projet, new URLSearchParams(query).get('path'))
+      .catch(
+        (): ImageReading => ({
+          status: 500,
+          body: { error: 'illisible', message: 'Cette image n’a pas pu être lue.' },
+        }),
+      );
     if (!('image' in reading)) return refuse(reading.status, reading.body);
     // Le type vient de l'extension, jamais du contenu ; `nosniff` interdit au navigateur de le deviner.
     res.writeHead(200, {
@@ -621,7 +663,9 @@ export class HttpServer {
       res.end(JSON.stringify(body));
     };
     if (!this.objectHandler) return reply(503, { error: 'object_unavailable' });
-    const prefix = ['/api/law-object/', '/api/dor/', '/api/fiche/'].find((p) => url.startsWith(p)) ?? '/api/fiche/';
+    const prefix =
+      ['/api/law-object/', '/api/dor/', '/api/fiche/'].find((p) => url.startsWith(p)) ??
+      '/api/fiche/';
     const [pathname = '', query = ''] = url.split('?');
     const params = new URLSearchParams(query);
     let projet = '';

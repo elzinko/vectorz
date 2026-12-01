@@ -1,3 +1,4 @@
+import type { ChantierEvent, ChantierProjection } from '@cop1/journal-validator';
 /**
  * Contrat de l'adaptateur `projectChantiers → LiveBoard` (fiche 20261024130842250, ADR-084 G5).
  * Sur fixtures : on construit des `ChantierProjection` à la main (pas de disque) et on vérifie les
@@ -5,21 +6,25 @@
  * fiche, jetons et verdicts ne sont PAS produits (le journal ne les émet pas).
  */
 import { describe, expect, it } from 'vitest';
-import type { ChantierEvent, ChantierProjection } from '@cop1/journal-validator';
 import {
+  MAX_CHANTIERS,
   adaptChantiers,
   chantierToLive,
   compactWhen,
   eventToLive,
   lifecycleToState,
-  MAX_CHANTIERS,
   runStateToState,
   versionOfKey,
 } from './chantierAdapter.js';
 
 const NOW = Date.parse('2026-10-26T12:00:00.000Z');
 
-function ev(type: string, secondsAgo: number, payload: Record<string, unknown> = {}, sessionId = 's1'): ChantierEvent {
+function ev(
+  type: string,
+  secondsAgo: number,
+  payload: Record<string, unknown> = {},
+  sessionId = 's1',
+): ChantierEvent {
   return {
     sessionId,
     runId: 'run-1',
@@ -34,7 +39,9 @@ function chantier(over: Partial<ChantierProjection> = {}): ChantierProjection {
   return {
     key: 'board:v0.24.0',
     projectRoot: '/repo',
-    sessions: [{ sessionId: 's1', branch: 'feat/x', runDirs: ['d1'], state: 'running', eventCount: 3 }],
+    sessions: [
+      { sessionId: 's1', branch: 'feat/x', runDirs: ['d1'], state: 'running', eventCount: 3 },
+    ],
     events: [
       ev('run.started', 600),
       ev('heartbeat', 300, { note: 'travail' }),
@@ -79,7 +86,10 @@ describe('mappings purs', () => {
 
 describe('évènement → jalon (seuls lancement et gate sont des jalons)', () => {
   it('run.started → lancement', () => {
-    expect(eventToLive(ev('run.started', 10), NOW)).toMatchObject({ kind: 'lancement', live: true });
+    expect(eventToLive(ev('run.started', 10), NOW)).toMatchObject({
+      kind: 'lancement',
+      live: true,
+    });
   });
   it('gate.reached → gate, avec le gate_id', () => {
     expect(eventToLive(ev('gate.reached', 10, { gate_id: 'g1' }), NOW)).toMatchObject({
@@ -140,7 +150,17 @@ describe('chantier → chantier d’affichage', () => {
 
   it('marque la session pilote', () => {
     const c = chantierToLive(
-      chantier({ sessions: [{ sessionId: 's1', runDirs: ['d1'], state: 'running', eventCount: 1, pilotedBy: 'orchestration' }] }),
+      chantier({
+        sessions: [
+          {
+            sessionId: 's1',
+            runDirs: ['d1'],
+            state: 'running',
+            eventCount: 1,
+            pilotedBy: 'orchestration',
+          },
+        ],
+      }),
       NOW,
     );
     expect(c.sessions[0]?.pilot).toBe(true);
@@ -155,7 +175,11 @@ describe('adaptChantiers — part live du board', () => {
   it('un chantier keyé → un run, un chantier, un fil des jalons récent-d’abord', () => {
     const live = adaptChantiers([chantier()], NOW);
     expect(Object.keys(live.runs)).toEqual(['board:v0.24.0']);
-    expect(live.runs['board:v0.24.0']).toMatchObject({ ver: 'v0.24.0', live: true, sessions: ['s1'] });
+    expect(live.runs['board:v0.24.0']).toMatchObject({
+      ver: 'v0.24.0',
+      live: true,
+      sessions: ['s1'],
+    });
     expect(live.chantiers).toHaveLength(1);
     expect(live.chantiers[0]?.merged.map((e) => e.kind)).toEqual(['gate', 'lancement']);
   });

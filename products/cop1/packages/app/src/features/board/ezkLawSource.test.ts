@@ -149,37 +149,52 @@ describe('les chemins des lois — courts, jamais un dossier personnel (fiche 20
   });
 
   it('un projet rangé sous le dossier personnel garde le chemin depuis sa racine, pas depuis ~', () => {
-    const { lois } = translateLaw(publie('/etc/loi.md', `${ROOT}/.iamthelaw/ENTRY.md`), { home: HOME, root: ROOT });
+    const { lois } = translateLaw(publie('/etc/loi.md', `${ROOT}/.iamthelaw/ENTRY.md`), {
+      home: HOME,
+      root: ROOT,
+    });
     expect(lois?.projet?.chemin).toBe('.iamthelaw/ENTRY.md');
     expect(lois?.globale?.chemin).toBe('/etc/loi.md');
   });
 
   it('un chemin hors de la racine et du dossier personnel reste tel que publié', () => {
-    const { lois } = translateLaw(publie('/opt/loi/iamthelaw.md', '/ailleurs/.iamthelaw/ENTRY.md'), { home: HOME, root: ROOT });
+    const { lois } = translateLaw(
+      publie('/opt/loi/iamthelaw.md', '/ailleurs/.iamthelaw/ENTRY.md'),
+      { home: HOME, root: ROOT },
+    );
     expect(lois?.globale?.chemin).toBe('/opt/loi/iamthelaw.md');
     expect(lois?.projet?.chemin).toBe('/ailleurs/.iamthelaw/ENTRY.md');
   });
 
   it('un dossier voisin au même préfixe n’est pas pris pour la racine', () => {
-    const { lois } = translateLaw(publie(`${HOME}x/.claude/rules/iamthelaw.md`, `${ROOT}-bis/.iamthelaw/ENTRY.md`), { home: HOME, root: ROOT });
+    const { lois } = translateLaw(
+      publie(`${HOME}x/.claude/rules/iamthelaw.md`, `${ROOT}-bis/.iamthelaw/ENTRY.md`),
+      { home: HOME, root: ROOT },
+    );
     expect(lois?.globale?.chemin).toBe(`${HOME}x/.claude/rules/iamthelaw.md`);
     expect(lois?.projet?.chemin).toBe(`${ROOT}-bis/.iamthelaw/ENTRY.md`);
   });
 
   it('sans dossier connu, rien n’est raccourci', () => {
-    const { lois } = translateLaw(publie(`${HOME}/.claude/rules/iamthelaw.md`, `${ROOT}/.iamthelaw/ENTRY.md`));
+    const { lois } = translateLaw(
+      publie(`${HOME}/.claude/rules/iamthelaw.md`, `${ROOT}/.iamthelaw/ENTRY.md`),
+    );
     expect(lois?.globale?.chemin).toBe(`${HOME}/.claude/rules/iamthelaw.md`);
     expect(lois?.projet?.chemin).toBe(`${ROOT}/.iamthelaw/ENTRY.md`);
   });
 
   it('la source raccourcit avec la racine qu’elle a lue et le dossier personnel de la machine', async () => {
-    const run: EzkRunner = async () => JSON.stringify(publie(`${HOME}/.claude/rules/iamthelaw.md`, `${ROOT}/.iamthelaw/ENTRY.md`));
+    const run: EzkRunner = async () =>
+      JSON.stringify(publie(`${HOME}/.claude/rules/iamthelaw.md`, `${ROOT}/.iamthelaw/ENTRY.md`));
     const source = new EzkLawSource({ command: ['ezk'], run, home: HOME });
     source.get(ROOT);
     await vi.waitFor(() => expect(source.get(ROOT).state).toBe('ok'));
     const reading = source.get(ROOT);
     if (reading.state !== 'ok') throw new Error('lecture attendue');
-    expect(Object.values(reading.law.lois ?? {}).map((l) => l.chemin)).toEqual(['~/.claude/rules/iamthelaw.md', '.iamthelaw/ENTRY.md']);
+    expect(Object.values(reading.law.lois ?? {}).map((l) => l.chemin)).toEqual([
+      '~/.claude/rules/iamthelaw.md',
+      '.iamthelaw/ENTRY.md',
+    ]);
     expect(JSON.stringify(reading)).not.toContain(`${HOME}/`);
   });
 });

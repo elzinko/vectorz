@@ -15,6 +15,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type ChantierInput, projectChantiers } from '@cop1/journal-validator';
+import { resolveSupervisionRoot } from '../supervision/infrastructure/WorktreeEnumerator.js';
 import {
   type LiveBoard,
   type LiveChantier,
@@ -27,7 +28,6 @@ import type { EzkPlanSource, PlanSnapshot } from './ezkPlanSource.js';
 import type { EzkProcessSource, ProcessSnapshot } from './ezkProcessSource.js';
 import type { ProcessViewData } from './ezkProcessTranslator.js';
 import type { SourceReading } from './ezkSource.js';
-import { resolveSupervisionRoot } from '../supervision/infrastructure/WorktreeEnumerator.js';
 import type {
   FicheDetailData,
   PlanFunnel,

@@ -34,18 +34,29 @@ describe('translateConfig — traduit le contrat, ne recalcule rien', () => {
     expect(c.groomingTechniques).toEqual({ mode: 'menu' });
     expect(c.adverseReview).toBe('run');
     const picked = translateConfig(
-      { ...example(), groomingTechniques: { mode: 'selection', ids: ['a', 'b'] }, adverseReview: 'skip' },
+      {
+        ...example(),
+        groomingTechniques: { mode: 'selection', ids: ['a', 'b'] },
+        adverseReview: 'skip',
+      },
       '/p',
     );
     expect(picked.groomingTechniques).toEqual({ mode: 'selection', ids: ['a', 'b'] });
     expect(picked.adverseReview).toBe('skip');
-    const bad = translateConfig({ ...example(), groomingTechniques: { mode: 'error', error: 'clé illisible' } }, '/p');
+    const bad = translateConfig(
+      { ...example(), groomingTechniques: { mode: 'error', error: 'clé illisible' } },
+      '/p',
+    );
     expect(bad.groomingTechniques).toEqual({ mode: 'error', error: 'clé illisible' });
   });
 
   it('un grooming ou une revue adverse illisibles sont refusés en les nommant', () => {
-    expect(() => translateConfig({ ...example(), groomingTechniques: { mode: 'bizarre' } }, '/p')).toThrow(/groomingTechniques/);
-    expect(() => translateConfig({ ...example(), adverseReview: 'peut-etre' }, '/p')).toThrow(/adverseReview/);
+    expect(() =>
+      translateConfig({ ...example(), groomingTechniques: { mode: 'bizarre' } }, '/p'),
+    ).toThrow(/groomingTechniques/);
+    expect(() => translateConfig({ ...example(), adverseReview: 'peut-etre' }, '/p')).toThrow(
+      /adverseReview/,
+    );
   });
 
   it('chaque agent passe tel que la méthode le résout : tier, modèle, effort, source', () => {
@@ -81,9 +92,15 @@ describe('translateConfig — traduit le contrat, ne recalcule rien', () => {
   });
 
   it('GitHub passe en trois booléens, tels que la méthode les publie : aucun texte fabriqué', () => {
-    const off = translateConfig({ ...example(), github: { pr: false, ci: false, codexReview: false } }, '/p');
+    const off = translateConfig(
+      { ...example(), github: { pr: false, ci: false, codexReview: false } },
+      '/p',
+    );
     expect(off.github).toEqual({ pr: false, ci: false, codexReview: false });
-    const mixed = translateConfig({ ...example(), github: { pr: true, ci: false, codexReview: true } }, '/p');
+    const mixed = translateConfig(
+      { ...example(), github: { pr: true, ci: false, codexReview: true } },
+      '/p',
+    );
     expect(mixed.github).toEqual({ pr: true, ci: false, codexReview: true });
   });
 
@@ -102,13 +119,23 @@ describe('translateConfig — traduit le contrat, ne recalcule rien', () => {
 
   it('sans commande de tests la méthode publie null : il passe tel quel, jamais une chaîne inventée', () => {
     const gate = { active: true, passes: [], tests: null };
-    expect(translateConfig({ ...example(), releaseGate: gate }, '/p').release).toEqual({ passes: [], tests: null });
+    expect(translateConfig({ ...example(), releaseGate: gate }, '/p').release).toEqual({
+      passes: [],
+      tests: null,
+    });
   });
 
   it('une passe sans id, titre ou origine connue est refusée en nommant le champ', () => {
-    const bad = (pass: unknown) => ({ ...example(), releaseGate: { active: true, passes: [pass], tests: null } });
-    expect(() => translateConfig(bad({ id: 'a', title: 'A', source: 'ailleurs' }), '/p')).toThrow(/releaseGate\.passes/);
-    expect(() => translateConfig(bad({ id: 'a', source: 'projet' }), '/p')).toThrow(/releaseGate\.passes/);
+    const bad = (pass: unknown) => ({
+      ...example(),
+      releaseGate: { active: true, passes: [pass], tests: null },
+    });
+    expect(() => translateConfig(bad({ id: 'a', title: 'A', source: 'ailleurs' }), '/p')).toThrow(
+      /releaseGate\.passes/,
+    );
+    expect(() => translateConfig(bad({ id: 'a', source: 'projet' }), '/p')).toThrow(
+      /releaseGate\.passes/,
+    );
   });
 
   it('les niveaux passent avec leurs libellés français : l’écran n’en écrit aucun', () => {
@@ -127,23 +154,35 @@ describe('translateConfig — traduit le contrat, ne recalcule rien', () => {
   });
 
   it('un niveau mal réglé garde la raison de la méthode', () => {
-    const niveaux = [{ id: 'high', libelle: 'performant', error: 'Effort inconnu pour le niveau high : « turbo »' }];
+    const niveaux = [
+      {
+        id: 'high',
+        libelle: 'performant',
+        error: 'Effort inconnu pour le niveau high : « turbo »',
+      },
+    ];
     expect(translateConfig({ ...example(), niveaux }, '/p').niveaux).toEqual(niveaux);
   });
 
   it('un niveau sans modèle ni effort en français est refusé, jamais affiché à moitié', () => {
-    const niveaux = [{ id: 'high', libelle: 'performant', model: 'x', effort: 'high', source: 'defaut' }];
+    const niveaux = [
+      { id: 'high', libelle: 'performant', model: 'x', effort: 'high', source: 'defaut' },
+    ];
     expect(() => translateConfig({ ...example(), niveaux }, '/p')).toThrow(/niveaux/);
   });
 
   it('un contrat v1 est refusé avec un message clair : la méthode installée est trop ancienne', () => {
     const v1 = { ...example(), schema_version: 1, releaseGate: false };
     expect(() => translateConfig(v1, '/p')).toThrow(EzkContractError);
-    expect(() => translateConfig(v1, '/p')).toThrow(/schema_version 1.*attendu 2.*mets à jour la méthode/);
+    expect(() => translateConfig(v1, '/p')).toThrow(
+      /schema_version 1.*attendu 2.*mets à jour la méthode/,
+    );
   });
 
   it('un schema_version plus récent est refusé en le nommant : mission control est en retard', () => {
-    expect(() => translateConfig({ ...example(), schema_version: 3 }, '/p')).toThrow(/schema_version 3.*attendu 2.*mets à jour mission control/);
+    expect(() => translateConfig({ ...example(), schema_version: 3 }, '/p')).toThrow(
+      /schema_version 3.*attendu 2.*mets à jour mission control/,
+    );
   });
 
   it('une forme inattendue est refusée, jamais lue à moitié', () => {

@@ -62,7 +62,9 @@ const text = (v: Record<string, unknown>, k: string): string => {
 
 const texts = (v: Record<string, unknown>, k: string): string[] => {
   const value = v[k];
-  return Array.isArray(value) && value.every((x) => typeof x === 'string') ? [...value] : fail(`champ ${k} mal formé`);
+  return Array.isArray(value) && value.every((x) => typeof x === 'string')
+    ? [...value]
+    : fail(`champ ${k} mal formé`);
 };
 
 const records = (v: Record<string, unknown>, k: string): Record<string, unknown>[] => {
@@ -110,7 +112,9 @@ const readProblem = (v: Record<string, unknown>): RetroProblemView => ({
 export function translateRetroCaptures(json: unknown): RetroCapturesViewData {
   if (!isRecord(json)) fail('réponse mal formée');
   if (json.schema_version !== undefined && json.schema_version !== SUPPORTED_SCHEMA_VERSION)
-    fail(`schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`);
+    fail(
+      `schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`,
+    );
   return {
     captures: records(json, 'captures').map(readCapture),
     problems: json.problems === undefined ? [] : records(json, 'problems').map(readProblem),
@@ -122,7 +126,10 @@ export function translateRetroCaptures(json: unknown): RetroCapturesViewData {
  * toutes les captures valides et la liste des problèmes : c'est ce qu'il faut montrer (même convention que
  * `graphCheckOutput`). On garde donc sa sortie si elle n'est pas vide ; sans sortie, l'échec remonte.
  */
-export async function retroCapturesOutput(run: (args: string[]) => Promise<string>, root: string): Promise<string> {
+export async function retroCapturesOutput(
+  run: (args: string[]) => Promise<string>,
+  root: string,
+): Promise<string> {
   try {
     return await run(['--root', root, 'retro', 'captures', '--json']);
   } catch (error) {

@@ -179,7 +179,14 @@ describe('translatePlan — même détail', () => {
 
   it("la page d'une fiche lit objectif, étiquettes et revue adverse quand la méthode les publie", () => {
     const b = backlog();
-    const revue = { verdict: 'GO', verdictSource: 'verdict', status: 'approved', date: '2026-11-29', relecteur: 'ezk-reviewer', fichier: 'features/reviews/x/REVIEW.md' };
+    const revue = {
+      verdict: 'GO',
+      verdictSource: 'verdict',
+      status: 'approved',
+      date: '2026-11-29',
+      relecteur: 'ezk-reviewer',
+      fichier: 'features/reviews/x/REVIEW.md',
+    };
     Object.assign(b.fiches[1], { milestone: 'board', labels: ['a', 'b', 3], revue });
     const fiche = translatePlan(board(), b).fiches['20990101000000002'];
     expect(fiche?.objectif).toBe('board');
@@ -192,14 +199,22 @@ describe('translatePlan — même détail', () => {
     Object.assign(b.fiches[1], { proposition: '1. Faire A.', notes: '- décidé.' });
     Object.assign(b.fiches[0], { proposition: '', notes: 7 });
     const fiches = translatePlan(board(), b).fiches;
-    expect(fiches['20990101000000002']).toMatchObject({ proposition: '1. Faire A.', notes: '- décidé.' });
+    expect(fiches['20990101000000002']).toMatchObject({
+      proposition: '1. Faire A.',
+      notes: '- décidé.',
+    });
     expect(fiches['20990101000000001']).not.toHaveProperty('proposition');
     expect(fiches['20990101000000001']).not.toHaveProperty('notes');
   });
 
   it("l'exemple du contrat publie la revue de la fiche au corps complet : un NO-GO du relecteur, et le pouce du PO reste à part", () => {
     const fiche = translatePlan(board(), backlog()).fiches['20990101000000002'];
-    expect(fiche?.revue).toMatchObject({ verdict: 'NO-GO', status: 'changes-requested', relecteur: 'ezk-reviewer', date: '2026-11-20' });
+    expect(fiche?.revue).toMatchObject({
+      verdict: 'NO-GO',
+      status: 'changes-requested',
+      relecteur: 'ezk-reviewer',
+      date: '2026-11-20',
+    });
     expect(fiche?.verdict).toBe('up');
   });
 
@@ -217,7 +232,11 @@ describe('translatePlan — même détail', () => {
 
   it("sans ces champs, ou vides, la page n'en reçoit aucun : jamais de valeur devinée", () => {
     const b = backlog();
-    Object.assign(b.fiches[1], { milestone: '', labels: [], revue: 'features/reviews/x/REVIEW.md' });
+    Object.assign(b.fiches[1], {
+      milestone: '',
+      labels: [],
+      revue: 'features/reviews/x/REVIEW.md',
+    });
     const fiche = translatePlan(board(), b).fiches['20990101000000002'];
     expect(fiche).not.toHaveProperty('objectif');
     expect(fiche).not.toHaveProperty('labels');
@@ -275,8 +294,24 @@ describe('translatePlan — l’état « parkée » vient de la méthode (fiche 
   it('une fiche publiée parkee est servie parked, sans relire sa milestone', () => {
     const b = backlog();
     b.fiches.push(
-      { ...b.fiches[0], id: 'parkee', status: 'idea', milestone: 'board', done: false, enCours: false, parkee: true },
-      { ...b.fiches[0], id: 'pas-parkee', status: 'idea', milestone: 'parked', done: false, enCours: false, parkee: false },
+      {
+        ...b.fiches[0],
+        id: 'parkee',
+        status: 'idea',
+        milestone: 'board',
+        done: false,
+        enCours: false,
+        parkee: true,
+      },
+      {
+        ...b.fiches[0],
+        id: 'pas-parkee',
+        status: 'idea',
+        milestone: 'parked',
+        done: false,
+        enCours: false,
+        parkee: false,
+      },
     );
     const { fiches } = translatePlan(board(), b);
     expect(fiches.parkee?.status).toBe('parked');
@@ -294,8 +329,18 @@ describe('translatePlan — l’état « parkée » vient de la méthode (fiche 
 describe('translatePlan — les derniers sprints publiés (fiche 20261104090517904)', () => {
   it('passe les sprints tels que la méthode les publie, null compris', () => {
     const { plan } = translatePlan(board(), backlog());
-    expect(plan.lastSprints?.[0]).toMatchObject({ slug: 'second', dureeMs: 2520000, tokens: 100, blocages: 0 });
-    expect(plan.lastSprints?.[1]).toMatchObject({ slug: 'premier', fin: null, dureeMs: null, tokens: null });
+    expect(plan.lastSprints?.[0]).toMatchObject({
+      slug: 'second',
+      dureeMs: 2520000,
+      tokens: 100,
+      blocages: 0,
+    });
+    expect(plan.lastSprints?.[1]).toMatchObject({
+      slug: 'premier',
+      fin: null,
+      dureeMs: null,
+      tokens: null,
+    });
   });
 
   it('une méthode plus ancienne, ou une entrée mal formée : pas de sprints, jamais une liste inventée', () => {
@@ -390,22 +435,74 @@ describe('translatePlan — le pilotage : milestones et sessions closes (fiche 2
   it('reprend l’en-tête structuré d’un récit : branche, période, durée, sprints, comptes rendus', () => {
     const b = board();
     b.sessions = [
-      { date: '2026-10-31', title: 'Avec en-tête', file: 'docs/sessions/a.md', fiches: [], prs: [], branche: 'feat/a', debut: '2026-10-30', fin: '2026-10-31', dureeMs: 86_400_000, sprints: [2], comptesRendus: ['docs/sprints/s.md'] },
-      { date: '2026-10-30', title: 'Sans en-tête', file: 'docs/sessions/b.md', fiches: [], prs: [], branche: null, debut: null, fin: null, dureeMs: null, sprints: [], comptesRendus: [] },
+      {
+        date: '2026-10-31',
+        title: 'Avec en-tête',
+        file: 'docs/sessions/a.md',
+        fiches: [],
+        prs: [],
+        branche: 'feat/a',
+        debut: '2026-10-30',
+        fin: '2026-10-31',
+        dureeMs: 86_400_000,
+        sprints: [2],
+        comptesRendus: ['docs/sprints/s.md'],
+      },
+      {
+        date: '2026-10-30',
+        title: 'Sans en-tête',
+        file: 'docs/sessions/b.md',
+        fiches: [],
+        prs: [],
+        branche: null,
+        debut: null,
+        fin: null,
+        dureeMs: null,
+        sprints: [],
+        comptesRendus: [],
+      },
     ];
     expect(translatePlan(b, backlog()).plan.pilotage?.sessions).toEqual(b.sessions);
   });
 
   it('une méthode plus ancienne ne publie pas l’en-tête : la session passe, sans champ inventé', () => {
     const b = board();
-    b.sessions = [{ date: '2026-10-31', title: 'Ancienne', file: 'docs/sessions/a.md', fiches: [], prs: [] }];
-    expect(translatePlan(b, backlog()).plan.pilotage?.sessions).toEqual([{ date: '2026-10-31', title: 'Ancienne', file: 'docs/sessions/a.md', fiches: [], prs: [] }]);
+    b.sessions = [
+      { date: '2026-10-31', title: 'Ancienne', file: 'docs/sessions/a.md', fiches: [], prs: [] },
+    ];
+    expect(translatePlan(b, backlog()).plan.pilotage?.sessions).toEqual([
+      { date: '2026-10-31', title: 'Ancienne', file: 'docs/sessions/a.md', fiches: [], prs: [] },
+    ]);
   });
 
   it('un champ d’en-tête mal formé n’est pas repris, et ne fait pas tomber la session', () => {
     const b = board();
-    b.sessions = [{ date: '2026-10-31', title: 'Abîmée', file: 'docs/sessions/a.md', fiches: [], prs: [], branche: 42, dureeMs: -5, sprints: ['deux'], comptesRendus: 'x', debut: '2026-10-30', fin: null }];
-    expect(translatePlan(b, backlog()).plan.pilotage?.sessions).toEqual([{ date: '2026-10-31', title: 'Abîmée', file: 'docs/sessions/a.md', fiches: [], prs: [], debut: '2026-10-30', fin: null }]);
+    b.sessions = [
+      {
+        date: '2026-10-31',
+        title: 'Abîmée',
+        file: 'docs/sessions/a.md',
+        fiches: [],
+        prs: [],
+        branche: 42,
+        dureeMs: -5,
+        sprints: ['deux'],
+        comptesRendus: 'x',
+        debut: '2026-10-30',
+        fin: null,
+      },
+    ];
+    expect(translatePlan(b, backlog()).plan.pilotage?.sessions).toEqual([
+      {
+        date: '2026-10-31',
+        title: 'Abîmée',
+        file: 'docs/sessions/a.md',
+        fiches: [],
+        prs: [],
+        debut: '2026-10-30',
+        fin: null,
+      },
+    ]);
   });
 
   it('sans sessions (méthode plus ancienne) : pas de pilotage, jamais une liste vide', () => {
@@ -573,7 +670,11 @@ describe('translatePlan — numéro, but et branche d’un sprint, quand la mét
     // le second sprint doit les perdre explicitement pour éprouver « omis quand non publiés ».
     Object.assign(b.derniersSprints[1], { numero: undefined, but: undefined, branche: undefined });
     const { plan } = translatePlan(b, backlog());
-    expect(plan.lastSprints?.[0]).toMatchObject({ numero: 61, but: 'Pages Sprints', branche: 'feat/x' });
+    expect(plan.lastSprints?.[0]).toMatchObject({
+      numero: 61,
+      but: 'Pages Sprints',
+      branche: 'feat/x',
+    });
     expect(plan.lastSprints?.[1]?.numero).toBeUndefined();
     expect(plan.lastSprints?.[1]?.but).toBeUndefined();
     expect(plan.lastSprints?.[1]?.branche).toBeUndefined();
@@ -591,7 +692,7 @@ describe('translatePlan — la rétro d’un sprint, quand la méthode la publie
     expect(plan.lastSprints?.[1]?.retro).toBeNull();
     const old = board();
     old.sprints = undefined;
-    delete (old.derniersSprints[0] as { retro?: unknown }).retro;
+    Reflect.deleteProperty(old.derniersSprints[0] as { retro?: unknown }, 'retro');
     expect(translatePlan(old, backlog()).plan.lastSprints?.[0]).not.toHaveProperty('retro');
   });
 });
@@ -614,12 +715,18 @@ describe('translatePlan — la liste complète des sprints (fiche 20261128094701
   it('sans sprints[] (méthode plus ancienne), retombe sur derniersSprints', () => {
     const b = board();
     b.sprints = undefined;
-    expect(translatePlan(b, backlog()).plan.lastSprints?.map((s) => s.slug)).toEqual(['second', 'premier']);
+    expect(translatePlan(b, backlog()).plan.lastSprints?.map((s) => s.slug)).toEqual([
+      'second',
+      'premier',
+    ]);
   });
 
   it('un sprints[] mal formé retombe sur derniersSprints, jamais une liste inventée', () => {
     const b = board();
     b.sprints = [{ ...b.sprints[0], tokens: -3 }];
-    expect(translatePlan(b, backlog()).plan.lastSprints?.map((s) => s.slug)).toEqual(['second', 'premier']);
+    expect(translatePlan(b, backlog()).plan.lastSprints?.map((s) => s.slug)).toEqual([
+      'second',
+      'premier',
+    ]);
   });
 });

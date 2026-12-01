@@ -21,16 +21,32 @@ function deps(result: { code: number; stdout?: string; stderr?: string }) {
 describe('closeAlertThroughEzk — la fermeture passe par la méthode', () => {
   it('lance `ezk --root <dossier du projet> now close <type> <id>`, puis fait relire les alertes', async () => {
     const d = deps({ code: 0 });
-    const res = await closeAlertThroughEzk({ projet: 'vectorz', type: 'fiche-bloquee', id: '20261008182705779' }, d.deps);
-    expect(res).toEqual({ status: 200, body: { ok: true, type: 'fiche-bloquee', id: '20261008182705779' } });
-    expect(d.run).toHaveBeenCalledWith(['--root', '/repos/vectorz', 'now', 'close', 'fiche-bloquee', '20261008182705779']);
+    const res = await closeAlertThroughEzk(
+      { projet: 'vectorz', type: 'fiche-bloquee', id: '20261008182705779' },
+      d.deps,
+    );
+    expect(res).toEqual({
+      status: 200,
+      body: { ok: true, type: 'fiche-bloquee', id: '20261008182705779' },
+    });
+    expect(d.run).toHaveBeenCalledWith([
+      '--root',
+      '/repos/vectorz',
+      'now',
+      'close',
+      'fiche-bloquee',
+      '20261008182705779',
+    ]);
     expect(d.onWritten).toHaveBeenCalledWith('/repos/vectorz');
   });
 
   it('une version et une proposition de rétro (`<capture>#<rang>`) se ferment aussi', async () => {
     const d = deps({ code: 0 });
     await closeAlertThroughEzk({ projet: 'muti', type: 'version-a-poser', id: 'v1.5.0' }, d.deps);
-    await closeAlertThroughEzk({ projet: 'muti', type: 'proposition-retro', id: 'docs/captures/2026-11-28-retro-x.md#2' }, d.deps);
+    await closeAlertThroughEzk(
+      { projet: 'muti', type: 'proposition-retro', id: 'docs/captures/2026-11-28-retro-x.md#2' },
+      d.deps,
+    );
     expect(d.run.mock.calls.map((c) => c[0].slice(-2))).toEqual([
       ['version-a-poser', 'v1.5.0'],
       ['proposition-retro', 'docs/captures/2026-11-28-retro-x.md#2'],
@@ -42,18 +58,26 @@ describe('closeAlertThroughEzk — la fermeture passe par la méthode', () => {
     const ids = [
       ['version-a-poser', 'depuis-v0.23.0'],
       ['sprint-sans-retro', 'mission-control-se-lit-comme-la-maquette-une-seu'],
-      ['proposition-retro', 'docs/captures/2026-11-24-retro-run-interface-mission-control-process.md#5'],
+      [
+        'proposition-retro',
+        'docs/captures/2026-11-24-retro-run-interface-mission-control-process.md#5',
+      ],
     ] as const;
     for (const [type, id] of ids) {
       const res = await closeAlertThroughEzk({ projet: 'vectorz', type, id }, d.deps);
       expect(res.status, `${type} ${id}`).toBe(200);
     }
-    expect(d.run.mock.calls.map((c) => c[0].slice(-2))).toEqual(ids.map(([type, id]) => [type, id]));
+    expect(d.run.mock.calls.map((c) => c[0].slice(-2))).toEqual(
+      ids.map(([type, id]) => [type, id]),
+    );
   });
 
   it('le dossier vient du registre, par le nom du projet : jamais un chemin de la requête', async () => {
     const d = deps({ code: 0 });
-    const res = await closeAlertThroughEzk({ projet: '/etc', type: 'fiche-bloquee', id: '1' }, d.deps);
+    const res = await closeAlertThroughEzk(
+      { projet: '/etc', type: 'fiche-bloquee', id: '1' },
+      d.deps,
+    );
     expect(res.status).toBe(404);
     expect(d.run).not.toHaveBeenCalled();
   });
@@ -94,15 +118,28 @@ describe('closeAlertThroughEzk — la fermeture passe par la méthode', () => {
   });
 
   it('un refus de la méthode (code 1) devient un 400 qui dit pourquoi, sans relire les alertes', async () => {
-    const d = deps({ code: 1, stderr: "ezk : dépôt visé : /repos/vectorz\nrefusé : fiche-bloquee 9 n'est pas une alerte publiée" });
-    const res = await closeAlertThroughEzk({ projet: 'vectorz', type: 'fiche-bloquee', id: '9' }, d.deps);
-    expect(res).toEqual({ status: 400, body: { ok: false, error: "refusé : fiche-bloquee 9 n'est pas une alerte publiée" } });
+    const d = deps({
+      code: 1,
+      stderr:
+        "ezk : dépôt visé : /repos/vectorz\nrefusé : fiche-bloquee 9 n'est pas une alerte publiée",
+    });
+    const res = await closeAlertThroughEzk(
+      { projet: 'vectorz', type: 'fiche-bloquee', id: '9' },
+      d.deps,
+    );
+    expect(res).toEqual({
+      status: 400,
+      body: { ok: false, error: "refusé : fiche-bloquee 9 n'est pas une alerte publiée" },
+    });
     expect(d.onWritten).not.toHaveBeenCalled();
   });
 
   it('un autre échec (code 127, ezk introuvable) devient un 502', async () => {
     const d = deps({ code: 127, stderr: 'spawn ezk ENOENT' });
-    const res = await closeAlertThroughEzk({ projet: 'vectorz', type: 'fiche-bloquee', id: '9' }, d.deps);
+    const res = await closeAlertThroughEzk(
+      { projet: 'vectorz', type: 'fiche-bloquee', id: '9' },
+      d.deps,
+    );
     expect(res.status).toBe(502);
     expect(d.onWritten).not.toHaveBeenCalled();
   });

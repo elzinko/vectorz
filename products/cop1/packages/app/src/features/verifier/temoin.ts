@@ -113,14 +113,19 @@ export function reponsesDaemonTemoin(sorties: Record<string, unknown>): Record<s
       },
     },
     [`/api/recipes/${PROJET_TEMOIN}`]: ok('recipes', translateRecipes(sorties['recipes --json'])),
-    [`/api/process/${PROJET_TEMOIN}`]: ok('process', translateProcessShow(sorties['process show --json'])),
+    [`/api/process/${PROJET_TEMOIN}`]: ok(
+      'process',
+      translateProcessShow(sorties['process show --json']),
+    ),
     [`/api/now/${PROJET_TEMOIN}`]: ok('now', translateNow(sorties['now --json'])),
   };
 }
 
 export function lireRouteTemoin(reponses: Record<string, unknown>): LireRoute {
   return async (chemin) =>
-    chemin in reponses ? { status: 200, body: reponses[chemin] } : { status: 404, body: { error: 'not_found' } };
+    chemin in reponses
+      ? { status: 200, body: reponses[chemin] }
+      : { status: 404, body: { error: 'not_found' } };
 }
 
 export function lancerEzkTemoin(sorties: Record<string, unknown>): LancerEzk {

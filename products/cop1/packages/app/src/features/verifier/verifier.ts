@@ -54,7 +54,10 @@ export interface Rapport {
   ecarts: LigneVerifiee[];
 }
 
-type Lecture<T> = { etat: 'ok'; valeur: T } | { etat: 'loading' } | { etat: 'echec'; raison: string };
+type Lecture<T> =
+  | { etat: 'ok'; valeur: T }
+  | { etat: 'loading' }
+  | { etat: 'echec'; raison: string };
 
 interface Route {
   nom: string;
@@ -79,7 +82,10 @@ function lireEtat(body: unknown, cle: string): Lecture<Record<string, unknown>> 
   if (!estObjet(body)) return { etat: 'echec', raison: 'réponse du daemon mal formée' };
   if (body.state === 'loading') return { etat: 'loading' };
   if (body.state === 'unavailable') {
-    return { etat: 'echec', raison: `le daemon dit « indisponible » : ${String(body.reason ?? 'sans raison')}` };
+    return {
+      etat: 'echec',
+      raison: `le daemon dit « indisponible » : ${String(body.reason ?? 'sans raison')}`,
+    };
   }
   const contenu = body[cle];
   return body.state === 'ok' && estObjet(contenu)
@@ -89,7 +95,10 @@ function lireEtat(body: unknown, cle: string): Lecture<Record<string, unknown>> 
 
 const nombreEtapes = (skills: unknown): number =>
   Array.isArray(skills)
-    ? skills.reduce((somme: number, s) => somme + (estObjet(s) ? longueur(s.etapes) : Number.NaN), 0)
+    ? skills.reduce(
+        (somme: number, s) => somme + (estObjet(s) ? longueur(s.etapes) : Number.NaN),
+        0,
+      )
     : Number.NaN;
 
 const ROUTES: Route[] = [
@@ -99,34 +108,37 @@ const ROUTES: Route[] = [
     commande: ['board', 'show', '--json'],
     servi: (body, projet) => {
       const projetServi = estObjet(body) ? body[projet] : undefined;
-      if (!estObjet(projetServi)) return { etat: 'echec', raison: `projet absent de /api/board` };
+      if (!estObjet(projetServi)) return { etat: 'echec', raison: 'projet absent de /api/board' };
       const plan = estObjet(projetServi.plan) ? projetServi.plan : {};
       if (plan.state === 'loading') return { etat: 'loading' };
       if (plan.state === 'unavailable') {
-        return { etat: 'echec', raison: `le daemon dit « indisponible » : ${String(plan.reason ?? 'sans raison')}` };
+        return {
+          etat: 'echec',
+          raison: `le daemon dit « indisponible » : ${String(plan.reason ?? 'sans raison')}`,
+        };
       }
       const f = estObjet(projetServi.funnel) ? projetServi.funnel : {};
       return {
         etat: 'ok',
         valeur: {
-          'idées': nombre(f.idea),
-          'prêtes': nombre(f.ready),
+          idées: nombre(f.idea),
+          prêtes: nombre(f.ready),
           'en cours': nombre(f.wip),
           'sans version': nombre(f.unversioned),
-          'parkées': nombre(f.parked),
-          'livrées': nombre(estObjet(projetServi.metrics) ? projetServi.metrics.done : undefined),
+          parkées: nombre(f.parked),
+          livrées: nombre(estObjet(projetServi.metrics) ? projetServi.metrics.done : undefined),
         },
       };
     },
     attendu: (json) => {
       const c = estObjet(json) && estObjet(json.comptes) ? json.comptes : {};
       return {
-        'idées': nombre(c.idees),
-        'prêtes': nombre(c.pretes),
+        idées: nombre(c.idees),
+        prêtes: nombre(c.pretes),
         'en cours': nombre(c.enCours),
         'sans version': nombre(c.sansVersion),
-        'parkées': nombre(c.parkees),
-        'livrées': nombre(c.livrees),
+        parkées: nombre(c.parkees),
+        livrées: nombre(c.livrees),
       };
     },
   },
@@ -159,12 +171,12 @@ const ROUTES: Route[] = [
       if (lu.etat !== 'ok') return lu;
       return {
         etat: 'ok',
-        valeur: { skills: longueur(lu.valeur.skills), 'étapes': nombreEtapes(lu.valeur.skills) },
+        valeur: { skills: longueur(lu.valeur.skills), étapes: nombreEtapes(lu.valeur.skills) },
       };
     },
     attendu: (json) => ({
       skills: estObjet(json) ? longueur(json.skills) : Number.NaN,
-      'étapes': estObjet(json) ? nombreEtapes(json.skills) : Number.NaN,
+      étapes: estObjet(json) ? nombreEtapes(json.skills) : Number.NaN,
     }),
   },
   {
@@ -173,7 +185,9 @@ const ROUTES: Route[] = [
     commande: ['now', '--json'],
     servi: (body) => {
       const lu = lireEtat(body, 'now');
-      return lu.etat === 'ok' ? { etat: 'ok', valeur: { alertes: longueur(lu.valeur.alertes) } } : lu;
+      return lu.etat === 'ok'
+        ? { etat: 'ok', valeur: { alertes: longueur(lu.valeur.alertes) } }
+        : lu;
     },
     attendu: (json) => ({ alertes: estObjet(json) ? longueur(json.alertes) : Number.NaN }),
   },
@@ -183,7 +197,8 @@ const PAUSE_DEFAUT_MS = 500;
 /** 60 × 0,5 s : la première lecture du plan d'un gros projet prend plusieurs secondes. */
 const TENTATIVES_DEFAUT = 60;
 
-const attendreVraiment = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+const attendreVraiment = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
 
 const dansUnWorktree = (dossier: string): boolean => dossier.includes('/.claude/worktrees/');
 
@@ -197,7 +212,8 @@ async function lireServi(
   const attendre = entree.attendre ?? attendreVraiment;
   for (let essai = 1; essai <= tentatives; essai++) {
     const { status, body } = await entree.lireRoute(route.chemin(projet));
-    if (status !== 200) return { etat: 'echec', raison: `le daemon répond ${status} sur ${route.chemin(projet)}` };
+    if (status !== 200)
+      return { etat: 'echec', raison: `le daemon répond ${status} sur ${route.chemin(projet)}` };
     const lecture = route.servi(body, projet);
     if (lecture.etat !== 'loading') return lecture;
     if (essai < tentatives) await attendre(entree.pauseMs ?? PAUSE_DEFAUT_MS);
@@ -206,12 +222,19 @@ async function lireServi(
 }
 
 /** La sortie JSON d'`ezk` ; un code non nul avec une sortie complète reste lisible (ex. `ezk now`). */
-async function lireAttendu(route: Route, dossier: string, lancerEzk: LancerEzk): Promise<Lecture<Compteurs>> {
+async function lireAttendu(
+  route: Route,
+  dossier: string,
+  lancerEzk: LancerEzk,
+): Promise<Lecture<Compteurs>> {
   const { code, stdout, stderr } = await lancerEzk(dossier, route.commande);
   if (stdout.trim() === '') {
     // La dernière ligne : ezk ouvre sa sortie d'erreur par un bandeau « Projet visé », l'erreur vient après.
     const detail = stderr.trim().split('\n').at(-1) ?? '';
-    return { etat: 'echec', raison: `ezk ${route.commande.join(' ')} a échoué (code ${code}) : ${detail}` };
+    return {
+      etat: 'echec',
+      raison: `ezk ${route.commande.join(' ')} a échoué (code ${code}) : ${detail}`,
+    };
   }
   try {
     return { etat: 'ok', valeur: route.attendu(JSON.parse(stdout)) };
@@ -227,8 +250,14 @@ function comparer(
   attendu: Lecture<Compteurs>,
 ): LigneVerifiee {
   const base = { projet, route: route.nom, chemin: route.chemin(projet), compteurs: [] };
-  if (servi.etat !== 'ok') return { ...base, ok: false, raison: servi.etat === 'echec' ? servi.raison : 'en chargement' };
-  if (attendu.etat !== 'ok') return { ...base, ok: false, raison: attendu.etat === 'echec' ? attendu.raison : 'en chargement' };
+  if (servi.etat !== 'ok')
+    return { ...base, ok: false, raison: servi.etat === 'echec' ? servi.raison : 'en chargement' };
+  if (attendu.etat !== 'ok')
+    return {
+      ...base,
+      ok: false,
+      raison: attendu.etat === 'echec' ? attendu.raison : 'en chargement',
+    };
   const compteurs = Object.keys(attendu.valeur).map((nom) => ({
     nom,
     servi: servi.valeur[nom] ?? Number.NaN,
@@ -267,10 +296,12 @@ export async function verifierEcrans(entree: EntreeVerifier): Promise<Rapport> {
   for (const projet of projets) {
     for (const route of ROUTES) {
       const [servi, attendu] = await Promise.all([
-        lireServi(route, projet.id, entree).catch((e: unknown): Lecture<Compteurs> => ({
-          etat: 'echec',
-          raison: `lecture du daemon impossible : ${e instanceof Error ? e.message : String(e)}`,
-        })),
+        lireServi(route, projet.id, entree).catch(
+          (e: unknown): Lecture<Compteurs> => ({
+            etat: 'echec',
+            raison: `lecture du daemon impossible : ${e instanceof Error ? e.message : String(e)}`,
+          }),
+        ),
         lireAttendu(route, projet.dossier, entree.lancerEzk),
       ]);
       lignes.push(comparer(projet.id, route, servi, attendu));
@@ -283,7 +314,9 @@ export async function verifierEcrans(entree: EntreeVerifier): Promise<Rapport> {
 export function formaterRapport(rapport: Rapport): string[] {
   const sortie: string[] = [];
   for (const p of rapport.projets) {
-    sortie.push(`dossier lu · ${p.id} → ${p.dossier}${p.worktree ? '  ⚠ worktree (pas le dossier principal)' : ''}`);
+    sortie.push(
+      `dossier lu · ${p.id} → ${p.dossier}${p.worktree ? '  ⚠ worktree (pas le dossier principal)' : ''}`,
+    );
   }
   for (const l of rapport.lignes) sortie.push(formaterLigne(l));
   for (const e of rapport.ecarts.filter((e) => !rapport.lignes.includes(e))) {

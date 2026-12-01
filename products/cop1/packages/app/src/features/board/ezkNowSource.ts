@@ -68,7 +68,9 @@ function readAlert(v: Record<string, unknown>): AlertView {
     decision: text(v, 'decision'),
     fichier: text(v, 'fichier'),
     date: text(v, 'date'),
-    ...(Array.isArray(v.sprints) && v.sprints.every((x) => typeof x === 'string') ? { sprints: [...v.sprints] } : {}),
+    ...(Array.isArray(v.sprints) && v.sprints.every((x) => typeof x === 'string')
+      ? { sprints: [...v.sprints] }
+      : {}),
   };
 }
 
@@ -82,11 +84,18 @@ function readClosedTotal(value: unknown): number | null {
 export function translateNow(json: unknown): NowViewData {
   if (!isRecord(json)) fail('réponse mal formée');
   if (json.schema_version !== SUPPORTED_SCHEMA_VERSION)
-    fail(`schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`);
+    fail(
+      `schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`,
+    );
   const { alertes, non_mesure: nonMesure } = json;
   if (!Array.isArray(alertes) || !alertes.every(isRecord)) fail('champ alertes mal formé');
-  if (!Array.isArray(nonMesure) || !nonMesure.every((x) => typeof x === 'string')) fail('champ non_mesure mal formé');
-  return { alertes: alertes.map(readAlert), nonMesure: [...nonMesure], fermees: readClosedTotal(json.fermees) };
+  if (!Array.isArray(nonMesure) || !nonMesure.every((x) => typeof x === 'string'))
+    fail('champ non_mesure mal formé');
+  return {
+    alertes: alertes.map(readAlert),
+    nonMesure: [...nonMesure],
+    fermees: readClosedTotal(json.fermees),
+  };
 }
 
 /**
@@ -94,7 +103,10 @@ export function translateNow(json: unknown): NowViewData {
  * si elle n'est pas vide (même convention que `retroCapturesOutput`). Sans sortie, l'échec remonte :
  * c'est une méthode trop ancienne, la cloche dit « non publié ».
  */
-export async function nowOutput(run: (args: string[]) => Promise<string>, root: string): Promise<string> {
+export async function nowOutput(
+  run: (args: string[]) => Promise<string>,
+  root: string,
+): Promise<string> {
   try {
     return await run(['--root', root, 'now', '--json']);
   } catch (error) {

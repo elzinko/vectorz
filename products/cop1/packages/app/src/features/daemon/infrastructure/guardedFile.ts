@@ -59,7 +59,8 @@ async function realOrNull(path: string): Promise<string | null> {
   }
 }
 
-const hasExtension = (path: string, kind: FileKind): boolean => kind.extensions.includes(extname(path).toLowerCase());
+const hasExtension = (path: string, kind: FileKind): boolean =>
+  kind.extensions.includes(extname(path).toLowerCase());
 
 /** Le chemin réel du fichier demandé s'il passe tous les gardes ; sinon le refus à rendre tel quel. */
 export async function confineFile(
@@ -72,10 +73,18 @@ export async function confineFile(
     return refuse(400, 'chemin_manquant', 'Aucun chemin de fichier n’a été demandé.');
   }
   if (request.base !== 'projet' && request.base !== 'methode') {
-    return refuse(400, 'base_inconnue', 'La racine demandée n’existe pas : « projet » ou « methode ».');
+    return refuse(
+      400,
+      'base_inconnue',
+      'La racine demandée n’existe pas : « projet » ou « methode ».',
+    );
   }
   if (request.base === 'methode' && roots.methodRoot === null) {
-    return refuse(404, 'methode_introuvable', 'Le dossier de la méthode n’est pas localisé : ses fichiers ne se lisent pas.');
+    return refuse(
+      404,
+      'methode_introuvable',
+      'Le dossier de la méthode n’est pas localisé : ses fichiers ne se lisent pas.',
+    );
   }
   const realProject = await realOrNull(roots.projectRoot);
   if (realProject === null) {
@@ -85,7 +94,11 @@ export async function confineFile(
   const allowed = [realProject, ...(realMethod === null ? [] : [realMethod])];
   const baseRoot = request.base === 'methode' ? realMethod : realProject;
   if (baseRoot === null) {
-    return refuse(404, 'methode_introuvable', 'Le dossier de la méthode est introuvable sur ce poste.');
+    return refuse(
+      404,
+      'methode_introuvable',
+      'Le dossier de la méthode est introuvable sur ce poste.',
+    );
   }
 
   const candidate = resolve(baseRoot, requested);
@@ -97,14 +110,17 @@ export async function confineFile(
       ? refuse(404, 'introuvable', 'Ce fichier n’existe pas.')
       : refuse(403, 'hors_racine', OUT_OF_ROOTS);
   }
-  if (!allowed.some((root) => isInside(root, real))) return refuse(403, 'hors_racine', OUT_OF_ROOTS);
+  if (!allowed.some((root) => isInside(root, real)))
+    return refuse(403, 'hors_racine', OUT_OF_ROOTS);
 
   const info = await stat(real);
   if (!info.isFile()) {
     return refuse(
       400,
       'pas_un_fichier',
-      info.isDirectory() ? 'Ce chemin est un dossier, pas un fichier.' : 'Ce chemin n’est pas un fichier ordinaire.',
+      info.isDirectory()
+        ? 'Ce chemin est un dossier, pas un fichier.'
+        : 'Ce chemin n’est pas un fichier ordinaire.',
     );
   }
   if (!hasExtension(requested, kind) || !hasExtension(real, kind)) {

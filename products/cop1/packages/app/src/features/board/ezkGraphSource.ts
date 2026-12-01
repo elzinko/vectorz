@@ -11,7 +11,16 @@ const SUPPORTED_SCHEMA_VERSION = 1;
 const COMMANDE = 'ezk graph check --json';
 const GRAPH_TTL_MS = 5 * 60_000;
 
-export const GRAPH_KINDS = ['profile', 'skill', 'agent', 'bundle', 'rule', 'tool', 'command', 'recipe'] as const;
+export const GRAPH_KINDS = [
+  'profile',
+  'skill',
+  'agent',
+  'bundle',
+  'rule',
+  'tool',
+  'command',
+  'recipe',
+] as const;
 export type GraphKind = (typeof GRAPH_KINDS)[number];
 
 export interface GraphNodeView {
@@ -50,7 +59,9 @@ const text = (v: Record<string, unknown>, k: string): string => {
 
 const kind = (v: Record<string, unknown>, k: string): GraphKind => {
   const value = text(v, k);
-  return (GRAPH_KINDS as readonly string[]).includes(value) ? (value as GraphKind) : fail(`sorte ${value} inconnue`);
+  return (GRAPH_KINDS as readonly string[]).includes(value)
+    ? (value as GraphKind)
+    : fail(`sorte ${value} inconnue`);
 };
 
 const records = (v: Record<string, unknown>, k: string): Record<string, unknown>[] => {
@@ -77,7 +88,9 @@ function readNodeCount(json: Record<string, unknown>): Record<GraphKind, number>
 export function translateGraphCheck(json: unknown): GraphView {
   if (!isRecord(json)) fail('réponse mal formée');
   if (json.schema_version !== SUPPORTED_SCHEMA_VERSION)
-    fail(`schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`);
+    fail(
+      `schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`,
+    );
   return {
     nodes: records(json, 'nodes').map((n) => ({
       kind: kind(n, 'kind'),
@@ -102,7 +115,10 @@ export function translateGraphCheck(json: unknown): GraphView {
  * complet : c'est justement ce qu'il faut montrer. On garde donc sa sortie si elle n'est pas vide ;
  * sans sortie, l'échec remonte tel quel.
  */
-async function graphCheckOutput(run: (args: string[]) => Promise<string>, root: string): Promise<string> {
+async function graphCheckOutput(
+  run: (args: string[]) => Promise<string>,
+  root: string,
+): Promise<string> {
   try {
     return await run(['--root', root, 'graph', 'check', '--json']);
   } catch (error) {

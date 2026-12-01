@@ -25,7 +25,10 @@ describe('projectsImplementing', () => {
 
   it('nomme tous les projets imbriqués qui contiennent la source', () => {
     const nested = [...projects, { name: 'recettes', root: '/home/moi/vectorz/recipes' }];
-    expect(projectsImplementing('/home/moi/vectorz/recipes/x', nested)).toEqual(['vectorz', 'recettes']);
+    expect(projectsImplementing('/home/moi/vectorz/recipes/x', nested)).toEqual([
+      'vectorz',
+      'recettes',
+    ]);
   });
 
   it('ne dit rien quand la méthode n’a pas résolu la source', () => {
@@ -34,7 +37,9 @@ describe('projectsImplementing', () => {
   });
 
   it('tolère une racine écrite avec une barre finale', () => {
-    expect(projectsImplementing('/home/moi/muti/x', [{ name: 'muti', root: '/home/moi/muti/' }])).toEqual(['muti']);
+    expect(
+      projectsImplementing('/home/moi/muti/x', [{ name: 'muti', root: '/home/moi/muti/' }]),
+    ).toEqual(['muti']);
   });
 });
 
@@ -56,8 +61,13 @@ describe('recipeShowReply', () => {
   });
 
   it('dit « en chargement » ou la raison de l’échec', () => {
-    expect(recipeShowReply('abc', () => ({ state: 'loading' }), projects).body).toEqual({ state: 'loading' });
-    expect(recipeShowReply('abc', () => ({ state: 'unavailable', reason: 'pas de réponse' }), projects).body).toEqual({
+    expect(recipeShowReply('abc', () => ({ state: 'loading' }), projects).body).toEqual({
+      state: 'loading',
+    });
+    expect(
+      recipeShowReply('abc', () => ({ state: 'unavailable', reason: 'pas de réponse' }), projects)
+        .body,
+    ).toEqual({
       state: 'unavailable',
       reason: 'pas de réponse',
     });

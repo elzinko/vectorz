@@ -11,7 +11,13 @@ const unavailable: CachedReply = { status: 200, body: { state: 'unavailable', re
 function setup(options: { ttlMs?: number; maxEntries?: number } = {}) {
   let time = 1000;
   const cache = new RelayCache({ ...options, now: () => time });
-  return { cache, advance: (ms: number) => (time += ms) };
+  return {
+    cache,
+    advance: (ms: number) => {
+      time += ms;
+      return time;
+    },
+  };
 }
 
 describe('RelayCache', () => {
@@ -37,7 +43,11 @@ describe('RelayCache', () => {
 
   it('une réponse non publiée, un refus ou un échec ne sont pas gardés', async () => {
     const { cache } = setup();
-    for (const reply of [unavailable, { status: 400, body: { error: 'x' } }, { status: 500, body: null }]) {
+    for (const reply of [
+      unavailable,
+      { status: 400, body: { error: 'x' } },
+      { status: 500, body: null },
+    ]) {
       const produce = vi.fn(async () => reply);
       await cache.get('k', produce);
       await cache.get('k', produce);
@@ -48,7 +58,12 @@ describe('RelayCache', () => {
   it('des demandes identiques en cours partagent une seule exécution', async () => {
     const { cache } = setup();
     let release: (r: CachedReply) => void = () => {};
-    const produce = vi.fn(() => new Promise<CachedReply>((resolve) => (release = resolve)));
+    const produce = vi.fn(
+      () =>
+        new Promise<CachedReply>((resolve) => {
+          release = resolve;
+        }),
+    );
     const demandes = [cache.get('k', produce), cache.get('k', produce), cache.get('k', produce)];
     release(ok);
     expect(await Promise.all(demandes)).toEqual([ok, ok, ok]);

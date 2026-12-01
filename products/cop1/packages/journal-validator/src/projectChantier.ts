@@ -143,11 +143,12 @@ function deriveLifecycle(runs: RunRead[], opts: ProjectChantiersOptions): Chanti
   if (nonTerminal.some((r) => r.state === 'at_gate')) return 'at_gate';
   if (nonTerminal.length === 0) return 'finished';
 
-  if (opts.now !== undefined) {
+  const now = opts.now;
+  if (now !== undefined) {
     const threshold = opts.presumedDeadMs ?? DEFAULT_PRESUMED_DEAD_MS;
     const allStale = nonTerminal.every((r) => {
       const t = r.lastEventTs ? Date.parse(r.lastEventTs) : Number.NaN;
-      return Number.isNaN(t) || opts.now! - t > threshold;
+      return Number.isNaN(t) || now - t > threshold;
     });
     if (allStale) return 'orphan';
   }
@@ -159,9 +160,7 @@ export function projectChantiers(
   inputs: ChantierInput[],
   options: ProjectChantiersOptions = {},
 ): ChantierProjection[] {
-  const runs = inputs
-    .map(readRun)
-    .filter((r): r is RunRead => r !== undefined);
+  const runs = inputs.map(readRun).filter((r): r is RunRead => r !== undefined);
 
   // Groupe par (racine, clé) — séparateur NUL, impossible dans un chemin ou une clé.
   const groups = new Map<string, RunRead[]>();
@@ -201,7 +200,13 @@ export function projectChantiers(
 
     const events = bucket.flatMap((r) => r.events).sort(compareEvents);
 
-    chantiers.push({ key: chantier, projectRoot, sessions, events, lifecycle: deriveLifecycle(bucket, options) });
+    chantiers.push({
+      key: chantier,
+      projectRoot,
+      sessions,
+      events,
+      lifecycle: deriveLifecycle(bucket, options),
+    });
   }
 
   return chantiers;

@@ -17,7 +17,14 @@ const DAEMON_PORT = 14268;
 function get(port: number, path: string): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const req = request(
-      { host: '127.0.0.1', port, method: 'GET', path, agent: false, headers: { host: `127.0.0.1:${port}` } },
+      {
+        host: '127.0.0.1',
+        port,
+        method: 'GET',
+        path,
+        agent: false,
+        headers: { host: `127.0.0.1:${port}` },
+      },
       (res) => {
         let text = '';
         res.on('data', (c) => {
@@ -41,7 +48,9 @@ describe('GET /api/retros/<projet>', () => {
   });
 
   it('rend l’état des rétros du projet, tel que le daemon le tient', async () => {
-    server.setRetrosHandler({ read: (projet) => ({ status: 200, body: { state: 'loading', projet } }) });
+    server.setRetrosHandler({
+      read: (projet) => ({ status: 200, body: { state: 'loading', projet } }),
+    });
     await server.start(PORT);
     const res = await get(PORT, '/api/retros/vectorz');
     expect(res.status).toBe(200);

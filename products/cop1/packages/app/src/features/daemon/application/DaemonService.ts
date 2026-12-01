@@ -2,26 +2,26 @@ import { basename } from 'node:path';
 import { EventBus } from '@cop1/shared-kernel';
 import { BlockageService } from '@cop1/sprint-core';
 import { BlocageApiHandler } from '../../blocage-api/application/BlocageApiHandler.js';
+import { closeAlertThroughEzk } from '../../board/alertCloser.js';
 import { type BoardProjectInput, composeBoardData } from '../../board/boardProvider.js';
 import { EzkConfigSource } from '../../board/ezkConfigSource.js';
 import { execEzkRunner } from '../../board/ezkExec.js';
 import { EzkGlossaireSource } from '../../board/ezkGlossaireSource.js';
+import { EzkGraphSource } from '../../board/ezkGraphSource.js';
 import { EzkHelpSource } from '../../board/ezkHelpSource.js';
 import { EzkLawSource } from '../../board/ezkLawSource.js';
-import { EzkRecipeShowSource } from '../../board/ezkRecipeShowSource.js';
-import { readDor, readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
-import { RelayCache } from '../../board/ezkRelayCache.js';
-import { EzkRecipesSource } from '../../board/ezkRecipesSource.js';
-import { recipeShowReply } from '../../board/recipeImplementations.js';
-import { EzkPlanSource } from '../../board/ezkPlanSource.js';
-import { EzkGraphSource } from '../../board/ezkGraphSource.js';
 import { EzkNowSource } from '../../board/ezkNowSource.js';
-import { EzkRetroCapturesSource } from '../../board/ezkRetroCapturesSource.js';
+import { readDor, readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
+import { EzkPlanSource } from '../../board/ezkPlanSource.js';
 import { EzkProcessShowSource } from '../../board/ezkProcessShowSource.js';
 import { EzkProcessSource } from '../../board/ezkProcessSource.js';
+import { EzkRecipeShowSource } from '../../board/ezkRecipeShowSource.js';
+import { EzkRecipesSource } from '../../board/ezkRecipesSource.js';
+import { RelayCache } from '../../board/ezkRelayCache.js';
+import { EzkRetroCapturesSource } from '../../board/ezkRetroCapturesSource.js';
+import { recipeShowReply } from '../../board/recipeImplementations.js';
 import { requestRetroThroughEzk } from '../../board/retroRequestWriter.js';
 import { writeVerdictThroughEzk } from '../../board/verdictWriter.js';
-import { closeAlertThroughEzk } from '../../board/alertCloser.js';
 import { ConfigLoader } from '../../config/application/ConfigLoader.js';
 import { AbandonRunUseCase } from '../../supervision/application/AbandonRunUseCase.js';
 import { AnchorProjectUseCase } from '../../supervision/application/AnchorProjectUseCase.js';
@@ -181,7 +181,8 @@ export class DaemonService {
         const root = this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
         if (!root) return { status: 404, body: { error: `projet inconnu : ${projet}` } };
         const snap = this.glossaireSource().get(root);
-        if (snap.state === 'ok') return { status: 200, body: { state: 'ok', glossaire: snap.glossaire } };
+        if (snap.state === 'ok')
+          return { status: 200, body: { state: 'ok', glossaire: snap.glossaire } };
         if (snap.state === 'unavailable')
           return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
         return { status: 200, body: { state: 'loading' } };
@@ -205,7 +206,8 @@ export class DaemonService {
         const root = this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
         if (!root) return { status: 404, body: { error: `projet inconnu : ${projet}` } };
         const snap = this.recipesSource().get(root);
-        if (snap.state === 'ok') return { status: 200, body: { state: 'ok', recipes: snap.recipes } };
+        if (snap.state === 'ok')
+          return { status: 200, body: { state: 'ok', recipes: snap.recipes } };
         if (snap.state === 'unavailable')
           return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
         return { status: 200, body: { state: 'loading' } };
@@ -287,13 +289,17 @@ export class DaemonService {
       read: async (projet, path) => {
         const root = this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
         if (!root) {
-          return { status: 404, body: { error: 'projet_inconnu', message: `projet inconnu : ${projet}` } };
+          return {
+            status: 404,
+            body: { error: 'projet_inconnu', message: `projet inconnu : ${projet}` },
+          };
         }
         return readImageFile({ projectRoot: root }, { path });
       },
     });
     // fiches 20261129134050107 et 20261129134050138 — un objet de la loi, une fiche : lus à la demande.
-    const rootOf = (projet: string): string | undefined => this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
+    const rootOf = (projet: string): string | undefined =>
+      this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
     const inconnu = (projet: string): { status: number; body: unknown } => ({
       status: 404,
       body: { error: 'projet_inconnu', message: `projet inconnu : ${projet}` },
@@ -301,15 +307,27 @@ export class DaemonService {
     this.httpServer.setObjectHandler({
       lawObject: async (projet, genre, id) => {
         const root = rootOf(projet);
-        return root ? readLawObject(execEzkRunner(this.ezkCommand), root, genre ?? '', id ?? '', this.relayCache) : inconnu(projet);
+        return root
+          ? readLawObject(
+              execEzkRunner(this.ezkCommand),
+              root,
+              genre ?? '',
+              id ?? '',
+              this.relayCache,
+            )
+          : inconnu(projet);
       },
       fiche: async (projet, id) => {
         const root = rootOf(projet);
-        return root ? readFiche(execEzkRunner(this.ezkCommand), root, id ?? '', this.relayCache) : inconnu(projet);
+        return root
+          ? readFiche(execEzkRunner(this.ezkCommand), root, id ?? '', this.relayCache)
+          : inconnu(projet);
       },
       dor: async (projet) => {
         const root = rootOf(projet);
-        return root ? readDor(execEzkRunner(this.ezkCommand), root, this.relayCache) : inconnu(projet);
+        return root
+          ? readDor(execEzkRunner(this.ezkCommand), root, this.relayCache)
+          : inconnu(projet);
       },
     });
     // fiche 20261117114544792 — le graphe de la méthode, même motif que les étapes fines.

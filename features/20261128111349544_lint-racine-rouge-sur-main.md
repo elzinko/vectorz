@@ -40,9 +40,9 @@ Un contrôle toujours rouge ne protège plus rien : chaque développeur l'ignore
 
 ## Critères d'acceptation
 
-- [ ] `pnpm lint` rend le code 0 sur `main`.
-- [ ] Aucun test ne change de résultat.
-- [ ] La gate d'une story du serveur local joue le lint.
+- [x] `pnpm lint` rend le code 0 sur `main`.
+- [x] Aucun test ne change de résultat.
+- [x] La gate d'une story du serveur local joue le lint.
 
 ## Comment vérifier
 

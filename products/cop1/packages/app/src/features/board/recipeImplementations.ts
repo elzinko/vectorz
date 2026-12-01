@@ -4,7 +4,7 @@
  * racine de chaque projet inscrit : un projet l'implémente si sa racine contient la source.
  */
 
-import { isRecipeId, type RecipeShowSnapshot } from './ezkRecipeShowSource.js';
+import { type RecipeShowSnapshot, isRecipeId } from './ezkRecipeShowSource.js';
 
 export interface ProjectRoot {
   name: string;
@@ -14,7 +14,10 @@ export interface ProjectRoot {
 const withoutTrailingSlash = (path: string): string => path.replace(/\/+$/, '');
 
 /** Les projets dont la racine contient `source` (la racine elle-même comprise), dans l'ordre reçu. */
-export function projectsImplementing(source: string | null, projects: readonly ProjectRoot[]): string[] {
+export function projectsImplementing(
+  source: string | null,
+  projects: readonly ProjectRoot[],
+): string[] {
   if (!source) return [];
   return projects
     .filter(({ root }) => {
@@ -30,13 +33,24 @@ export function recipeShowReply(
   snapshot: () => RecipeShowSnapshot,
   projects: readonly ProjectRoot[],
 ): { status: number; body: unknown } {
-  if (!isRecipeId(id)) return { status: 400, body: { error: 'identifiant de recette refusé : lettres, chiffres, « - » et « _ » seulement' } };
+  if (!isRecipeId(id))
+    return {
+      status: 400,
+      body: {
+        error: 'identifiant de recette refusé : lettres, chiffres, « - » et « _ » seulement',
+      },
+    };
   const snap = snapshot();
   if (snap.state === 'ok')
     return {
       status: 200,
-      body: { state: 'ok', recipe: snap.recipe, implementedIn: projectsImplementing(snap.recipe.source_resolue, projects) },
+      body: {
+        state: 'ok',
+        recipe: snap.recipe,
+        implementedIn: projectsImplementing(snap.recipe.source_resolue, projects),
+      },
     };
-  if (snap.state === 'unavailable') return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
+  if (snap.state === 'unavailable')
+    return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
   return { status: 200, body: { state: 'loading' } };
 }

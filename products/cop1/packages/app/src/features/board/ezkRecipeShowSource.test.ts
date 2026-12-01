@@ -39,8 +39,12 @@ describe('translateRecipeShow', () => {
   });
 
   it('refuse un schema_version inconnu ou une réponse mal formée', () => {
-    expect(() => translateRecipeShow({ ...example(), schema_version: 2 })).toThrow(/schema_version 2 inconnu/);
-    expect(() => translateRecipeShow({ ...example(), sections: [{ titre: 'x' }] })).toThrow(/recipes show/);
+    expect(() => translateRecipeShow({ ...example(), schema_version: 2 })).toThrow(
+      /schema_version 2 inconnu/,
+    );
+    expect(() => translateRecipeShow({ ...example(), sections: [{ titre: 'x' }] })).toThrow(
+      /recipes show/,
+    );
     expect(() => translateRecipeShow({ ...example(), composes: 'x' })).toThrow(/composes/);
     expect(() => translateRecipeShow('texte')).toThrow(/réponse mal formée/);
   });
@@ -50,7 +54,19 @@ describe('isRecipeId', () => {
   it('accepte un identifiant de recette et refuse tout ce qui pourrait être lu comme une option ou un chemin', () => {
     expect(isRecipeId('20261003164801823')).toBe(true);
     expect(isRecipeId('secrets-trousseau_2')).toBe(true);
-    for (const bad of ['', '../x', 'a/b', '--root', '-x', 'a b', 'a;b', '$(id)', 'a\nb', 'é', 'x'.repeat(81)])
+    for (const bad of [
+      '',
+      '../x',
+      'a/b',
+      '--root',
+      '-x',
+      'a b',
+      'a;b',
+      '$(id)',
+      'a\nb',
+      'é',
+      'x'.repeat(81),
+    ])
       expect(isRecipeId(bad)).toBe(false);
   });
 });
@@ -62,7 +78,14 @@ describe('EzkRecipeShowSource', () => {
     source.get('/p', '20261001004228784');
     await vi.waitFor(() => expect(source.get('/p', '20261001004228784').state).toBe('ok'));
     expect(run).toHaveBeenCalledTimes(1);
-    expect(run).toHaveBeenCalledWith(['--root', '/p', 'recipes', 'show', '20261001004228784', '--json']);
+    expect(run).toHaveBeenCalledWith([
+      '--root',
+      '/p',
+      'recipes',
+      'show',
+      '20261001004228784',
+      '--json',
+    ]);
   });
 
   it('refuse un identifiant hors liste blanche sans lancer la moindre commande', () => {
@@ -84,6 +107,8 @@ describe('EzkRecipeShowSource', () => {
     });
     source.get('/p', 'abc');
     await vi.waitFor(() => expect(source.get('/p', 'abc').state).toBe('unavailable'));
-    expect(source.get('/p', 'abc')).toMatchObject({ reason: expect.stringContaining('recette inconnue') });
+    expect(source.get('/p', 'abc')).toMatchObject({
+      reason: expect.stringContaining('recette inconnue'),
+    });
   });
 });

@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EzkExecRunner } from './ezkExec.js';
 
-const exec = vi.hoisted(() => ({ calls: [] as Array<{ program: string; args: string[]; options: Record<string, unknown> }> }));
+const exec = vi.hoisted(() => ({
+  calls: [] as Array<{ program: string; args: string[]; options: Record<string, unknown> }>,
+}));
 vi.mock('node:child_process', () => ({
   execFile: (
     program: string,
@@ -43,11 +45,27 @@ beforeEach(() => {
 
 describe('requestRetroThroughEzk — la demande passe par la méthode', () => {
   it('lance `ezk --root <dossier du projet> retro note "Rétro demandée : a, b" --type demande a b`, puis fait relire les alertes', async () => {
-    const d = deps({ code: 0, stdout: '/repos/vectorz/.git/ezk/retro-notes/20261105100000000-retro-demandee-a-b.md\n' });
+    const d = deps({
+      code: 0,
+      stdout: '/repos/vectorz/.git/ezk/retro-notes/20261105100000000-retro-demandee-a-b.md\n',
+    });
     const res = await requestRetroThroughEzk({ projet: 'vectorz', sprints: ['a', 'b'] }, d.deps);
     expect(d.run).toHaveBeenCalledTimes(1);
-    expect(d.run).toHaveBeenCalledWith(['--root', '/repos/vectorz', 'retro', 'note', 'Rétro demandée : a, b', '--type', 'demande', 'a', 'b']);
-    expect(res).toEqual({ status: 200, body: { ok: true, sprints: ['a', 'b'], note: '20261105100000000-retro-demandee-a-b.md' } });
+    expect(d.run).toHaveBeenCalledWith([
+      '--root',
+      '/repos/vectorz',
+      'retro',
+      'note',
+      'Rétro demandée : a, b',
+      '--type',
+      'demande',
+      'a',
+      'b',
+    ]);
+    expect(res).toEqual({
+      status: 200,
+      body: { ok: true, sprints: ['a', 'b'], note: '20261105100000000-retro-demandee-a-b.md' },
+    });
     expect(d.onWritten).toHaveBeenCalledWith('/repos/vectorz');
   });
 
@@ -71,7 +89,17 @@ describe('requestRetroThroughEzk — la demande passe par la méthode', () => {
   it('un même sprint coché deux fois n’est demandé qu’une fois', async () => {
     const d = deps({ code: 0 });
     await requestRetroThroughEzk({ projet: 'muti', sprints: ['a', 'a', 'b'] }, d.deps);
-    expect(d.run).toHaveBeenCalledWith(['--root', '/repos/muti', 'retro', 'note', 'Rétro demandée : a, b', '--type', 'demande', 'a', 'b']);
+    expect(d.run).toHaveBeenCalledWith([
+      '--root',
+      '/repos/muti',
+      'retro',
+      'note',
+      'Rétro demandée : a, b',
+      '--type',
+      'demande',
+      'a',
+      'b',
+    ]);
   });
 });
 
@@ -89,7 +117,10 @@ describe('requestRetroThroughEzk — refuse avant de lancer quoi que ce soit', (
     ['un slug avec un espace', { projet: 'vectorz', sprints: ['a b'] }],
     ['un slug avec un point-virgule', { projet: 'vectorz', sprints: ['a;ls'] }],
     ['un slug vide', { projet: 'vectorz', sprints: [''] }],
-    ['trop de sprints', { projet: 'vectorz', sprints: Array.from({ length: 51 }, (_, i) => `s${i}`) }],
+    [
+      'trop de sprints',
+      { projet: 'vectorz', sprints: Array.from({ length: 51 }, (_, i) => `s${i}`) },
+    ],
   ];
   for (const [cas, body] of invalid) {
     it(`${cas} → 400, la commande n’est pas lancée`, async () => {
@@ -106,12 +137,17 @@ describe('requestRetroThroughEzk — rend la réponse de la méthode', () => {
   it('un sprint déjà relu : la commande refuse (code 1), 400 avec son message, alertes non relues', async () => {
     const d = deps({
       code: 1,
-      stderr: 'ezk : dépôt visé : /repos/vectorz\nsprint déjà relu : « a » est cité par docs/captures/2026-11-04-retro-x.md (relecture volontaire : --relire)\n✗ demande refusée — rien écrit.\n',
+      stderr:
+        'ezk : dépôt visé : /repos/vectorz\nsprint déjà relu : « a » est cité par docs/captures/2026-11-04-retro-x.md (relecture volontaire : --relire)\n✗ demande refusée — rien écrit.\n',
     });
     const res = await requestRetroThroughEzk({ projet: 'vectorz', sprints: ['a'] }, d.deps);
     expect(res).toEqual({
       status: 400,
-      body: { ok: false, error: 'sprint déjà relu : « a » est cité par docs/captures/2026-11-04-retro-x.md (relecture volontaire : --relire)' },
+      body: {
+        ok: false,
+        error:
+          'sprint déjà relu : « a » est cité par docs/captures/2026-11-04-retro-x.md (relecture volontaire : --relire)',
+      },
     });
     expect(d.onWritten).not.toHaveBeenCalled();
   });
@@ -126,16 +162,31 @@ describe('requestRetroThroughEzk — rend la réponse de la méthode', () => {
 describe('mission control ne lance aucun processus autre que ezk', () => {
   it('avec le vrai lanceur : un seul execFile, le programme `ezk`, des arguments en liste, sans shell', async () => {
     const run = execEzkRunner(['ezk']);
-    const res = await requestRetroThroughEzk({ projet: 'vectorz', sprints: ['a'] }, { projects, run, onWritten: () => undefined });
+    const res = await requestRetroThroughEzk(
+      { projet: 'vectorz', sprints: ['a'] },
+      { projects, run, onWritten: () => undefined },
+    );
     expect(res.status).toBe(200);
     expect(exec.calls).toHaveLength(1);
     expect(exec.calls[0]?.program).toBe('ezk');
-    expect(exec.calls[0]?.args).toEqual(['--root', '/repos/vectorz', 'retro', 'note', 'Rétro demandée : a', '--type', 'demande', 'a']);
+    expect(exec.calls[0]?.args).toEqual([
+      '--root',
+      '/repos/vectorz',
+      'retro',
+      'note',
+      'Rétro demandée : a',
+      '--type',
+      'demande',
+      'a',
+    ]);
     expect(exec.calls[0]?.options.shell).toBeUndefined();
   });
 
   it('le module n’importe aucune API de processus et ne nomme aucune session Claude', () => {
-    const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'retroRequestWriter.ts'), 'utf8');
+    const source = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), 'retroRequestWriter.ts'),
+      'utf8',
+    );
     expect(source).not.toMatch(/child_process|spawn|exec(File|Sync)?\(|claude/i);
   });
 });

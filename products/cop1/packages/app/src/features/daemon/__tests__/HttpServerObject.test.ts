@@ -15,7 +15,14 @@ const PORT = 14280; // un port à lui : 14280 à 14289 pour cette fiche
 function get(path: string): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const req = request(
-      { host: '127.0.0.1', port: PORT, method: 'GET', path, agent: false, headers: { host: `127.0.0.1:${PORT}` } },
+      {
+        host: '127.0.0.1',
+        port: PORT,
+        method: 'GET',
+        path,
+        agent: false,
+        headers: { host: `127.0.0.1:${PORT}` },
+      },
       (res) => {
         let text = '';
         res.on('data', (c) => {
@@ -39,10 +46,24 @@ describe('routes à la demande', () => {
       code: 0,
       stdout: JSON.stringify(
         args.includes('dor')
-          ? { schema_version: 1, socle: [], fichier: null, emplacement: '.vectorz/dor.yml', ajouts: [], seuil_de_lot: null }
+          ? {
+              schema_version: 1,
+              socle: [],
+              fichier: null,
+              emplacement: '.vectorz/dor.yml',
+              ajouts: [],
+              seuil_de_lot: null,
+            }
           : args.includes('backlog')
-          ? { id: '42', file: 'features/done/42.md', enClair: 'E', contexte: 'C', criteres: [], commentVerifier: 'V' }
-          : { type: 'regle', objet: 'regle:a/b', id: 'a/b', texte: 'Le texte' },
+            ? {
+                id: '42',
+                file: 'features/done/42.md',
+                enClair: 'E',
+                contexte: 'C',
+                criteres: [],
+                commentVerifier: 'V',
+              }
+            : { type: 'regle', objet: 'regle:a/b', id: 'a/b', texte: 'Le texte' },
       ),
       stderr: '',
     }));
@@ -52,9 +73,13 @@ describe('routes à la demande', () => {
           ? readLawObject(run, '/racine', genre ?? '', id ?? '')
           : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
       fiche: (projet, id) =>
-        projet === 'vectorz' ? readFiche(run, '/racine', id ?? '') : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
+        projet === 'vectorz'
+          ? readFiche(run, '/racine', id ?? '')
+          : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
       dor: (projet) =>
-        projet === 'vectorz' ? readDor(run, '/racine') : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
+        projet === 'vectorz'
+          ? readDor(run, '/racine')
+          : Promise.resolve({ status: 404, body: { error: 'projet_inconnu' } }),
     });
     await server.start(PORT);
   });
@@ -65,20 +90,36 @@ describe('routes à la demande', () => {
   it('rend le texte d’une règle', async () => {
     const res = await get('/api/law-object/vectorz?genre=regle&id=a%2Fb');
     expect(res.status).toBe(200);
-    expect(JSON.parse(res.body)).toEqual({ state: 'ok', objet: { genre: 'regle', id: 'a/b', texte: 'Le texte' } });
+    expect(JSON.parse(res.body)).toEqual({
+      state: 'ok',
+      objet: { genre: 'regle', id: 'a/b', texte: 'Le texte' },
+    });
     expect(run).toHaveBeenCalledWith(['--root', '/racine', 'law', 'show', 'regle:a/b', '--json']);
   });
 
   it('rend le corps d’une fiche', async () => {
     const res = await get('/api/fiche/vectorz?id=42');
     expect(res.status).toBe(200);
-    expect(JSON.parse(res.body).fiche).toMatchObject({ id: '42', enClair: 'E', file: 'features/done/42.md' });
+    expect(JSON.parse(res.body).fiche).toMatchObject({
+      id: '42',
+      enClair: 'E',
+      file: 'features/done/42.md',
+    });
   });
 
   it('rend la « prête » du projet : le serveur lance la lecture de la méthode sur SA racine', async () => {
     const res = await get('/api/dor/vectorz');
     expect(res.status).toBe(200);
-    expect(JSON.parse(res.body)).toEqual({ state: 'ok', dor: { socle: [], fichier: null, emplacement: '.vectorz/dor.yml', ajouts: [], seuilDeLot: null } });
+    expect(JSON.parse(res.body)).toEqual({
+      state: 'ok',
+      dor: {
+        socle: [],
+        fichier: null,
+        emplacement: '.vectorz/dor.yml',
+        ajouts: [],
+        seuilDeLot: null,
+      },
+    });
     expect(run).toHaveBeenCalledWith(['--root', '/racine', 'dor', 'show', '--json']);
   });
 

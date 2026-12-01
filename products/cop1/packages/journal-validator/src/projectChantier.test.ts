@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { projectChantiers, type ChantierInput } from './projectChantier.js';
+import { type ChantierInput, projectChantiers } from './projectChantier.js';
 
 let tmp: string;
 
@@ -58,17 +58,33 @@ const ROOT_B = '/proj/b';
 describe('projectChantiers — fusion par clé', () => {
   it('deux journaux même clé + même racine = UN chantier à deux sessions, évènements étiquetés', () => {
     const a = makeRun({
-      runId: 'run-A', projectRoot: ROOT_A, sessionId: 'sA', chantier: 'v0.18.0',
+      runId: 'run-A',
+      projectRoot: ROOT_A,
+      sessionId: 'sA',
+      chantier: 'v0.18.0',
       events: [
         { type: 'run.started', seq: 1, ts: '2026-10-17T10:00:00.000Z' },
-        { type: 'run.finished', seq: 2, ts: '2026-10-17T10:05:00.000Z', payload: { status: 'success' } },
+        {
+          type: 'run.finished',
+          seq: 2,
+          ts: '2026-10-17T10:05:00.000Z',
+          payload: { status: 'success' },
+        },
       ],
     });
     const b = makeRun({
-      runId: 'run-B', projectRoot: ROOT_A, sessionId: 'sB', chantier: 'v0.18.0',
+      runId: 'run-B',
+      projectRoot: ROOT_A,
+      sessionId: 'sB',
+      chantier: 'v0.18.0',
       events: [
         { type: 'run.started', seq: 1, ts: '2026-10-17T10:01:00.000Z' },
-        { type: 'run.finished', seq: 2, ts: '2026-10-17T10:06:00.000Z', payload: { status: 'success' } },
+        {
+          type: 'run.finished',
+          seq: 2,
+          ts: '2026-10-17T10:06:00.000Z',
+          payload: { status: 'success' },
+        },
       ],
     });
 
@@ -83,10 +99,20 @@ describe('projectChantiers — fusion par clé', () => {
   });
 
   it('deux journaux même clé mais RACINES différentes ne fusionnent pas', () => {
-    const a = makeRun({ runId: 'run-A', projectRoot: ROOT_A, sessionId: 'sA', chantier: 'K',
-      events: [{ type: 'run.started', seq: 1, ts: '2026-10-17T10:00:00.000Z' }] });
-    const b = makeRun({ runId: 'run-B', projectRoot: ROOT_B, sessionId: 'sB', chantier: 'K',
-      events: [{ type: 'run.started', seq: 1, ts: '2026-10-17T10:00:00.000Z' }] });
+    const a = makeRun({
+      runId: 'run-A',
+      projectRoot: ROOT_A,
+      sessionId: 'sA',
+      chantier: 'K',
+      events: [{ type: 'run.started', seq: 1, ts: '2026-10-17T10:00:00.000Z' }],
+    });
+    const b = makeRun({
+      runId: 'run-B',
+      projectRoot: ROOT_B,
+      sessionId: 'sB',
+      chantier: 'K',
+      events: [{ type: 'run.started', seq: 1, ts: '2026-10-17T10:00:00.000Z' }],
+    });
 
     const chantiers = projectChantiers([a, b]);
     expect(chantiers).toHaveLength(2);
@@ -94,10 +120,20 @@ describe('projectChantiers — fusion par clé', () => {
   });
 
   it('le run_id n’est pas une clé : deux run_id différents, même clé, fusionnent ; la clé de stockage est le dossier', () => {
-    const a = makeRun({ runId: 'run-aaaa', projectRoot: ROOT_A, sessionId: 'sA', chantier: 'v0.18.0',
-      events: [{ type: 'run.started', seq: 1, ts: '2026-10-17T10:00:00.000Z' }] });
-    const b = makeRun({ runId: 'run-bbbb', projectRoot: ROOT_A, sessionId: 'sB', chantier: 'v0.18.0',
-      events: [{ type: 'run.started', seq: 1, ts: '2026-10-17T10:00:01.000Z' }] });
+    const a = makeRun({
+      runId: 'run-aaaa',
+      projectRoot: ROOT_A,
+      sessionId: 'sA',
+      chantier: 'v0.18.0',
+      events: [{ type: 'run.started', seq: 1, ts: '2026-10-17T10:00:00.000Z' }],
+    });
+    const b = makeRun({
+      runId: 'run-bbbb',
+      projectRoot: ROOT_A,
+      sessionId: 'sB',
+      chantier: 'v0.18.0',
+      events: [{ type: 'run.started', seq: 1, ts: '2026-10-17T10:00:01.000Z' }],
+    });
 
     const c = projectChantiers([a, b])[0]!;
     const dirs = c.sessions.flatMap((s) => s.runDirs).sort();
@@ -107,11 +143,20 @@ describe('projectChantiers — fusion par clé', () => {
 
 describe('projectChantiers — ordre tolérant (§D8)', () => {
   it('ts désordonné/cassé : ordonne par ts quand lisible, repli stable session+seq, sans crash', () => {
-    const a = makeRun({ runId: 'run-A', projectRoot: ROOT_A, sessionId: 'sA', chantier: 'K',
+    const a = makeRun({
+      runId: 'run-A',
+      projectRoot: ROOT_A,
+      sessionId: 'sA',
+      chantier: 'K',
       events: [
         { type: 'run.started', seq: 1, ts: '2026-10-17T10:00:00.000Z' },
         { type: 'heartbeat', seq: 2, ts: 'pas-une-date' },
-        { type: 'run.finished', seq: 3, ts: '2026-10-17T10:00:10.000Z', payload: { status: 'success' } },
+        {
+          type: 'run.finished',
+          seq: 3,
+          ts: '2026-10-17T10:00:10.000Z',
+          payload: { status: 'success' },
+        },
       ],
     });
 
@@ -126,31 +171,69 @@ describe('projectChantiers — cycle de vie (§D8)', () => {
   const started = (ts: string): EventSpec => ({ type: 'run.started', seq: 1, ts });
 
   it('au jalon : un run avec gate.reached non repris', () => {
-    const a = makeRun({ runId: 'run-A', projectRoot: ROOT_A, sessionId: 'sA', chantier: 'K',
-      events: [started('2026-10-17T10:00:00.000Z'),
-        { type: 'gate.reached', seq: 2, ts: '2026-10-17T10:01:00.000Z', payload: { gate_id: 'g', outcome: 'ok' } }] });
+    const a = makeRun({
+      runId: 'run-A',
+      projectRoot: ROOT_A,
+      sessionId: 'sA',
+      chantier: 'K',
+      events: [
+        started('2026-10-17T10:00:00.000Z'),
+        {
+          type: 'gate.reached',
+          seq: 2,
+          ts: '2026-10-17T10:01:00.000Z',
+          payload: { gate_id: 'g', outcome: 'ok' },
+        },
+      ],
+    });
     expect(projectChantiers([a])[0]!.lifecycle).toBe('at_gate');
   });
 
   it('en cours : run.started + heartbeat, pas de fin, sans horloge', () => {
-    const a = makeRun({ runId: 'run-A', projectRoot: ROOT_A, sessionId: 'sA', chantier: 'K',
-      events: [started('2026-10-17T10:00:00.000Z'),
-        { type: 'heartbeat', seq: 2, ts: '2026-10-17T10:00:30.000Z' }] });
+    const a = makeRun({
+      runId: 'run-A',
+      projectRoot: ROOT_A,
+      sessionId: 'sA',
+      chantier: 'K',
+      events: [
+        started('2026-10-17T10:00:00.000Z'),
+        { type: 'heartbeat', seq: 2, ts: '2026-10-17T10:00:30.000Z' },
+      ],
+    });
     expect(projectChantiers([a])[0]!.lifecycle).toBe('running');
   });
 
   it('orphelin : run non terminal + horloge au-delà du seuil de silence', () => {
     const last = Date.parse('2026-10-17T10:00:30.000Z');
-    const a = makeRun({ runId: 'run-A', projectRoot: ROOT_A, sessionId: 'sA', chantier: 'K',
-      events: [started('2026-10-17T10:00:00.000Z'),
-        { type: 'heartbeat', seq: 2, ts: '2026-10-17T10:00:30.000Z' }] });
+    const a = makeRun({
+      runId: 'run-A',
+      projectRoot: ROOT_A,
+      sessionId: 'sA',
+      chantier: 'K',
+      events: [
+        started('2026-10-17T10:00:00.000Z'),
+        { type: 'heartbeat', seq: 2, ts: '2026-10-17T10:00:30.000Z' },
+      ],
+    });
     expect(projectChantiers([a], { now: last + 10 * 60 * 1000 })[0]!.lifecycle).toBe('orphan');
   });
 
   it('fini : tous les runs terminaux', () => {
-    const a = makeRun({ runId: 'run-A', projectRoot: ROOT_A, sessionId: 'sA', chantier: 'K',
-      events: [started('2026-10-17T10:00:00.000Z'),
-        { type: 'run.finished', seq: 2, ts: '2026-10-17T10:01:00.000Z', payload: { status: 'success' } }] });
+    const a = makeRun({
+      runId: 'run-A',
+      projectRoot: ROOT_A,
+      sessionId: 'sA',
+      chantier: 'K',
+      events: [
+        started('2026-10-17T10:00:00.000Z'),
+        {
+          type: 'run.finished',
+          seq: 2,
+          ts: '2026-10-17T10:01:00.000Z',
+          payload: { status: 'success' },
+        },
+      ],
+    });
     expect(projectChantiers([a])[0]!.lifecycle).toBe('finished');
   });
 });

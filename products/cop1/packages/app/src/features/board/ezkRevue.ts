@@ -6,7 +6,8 @@
  */
 import type { RevueData } from './planTypes.js';
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
 const textOrNull = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 
 export function readRevue(value: unknown): RevueData | undefined {
@@ -16,7 +17,10 @@ export function readRevue(value: unknown): RevueData | undefined {
   const verdict = value.verdict === 'GO' || value.verdict === 'NO-GO' ? value.verdict : null;
   return {
     verdict,
-    verdictSource: verdict !== null && (value.verdictSource === 'verdict' || value.verdictSource === 'status') ? value.verdictSource : null,
+    verdictSource:
+      verdict !== null && (value.verdictSource === 'verdict' || value.verdictSource === 'status')
+        ? value.verdictSource
+        : null,
     status: textOrNull(value.status),
     date: textOrNull(value.date),
     relecteur: textOrNull(value.relecteur),

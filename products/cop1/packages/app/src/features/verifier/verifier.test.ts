@@ -3,7 +3,12 @@
  * est comparée à la sortie `ezk … --json` du même projet. Joué sur le projet témoin, sans démon.
  */
 import { describe, expect, it } from 'vitest';
-import { lancerEzkTemoin, lireRouteTemoin, reponsesDaemonTemoin, sortiesEzkTemoin } from './temoin.js';
+import {
+  lancerEzkTemoin,
+  lireRouteTemoin,
+  reponsesDaemonTemoin,
+  sortiesEzkTemoin,
+} from './temoin.js';
 import { formaterRapport, verifierEcrans } from './verifier.js';
 
 const sansAttente = async (): Promise<void> => undefined;
@@ -24,7 +29,9 @@ describe('verifierEcrans sur le projet témoin', () => {
       ['temoin', 'process'],
       ['temoin', 'now'],
     ]);
-    expect(rapport.projets).toEqual([{ id: 'temoin', dossier: '/projets/temoin', worktree: false }]);
+    expect(rapport.projets).toEqual([
+      { id: 'temoin', dossier: '/projets/temoin', worktree: false },
+    ]);
   });
 
   it('échoue quand une recette n’existe que côté méthode, en disant route, projet, valeur servie et attendue', async () => {
@@ -48,7 +55,9 @@ describe('verifierEcrans sur le projet témoin', () => {
   it('signale un dossier lu sous .claude/worktrees/', async () => {
     const sorties = sortiesEzkTemoin();
     const reponses = reponsesDaemonTemoin(sorties);
-    reponses['/api/supervision/projects'] = [{ id: 'temoin', projectRoot: '/repo/.claude/worktrees/abc' }];
+    reponses['/api/supervision/projects'] = [
+      { id: 'temoin', projectRoot: '/repo/.claude/worktrees/abc' },
+    ];
     const rapport = await verifierEcrans({
       lireRoute: lireRouteTemoin(reponses),
       lancerEzk: lancerEzkTemoin(sorties),
@@ -64,10 +73,15 @@ describe('verifierEcrans sur le projet témoin', () => {
     const reponses = reponsesDaemonTemoin(sorties);
     let appels = 0;
     const lireRoute = async (chemin: string) => {
-      if (chemin === '/api/now/temoin' && appels++ < 2) return { status: 200, body: { state: 'loading' } };
+      if (chemin === '/api/now/temoin' && appels++ < 2)
+        return { status: 200, body: { state: 'loading' } };
       return lireRouteTemoin(reponses)(chemin);
     };
-    const rapport = await verifierEcrans({ lireRoute, lancerEzk: lancerEzkTemoin(sorties), attendre: sansAttente });
+    const rapport = await verifierEcrans({
+      lireRoute,
+      lancerEzk: lancerEzkTemoin(sorties),
+      attendre: sansAttente,
+    });
 
     expect(rapport.ecarts).toEqual([]);
     expect(appels).toBe(3);

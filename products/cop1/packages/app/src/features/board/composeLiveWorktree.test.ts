@@ -108,7 +108,7 @@ describe('composeLive — racine de supervision', () => {
       expect(composeLive(worktree).chantiers.length).toBeGreaterThan(0);
       expect(composeLive(main)).toEqual({ runs: {}, chantiers: [] });
     } finally {
-      if (saved === undefined) delete process.env.SUPERVISION_PER_WORKTREE;
+      if (saved === undefined) Reflect.deleteProperty(process.env, 'SUPERVISION_PER_WORKTREE');
       else process.env.SUPERVISION_PER_WORKTREE = saved;
     }
   });

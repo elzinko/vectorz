@@ -46,7 +46,8 @@ function readParams(payload: Record<string, unknown> | undefined): RunParams | u
   const params: RunParams = {};
   if (typeof o.mode === 'string' && o.mode.length > 0) params.mode = o.mode;
   if (typeof o.review === 'boolean') params.review = o.review;
-  if (typeof o.maxSprints === 'number' && Number.isFinite(o.maxSprints)) params.maxSprints = o.maxSprints;
+  if (typeof o.maxSprints === 'number' && Number.isFinite(o.maxSprints))
+    params.maxSprints = o.maxSprints;
   if (typeof o.tokens === 'string' && o.tokens.length > 0) params.tokens = o.tokens;
   return Object.keys(params).length > 0 ? params : undefined;
 }

@@ -54,7 +54,14 @@ export interface ReleaseData {
 
 /** Un niveau (performant, standard, économe) avec ce qu'il vaut ici, ou la raison de son erreur. */
 export type LevelData =
-  | { id: LevelId; libelle: string; model: string; effort: string; effortLibelle: string; source: 'defaut' | 'projet' }
+  | {
+      id: LevelId;
+      libelle: string;
+      model: string;
+      effort: string;
+      effortLibelle: string;
+      source: 'defaut' | 'projet';
+    }
   | { id: LevelId; libelle: string; error: string };
 
 /** Les trois identifiants de niveau que la méthode publie. */
@@ -80,7 +87,12 @@ function fail(what: string): never {
 }
 
 function github(g: unknown): GithubData {
-  if (!isRecord(g) || typeof g.pr !== 'boolean' || typeof g.ci !== 'boolean' || typeof g.codexReview !== 'boolean') {
+  if (
+    !isRecord(g) ||
+    typeof g.pr !== 'boolean' ||
+    typeof g.ci !== 'boolean' ||
+    typeof g.codexReview !== 'boolean'
+  ) {
     fail('champ github illisible');
   }
   return { pr: g.pr, ci: g.ci, codexReview: g.codexReview };
@@ -93,10 +105,13 @@ function source(value: unknown, where: string): 'defaut' | 'projet' {
 
 /** La gate : refuse la v1 (un booléen) ; une passe mal formée est refusée en nommant le champ. */
 function release(gate: unknown): { active: boolean; data: ReleaseData } {
-  if (!isRecord(gate) || typeof gate.active !== 'boolean' || !Array.isArray(gate.passes)) fail('champ releaseGate illisible');
-  if (gate.tests !== null && typeof gate.tests !== 'string') fail('champ releaseGate.tests illisible');
+  if (!isRecord(gate) || typeof gate.active !== 'boolean' || !Array.isArray(gate.passes))
+    fail('champ releaseGate illisible');
+  if (gate.tests !== null && typeof gate.tests !== 'string')
+    fail('champ releaseGate.tests illisible');
   const passes = gate.passes.map((p: unknown): ReleasePassData => {
-    if (!isRecord(p) || typeof p.id !== 'string' || typeof p.title !== 'string') fail('champ releaseGate.passes illisible');
+    if (!isRecord(p) || typeof p.id !== 'string' || typeof p.title !== 'string')
+      fail('champ releaseGate.passes illisible');
     return { id: p.id, title: p.title, source: source(p.source, 'champ releaseGate.passes') };
   });
   return { active: gate.active, data: { passes, tests: gate.tests } };
@@ -104,10 +119,17 @@ function release(gate: unknown): { active: boolean; data: ReleaseData } {
 
 function level(n: unknown): LevelData {
   if (!isRecord(n) || typeof n.libelle !== 'string') fail('champ niveaux illisible');
-  if (n.id !== 'high' && n.id !== 'middle' && n.id !== 'low') fail(`champ niveaux illisible : niveau ${String(n.id)} inconnu`);
+  if (n.id !== 'high' && n.id !== 'middle' && n.id !== 'low')
+    fail(`champ niveaux illisible : niveau ${String(n.id)} inconnu`);
   if (typeof n.error === 'string') return { id: n.id, libelle: n.libelle, error: n.error };
-  if (typeof n.model !== 'string' || typeof n.effort !== 'string' || typeof n.effortLibelle !== 'string') {
-    fail(`champ niveaux illisible : le niveau ${n.id} n'a ni modèle, ni effort, ni libellé d'effort`);
+  if (
+    typeof n.model !== 'string' ||
+    typeof n.effort !== 'string' ||
+    typeof n.effortLibelle !== 'string'
+  ) {
+    fail(
+      `champ niveaux illisible : le niveau ${n.id} n'a ni modèle, ni effort, ni libellé d'effort`,
+    );
   }
   return {
     id: n.id,

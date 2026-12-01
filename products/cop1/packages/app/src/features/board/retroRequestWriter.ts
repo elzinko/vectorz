@@ -34,14 +34,21 @@ const refuse = (status: 400 | 404 | 502, error: string): RetroRequestResponse =>
 });
 
 /** Les slugs du corps, sans doublon, ou le message du refus. */
-function sprintsOf(value: unknown): { ok: true; sprints: string[] } | { ok: false; message: string } {
-  if (!Array.isArray(value) || value.length === 0) return { ok: false, message: 'sprints manquants : une liste de slugs est attendue' };
-  if (value.length > MAX_SPRINTS) return { ok: false, message: `trop de sprints : ${MAX_SPRINTS} au plus` };
+function sprintsOf(
+  value: unknown,
+): { ok: true; sprints: string[] } | { ok: false; message: string } {
+  if (!Array.isArray(value) || value.length === 0)
+    return { ok: false, message: 'sprints manquants : une liste de slugs est attendue' };
+  if (value.length > MAX_SPRINTS)
+    return { ok: false, message: `trop de sprints : ${MAX_SPRINTS} au plus` };
   const sprints: string[] = [];
   for (const slug of value) {
     const check = validateIdentifier(typeof slug === 'string' ? slug : null);
     if (!check.ok || !SPRINT_SLUG.test(check.id)) {
-      return { ok: false, message: 'slug de sprint invalide : minuscules, chiffres et tirets seulement' };
+      return {
+        ok: false,
+        message: 'slug de sprint invalide : minuscules, chiffres et tirets seulement',
+      };
     }
     if (!sprints.includes(check.id)) sprints.push(check.id);
   }
@@ -49,7 +56,10 @@ function sprintsOf(value: unknown): { ok: true; sprints: string[] } | { ok: fals
 }
 
 /** Contrôle le corps `{ projet, sprints }`, lance la commande de la méthode, rend sa réponse. */
-export async function requestRetroThroughEzk(body: unknown, deps: RetroRequestWriterDeps): Promise<RetroRequestResponse> {
+export async function requestRetroThroughEzk(
+  body: unknown,
+  deps: RetroRequestWriterDeps,
+): Promise<RetroRequestResponse> {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return refuse(400, 'corps invalide : un objet { projet, sprints } est attendu');
   }
@@ -61,7 +71,16 @@ export async function requestRetroThroughEzk(body: unknown, deps: RetroRequestWr
   if (!project) return refuse(404, `projet inconnu : ${projet}`);
 
   const slugs = sprints.sprints;
-  const result = await deps.run(['--root', project.root, 'retro', 'note', `Rétro demandée : ${slugs.join(', ')}`, '--type', 'demande', ...slugs]);
+  const result = await deps.run([
+    '--root',
+    project.root,
+    'retro',
+    'note',
+    `Rétro demandée : ${slugs.join(', ')}`,
+    '--type',
+    'demande',
+    ...slugs,
+  ]);
   if (result.code === 0) {
     deps.onWritten(project.root);
     // La méthode imprime le chemin de la note, hors du projet : l'écran n'a besoin que de son nom.

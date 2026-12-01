@@ -23,7 +23,12 @@
  * web qu'on peut remplir (même convention que `BoardPlanProject`, ADR-021 : on ne dépend pas du
  * paquet web).
  */
-import type { ChantierEvent, ChantierLifecycle, ChantierProjection, RunState } from '@cop1/journal-validator';
+import type {
+  ChantierEvent,
+  ChantierLifecycle,
+  ChantierProjection,
+  RunState,
+} from '@cop1/journal-validator';
 
 /** État d'affichage d'une session/chantier (miroir de `SessionState` du board web). */
 export type LiveState = 'live' | 'gate' | 'done' | 'dead';
@@ -165,7 +170,13 @@ export function eventToLive(
       return { when, ...at, kind: 'lancement', title: 'Run démarré', live: true, session };
     case 'gate.reached': {
       const gateId = typeof event.payload?.gate_id === 'string' ? event.payload.gate_id : undefined;
-      return { when, ...at, kind: 'gate', title: gateId ? `Jalon ${gateId}` : 'Jalon atteint', session };
+      return {
+        when,
+        ...at,
+        kind: 'gate',
+        title: gateId ? `Jalon ${gateId}` : 'Jalon atteint',
+        session,
+      };
     }
     case 'gate.resumed':
       return { when, ...at, kind: 'gate', title: 'Reprise après le jalon', session };

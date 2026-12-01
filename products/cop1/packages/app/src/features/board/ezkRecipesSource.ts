@@ -59,7 +59,8 @@ function readRecipe(v: unknown): RecipeView {
   };
   const { complete, missing } = v;
   if (typeof complete !== 'boolean') fail('champ complete absent');
-  if (!Array.isArray(missing) || !missing.every((m) => typeof m === 'string')) fail('champ missing mal formé');
+  if (!Array.isArray(missing) || !missing.every((m) => typeof m === 'string'))
+    fail('champ missing mal formé');
   return {
     id: text('id'),
     title: text('title'),
@@ -80,19 +81,31 @@ function readCounts(v: unknown): RecipeCounts {
   if (typeof total !== 'number' || typeof completes !== 'number' || typeof incompletes !== 'number')
     fail('champ comptes mal formé');
   if (!byStatus.every(([, n]) => typeof n === 'number')) fail('champ comptes mal formé');
-  return { total, par_statut: Object.fromEntries(byStatus) as Record<string, number>, completes, incompletes };
+  return {
+    total,
+    par_statut: Object.fromEntries(byStatus) as Record<string, number>,
+    completes,
+    incompletes,
+  };
 }
 
 /** Le JSON publié, vérifié ; un format inconnu est refusé net, jamais deviné. */
 export function translateRecipes(json: unknown): RecipesViewData {
   if (!isRecord(json)) fail('réponse mal formée');
   if (json.schema_version !== SUPPORTED_SCHEMA_VERSION)
-    fail(`schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`);
-  if (!Array.isArray(json.catalogue) || !Array.isArray(json.projet)) fail('catalogue ou projet absent');
+    fail(
+      `schema_version ${String(json.schema_version)} inconnu (attendu ${SUPPORTED_SCHEMA_VERSION})`,
+    );
+  if (!Array.isArray(json.catalogue) || !Array.isArray(json.projet))
+    fail('catalogue ou projet absent');
   const comptes = isRecord(json.comptes)
     ? { catalogue: readCounts(json.comptes.catalogue), projet: readCounts(json.comptes.projet) }
     : null;
-  return { catalogue: json.catalogue.map(readRecipe), projet: json.projet.map(readRecipe), comptes };
+  return {
+    catalogue: json.catalogue.map(readRecipe),
+    projet: json.projet.map(readRecipe),
+    comptes,
+  };
 }
 
 export class EzkRecipesSource extends EzkSource<{ recipes: RecipesViewData }> {

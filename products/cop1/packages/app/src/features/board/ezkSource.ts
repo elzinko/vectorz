@@ -113,7 +113,8 @@ export class EzkSource<T> {
     }
     const stale = this.now() - entry.lastAttemptAt > this.ttlMs;
     if (!entry.refreshing && (stale || entry.lastAttemptAt === 0)) void this.refresh(root, entry);
-    const keptAfterFailure = entry.snapshot.state === 'ok' && entry.snapshot.staleReason !== undefined;
+    const keptAfterFailure =
+      entry.snapshot.state === 'ok' && entry.snapshot.staleReason !== undefined;
     return { ...entry.snapshot, refreshing: entry.refreshing || keptAfterFailure };
   }
 

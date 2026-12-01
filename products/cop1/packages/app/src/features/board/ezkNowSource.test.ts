@@ -27,7 +27,12 @@ const contrat = (over: Record<string, unknown> = {}): Record<string, unknown> =>
 describe('translateNow', () => {
   it('garde chaque alerte et chaque mot de « non mesuré », dans l’ordre publié', () => {
     const now = translateNow(
-      contrat({ alertes: [alerte(), alerte({ type: 'version-a-poser', id: 'v1.5.0', fichier: '', date: '' })] }),
+      contrat({
+        alertes: [
+          alerte(),
+          alerte({ type: 'version-a-poser', id: 'v1.5.0', fichier: '', date: '' }),
+        ],
+      }),
     );
     expect(now.alertes.map((a) => a.type)).toEqual(['fiche-bloquee', 'version-a-poser']);
     expect(now.alertes[0]).toEqual(alerte());
@@ -52,8 +57,12 @@ describe('translateNow', () => {
     expect(() => translateNow(contrat({ schema_version: 2 }))).toThrow(/schema_version 2 inconnu/);
     expect(() => translateNow(contrat({ schema_version: undefined }))).toThrow(/schema_version/);
     expect(() => translateNow(contrat({ alertes: undefined }))).toThrow(/champ alertes/);
-    expect(() => translateNow(contrat({ alertes: [alerte({ type: 'inconnu' })] }))).toThrow(/type inconnu/);
-    expect(() => translateNow(contrat({ alertes: [alerte({ titre: undefined })] }))).toThrow(/champ titre absent/);
+    expect(() => translateNow(contrat({ alertes: [alerte({ type: 'inconnu' })] }))).toThrow(
+      /type inconnu/,
+    );
+    expect(() => translateNow(contrat({ alertes: [alerte({ titre: undefined })] }))).toThrow(
+      /champ titre absent/,
+    );
     expect(() => translateNow(contrat({ non_mesure: 'x' }))).toThrow(/non_mesure/);
   });
 });
@@ -68,7 +77,8 @@ describe('translateNow — la rétro demandée (fiche 20261114131617010)', () =>
 });
 
 describe('nowOutput', () => {
-  const failWith = (stdout: unknown) => () => Promise.reject(Object.assign(new Error('ezk a échoué'), { stdout }));
+  const failWith = (stdout: unknown) => () =>
+    Promise.reject(Object.assign(new Error('ezk a échoué'), { stdout }));
 
   it('lance `ezk now --json` sur la racine du projet', async () => {
     let seen: string[] = [];

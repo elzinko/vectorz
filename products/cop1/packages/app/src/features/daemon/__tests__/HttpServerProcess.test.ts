@@ -105,7 +105,9 @@ describe('GET /api/graph/<projet> (fiche 20261117114544792)', () => {
     expect((await get(PORT, '/api/graph/vectorz')).status).toBe(503);
     await server.stop();
     server = new HttpServer();
-    server.setGraphHandler({ read: (projet) => ({ status: 200, body: { state: 'loading', projet } }) });
+    server.setGraphHandler({
+      read: (projet) => ({ status: 200, body: { state: 'loading', projet } }),
+    });
     await server.start(PORT);
     const res = await get(PORT, '/api/graph/vectorz');
     expect(res.status).toBe(200);

@@ -18,16 +18,35 @@ export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 /** Le type servi et la signature que le contenu doit porter, par extension. */
 const FORMATS: Record<string, { contentType: string; signature: (head: Buffer) => boolean }> = {
-  '.png': { contentType: 'image/png', signature: (h) => h.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
-  '.jpg': { contentType: 'image/jpeg', signature: (h) => h.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) },
-  '.jpeg': { contentType: 'image/jpeg', signature: (h) => h.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) },
-  '.gif': { contentType: 'image/gif', signature: (h) => ['GIF87a', 'GIF89a'].includes(h.subarray(0, 6).toString('latin1')) },
-  '.webp': { contentType: 'image/webp', signature: (h) => h.subarray(0, 4).toString('latin1') === 'RIFF' && h.subarray(8, 12).toString('latin1') === 'WEBP' },
+  '.png': {
+    contentType: 'image/png',
+    signature: (h) =>
+      h.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  },
+  '.jpg': {
+    contentType: 'image/jpeg',
+    signature: (h) => h.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])),
+  },
+  '.jpeg': {
+    contentType: 'image/jpeg',
+    signature: (h) => h.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])),
+  },
+  '.gif': {
+    contentType: 'image/gif',
+    signature: (h) => ['GIF87a', 'GIF89a'].includes(h.subarray(0, 6).toString('latin1')),
+  },
+  '.webp': {
+    contentType: 'image/webp',
+    signature: (h) =>
+      h.subarray(0, 4).toString('latin1') === 'RIFF' &&
+      h.subarray(8, 12).toString('latin1') === 'WEBP',
+  },
 };
 
 const NOT_AN_IMAGE = {
   error: 'pas_une_image',
-  message: 'Seules les images png, jpg, jpeg, gif et webp se lisent (le svg, qui peut porter du script, est refusé).',
+  message:
+    'Seules les images png, jpg, jpeg, gif et webp se lisent (le svg, qui peut porter du script, est refusé).',
 };
 
 const IMAGE: FileKind = {
@@ -38,10 +57,19 @@ const IMAGE: FileKind = {
 };
 
 /** Une image lue : ses octets et le type que le serveur annonce. Sinon, le refus JSON. */
-export type ImageReading = MarkdownReading | { status: 200; image: { contentType: string; bytes: Buffer } };
+export type ImageReading =
+  | MarkdownReading
+  | { status: 200; image: { contentType: string; bytes: Buffer } };
 
-export async function readImageFile(roots: { projectRoot: string }, request: { path: string | null }): Promise<ImageReading> {
-  const confined = await confineFile({ projectRoot: roots.projectRoot, methodRoot: null }, { ...request, base: 'projet' }, IMAGE);
+export async function readImageFile(
+  roots: { projectRoot: string },
+  request: { path: string | null },
+): Promise<ImageReading> {
+  const confined = await confineFile(
+    { projectRoot: roots.projectRoot, methodRoot: null },
+    { ...request, base: 'projet' },
+    IMAGE,
+  );
   if (!('real' in confined)) return confined;
   const format = FORMATS[extname(confined.real).toLowerCase()];
   if (!format) return refuse(415, NOT_AN_IMAGE.error, NOT_AN_IMAGE.message);
@@ -51,10 +79,19 @@ export async function readImageFile(roots: { projectRoot: string }, request: { p
     try {
       const opened = await handle.stat();
       if (!opened.isFile() || opened.size > MAX_IMAGE_BYTES) {
-        return refuse(413, 'trop_gros', 'Cette image a changé pendant la lecture : elle ne s’affiche pas.');
+        return refuse(
+          413,
+          'trop_gros',
+          'Cette image a changé pendant la lecture : elle ne s’affiche pas.',
+        );
       }
       const bytes = await handle.readFile();
-      if (!format.signature(bytes)) return refuse(415, NOT_AN_IMAGE.error, 'Ce fichier porte une extension d’image mais son contenu n’en est pas une.');
+      if (!format.signature(bytes))
+        return refuse(
+          415,
+          NOT_AN_IMAGE.error,
+          'Ce fichier porte une extension d’image mais son contenu n’en est pas une.',
+        );
       return { status: 200, image: { contentType: format.contentType, bytes } };
     } finally {
       await handle.close();

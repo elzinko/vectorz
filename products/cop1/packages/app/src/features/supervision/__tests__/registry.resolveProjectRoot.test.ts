@@ -58,7 +58,9 @@ describe('resolveProjectRoot (fiche 20261201120000303)', () => {
 
   it('un sous-dossier lu depuis le worktree lié donne le même sous-dossier du dossier principal', () => {
     mkdirSync(join(worktreeDir, 'sous', 'dossier'), { recursive: true });
-    expect(resolveProjectRoot('./sous/dossier', worktreeDir)).toBe(join(mainDir, 'sous', 'dossier'));
+    expect(resolveProjectRoot('./sous/dossier', worktreeDir)).toBe(
+      join(mainDir, 'sous', 'dossier'),
+    );
   });
 
   it('la résolution est gardée en mémoire : un second appel ne relance pas git', () => {
