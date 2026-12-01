@@ -17,6 +17,7 @@ objectifs, dans cet ordre. Ils passent devant l'ordre de marche du 2026-10-23 ci
 
 **1. Mission control dit vrai** (milestone `donnees-justes`, créé le 2026-12-01) :
 - `20261201120000303` — lancé depuis un worktree, mission control lit le dossier principal · build (écart vu en direct le 2026-12-01)
+- `20261201120000304` — quand la méthode tarde, mission control garde les dernières fiches ou dit « indisponible » · build (panne vue en direct le 2026-12-01)
 - `20261104204526516` — une commande vérifie que le serveur sert ce que la méthode publie · build
 - `20261129191420785` — `ezk board show --json` sépare le titre d'une fiche livrée de sa référence · build
 - `20261128120000207` — un test commun vérifie les sorties `--json` au-delà de 64 Ko · build
