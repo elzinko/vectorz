@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261130184136504_reglages-du-process-par-commande.md](../20261130184136504_reglages-du-process-par-commande.md)
+> 🗎 Rendu de la fiche [features/20261130184136504_reglages-du-process-par-commande.md](../done/20261130184136504_reglages-du-process-par-commande.md)
 
 # 20261130184136504 — Les réglages du process se changent par une commande, et la Configuration la montre
 

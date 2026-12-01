@@ -7,10 +7,10 @@ product: mega-city
 milestone: board
 version:
 labels: [theme:mission-control, finitions]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (2c89cdb3)"
 evidence: before-after
 created: 2026-11-30
 ---
@@ -60,7 +60,7 @@ La page DoR dit de même pour le seuil de lot.
 - `pnpm --dir products/mega-city gate`
 - sur un clone jetable : `ezk --root <clone> config review adverse skip` puis `ezk --root <clone> config show --json`
 - l'adresse de l'instance de mission control → Configuration → Process ; Configuration → DoR
-- Preuves d'écran : Configuration [avant](../docs/pr-evidence/20261130184136504/config-avant.png) / [après](../docs/pr-evidence/20261130184136504/config-apres.png) · DoR [avant](../docs/pr-evidence/20261130184136504/dor-avant.png) / [après](../docs/pr-evidence/20261130184136504/dor-apres.png)
+- Preuves d'écran : Configuration [avant](../../docs/pr-evidence/20261130184136504/config-avant.png) / [après](../../docs/pr-evidence/20261130184136504/config-apres.png) · DoR [avant](../../docs/pr-evidence/20261130184136504/dor-avant.png) / [après](../../docs/pr-evidence/20261130184136504/dor-apres.png)
 
 ## Notes / décisions
 
