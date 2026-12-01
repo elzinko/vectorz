@@ -78,21 +78,20 @@ screens:
       - id: aller-reglages
         title: Aller aux réglages de l'outil
   - id: process
-    title: Process — chaque fiche sur son étape
+    title: Process — chaque fiche sur son étape (onglet Le déroulé), et l'Annuaire de la méthode (onglet L'annuaire)
     actions:
       - id: ouvrir-fiche
         title: Ouvrir la fenêtre d'une fiche depuis sa colonne
-  - id: annuaire
-    title: Annuaire de la méthode — compétences, agents, règles, profils, commandes, glossaire
-    actions:
+      - id: changer-onglet-process
+        title: Passer de l'onglet « Le déroulé » à l'onglet « L'annuaire »
       - id: changer-onglet
-        title: Changer d'onglet et filtrer la liste
+        title: Dans l'annuaire, changer d'onglet et filtrer la liste
       - id: ouvrir-commande
         title: Ouvrir le détail d'une commande dans une fenêtre
       - id: ouvrir-sante
         title: Ouvrir la liste des avertissements de la méthode
       - id: ouvrir-carte
-        title: Ouvrir la carte de la méthode depuis l'Annuaire
+        title: Ouvrir la carte de la méthode depuis l'annuaire
   - id: graph
     title: Carte de la méthode — tout ce qui est relié dans ezk
     actions:

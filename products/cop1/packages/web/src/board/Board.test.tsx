@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderBoardOn } from './testing/renderBoard.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardData, BoardProject } from './types.js';
+import { openAnnuaire } from './testing/openAnnuaire.js';
 
 afterEach(cleanup);
 
@@ -42,14 +43,13 @@ describe('Board — la coque', () => {
     expect(overviewNav.getAttribute('aria-current')).toBe('page');
   });
 
-  it('le menu suit la maquette : Global (Projets, Annuaire de la méthode), puis Projet jusqu’à Recettes (fiche 20261128093846641)', async () => {
+  it('le menu : Global ne garde que Projets, puis Projet jusqu’à Recettes (fiches 20261128093846641 et 20261201120000302)', async () => {
     await renderBoardOn();
     const nav = screen.getByRole('navigation', { name: 'Navigation du board' });
     expect([...nav.querySelectorAll('.grp')].map((g) => g.textContent)).toEqual(['Global', 'Projet · vectorz']);
     const entries = [...nav.querySelectorAll('button .lbl')].map((l) => l.textContent);
     expect(entries).toEqual([
       'Projets',
-      'Annuaire de la méthode',
       "Vue d'ensemble",
       'Objectifs',
       'Fiches',
@@ -79,13 +79,19 @@ describe('Board — la coque', () => {
     expect(nav.querySelector('button[aria-current="page"]')?.textContent).toBe("Vue d'ensemble");
   });
 
-  it('l’entrée « Annuaire de la méthode » est active et ouvre la page (fiche 20261128093846629)', async () => {
+  it('l’Annuaire n’est plus au menu ; il est l’onglet « L’annuaire » de Process, sous le fil « Process › L’annuaire » (fiche 20261201120000302)', async () => {
     await renderBoardOn();
-    const annuaire = screen.getByRole('button', { name: 'Annuaire de la méthode' }) as HTMLButtonElement;
-    expect(annuaire.disabled).toBe(false);
-    await userEvent.click(annuaire);
+    expect(screen.queryByRole('button', { name: 'Annuaire de la méthode' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Process' }));
+    expect(screen.getByRole('tab', { name: 'Le déroulé' }).getAttribute('aria-selected')).toBe('true');
+    await userEvent.click(screen.getByRole('tab', { name: 'L’annuaire' }));
     expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
-    expect(annuaire.getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('navigation', { name: "Fil d'Ariane" }).textContent).toBe('Projets › vectorz › Process › L’annuaire');
+    const menu = within(screen.getByRole('navigation', { name: 'Navigation du board' }));
+    expect(menu.getByRole('button', { name: 'Process' }).getAttribute('aria-current')).toBe('page');
+    // Le menu Process ramène au déroulé.
+    await userEvent.click(menu.getByRole('button', { name: 'Process' }));
+    expect(screen.getByRole('tab', { name: 'Le déroulé' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('le lien « Documentation » reste en pied de page', async () => {
@@ -110,12 +116,12 @@ describe('Board — la coque', () => {
 
   it('la Carte de la méthode s’ouvre depuis l’Annuaire, et son fil d’Ariane y ramène (fiche 20261128093846641)', async () => {
     await renderBoardOn();
-    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await openAnnuaire();
     await userEvent.click(screen.getByRole('button', { name: 'Carte de la méthode' }));
     expect(screen.getByRole('heading', { name: /^Carte de la méthode — / })).toBeTruthy();
     const crumb = screen.getByRole('navigation', { name: "Fil d'Ariane" });
-    expect(crumb.textContent).toBe('Projets › Annuaire de la méthode › Carte de la méthode');
-    await userEvent.click(within(crumb).getByRole('button', { name: 'Annuaire de la méthode' }));
+    expect(crumb.textContent).toBe('Projets › vectorz › Process › L’annuaire › Carte de la méthode');
+    await userEvent.click(within(crumb).getByRole('button', { name: 'L’annuaire' }));
     expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
   });
 
@@ -149,11 +155,11 @@ describe('Board — la coque', () => {
     it('s’ouvre depuis l’Annuaire, et son fil d’Ariane y ramène', async () => {
       await renderBoardOn();
       serveRecipes();
-      await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+      await openAnnuaire();
       await userEvent.click(screen.getByRole('button', { name: 'Catalogue des recettes' }));
       expect(await screen.findByRole('list', { name: 'Cartes des recettes' })).toBeTruthy();
-      expect(crumb().textContent).toBe('Projets › Annuaire de la méthode › Catalogue des recettes');
-      await userEvent.click(within(crumb()).getByRole('button', { name: 'Annuaire de la méthode' }));
+      expect(crumb().textContent).toBe('Projets › vectorz › Process › L’annuaire › Catalogue des recettes');
+      await userEvent.click(within(crumb()).getByRole('button', { name: 'L’annuaire' }));
       expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
     });
 
@@ -215,7 +221,7 @@ describe('Board — la coque', () => {
       'fetch',
       vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => (url.startsWith('/api/law/') ? { state: 'ok', law } : BOARD_DATA) }) as Response),
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await openAnnuaire();
     await userEvent.click(await screen.findByRole('tab', { name: 'Règles · 1' }));
     await userEvent.click(screen.getByRole('button', { name: /sa page Loi/ }));
     expect(screen.getByRole('heading', { name: 'Loi' })).toBeTruthy();

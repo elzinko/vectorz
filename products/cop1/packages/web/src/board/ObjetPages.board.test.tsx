@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderBoardOn } from './testing/renderBoard.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardProject } from './types.js';
+import { openAnnuaire } from './testing/openAnnuaire.js';
 
 afterEach(() => {
   cleanup();
@@ -58,27 +59,27 @@ const crumb = (): string => screen.getByRole('navigation', { name: "Fil d'Ariane
 describe('Board — les pages d’objet', () => {
   it('Annuaire › une règle › son agent, puis le fil d’Ariane ramène en arrière', async () => {
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await openAnnuaire();
     await userEvent.click(await screen.findByRole('tab', { name: 'Règles · 1' }));
     await userEvent.click(screen.getByRole('row', { name: 'Ouvrir Une règle' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Une règle' })).toBeTruthy();
-    expect(crumb()).toBe('Projets › Annuaire de la méthode › Une règle');
+    expect(crumb()).toBe('Projets › vectorz › Process › L’annuaire › Une règle');
 
     await userEvent.click(within(await screen.findByRole('region', { name: 'Vérifiée par' })).getByRole('button', { name: 'ezk-reviewer' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'ezk-reviewer' })).toBeTruthy();
-    expect(crumb()).toBe('Projets › Annuaire de la méthode › Une règle › ezk-reviewer');
+    expect(crumb()).toBe('Projets › vectorz › Process › L’annuaire › Une règle › ezk-reviewer');
 
     await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Une règle' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Une règle' })).toBeTruthy();
-    expect(crumb()).toBe('Projets › Annuaire de la méthode › Une règle');
+    expect(crumb()).toBe('Projets › vectorz › Process › L’annuaire › Une règle');
 
-    await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Annuaire de la méthode' }));
+    await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'L’annuaire' }));
     expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
   });
 
   it('Annuaire › une compétence : sa page, avec ses règles', async () => {
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await openAnnuaire();
     await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir /ezk-sprint' }));
     expect(await screen.findByRole('heading', { level: 2, name: '/ezk-sprint' })).toBeTruthy();
     expect(within(await screen.findByRole('region', { name: 'Règles appliquées' })).getByRole('row', { name: 'Ouvrir Une règle' })).toBeTruthy();
@@ -86,7 +87,7 @@ describe('Board — les pages d’objet', () => {
 
   it('Annuaire › un agent : sa page', async () => {
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await openAnnuaire();
     await userEvent.click(await screen.findByRole('tab', { name: /^Agents/ }));
     await userEvent.click(screen.getByRole('row', { name: 'Ouvrir ezk-reviewer' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'ezk-reviewer' })).toBeTruthy();
@@ -130,6 +131,8 @@ describe('Board — les pages d’objet', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Annuaire de la méthode →' }));
     expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'L’annuaire' }).getAttribute('aria-selected')).toBe('true');
+    expect(crumb()).toBe('Projets › vectorz › Process › L’annuaire');
   });
 
   it('DoD › « Le paquet dod dans la Loi → » ouvre la Loi, filtrée sur le paquet dod', async () => {
@@ -187,7 +190,7 @@ describe('Board — les pages d’objet', () => {
         return { ok: true, status: 200, json: async () => body } as Response;
       }),
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await openAnnuaire();
     await userEvent.click(await screen.findByRole('tab', { name: /^Agents/ }));
     await userEvent.click(screen.getByRole('row', { name: 'Ouvrir ezk-reviewer' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Réglé dans Configuration' }));
@@ -196,7 +199,7 @@ describe('Board — les pages d’objet', () => {
 
   it('un fichier › le bouton de retour ramène à la page d’où l’on vient', async () => {
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await openAnnuaire();
     await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir /ezk-sprint' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Afficher' }));
     expect(screen.getByRole('heading', { level: 2, name: 'SKILL.md' })).toBeTruthy();

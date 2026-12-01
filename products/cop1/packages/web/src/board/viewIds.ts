@@ -14,7 +14,6 @@ export const VIEW_IDS = [
   'versions',
   'config',
   'process',
-  'annuaire',
   'graph',
   'catalogue',
   'law',

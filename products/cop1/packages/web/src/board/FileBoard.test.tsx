@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import Board from './Board.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardData, BoardProject } from './types.js';
+import { openAnnuaire } from './testing/openAnnuaire.js';
 
 afterEach(() => {
   cleanup();
@@ -155,13 +156,13 @@ describe('« Afficher » sur la page d’une compétence', () => {
   it('ouvre son SKILL.md de la méthode, et le fil ramène à la page de la compétence ; sans chemin publié, la ligne le dit', async () => {
     const calls = serve({ 'products/mega-city/skills/ezk-sprint/SKILL.md': doc('SKILL.md', '# Chef d’atelier') });
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await openAnnuaire();
     await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir /ezk-sans' }));
     await screen.findByRole('heading', { level: 2, name: '/ezk-sans' });
     expect(screen.queryByRole('button', { name: 'Afficher' })).toBeNull();
     expect(screen.getByText('Fichier').closest('.row')?.textContent).toContain('non publié');
 
-    await userEvent.click(within(crumb()).getByRole('button', { name: 'Annuaire de la méthode' }));
+    await userEvent.click(within(crumb()).getByRole('button', { name: 'L’annuaire' }));
     await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir /ezk-sprint' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Afficher' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Chef d’atelier' })).toBeTruthy();
@@ -176,7 +177,7 @@ describe('« Afficher » sur la page d’un agent', () => {
   it('ouvre le fichier de l’agent avec la base méthode', async () => {
     const calls = serve({ 'products/mega-city/agents/ezk-dev.md': doc('ezk-dev.md', '# Dev TDD') });
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Annuaire de la méthode' }));
+    await openAnnuaire();
     await userEvent.click(await screen.findByRole('tab', { name: /^Agents/ }));
     await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir ezk-dev' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Afficher' }));

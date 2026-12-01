@@ -5,6 +5,8 @@
  * compétence, qui appelle qui, livrer une version, l'équipe. La vue ne place aucune fiche elle-même
  * (`ezk board process --json`) et n'invente rien : sans données, elle dit pourquoi.
  */
+import type { ComponentProps } from 'react';
+import { AnnuaireView } from './AnnuaireView.js';
 import { InfoButton } from './Chrome.js';
 import { openable } from './clickable.js';
 import { applyCriteria, buildRows, EMPTY_FILTERS, HIDE_PARKED_AT_OPEN, STAGE_LABEL, type ListRow } from './fichesListModel.js';
@@ -141,23 +143,54 @@ function StatusTiles({ project, onSeeFiches }: { project: BoardProject; onSeeFic
   );
 }
 
+/** Les deux onglets de la page : le déroulé de la méthode, et son annuaire (fiche 20261201120000302). */
+export type ProcessTab = 'deroule' | 'annuaire';
+const PROCESS_TABS: { id: ProcessTab; label: string }[] = [
+  { id: 'deroule', label: 'Le déroulé' },
+  { id: 'annuaire', label: 'L’annuaire' },
+];
+
 interface ProcessViewProps {
   project: BoardProject;
   onOpenConfig: () => void;
   onSeeFiches: (open: FichesOpen) => void;
+  /** Ce que l'Annuaire ouvre : sa carte, son catalogue, la loi, la page d'un objet. */
+  annuaire: Omit<ComponentProps<typeof AnnuaireView>, 'project'>;
+  /** L'onglet ouvert ; la page qui l'héberge le garde, pour que le fil d'Ariane et les liens le suivent. */
+  tab: ProcessTab;
+  onTabChange: (tab: ProcessTab) => void;
 }
 
-export function ProcessView({ project, onOpenConfig, onSeeFiches }: ProcessViewProps): JSX.Element {
+function Deroule({ project, onOpenConfig, onSeeFiches }: Pick<ProcessViewProps, 'project' | 'onOpenConfig' | 'onSeeFiches'>): JSX.Element {
+  return (
+    <>
+      <EnClair />
+      <StatusTiles project={project} onSeeFiches={onSeeFiches} />
+      <ProcessMap project={project} />
+      <ProcessSections project={project} onOpenConfig={onOpenConfig} />
+    </>
+  );
+}
+
+export function ProcessView({ project, onOpenConfig, onSeeFiches, annuaire, tab, onTabChange }: ProcessViewProps): JSX.Element {
   return (
     <>
       <div className="vh">
         <h2>Process</h2>
         <InfoButton text="Chaque fiche sur son étape, placée par la méthode." />
       </div>
-      <EnClair />
-      <StatusTiles project={project} onSeeFiches={onSeeFiches} />
-      <ProcessMap project={project} />
-      <ProcessSections project={project} onOpenConfig={onOpenConfig} />
+      <div className="tabs tabbar" role="tablist" aria-label="Onglets de Process">
+        {PROCESS_TABS.map(({ id, label }) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : undefined} onClick={() => onTabChange(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'deroule' ? (
+        <Deroule project={project} onOpenConfig={onOpenConfig} onSeeFiches={onSeeFiches} />
+      ) : (
+        <AnnuaireView key={annuaire.initialRulesCategorie ?? 'annuaire'} project={project} {...annuaire} />
+      )}
     </>
   );
 }

@@ -49,16 +49,19 @@ bascule sur les définitions sans changer de page. C'est l'objectif « Mission c
 
 ## Critères d'acceptation
 
-- [ ] Le menu Global ne montre plus « Annuaire de la méthode » ; il montre Projets seul.
-- [ ] La page Process montre les onglets « Le déroulé » et « L'annuaire » ; « Le déroulé » s'ouvre
+- [x] Le menu Global ne montre plus « Annuaire de la méthode » ; il montre Projets seul.
+- [x] La page Process montre les onglets « Le déroulé » et « L'annuaire » ; « Le déroulé » s'ouvre
   par défaut et montre le contenu actuel de Process.
-- [ ] L'onglet « L'annuaire » montre les six onglets de l'Annuaire (Compétences, Agents, Règles,
+- [x] L'onglet « L'annuaire » montre les six onglets de l'Annuaire (Compétences, Agents, Règles,
   Profils, Commandes, Glossaire) avec leurs données.
-- [ ] Les liens qui menaient à l'Annuaire (page Loi, retour depuis un objet, Carte, Catalogue)
+- [x] Les liens qui menaient à l'Annuaire (page Loi, retour depuis un objet, Carte, Catalogue)
   ouvrent Process sur « L'annuaire », et l'onglet Règles garde sa catégorie d'ouverture.
-- [ ] Les tests du web couvrent ces quatre points et la gate de cop1 est verte.
+- [x] Les tests du web couvrent ces quatre points et la gate de cop1 est verte.
 
 ## Comment vérifier
+
+- Avant : ![L'Annuaire dans le menu Global](../docs/pr-evidence/20261201120000302/annuaire-before.png)
+- Après : ![L'Annuaire en onglet de Process](../docs/pr-evidence/20261201120000302/annuaire-after.png)
 
 - `pnpm cop1:dev`, ouvrir mission control : le menu Global n'a plus l'Annuaire.
 - vue process : ouvrir Process d'un projet, basculer sur « L'annuaire », ouvrir une règle, revenir.

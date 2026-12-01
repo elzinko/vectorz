@@ -60,6 +60,9 @@ const show = async (
       project={{ ...base, name: 'vectorz', processState: { state: 'ok' }, process, config, ...over }}
       onOpenConfig={onOpenConfig}
       onSeeFiches={onSeeFiches}
+      tab="deroule"
+      onTabChange={() => {}}
+      annuaire={{ onOpenGraph: () => {}, onOpenCatalogue: () => {}, onOpenLaw: () => {}, onOpenObjet: () => {} }}
     />,
   );
   return onOpenConfig;

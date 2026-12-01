@@ -26,9 +26,8 @@ import { VersionsView } from './VersionsView.js';
 import { LawView } from './LawView.js';
 import { CatalogueView } from './CatalogueView.js';
 import { RecipesView } from './RecipesView.js';
-import { AnnuaireView } from './AnnuaireView.js';
 import { GraphMap } from './GraphMap.js';
-import { ProcessView } from './ProcessView.js';
+import { type ProcessTab, ProcessView } from './ProcessView.js';
 import { RunDetailView } from './RunDetailView.js';
 import { RetrosView, type RetroFocus } from './RetrosView.js';
 import { ObjetView } from './ObjetView.js';
@@ -65,10 +64,14 @@ const PROJECT_NAV: NavItem[] = [
   { id: 'recipes', label: 'Recettes' },
 ];
 
-/** Le groupe Global de la maquette : Projets et Annuaire de la méthode, rien d'autre (fiche 20261128093846641). */
+/** La page d'où l'on ouvre un objet : une vue, ou l'onglet « L'annuaire » de Process. */
+type ObjetRoot = ViewId | 'annuaire';
+
+const ANNUAIRE_LABEL = 'L’annuaire';
+
+/** Le groupe Global : Projets, rien d'autre ; l'Annuaire de la méthode est un onglet de Process (fiche 20261201120000302). */
 const GLOBAL_NAV: NavItem[] = [
   { id: 'fleet', label: 'Projets' },
-  { id: 'annuaire', label: 'Annuaire de la méthode' },
 ];
 
 /** La page que chaque sorte de tuile ouvre. */
@@ -173,11 +176,13 @@ export function Board(): JSX.Element {
   const [pluginOpen, setPluginOpen] = useState(false);
   // Les pages d'un objet de la loi : les objets ouverts de proche en proche, et la vue d'où l'on vient.
   const [objetStack, setObjetStack] = useState<ObjetRef[]>([]);
-  const [objetRoot, setObjetRoot] = useState<ViewId>('annuaire');
+  const [objetRoot, setObjetRoot] = useState<ObjetRoot>('annuaire');
   // Le fichier Markdown ouvert par-dessus la page d'où l'on vient — null = aucun (fiche 20261128093846710).
   const [lawPaquet, setLawPaquet] = useState('');
   // La catégorie de règles sur laquelle l'Annuaire s'ouvre (depuis la page d'une recette) — undefined = sans.
   const [annuaireRules, setAnnuaireRules] = useState<string | undefined>(undefined);
+  // L'onglet de la page Process : le déroulé par défaut, l'annuaire quand un lien y mène.
+  const [processTab, setProcessTab] = useState<ProcessTab>('deroule');
   const [fileOpen, setFileOpen] = useState<{ path: string; base: FileBase } | null>(null);
   // La fiche dont la page est ouverte — null = aucune ; et, par-dessus, sa page de revue adverse.
   const [ficheOpenId, setFicheOpenId] = useState<string | null>(null);
@@ -275,13 +280,15 @@ export function Board(): JSX.Element {
     setObjetStack([]);
     setLawPaquet('');
     setAnnuaireRules(undefined);
+    setProcessTab('deroule');
     setFileOpen(null);
     setView(v);
   }
 
-  /** Ouvre l'Annuaire sur l'onglet Règles, filtré sur une catégorie. */
-  function openRulesOf(categorie: string): void {
-    go('annuaire');
+  /** Ouvre l'Annuaire de la méthode : la page Process, sur son onglet « L'annuaire » ; une catégorie ouvre l'onglet Règles filtré. */
+  function openAnnuaire(categorie?: string): void {
+    go('process');
+    setProcessTab('annuaire');
     setAnnuaireRules(categorie);
   }
 
@@ -313,7 +320,7 @@ export function Board(): JSX.Element {
       setObjetStack([...objetStack, ref]);
       return;
     }
-    setObjetRoot(view);
+    setObjetRoot(view === 'process' && processTab === 'annuaire' ? 'annuaire' : view);
     setObjetStack([ref]);
     setView('objet');
   }
@@ -384,15 +391,18 @@ export function Board(): JSX.Element {
   /** Le fil d'Ariane d'une page d'objet : la vue d'où l'on vient, puis chaque objet ouvert, le dernier sans lien. */
   function objetTrail(): CrumbItem[] {
     const home: CrumbItem = { label: 'Projets', onClick: () => go('fleet') };
-    const fromAnnuaire = objetRoot === 'annuaire';
-    const root: CrumbItem = {
-      label: fromAnnuaire ? 'Annuaire de la méthode' : (PROJECT_NAV.find((n) => n.id === objetRoot)?.label ?? ''),
-      onClick: () => go(objetRoot),
-    };
+    const proj: CrumbItem = { label: project.name, onClick: () => go('overview') };
     const steps: CrumbItem[] = objetStack.map((s, i) =>
       i === objetStack.length - 1 ? { label: s.label } : { label: s.label, onClick: () => setObjetStack(objetStack.slice(0, i + 1)) },
     );
-    return fromAnnuaire ? [home, root, ...steps] : [home, { label: project.name, onClick: () => go('overview') }, root, ...steps];
+    if (objetRoot === 'annuaire') return [home, proj, ...annuaireTrail({ label: ANNUAIRE_LABEL, onClick: () => openAnnuaire() }), ...steps];
+    const root: CrumbItem = { label: PROJECT_NAV.find((n) => n.id === objetRoot)?.label ?? '', onClick: () => go(objetRoot) };
+    return [home, proj, root, ...steps];
+  }
+
+  /** Le début du fil d'Ariane d'une page rangée sous l'annuaire : Process › L'annuaire (le dernier maillon est donné). */
+  function annuaireTrail(last: CrumbItem): CrumbItem[] {
+    return [{ label: 'Process', onClick: () => go('process') }, last];
   }
 
   /** Le fil d'Ariane d'une fiche : la liste des fiches y ramène, la revue adverse revient à sa fiche. */
@@ -407,12 +417,12 @@ export function Board(): JSX.Element {
       : [...lead, { label: fiche.title }];
   }
 
-  /** Le fil d'Ariane des pages de la méthode : la carte se range sous l'Annuaire (fiche 20261128093846641). */
+  /** Le fil d'Ariane des pages de la méthode : la carte et le catalogue se rangent sous l'annuaire de Process. */
   function methodTrail(): CrumbItem[] | null {
-    const home: CrumbItem = { label: 'Projets', onClick: () => go('fleet') };
-    if (view === 'annuaire') return [home, { label: 'Annuaire de la méthode' }];
-    if (view === 'graph') return [home, { label: 'Annuaire de la méthode', onClick: () => go('annuaire') }, { label: 'Carte de la méthode' }];
-    if (view === 'catalogue') return [home, { label: 'Annuaire de la méthode', onClick: () => go('annuaire') }, { label: 'Catalogue des recettes' }];
+    const lead: CrumbItem[] = [{ label: 'Projets', onClick: () => go('fleet') }, { label: project.name, onClick: () => go('overview') }];
+    const annuaire: CrumbItem = { label: ANNUAIRE_LABEL, onClick: () => openAnnuaire() };
+    if (view === 'graph') return [...lead, ...annuaireTrail(annuaire), { label: 'Carte de la méthode' }];
+    if (view === 'catalogue') return [...lead, ...annuaireTrail(annuaire), { label: 'Catalogue des recettes' }];
     return null;
   }
 
@@ -422,6 +432,7 @@ export function Board(): JSX.Element {
     const page = (onClick?: () => void): CrumbItem => ({ label: pageLabel as string, onClick });
     if (runDetail) return [home, proj(false), page(() => setRunDetailId(null)), { label: runDetail.name }];
     if (view === 'overview') return [home, proj(true)];
+    if (view === 'process' && processTab === 'annuaire') return [home, proj(false), ...annuaireTrail({ label: ANNUAIRE_LABEL })];
     if (view === 'objectifs' && objectifFocus) return [home, proj(false), page(() => go('objectifs')), { label: objectifFocus }];
     if (view === 'sprints' && sprintFocus) return [home, proj(false), page(() => go('sprints')), { label: sprintLabel(project, sprintFocus) }];
     if (view === 'versions' && versionFocus) return [home, proj(false), page(() => go('versions')), { label: versionFocus }];
@@ -599,14 +610,12 @@ export function Board(): JSX.Element {
               onOpenPlugin={() => setPluginOpen(true)}
               onOpenProcess={() => go('process')}
             />
-          ) : view === 'annuaire' ? (
-            <AnnuaireView key={annuaireRules ?? 'annuaire'} project={project} onOpenGraph={() => go('graph')} onOpenCatalogue={() => go('catalogue')} onOpenLaw={() => go('law')} onOpenObjet={openObjet} initialRulesCategorie={annuaireRules} />
           ) : view === 'graph' ? (
             <GraphMap project={project} />
           ) : view === 'catalogue' ? (
             <CatalogueView project={project} onOpenRecipe={openRecipePage} />
           ) : view === 'law' ? (
-            <LawView key={lawPaquet} project={project} onOpenObjet={openObjet} onOpenAnnuaire={() => go('annuaire')} initialPaquet={lawPaquet} />
+            <LawView key={lawPaquet} project={project} onOpenObjet={openObjet} onOpenAnnuaire={() => openAnnuaire()} initialPaquet={lawPaquet} />
           ) : view === 'objet' && objet ? (
             <ObjetView
               project={project}
@@ -622,11 +631,18 @@ export function Board(): JSX.Element {
               onOpenProcess={() => go('process')}
             />
           ) : view === 'recipes' ? (
-            <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} onOpenCatalogue={() => go('catalogue')} onOpenObjet={openObjet} onOpenRules={openRulesOf} />
+            <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} onOpenCatalogue={() => go('catalogue')} onOpenObjet={openObjet} onOpenRules={openAnnuaire} />
           ) : view === 'tool' ? (
             <ToolConfigView tool={toolConfig} onChange={setToolConfig} />
           ) : (
-            <ProcessView project={project} onOpenConfig={() => go('config')} onSeeFiches={seeFiches} />
+            <ProcessView
+              project={project}
+              onOpenConfig={() => go('config')}
+              onSeeFiches={seeFiches}
+              tab={processTab}
+              onTabChange={setProcessTab}
+              annuaire={{ onOpenGraph: () => go('graph'), onOpenCatalogue: () => go('catalogue'), onOpenLaw: () => go('law'), onOpenObjet: openObjet, initialRulesCategorie: annuaireRules }}
+            />
           )}
           <Footer />
         </main>
