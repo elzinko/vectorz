@@ -7,8 +7,8 @@ product: cop1
 milestone: donnees-justes
 version:
 labels: [theme:mission-control]
-status: ready
-pr:
+status: shipped
+pr: "local (ba9c7111)"
 evidence: before-after
 created: 2026-12-01
 ---
@@ -77,4 +77,4 @@ même quand la machine est chargée.
 - Capturée puis groomée le 2026-12-01 par le run /goal du PO, sur la panne vue en direct. Cinq
   critères, deux surfaces (le démon, l'écran) : tient dans un sprint.
 - La lenteur de `ezk board show` elle-même n'est pas traitée ici. Voisine :
-  [Le coût de `avancement` ne croît plus avec le nombre de branches](20261129215402741_avancement-cout-croit-avec-les-branches.md).
+  [Le coût de `avancement` ne croît plus avec le nombre de branches](../20261129215402741_avancement-cout-croit-avec-les-branches.md).
