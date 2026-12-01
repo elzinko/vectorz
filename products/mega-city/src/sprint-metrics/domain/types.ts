@@ -71,6 +71,17 @@ export interface PrRetouchesSummary {
   indetermine: number;
 }
 
+/**
+ * Comment les fiches livrées du sprint sont arrivées sur main (fiche 20261128120000209) : lu dans le
+ * `pr:` de chaque fiche. `local` = `local (<sha>)` (flux sans GitHub), `github` = `#123`, `indetermine`
+ * = aucune référence lisible. Absent des anciens rapports et du rapport non daté.
+ */
+export interface IntegrationsSummary {
+  local: number;
+  github: number;
+  indetermine: number;
+}
+
 export interface StepsSummary {
   ventilated: boolean;
   note: string;
@@ -114,6 +125,7 @@ export interface SprintReport {
     shippedFeatures: ShippedFeaturesSummary;
     blockages: BlockagesSummary;
     prRetouches: PrRetouchesSummary;
+    integrations?: IntegrationsSummary;
   };
   /** Le lot scellé de CE sprint (périmètre « ce sprint », ADR-0068) — vide si `SPRINT.md` absent. */
   lot: LotSummary;

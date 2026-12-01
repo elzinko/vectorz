@@ -1,4 +1,4 @@
-import type { BlockagesSummary, PrRetouchesSummary, ShippedFeaturesSummary } from './types.js';
+import type { BlockagesSummary, IntegrationsSummary, PrRetouchesSummary, ShippedFeaturesSummary } from './types.js';
 
 /**
  * Vrai si `ts` tombe dans `]start, end]`, comparé comme un INSTANT. Git écrit ses dates en heure locale
@@ -13,6 +13,8 @@ function inWindow(ts: string, window: { startTs: string; endTs: string }): boole
 export interface ShippedFiche {
   id: string;
   mergedAt?: string;
+  /** Le `pr:` de la fiche tel qu'écrit (`#123`, `local (<sha>)`…) ; absent si vide. */
+  pr?: string;
 }
 
 /**
@@ -33,18 +35,53 @@ export function summarizeShippedFeatures(
   window: { startTs: string; endTs: string },
   lotIds: readonly string[] = [],
 ): ShippedFeaturesSummary {
-  const start = Date.parse(window.startTs);
-  const end = Date.parse(window.endTs);
-  const lot = new Set(lotIds);
-  const ids = fiches
-    .filter((f) => {
-      const at = f.mergedAt === undefined ? Number.NaN : Date.parse(f.mergedAt);
-      if (!Number.isFinite(at) || at <= start) return false;
-      return lot.size > 0 ? lot.has(f.id) : at <= end;
-    })
+  const ids = fichesShippedInSprint(fiches, window, lotIds)
     .map((f) => f.id)
     .sort();
   return { count: ids.length, ids };
+}
+
+/** Les fiches qui comptent pour CE sprint (règle de `summarizeShippedFeatures`), partagée avec `summarizeIntegrations`. */
+function fichesShippedInSprint(
+  fiches: readonly ShippedFiche[],
+  window: { startTs: string; endTs: string },
+  lotIds: readonly string[],
+): ShippedFiche[] {
+  const start = Date.parse(window.startTs);
+  const end = Date.parse(window.endTs);
+  const lot = new Set(lotIds);
+  return fiches.filter((f) => {
+    const at = f.mergedAt === undefined ? Number.NaN : Date.parse(f.mergedAt);
+    if (!Number.isFinite(at) || at <= start) return false;
+    return lot.size > 0 ? lot.has(f.id) : at <= end;
+  });
+}
+
+type IntegrationKind = keyof IntegrationsSummary;
+
+/**
+ * Lit le `pr:` d'une fiche : `#123` = PR GitHub ; `local (<sha>)`, `local (main <sha>)`,
+ * `local-squash <sha>` ou `main@<sha>` = intégration locale (un sha lisible est exigé). Tout le reste
+ * (vide, `local (squash-merge)`, `local (v0.9.0)`…) est indéterminé : on le dit, on ne le compte pas 0.
+ */
+function classifyIntegration(pr: string | undefined): IntegrationKind {
+  const ref = (pr ?? '').trim();
+  if (/^#\d+$/.test(ref)) return 'github';
+  if (/^(local\b|main@)/i.test(ref) && /\b[0-9a-f]{7,40}\b/i.test(ref)) return 'local';
+  return 'indetermine';
+}
+
+/** Comment les fiches livrées du sprint sont arrivées sur main : locale, PR GitHub, ou indéterminée (fiche 20261128120000209). */
+export function summarizeIntegrations(
+  fiches: readonly ShippedFiche[],
+  window: { startTs: string; endTs: string },
+  lotIds: readonly string[] = [],
+): IntegrationsSummary {
+  const summary: IntegrationsSummary = { local: 0, github: 0, indetermine: 0 };
+  for (const fiche of fichesShippedInSprint(fiches, window, lotIds)) {
+    summary[classifyIntegration(fiche.pr)] += 1;
+  }
+  return summary;
 }
 
 export interface BlockedEscalation {

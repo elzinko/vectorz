@@ -44,6 +44,19 @@ describe('collectSprintReport', () => {
     expect(report.kpi.prRetouches).toEqual({ total: 1, sansRetouche: 1, indetermine: 0 });
   });
 
+  it('flux local : deux fiches `local (<sha>)`, aucune PR → « 2 intégrations locales » de bout en bout', () => {
+    const ports = fixturePorts();
+    const repo = new StubRepoSource([
+      { id: 'a', mergedAt: '2026-08-30T09:45:00.000Z', pr: 'local (20d2e872)' },
+      { id: 'b', mergedAt: '2026-08-30T10:15:00.000Z', pr: 'local (main c45102b)' },
+    ]);
+    const report = collectSprintReport(input, { ...ports, repo });
+    expect(report.kpi.integrations).toEqual({ local: 2, github: 0, indetermine: 0 });
+    const md = renderSprintReportMarkdown(report);
+    expect(md).toContain('**2 intégrations locales**');
+    expect(md).not.toContain('0 PR');
+  });
+
   it('(iii) déterminisme : rejouer la collecte 2× sur les mêmes fixtures → chiffres identiques', () => {
     const first = collectSprintReport(input, fixturePorts());
     const second = collectSprintReport(input, fixturePorts());

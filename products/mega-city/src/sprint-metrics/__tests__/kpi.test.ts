@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   prSansRetouche,
   summarizeBlockages,
+  summarizeIntegrations,
   summarizePrRetouches,
   summarizeShippedFeatures,
   type PrCommitLike,
@@ -101,5 +102,45 @@ describe('summarizePrRetouches', () => {
       { mergedAt: '2026-08-29T09:30:00.000Z', commits: [agentCommit()] }, // hors fenêtre
     ];
     expect(summarizePrRetouches(prs, window)).toEqual({ total: 2, sansRetouche: 1, indetermine: 1 });
+  });
+});
+
+describe('summarizeIntegrations — la façon dont les fiches livrées du sprint sont arrivées sur main', () => {
+  const dedans = '2026-08-30T10:00:00.000Z';
+
+  it('une livraison `local (<sha>)` compte comme une intégration locale', () => {
+    const fiches = [
+      { id: 'a', mergedAt: dedans, pr: 'local (20d2e872)' },
+      { id: 'b', mergedAt: dedans, pr: 'local (main c45102b)' },
+    ];
+    expect(summarizeIntegrations(fiches, window)).toEqual({ local: 2, github: 0, indetermine: 0 });
+  });
+
+  it('une livraison `#123` compte comme une PR GitHub', () => {
+    expect(summarizeIntegrations([{ id: 'a', mergedAt: dedans, pr: '#123' }], window)).toEqual({
+      local: 0,
+      github: 1,
+      indetermine: 0,
+    });
+  });
+
+  it('une livraison sans référence lisible est indéterminée, jamais ignorée', () => {
+    const fiches = [
+      { id: 'a', mergedAt: dedans },
+      { id: 'b', mergedAt: dedans, pr: '' },
+      { id: 'c', mergedAt: dedans, pr: 'local (squash-merge)' },
+      { id: 'd', mergedAt: dedans, pr: 'superseded — fusionnée dans 20d2e872' },
+    ];
+    expect(summarizeIntegrations(fiches, window)).toEqual({ local: 0, github: 0, indetermine: 4 });
+  });
+
+  it('ne compte que les fiches du sprint (même périmètre que les fiches livrées)', () => {
+    const fiches = [
+      { id: 'du-lot', mergedAt: dedans, pr: 'local (20d2e872)' },
+      { id: 'autre', mergedAt: dedans, pr: 'local (20d2e873)' },
+      { id: 'hors-fenetre', mergedAt: '2026-08-29T10:00:00.000Z', pr: 'local (20d2e874)' },
+    ];
+    expect(summarizeIntegrations(fiches, window, ['du-lot'])).toEqual({ local: 1, github: 0, indetermine: 0 });
+    expect(summarizeIntegrations(fiches, window)).toEqual({ local: 2, github: 0, indetermine: 0 });
   });
 });

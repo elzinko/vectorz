@@ -1,6 +1,7 @@
 import {
   SPRINT_REPORT_SCHEMA,
   type BlockagesSummary,
+  type IntegrationsSummary,
   type LotSummary,
   type PrRetouchesSummary,
   type ShippedFeaturesSummary,
@@ -17,6 +18,8 @@ export interface BuildSprintReportInput {
   shippedFeatures: ShippedFeaturesSummary;
   blockages: BlockagesSummary;
   prRetouches: PrRetouchesSummary;
+  /** Les intégrations des fiches livrées (fiche 20261128120000209) ; absent = non mesuré. */
+  integrations?: IntegrationsSummary;
   /** Le lot scellé du sprint (ADR-0068) — `{ entries: [] }` si `SPRINT.md` absent. */
   lot: LotSummary;
   generatedAt: string;
@@ -52,6 +55,7 @@ export function buildSprintReport(input: BuildSprintReportInput): SprintReport {
       shippedFeatures: input.shippedFeatures,
       blockages: input.blockages,
       prRetouches: input.prRetouches,
+      ...(input.integrations !== undefined && { integrations: input.integrations }),
     },
     lot: input.lot,
     steps: {

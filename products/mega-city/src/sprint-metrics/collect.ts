@@ -1,5 +1,5 @@
 import { computeSprintWindow } from './domain/duration.js';
-import { summarizeBlockages, summarizePrRetouches, summarizeShippedFeatures } from './domain/kpi.js';
+import { summarizeBlockages, summarizeIntegrations, summarizePrRetouches, summarizeShippedFeatures } from './domain/kpi.js';
 import { parseSprintLot } from './domain/lot.js';
 import { buildSprintReport } from './domain/report.js';
 import { attributeTokens } from './domain/tokens.js';
@@ -98,11 +98,10 @@ export function collectSprintReport(input: CollectSprintReportInput, ports: Spri
     mode: input.reviewMode, // mode DÉDUIT au rapport (fiche 20261017110956989) — l'attribution reste pure
   };
   const blockages = summarizeBlockages(ports.journal.listBlockedEscalations(input.projectRoot), window);
-  const shippedFeatures = summarizeShippedFeatures(
-    ports.repo.listShippedFiches(input.repoRoot),
-    window,
-    lot.entries.map((e) => e.id),
-  );
+  const shippedFiches = ports.repo.listShippedFiches(input.repoRoot);
+  const lotIds = lot.entries.map((e) => e.id);
+  const shippedFeatures = summarizeShippedFeatures(shippedFiches, window, lotIds);
+  const integrations = summarizeIntegrations(shippedFiches, window, lotIds);
   const prRetouches = summarizePrRetouches(
     ports.repo.listMergedPrs(input.repoRoot, window.startTs),
     window,
@@ -116,6 +115,7 @@ export function collectSprintReport(input: CollectSprintReportInput, ports: Spri
     shippedFeatures,
     blockages,
     prRetouches,
+    integrations,
     lot,
     generatedAt,
     ...header,

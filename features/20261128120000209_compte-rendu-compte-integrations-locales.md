@@ -33,9 +33,9 @@ Le compte rendu compte les livraisons `local (<sha>)` comme des intégrations. E
 
 ## Critères d'acceptation
 
-- [ ] Un sprint de deux livraisons locales affiche « 2 intégrations locales ».
-- [ ] Un sprint avec PR GitHub garde son affichage actuel.
-- [ ] Une livraison sans référence lisible est comptée « indéterminée ».
+- [x] Un sprint de deux livraisons locales affiche « 2 intégrations locales ».
+- [x] Un sprint avec PR GitHub garde son affichage actuel.
+- [x] Une livraison sans référence lisible est comptée « indéterminée ».
 
 ## Comment vérifier
 

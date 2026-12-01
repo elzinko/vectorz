@@ -122,3 +122,56 @@ describe('en-tête du compte rendu : numéro continu, but complet, branche', () 
     expect(renderSprintReportMarkdown(report).endsWith('\n## Abandon\n\nplus de budget\n')).toBe(true);
   });
 });
+
+describe('intégrations locales dans le compte rendu (fiche 20261128120000209)', () => {
+  const localFlow = {
+    ...baseInput,
+    shippedFeatures: { count: 2, ids: ['a', 'b'] },
+    prRetouches: { total: 0, sansRetouche: 0, indetermine: 0 },
+    integrations: { local: 2, github: 0, indetermine: 0 },
+  };
+
+  it('un sprint de deux livraisons locales affiche « 2 intégrations locales », jamais « 0 PR »', () => {
+    const md = renderSprintReportMarkdown(buildSprintReport(localFlow));
+    expect(md).toContain('**2 intégrations locales**');
+    expect(md).toContain('**Intégrations** : 2 intégrations locales');
+    expect(md).not.toMatch(/mergé \*\*0 PR\*\*/);
+    expect(md).not.toContain('0 PR mergée(s)');
+  });
+
+  it('une seule livraison locale s’écrit au singulier', () => {
+    const md = renderSprintReportMarkdown(
+      buildSprintReport({ ...localFlow, integrations: { local: 1, github: 0, indetermine: 0 } }),
+    );
+    expect(md).toContain('**1 intégration locale**');
+  });
+
+  it('une livraison sans référence lisible est dite indéterminée', () => {
+    const md = renderSprintReportMarkdown(
+      buildSprintReport({ ...localFlow, integrations: { local: 1, github: 0, indetermine: 1 } }),
+    );
+    expect(md).toContain('**1 intégration locale** et **1 indéterminée**');
+  });
+
+  it('toutes indéterminées : on le dit, sans écrire 0 intégration', () => {
+    const md = renderSprintReportMarkdown(
+      buildSprintReport({ ...localFlow, integrations: { local: 0, github: 0, indetermine: 2 } }),
+    );
+    expect(md).toContain('**2 intégrations indéterminées**');
+    expect(md).not.toContain('0 intégration');
+  });
+
+  it('un sprint avec PR GitHub garde son affichage actuel', () => {
+    const md = renderSprintReportMarkdown(
+      buildSprintReport({ ...baseInput, integrations: { local: 0, github: 1, indetermine: 0 } }),
+    );
+    expect(md).toContain('mergé **1 PR** sur la fenêtre');
+    expect(md).toContain('**Retouches PR** : 1 PR mergée(s)');
+    expect(md).not.toContain('intégration');
+  });
+
+  it('un ancien rapport sans `integrations` se rend comme avant', () => {
+    const md = renderSprintReportMarkdown(buildSprintReport(baseInput));
+    expect(md).toContain('mergé **1 PR** sur la fenêtre');
+  });
+});

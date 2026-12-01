@@ -27,6 +27,13 @@ export function parseShipDates(gitLogOutput: string): Map<string, string> {
   return map;
 }
 
+/** CŒUR PUR — la valeur du `pr:` d'une fiche (`#123`, `"local (20d2e872)"`…), sans guillemets ; `undefined` si vide ou absente. */
+export function parseFichePr(content: string): string | undefined {
+  const raw = /^pr:[ \t]*(.*)$/m.exec(content)?.[1] ?? '';
+  const value = raw.trim().replace(/^"(.*)"$/, '$1').trim();
+  return value === '' ? undefined : value;
+}
+
 /** Lanceur `gh` injectable : permet de prouver, en test, que la garde github:false ne touche pas au réseau. */
 export type GhRunner = (repoRoot: string, args: string[]) => string;
 const defaultGhRunner: GhRunner = (repoRoot, args) =>
@@ -90,13 +97,17 @@ export class GitGhRepoSource implements RepoSource {
         const content = readFileSync(join(doneDir, f), 'utf8');
         const id = /^id:\s*"?(\S+?)"?\s*$/m.exec(content)?.[1] ?? f;
         const status = /^status:\s*"?([^"\s#]+)/m.exec(content)?.[1] ?? '';
-        return { id, status, relPath };
+        return { id, status, relPath, pr: parseFichePr(content) };
       })
       // Vélocité = fiches réellement LIVRÉES. Une fiche `superseded` (clôturée sans
       // livraison) vit aussi dans done/ mais ne compte pas — idem futurs `merged`/`split`.
       .filter((r) => r.status === 'shipped')
       // Fallback par fiche (git log unitaire) seulement pour un `shipped` absent du lot — rare, jamais 313 spawns.
-      .map((r) => ({ id: r.id, mergedAt: shipDates.get(r.relPath) ?? this.ficheMergedAt(repoRoot, r.relPath) }));
+      .map((r) => ({
+        id: r.id,
+        mergedAt: shipDates.get(r.relPath) ?? this.ficheMergedAt(repoRoot, r.relPath),
+        pr: r.pr,
+      }));
   }
 
   listMergedPrs(repoRoot: string, sinceIso?: string): MergedPrRecord[] {

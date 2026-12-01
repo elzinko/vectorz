@@ -20,6 +20,24 @@ function headerLines(sprint: SprintReport['sprint']): string[] {
   return lines.length === 0 ? [] : ['## En-tête', '', ...lines, ''];
 }
 
+const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * Les morceaux de phrase d'un sprint en FLUX LOCAL, ou `undefined` pour un sprint avec PR GitHub (ou un
+ * rapport sans mesure des intégrations) qui garde son affichage « PR » (fiche 20261128120000209).
+ * Une livraison sans référence lisible est dite « indéterminée », jamais comptée zéro.
+ */
+function localIntegrationParts(report: SprintReport): string[] | undefined {
+  const integrations = report.kpi.integrations;
+  if (integrations === undefined || integrations.github > 0 || report.kpi.prRetouches.total > 0) return undefined;
+  const { local, indetermine } = integrations;
+  if (local === 0 && indetermine === 0) return undefined;
+  if (local === 0) return [plural(indetermine, 'intégration indéterminée', 'intégrations indéterminées')];
+  const parts = [plural(local, 'intégration locale', 'intégrations locales')];
+  if (indetermine > 0) parts.push(plural(indetermine, 'indéterminée', 'indéterminées'));
+  return parts;
+}
+
 /** La section « Abandon », ajoutée en toute fin du compte rendu d'un sprint abandonné. */
 function abandonLines(report: SprintReport): string[] {
   return report.abandon === undefined ? [] : ['## Abandon', '', report.abandon, ''];
@@ -46,10 +64,15 @@ export function renderSprintReportMarkdown(report: SprintReport): string {
     const tokensPhrase = tokensMeasured
       ? `consommé **${report.tokens.totalTokens} tokens** (grain \`sprint\`${report.tokens.note ? `, ${report.tokens.note}` : ''})`
       : `ses jetons ne sont **pas mesurés pour ce sprint**${report.tokens.note ? ` (${report.tokens.note})` : ''}`;
+    const localParts = localIntegrationParts(report);
+    const mergedPhrase =
+      localParts === undefined
+        ? `mergé **${report.kpi.prRetouches.total} PR**`
+        : `compté ${localParts.map((p) => `**${p}**`).join(' et ')}`;
     lines.push(
       `Le sprint **${report.sprint.slug}** a duré **${fmtDuration(report.duration.ms)}**, et ${tokensPhrase}. ` +
         `Il a livré **${report.kpi.shippedFeatures.count} fiche(s)**, essuyé **${report.kpi.blockages.count} blocage(s)** ` +
-        `et mergé **${report.kpi.prRetouches.total} PR** sur la fenêtre.`,
+        `et ${mergedPhrase} sur la fenêtre.`,
     );
   }
   lines.push('');
@@ -101,9 +124,12 @@ export function renderSprintReportMarkdown(report: SprintReport): string {
   for (const b of report.kpi.blockages.events) {
     lines.push(`  - ${b.ts}${b.detail ? ` — ${b.detail}` : ''}`);
   }
+  const localParts = localIntegrationParts(report);
   lines.push(
-    `- **Retouches PR** : ${report.kpi.prRetouches.total} PR mergée(s), ` +
-      `${report.kpi.prRetouches.sansRetouche} sans retouche confirmée, ${report.kpi.prRetouches.indetermine} indéterminée(s)`,
+    localParts === undefined
+      ? `- **Retouches PR** : ${report.kpi.prRetouches.total} PR mergée(s), ` +
+          `${report.kpi.prRetouches.sansRetouche} sans retouche confirmée, ${report.kpi.prRetouches.indetermine} indéterminée(s)`
+      : `- **Intégrations** : ${localParts.join(' et ')}`,
   );
   lines.push('');
   lines.push(`_Rapport généré le ${report.generatedAt} — schéma \`${report.schema}\`._`);

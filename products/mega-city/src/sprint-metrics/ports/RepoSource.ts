@@ -4,6 +4,8 @@ export interface ShippedFicheRecord {
   id: string;
   /** Date d'ajout à `features/done/` (proxy du ship). `undefined` si non datable. */
   mergedAt?: string;
+  /** Le `pr:` de la fiche tel qu'écrit (`#123`, `local (<sha>)`…) ; absent si vide. */
+  pr?: string;
 }
 
 export interface PrCommitRecord {
