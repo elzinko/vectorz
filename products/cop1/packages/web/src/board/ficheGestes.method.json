@@ -5,7 +5,8 @@
     { "domaine": "backlog", "verbe": "groom-milestone" },
     { "domaine": "backlog", "verbe": "version" },
     { "domaine": "release", "verbe": null },
-    { "domaine": "retro", "verbe": "decide" }
+    { "domaine": "retro", "verbe": "decide" },
+    { "domaine": "dor", "verbe": "threshold" }
   ],
   "skills": [{ "id": "ezk-backlog", "sousCommandes": ["help", "init", "list", "add", "groom", "ready", "next", "plan", "review", "reconcile", "ship", "regen", "aggregate", "version"] }]
 }

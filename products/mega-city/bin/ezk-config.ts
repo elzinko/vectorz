@@ -13,6 +13,12 @@
  *   ezk config github on|off             # (dé)connecte GitHub
  *   ezk config github <cap> on|off       # granulaire (pr|ci|codex-review)
  *   ezk config integration local-squash|push-ff   # sans PR : comment une story arrive sur main
+ *   ezk config review adverse run|skip   # la revue adverse avant fusion (skip = mode POC, AFFAIBLIT un contrôle)
+ *   ezk config release gate on|off       # la gate de release avant l'étiquette (off AFFAIBLIT un contrôle)
+ *   ezk config grooming all|none         # le menu de groom : toutes les techniques du catalogue, ou aucune
+ *
+ * `review adverse skip` et `release gate off` sont des réglages du PO : aucun agent d'un run autonome
+ * ne les lance (ils retirent un contrôle).
  *
  * `install` / `uninstall` sont HORS PÉRIMÈTRE (axe 1 de la fiche 20260916225506858 —
  * rendre le plugin disponible par projet, non couvert ici).
@@ -26,12 +32,15 @@ import {
   githubCapabilities,
   groomingTechniques,
   integrationStrategy,
+  writeAdverseReviewConfig,
   writeGithubConfig,
+  writeGroomingConfig,
   writeIntegrationConfig,
+  writeReleaseGateConfig,
 } from '../src/loaders/project-config.js';
 import { modelsText, releaseGateText } from '../src/core/config-text.js';
 import { groomingStatusText } from '../src/core/grooming-config.js';
-import { INTEGRATION_STRATEGIES, type IntegrationStrategy } from '../src/core/project-config.js';
+import { type AdverseReview, INTEGRATION_STRATEGIES, type IntegrationStrategy } from '../src/core/project-config.js';
 import { githubStatusText } from '../src/core/project-config.js';
 import { configShowData } from '../src/io/config-show.js';
 import { EFFORTS, ROLES, TIERS } from '../src/core/model-config.js';
@@ -45,6 +54,10 @@ const base = process.env.INIT_CWD ?? process.cwd();
 // Le projet désigné (`ezk --root <projet> config …`) prime sur le dossier courant.
 const target = projectRootOrExit(base);
 const CAP_KEYS: readonly GithubCapKey[] = ['pr', 'ci', 'codex-review'];
+// Les valeurs que les réglages du process acceptent (l'écran les montre : un test les relit ici).
+const ADVERSE_VALUES: readonly AdverseReview[] = ['run', 'skip'];
+const ON_OFF = ['on', 'off'] as const;
+const GROOMING_VALUES = ['all', 'none'] as const;
 
 function fail(message: string): never {
   console.error(message);
@@ -63,6 +76,11 @@ function usage(): void {
       '  ezk config github on|off           (dé)connecte GitHub',
       '  ezk config github <cap> on|off     granulaire (pr|ci|codex-review)',
       '  ezk config integration local-squash|push-ff   sans PR : comment une story arrive sur main',
+      '  ezk config review adverse run|skip   la revue adverse avant fusion (skip = mode POC)',
+      '  ezk config release gate on|off       la gate de release avant l’étiquette d’une version',
+      '  ezk config grooming all|none         le menu de groom : toutes les techniques, ou aucune',
+      '  ⚠ « review adverse skip » et « release gate off » AFFAIBLISSENT un contrôle : ce sont des réglages du PO,',
+      '    aucun agent d’un run autonome ne les lance.',
       '  ezk config roles|modeles|agents …  règle les modèles par agent',
       '  ezk config --help | -h             cette aide',
     ].join('\n'),
@@ -172,6 +190,31 @@ function parseOnOff(word: string | undefined, ctx: string): boolean {
   fail(`ezk:config ${ctx} : attendu 'on' ou 'off', reçu '${word ?? '(rien)'}'.`);
 }
 
+/** Une valeur de la liste, et une seule : un mot inconnu, manquant ou en trop sort en 2 AVANT d'écrire. */
+function oneOf<T extends string>(ctx: string, words: readonly string[], allowed: readonly T[]): T {
+  const word = words[0];
+  if (word === undefined || words.length > 1) fail(`ezk:config ${ctx} <${allowed.join('|')}> : une valeur, et une seule.`);
+  if (!(allowed as readonly string[]).includes(word)) {
+    fail(`ezk:config ${ctx} : valeur inconnue « ${word} » (attendues : ${allowed.join(', ')}).`);
+  }
+  return word as T;
+}
+
+/** Écrit par `write`, dit le fichier (et l'avertissement s'il y en a un), puis le statut relu. Un YAML malformé sort en 1. */
+function writeSetting(write: () => string, warning?: string): never {
+  let file: string;
+  try {
+    file = write();
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+  console.log(`Écrit : ${file}`);
+  if (warning) console.log(`⚠ ${warning}`);
+  printStatus(target.root);
+  process.exit(0);
+}
+
 const argv = target.rest;
 
 // `--help` / `-h` : l'usage, code 0 — AVANT la rétro-compat « un mot = une racine » (sinon `--help`
@@ -210,6 +253,43 @@ if (argv[0] === 'integration') {
   console.log(`Écrit : ${file}`);
   printStatus(target.root);
   process.exit(0);
+}
+
+// `review adverse run|skip` : la revue adverse (fiche 20261130184136504). `skip` retire le plancher de toute fusion.
+if (argv[0] === 'review') {
+  if (argv[1] !== 'adverse') fail('ezk:config review : seul « adverse » se règle (ezk config review adverse run|skip).');
+  const review = oneOf('review adverse', argv.slice(2), ADVERSE_VALUES);
+  writeSetting(
+    () => writeAdverseReviewConfig(target.root, review),
+    review === 'skip' ? 'review.adverse skip affaiblit un contrôle : plus de revue adverse avant fusion (réglage du PO).' : undefined,
+  );
+}
+
+// `release gate on|off` : la gate de release. `off` laisse poser l'étiquette sans contrôle.
+if (argv[0] === 'release') {
+  if (argv[1] !== 'gate') fail('ezk:config release : seule « gate » se règle (ezk config release gate on|off).');
+  const gate = oneOf('release gate', argv.slice(2), ON_OFF);
+  writeSetting(
+    () => writeReleaseGateConfig(target.root, gate),
+    gate === 'off' ? 'release.gate off affaiblit un contrôle : l’étiquette d’une version n’est plus bloquée par la gate (réglage du PO).' : undefined,
+  );
+}
+
+// `grooming all|none` : le menu de groom, toutes les techniques du catalogue ou aucune.
+if (argv[0] === 'grooming') {
+  const techniques = oneOf('grooming', argv.slice(1), GROOMING_VALUES);
+  // Un YAML malformé n'est pas lu ici : c'est l'écrivain qui le refuse, avec son message.
+  const replaced = ((): boolean => {
+    try {
+      return groomingTechniques(target.root).mode === 'selection';
+    } catch {
+      return false;
+    }
+  })();
+  writeSetting(
+    () => writeGroomingConfig(target.root, techniques),
+    replaced ? `La sélection par technique du fichier est remplacée par « ${techniques} ».` : undefined,
+  );
 }
 
 // `roles` / `modeles` / `agents` : régler la config des modèles (projet visé).

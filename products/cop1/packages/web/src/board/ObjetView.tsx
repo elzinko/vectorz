@@ -14,6 +14,8 @@ import { FileRow, type OpenFile } from './FileView.js';
 import { EMPTY_FILTERS, STAGE_LABEL, applyCriteria, buildRows } from './fichesListModel.js';
 import type { FichesOpen } from './FichesView.js';
 import { markdownDocument } from './markdownDocument.js';
+import { CommandHint } from './PlanBits.js';
+import { PROCESS_GESTES } from './pluginModel.js';
 import { ConvoqueComposeLance, ConvoquePar, PlaceDansLaMethode } from './PlaceInMethod.js';
 import { type DorData, isDorData, isRegleObjet } from './onDemandModel.js';
 import { type OnDemandState, dorUrl, lawObjectUrl, useOnDemand } from './useOnDemand.js';
@@ -551,11 +553,13 @@ function DorAjouts({ dor }: { dor: DorData }): JSX.Element {
           </ul>
         )}
       </Fact>
-      <Fact lab="Seuil de lot">{dor.seuilDeLot ?? 'aucun'}</Fact>
+      <Fact lab="Seuil de lot">
+        {dor.seuilDeLot ?? 'aucun'} <CommandHint {...PROCESS_GESTES.dorThreshold} />
+      </Fact>
       <Fact lab="Se modifie">
         <span className="note">
-          dans le fichier <code>{dor.emplacement}</code>
-          {dor.fichier ? '' : ' (absent : le socle seul)'} : aucune commande ne l’écrit
+          les critères ajoutés : à la main, dans le fichier <code>{dor.emplacement}</code>
+          {dor.fichier ? '' : ' (absent : le socle seul)'}, car chacun est une table ; le seuil de lot : par la commande « Modifier »
         </span>
       </Fact>
     </>

@@ -20,13 +20,13 @@ import {
   reservationInProse,
 } from '../core/dor-manifest.js';
 import { DOR_BASE, type DorShow, buildDorShow } from '../core/dor-show.js';
-import { DOR_FILE_NAMES, loadDor } from '../loaders/dor.js';
+import { DOR_FILE_NAMES, loadDor, writeDorThreshold } from '../loaders/dor.js';
 import { PROJECT_CONFIG_DIR } from '../loaders/project-config.js';
 import { loadFiches } from '../loaders/fiches.js';
 import { collectInProgressIds } from './sessions-collect.js';
 
 export interface DorRun {
-  verb: 'check' | 'show' | 'health';
+  verb: 'check' | 'show' | 'health' | 'threshold';
   /** Les arguments du verbe (`check` : l'id de la fiche). */
   args: string[];
   /** Le projet visé, absolu. */
@@ -187,7 +187,44 @@ function health(run: DorRun, manifest: DorManifest): number {
   return 1;
 }
 
+/** Le seuil demandé : un entier ≥ 1 en chiffres, ou `none` (null). `undefined` quand le mot n'est ni l'un ni l'autre. */
+function parseThreshold(word: string): number | null | undefined {
+  if (word === 'none') return null;
+  const n = /^[0-9]+$/.test(word) ? Number(word) : 0;
+  return Number.isSafeInteger(n) && n >= 1 ? n : undefined;
+}
+
+/**
+ * `ezk dor threshold <n>|none` : écrit `health.min-ready` dans `.vectorz/dor.yml` (fiche 20261130184136504).
+ * La valeur est validée AVANT d'écrire (code 2) ; un fichier malformé n'est jamais écrasé (code 1). Il ne
+ * lit pas le manifeste : un fichier dont les critères sont à corriger se règle quand même.
+ */
+function threshold(run: DorRun): number {
+  const word = run.args[0];
+  const value = word === undefined || run.args.length > 1 ? undefined : parseThreshold(word);
+  if (value === undefined) {
+    const got = run.args.length === 0 ? '(rien)' : run.args.map((a) => `« ${a} »`).join(' ');
+    run.err(`Usage : ezk dor threshold <n>|none [--root <projet>] — un entier ≥ 1 ou « none » (reçu ${got}).\n`);
+    return 2;
+  }
+  let file: string | undefined;
+  try {
+    file = writeDorThreshold(run.root, value);
+  } catch (error) {
+    run.err(`${error instanceof Error ? error.message : String(error)}\n`);
+    return 1;
+  }
+  if (file === undefined) {
+    run.out("Rien à retirer : aucun seuil de lot n'est déclaré.\n");
+    return 0;
+  }
+  run.out(`Écrit : ${file}\n`);
+  run.out(value === null ? 'Seuil de lot : retiré (informatif).\n' : `Seuil de lot (health.min-ready) : ${value}\n`);
+  return 0;
+}
+
 export function runDor(run: DorRun): number {
+  if (run.verb === 'threshold') return threshold(run);
   const loaded = manifestOf(run.root);
   if ('problem' in loaded) {
     run.err(`${loaded.problem}\n`);

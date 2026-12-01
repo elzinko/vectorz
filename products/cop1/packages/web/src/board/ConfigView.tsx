@@ -3,10 +3,10 @@
  *
  * La page « Configuration » d'un projet, en lecture, rangée en quatre blocs : Projet, Process (dans
  * l'ordre du flux), Niveaux (performant / standard / économe → modèle → effort) et Plugins. Un seul
- * « i » par ligne de réglage, à droite. Un réglage que la méthode sait écrire (niveaux) porte un geste
- * qui MONTRE sa commande (`CommandHint`, fiche 20261128093846682) ; les autres disent dans leur « i »
- * le fichier et la clé où les changer, sans bouton ni commande inventée. La ligne GitHub ouvre la
- * page du plugin (`PluginView`).
+ * « i » par ligne de réglage, à droite. Un réglage que la méthode sait écrire (niveaux, grooming, revue
+ * adverse, gate de release) porte un geste qui MONTRE sa commande (`CommandHint`, fiches 20261128093846682
+ * et 20261130184136504) ; les autres (critères de la DoR, contrôles de la gate, qui sont des tables) se
+ * lisent seulement, avec leur fichier nommé. La ligne GitHub ouvre la page du plugin (`PluginView`).
  *
  * Pour un projet surveillé, la config vient de la méthode (`ezk config show --json`, contrat v2, ADR-086) :
  * les contrôles de la gate, la commande de tests et les libellés français des niveaux y sont publiés.
@@ -44,7 +44,7 @@ import type { BoardProject, PlanState } from './types.js';
 import { InfoButton, PageHead } from './Chrome.js';
 import { NonPublieParce } from './ObjetView.js';
 import { CommandHint } from './PlanBits.js';
-import { FILE_SETTINGS, fileSettingText, githubSettingCount, githubState, levelGeste } from './pluginModel.js';
+import { PROCESS_GESTES, githubSettingCount, githubState, levelGeste } from './pluginModel.js';
 
 interface ConfigViewProps {
   project: BoardProject;
@@ -256,8 +256,9 @@ function ProcessBlock({
         <InfoButton text="Les étapes de la méthode que ce projet peut régler, dans l'ordre du process. Source : ezk config show --json." />
       </h3>
       <div className="psub">Préparer les fiches</div>
-      <SettingRow lab="Grooming" info={`Les techniques que l'agent applique quand il groome une fiche, telles que la config les pré-règle. ${fileSettingText(FILE_SETTINGS.grooming)}`}>
+      <SettingRow lab="Grooming" info="Les techniques que l'agent applique quand il groome une fiche, telles que la config les pré-règle : toutes (all), aucune (none), ou une sélection par technique, qui s'écrit dans .vectorz/config.yml (clé grooming.techniques). Source : ezk config show --json.">
         {groomingText(config.groomingTechniques)}
+        {config.groomingTechniques && <CommandHint {...PROCESS_GESTES.grooming} />}
       </SettingRow>
       <SettingRow lab="DoR" onOpen={() => onOpenObjet(DOR_REF)} info="Ce que « prête » veut dire pour une fiche : le socle de la méthode, plus les ajouts du projet. Source : ezk dor show --json (ajouts[]).">
         <span className="chip ok">oui</span>
@@ -272,13 +273,15 @@ function ProcessBlock({
       </SettingRow>
       <SettingRow
         lab="Revue adverse"
-        info={`Un second agent cherche à casser le travail avant la livraison. « non » = mode POC, posé par un humain. ${fileSettingText(FILE_SETTINGS.adverseReview)}`}
+        info="Un second agent cherche à casser le travail avant la livraison. « non » = mode POC (skip) : ce réglage AFFAIBLIT un contrôle, il appartient au PO et aucun agent d'un run autonome ne le lance. Il s'écrit dans .vectorz/config.yml (clé review.adverse)."
       >
         <YesNo value={config.adverseReview === undefined ? undefined : config.adverseReview === 'run'} />
+        {config.adverseReview !== undefined && <CommandHint {...PROCESS_GESTES.adverseReview} />}
       </SettingRow>
       <div className="psub">Livrer une version</div>
-      <SettingRow lab="Gate de release" info={`La porte qui bloque l'étiquette d'une version tant qu'un contrôle échoue. ${fileSettingText(FILE_SETTINGS.releaseGate)}`}>
+      <SettingRow lab="Gate de release" info="La porte qui bloque l'étiquette d'une version tant qu'un contrôle échoue. « non » (off) AFFAIBLIT un contrôle : ce réglage appartient au PO et aucun agent d'un run autonome ne le lance. Il s'écrit dans .vectorz/config.yml (clé release.gate).">
         <YesNo value={config.releaseGate} />
+        {config.releaseGate !== undefined && <CommandHint {...PROCESS_GESTES.releaseGate} />}
       </SettingRow>
       <PassRow
         lab="Cohérence du lot"

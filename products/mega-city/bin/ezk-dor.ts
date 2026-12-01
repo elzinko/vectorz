@@ -5,6 +5,7 @@
  *   ezk dor show   [--root <projet>]        les slots déclarés dans .vectorz/dor.yml, et le seuil de lot
  *   ezk dor check  <id> [--root <projet>]   la fiche tient-elle les slots du projet ? (code 1 sinon)
  *   ezk dor health [--root <projet>]        prêtes / pas prêtes, et le seuil de lot (code 1 s'il est insuffisant)
+ *   ezk dor threshold <n>|none [--root <projet>]   ÉCRIT le seuil de lot (health.min-ready, entier ≥ 1) ; none le retire
  *
  * Le contrat vit dans le projet : `.vectorz/dor.yml` (voir `.vectorz/dor.example.yml`). ABSENT = le socle
  * 3+1 seul, rien ne change. Le projet visé : `--root`, sinon `EZK_ROOT`, sinon la racine git du dossier
@@ -22,8 +23,10 @@ const here = process.env.INIT_CWD || process.cwd();
 // Pas de bandeau « Projet visé » : chaque sortie de `ezk dor` nomme déjà ce qu'elle traite.
 const { root, rest } = projectRootOrExit(gitFacts(here).toplevel ?? resolve(here), undefined, { announce: false });
 const [verb, ...args] = rest;
-if (verb !== 'check' && verb !== 'show' && verb !== 'health') {
-  console.error('Usage : ezk dor show|health [--root <projet>] · ezk dor check <id> [--root <projet>]');
+if (verb !== 'check' && verb !== 'show' && verb !== 'health' && verb !== 'threshold') {
+  console.error(
+    'Usage : ezk dor show|health [--root <projet>] · ezk dor check <id> [--root <projet>] · ezk dor threshold <n>|none [--root <projet>]',
+  );
   process.exit(2);
 }
 

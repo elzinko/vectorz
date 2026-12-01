@@ -10,7 +10,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { PROJECT_CONFIG_DIR } from './project-config.js';
+import { PROJECT_CONFIG_DIR, openYamlDocument, saveYamlDocument, setNestedKey } from './project-config.js';
 
 /** Noms acceptés ; `.yml` prioritaire s'il coexiste avec `.yaml`. */
 export const DOR_FILE_NAMES = ['dor.yml', 'dor.yaml'] as const;
@@ -33,4 +33,26 @@ export function loadDor(projectRoot: string): LoadedDor | undefined {
     }
   }
   return undefined;
+}
+
+/** Le fichier du manifeste : l'existant (`.yml` prioritaire), sinon `.vectorz/dor.yml`. */
+function dorFile(projectRoot: string): string {
+  const files = DOR_FILE_NAMES.map((name) => join(projectRoot, PROJECT_CONFIG_DIR, name));
+  return files.find((file) => existsSync(file)) ?? (files[0] as string);
+}
+
+/**
+ * Écrit le seuil de lot (`health.min-ready`) dans `.vectorz/dor.yml`, sans toucher aux critères ajoutés ni
+ * aux commentaires. `null` retire le seuil (et la table `health` si elle devient vide) ; sans fichier il n'y
+ * a rien à retirer (fichier absent, ou sans seuil) : rien n'est créé ni réécrit et la fonction rend `undefined`. Un YAML malformé lève sans rien écraser.
+ * Renvoie le chemin écrit. La valeur (entier ≥ 1) est validée par l'appelant.
+ */
+export function writeDorThreshold(projectRoot: string, threshold: number | null): string | undefined {
+  const file = dorFile(projectRoot);
+  if (threshold === null && !existsSync(file)) return undefined;
+  const doc = openYamlDocument(file, 'Manifeste DoR illisible');
+  if (threshold === null && doc.getIn(['health', 'min-ready']) === undefined) return undefined;
+  setNestedKey(doc, 'health', 'min-ready', threshold ?? undefined);
+  saveYamlDocument(file, doc);
+  return file;
 }

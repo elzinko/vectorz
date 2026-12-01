@@ -45,24 +45,26 @@ La page DoR dit de même pour le seuil de lot.
 
 ## Critères d'acceptation
 
-- [ ] Chaque commande écrit sa valeur, garde le reste du fichier, et sort en 2 sur une valeur inconnue sans rien
+- [x] Chaque commande écrit sa valeur, garde le reste du fichier, et sort en 2 sur une valeur inconnue sans rien
   écrire ; un test par commande, sur un dépôt jetable.
-- [ ] Après chaque écriture, `ezk config show --json` ou `ezk dor show --json` publie la nouvelle valeur.
-- [ ] La page Configuration montre « Modifier » et la commande exacte pour revue adverse, gate de release et
+- [x] Après chaque écriture, `ezk config show --json` ou `ezk dor show --json` publie la nouvelle valeur.
+- [x] La page Configuration montre « Modifier » et la commande exacte pour revue adverse, gate de release et
   grooming ; la page DoR pour le seuil de lot. Plus aucune de ces lignes ne dit « aucune commande ».
-- [ ] Chaque commande montrée est rejouée avec le vrai `ezk` sur un clone jetable, dans l'état où l'écran l'offre
+- [x] Chaque commande montrée est rejouée avec le vrai `ezk` sur un clone jetable, dans l'état où l'écran l'offre
   (fichier présent, fichier absent) ; le tableau des essais est dans la note de livraison.
-- [ ] `ezk help` liste les nouvelles écritures ; la gate complète de la méthode est verte.
-- [ ] Capture avant / après des pages Configuration et DoR.
+- [x] `ezk help` liste les nouvelles écritures ; la gate complète de la méthode est verte.
+- [x] Capture avant / après des pages Configuration et DoR.
 
 ## Comment vérifier
 
 - `pnpm --dir products/mega-city gate`
 - sur un clone jetable : `ezk --root <clone> config review adverse skip` puis `ezk --root <clone> config show --json`
 - l'adresse de l'instance de mission control → Configuration → Process ; Configuration → DoR
+- Preuves d'écran : Configuration [avant](../docs/pr-evidence/20261130184136504/config-avant.png) / [après](../docs/pr-evidence/20261130184136504/config-apres.png) · DoR [avant](../docs/pr-evidence/20261130184136504/dor-avant.png) / [après](../docs/pr-evidence/20261130184136504/dor-apres.png)
 
 ## Notes / décisions
 
 - 2026-11-30 — Fiche née de l'inventaire des boutons de la maquette. La maquette dit « mission control lance la
   commande » ; ici l'écran la montre, comme pour tous les réglages déjà livrés. À confirmer par le PO.
 - 2026-11-30 — Réserves du product-owner virtuel (DoR, GO). `grooming all` active toutes les techniques du catalogue, `none` n'en active aucune. `dor threshold none` retire le seuil. L'aide de `ezk` dit que `release gate off` et `review adverse skip` affaiblissent un contrôle. Ces commandes sont des réglages du PO : aucun agent d'un run autonome ne les lance.
+2026-12-01 — Livrée. Quatre commandes nouvelles règlent un projet sans éditer le YAML à la main : `ezk config review adverse run|skip`, `ezk config release gate on|off`, `ezk config grooming all|none`, `ezk dor threshold <n>|none`. Chacune garde les commentaires et les clés voisines du fichier (même écrivain que `config github`), refuse une valeur inconnue en code 2 sans rien écrire, et refuse un YAML malformé en code 1 sans l'écraser. L'aide dit que `release gate off` et `review adverse skip` affaiblissent un contrôle, et qu'aucun run autonome ne les lance. La page Configuration pose « Modifier » sur revue adverse, gate de release et grooming ; la page DoR sur le seuil de lot ; chaque geste montre la commande exacte, mission control ne la lance pas. Vingt essais rejoués sur un clone jetable, tous conformes ; les valeurs montrées sont confrontées par test au source de la méthode.

@@ -8,8 +8,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  FILE_SETTINGS,
+  ADVERSE_REVIEW_VALUES,
   GITHUB_CAPS,
+  GROOMING_VALUES,
   githubAllGestes,
   githubCapGeste,
   githubCaps,
@@ -19,9 +20,12 @@ import {
   integrationGeste,
   LEVEL_EFFORTS,
   levelGeste,
+  PROCESS_GESTES,
+  RELEASE_GATE_VALUES,
   type ConfigGeste,
 } from './pluginModel.js';
 import { TIERS } from './configModel.js';
+import { isPublished as isCommandPublished } from './testing/methodPublished.js';
 
 // `__dirname` plutôt que `import.meta.url` : sous jsdom, cette URL n'est pas un chemin `file:`.
 const METHOD = join(__dirname, '..', '..', '..', '..', '..', 'mega-city');
@@ -53,14 +57,18 @@ function jokerValues(): Record<string, string[]> {
   return { '<cap>': closedList('bin/ezk-config.ts', 'CAP_KEYS'), '<tier>': closedList('src/core/model-config.ts', 'TIERS') };
 }
 
-/** Un mot de l'usage accepte le mot montré : choix `a|b`, joker `<x>`, ou le mot lui-même. */
+/** Les choix qu'un mot montré propose : `<run|skip>` → run, skip (les chevrons disent « à choisir »). */
+const choicesOf = (word: string): string[] => word.replace(/[<>]/g, '').split('|');
+
+/** Un mot de l'usage accepte le mot montré : choix `a|b` (montré seul ou entre chevrons), joker `<x>`, ou le mot lui-même. */
 function wordMatches(pattern: string, word: string): boolean {
   if (pattern.startsWith('[')) return true;
   if (isPlaceholder(pattern)) {
     const allowed = jokerValues()[pattern];
     return allowed ? allowed.includes(word) : true;
   }
-  return pattern.split('|').includes(word);
+  const allowed = pattern.split('|');
+  return choicesOf(word).every((choice) => allowed.includes(choice));
 }
 
 /** La commande montrée est une forme de l'usage publié (un mot entre `[ ]` est un joker facultatif, en queue). */
@@ -80,6 +88,9 @@ const allGestes = (): ConfigGeste[] => [
   ...GITHUB_CAPS.flatMap((cap) => [githubCapGeste(cap, true), githubCapGeste(cap, false)]),
   ...TIERS.map(levelGeste),
   ...INTEGRATION_STRATEGIES.flatMap((current) => integrationGeste(current) ?? []),
+  PROCESS_GESTES.adverseReview,
+  PROCESS_GESTES.releaseGate,
+  PROCESS_GESTES.grooming,
 ];
 
 describe('les sources de référence sont lues', () => {
@@ -93,6 +104,12 @@ describe('les sources de référence sont lues', () => {
     expect([...TIERS]).toEqual(closedList('src/core/model-config.ts', 'TIERS'));
     expect([...INTEGRATION_STRATEGIES]).toEqual(closedList('src/core/project-config.ts', 'INTEGRATION_STRATEGIES'));
   });
+
+  it('les valeurs des réglages du process sont celles de la méthode', () => {
+    expect([...ADVERSE_REVIEW_VALUES]).toEqual(closedList('bin/ezk-config.ts', 'ADVERSE_VALUES'));
+    expect([...RELEASE_GATE_VALUES]).toEqual(closedList('bin/ezk-config.ts', 'ON_OFF'));
+    expect([...GROOMING_VALUES]).toEqual(closedList('bin/ezk-config.ts', 'GROOMING_VALUES'));
+  });
 });
 
 describe('chaque commande montrée existe côté méthode', () => {
@@ -104,6 +121,9 @@ describe('chaque commande montrée existe côté méthode', () => {
     expect(isPublished('ezk config integration rebase')).toBe(false);
     expect(isPublished('ezk config github cd on')).toBe(false);
     expect(isPublished('ezk config github pr maybe')).toBe(false);
+    expect(isPublished('ezk config review adverse <run|skip|maybe>')).toBe(false);
+    expect(isPublished('ezk config release gate <on|off|auto>')).toBe(false);
+    expect(isPublished('ezk config grooming <all|some>')).toBe(false);
   });
 });
 
@@ -170,10 +190,19 @@ describe('les niveaux', () => {
   });
 });
 
-describe('les réglages qui se changent dans le fichier', () => {
-  it('chacun nomme le fichier et la clé, sans commande ni geste', () => {
-    expect(FILE_SETTINGS.adverseReview.key).toBe('review.adverse');
-    expect(FILE_SETTINGS.releaseGate.key).toBe('release.gate');
-    expect(FILE_SETTINGS.grooming.key).toBe('grooming.techniques');
+describe('les réglages du process (fiche 20261130184136504)', () => {
+  it('chacun se change par « Modifier » : la commande exacte, avec ses valeurs entre chevrons', () => {
+    expect(PROCESS_GESTES.adverseReview).toEqual({ label: 'Modifier', command: 'ezk config review adverse <run|skip>' });
+    expect(PROCESS_GESTES.releaseGate).toEqual({ label: 'Modifier', command: 'ezk config release gate <on|off>' });
+    expect(PROCESS_GESTES.grooming).toEqual({ label: 'Modifier', command: 'ezk config grooming <all|none>' });
+    expect(PROCESS_GESTES.dorThreshold).toEqual({ label: 'Modifier', command: 'ezk dor threshold <n|none>' });
+  });
+
+  it('le seuil de lot : la commande montrée est celle que `ezk dor` publie dans son usage', () => {
+    const published = /ezk dor threshold (\S+)/.exec(read('bin/ezk-dor.ts'))?.[1];
+    expect(published).toBe('<n>|none');
+    const shown = PROCESS_GESTES.dorThreshold.command.replace('ezk dor threshold ', '');
+    expect(choicesOf(shown)).toEqual(choicesOf(published as string));
+    expect(isCommandPublished(PROCESS_GESTES.dorThreshold.command)).toBe(true);
   });
 });

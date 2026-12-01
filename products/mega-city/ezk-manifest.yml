@@ -197,7 +197,7 @@ commands:
     project: true
 
   # --- dor : la « prête » propre à un projet (.vectorz/dor.yml, ADR-0016 amendé) ---
-  # Le projet visé : --root, EZK_ROOT, sinon la racine git du dossier courant. Elles ne font que lire.
+  # Le projet visé : --root, EZK_ROOT, sinon la racine git du dossier courant. Seule `threshold` écrit.
   - domain: dor
     verb: show
     run: bin/ezk-dor.ts show
@@ -216,6 +216,13 @@ commands:
     summary: Compte les fiches prêtes et pas prêtes, code 1 sous le seuil de lot du projet.
     root: none
     project: true
+  - domain: dor
+    verb: threshold
+    run: bin/ezk-dor.ts threshold
+    summary: Écrit le seuil de lot du projet (<n>, ou none pour le retirer) ; --root.
+    root: cwd
+    project: true
+    writes: true
 
   # --- graph : le graphe compilé de la méthode ---
   - domain: graph
@@ -424,7 +431,7 @@ commands:
     summary: Vue des sessions Claude Code (qui travaille sur quoi).
   - domain: config
     run: bin/ezk-config.ts
-    summary: Lit (show, --json) et pilote (github) les capacités GitHub (dépôt où tu es, ou --root).
+    summary: Lit la config, règle GitHub, revue adverse, gate, grooming (skip/off AFFAIBLISSENT, PO).
     root: cwd
     project: true
     writes: true

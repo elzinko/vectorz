@@ -212,6 +212,116 @@ describe('ezk config integration — écrit la stratégie sans PR (fiche 2026111
   });
 });
 
+describe('ezk config review|release|grooming — les réglages du process (fiche 20261130184136504)', () => {
+  let alone: string;
+  const file = (): string => join(alone, '.vectorz', 'config.yml');
+  const SEED = '# mon projet\ngithub:\n  pr: false\nrelease:\n  tests: pnpm test\n';
+  beforeEach(() => {
+    alone = mkdtempSync(join(tmpdir(), 'ezk-config-process-'));
+    mkdirSync(join(alone, '.vectorz'), { recursive: true });
+    writeFileSync(file(), SEED);
+  });
+  afterEach(() => rmSync(alone, { recursive: true, force: true }));
+  const run = (args: string[]) => {
+    const r = spawnSync(process.execPath, [tsx, join(megaCity, 'bin', 'ezk-config.ts'), ...args], {
+      cwd: megaCity,
+      encoding: 'utf8',
+      env: { ...process.env, INIT_CWD: alone, EZK_ROOT: '' },
+    });
+    return { code: r.status, out: r.stdout, err: r.stderr };
+  };
+  const published = () => JSON.parse(run(['show', '--json']).out);
+
+  it('review adverse skip : écrit la clé, garde le reste, et le contrat la relit ; run la retire', () => {
+    expect(published().adverseReview).toBe('run');
+    const r = run(['review', 'adverse', 'skip']);
+    expect(r.code, r.err).toBe(0);
+    const text = readFileSync(file(), 'utf8');
+    expect(text).toMatch(/^review:\n {2}adverse: skip$/m);
+    expect(text).toContain('# mon projet');
+    expect(text).toContain('tests: pnpm test');
+    expect(published().adverseReview).toBe('skip');
+    expect(run(['review', 'adverse', 'run']).code).toBe(0);
+    expect(readFileSync(file(), 'utf8')).toBe(SEED);
+    expect(published().adverseReview).toBe('run');
+  });
+
+  it('release gate off : coupe la gate sans toucher release.tests ; on la rétablit', () => {
+    expect(run(['release', 'gate', 'off']).code).toBe(0);
+    expect(readFileSync(file(), 'utf8')).toMatch(/^ {2}gate: off$/m);
+    expect(published().releaseGate.active).toBe(false);
+    expect(published().releaseGate.tests).toBe('pnpm test');
+    expect(run(['release', 'gate', 'on']).code).toBe(0);
+    expect(readFileSync(file(), 'utf8')).toBe(SEED);
+    expect(published().releaseGate.active).toBe(true);
+  });
+
+  it('grooming all|none : le contrat relit le mode choisi', () => {
+    expect(run(['grooming', 'all']).code).toBe(0);
+    expect(published().groomingTechniques.mode).toBe('all');
+    expect(published().groomingTechniques.ids.length).toBeGreaterThan(0);
+    expect(run(['grooming', 'none']).code).toBe(0);
+    expect(published().groomingTechniques).toEqual({ mode: 'none', ids: [] });
+    expect(readFileSync(file(), 'utf8')).toContain('# mon projet');
+  });
+
+  it('grooming remplace une sélection par technique et le dit, seulement dans ce cas', () => {
+    writeFileSync(file(), 'grooming:\n  techniques:\n    avis-architecte: true\n');
+    expect(run(['grooming', 'all']).out).toContain('La sélection par technique du fichier est remplacée par « all ».');
+    expect(run(['grooming', 'none']).out).not.toContain('remplacée');
+  });
+
+  it('crée le fichier de config d’un projet qui n’en a pas', () => {
+    rmSync(file());
+    expect(run(['review', 'adverse', 'skip']).code).toBe(0);
+    expect(readFileSync(file(), 'utf8')).toMatch(/adverse: skip/);
+  });
+
+  it('une valeur inconnue, manquante ou en trop : code 2, rien d’écrit', () => {
+    const attempts = [
+      ['review', 'adverse', 'maybe'],
+      ['review', 'adverse'],
+      ['review', 'adverse', 'skip', 'extra'],
+      ['review', 'quality', 'skip'],
+      ['review'],
+      ['release', 'gate', 'maybe'],
+      ['release', 'gate'],
+      ['release', 'tests', 'on'],
+      ['grooming', 'selection'],
+      ['grooming'],
+      ['grooming', 'all', 'extra'],
+    ];
+    for (const args of attempts) {
+      const r = run(args);
+      expect(r.code, args.join(' ')).toBe(2);
+      expect(readFileSync(file(), 'utf8'), args.join(' ')).toBe(SEED);
+    }
+    expect(run(['review', 'adverse', 'maybe']).err).toContain('« maybe »');
+  });
+
+  it('un YAML malformé est refusé sans être écrasé', () => {
+    writeFileSync(file(), 'github: [\n');
+    for (const args of [['review', 'adverse', 'skip'], ['release', 'gate', 'off'], ['grooming', 'all']]) {
+      expect(run(args).code, args.join(' ')).not.toBe(0);
+      expect(readFileSync(file(), 'utf8')).toBe('github: [\n');
+    }
+  });
+
+  it('l’usage publie les trois commandes et dit que skip et off affaiblissent un contrôle', () => {
+    const out = run(['--help']).out;
+    expect(out).toContain('ezk config review adverse run|skip');
+    expect(out).toContain('ezk config release gate on|off');
+    expect(out).toContain('ezk config grooming all|none');
+    expect(out).toMatch(/AFFAIBLISSENT/);
+    expect(out).toMatch(/réglages du PO/);
+  });
+
+  it('écrire skip ou off rappelle que le réglage affaiblit un contrôle', () => {
+    expect(run(['review', 'adverse', 'skip']).out).toMatch(/affaiblit/);
+    expect(run(['release', 'gate', 'off']).out).toMatch(/affaiblit/);
+  });
+});
+
 describe('ezk config show --json — le contrat lu par mission control (ADR-086)', () => {
   it('show --json sort le contrat : le fichier lu et GitHub coupé', () => {
     const r = cfg(['show', '--json']);

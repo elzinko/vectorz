@@ -173,18 +173,21 @@ function applyGithubMutation(doc: Document, mutation: GithubMutation): void {
   }
 }
 
-/** Ouvre le document de la config projet (le crée vide s'il manque) ; un YAML malformé lève sans rien écraser. */
-function openConfigDocument(file: string): Document {
+/**
+ * Ouvre un document YAML du projet (le crée vide s'il manque) ; un YAML malformé lève, avec le mot
+ * `unreadable` et le chemin, sans rien écraser.
+ */
+export function openYamlDocument(file: string, unreadable = 'Config projet illisible'): Document {
   if (!existsSync(file)) return new Document();
   const doc = parseDocument(readFileSync(file, 'utf8'));
   if (doc.errors.length > 0) {
-    throw new Error(`Config projet illisible (YAML malformé) : ${file}`);
+    throw new Error(`${unreadable} (YAML malformé) : ${file}`);
   }
   return doc;
 }
 
 /** Réécrit le document en style bloc (un fichier que l'humain lit et édite), `.vectorz/` créé au besoin. */
-function saveConfigDocument(file: string, doc: Document): void {
+export function saveYamlDocument(file: string, doc: Document): void {
   // On ne touche que le style de la racine ; les clés voisines gardent le leur.
   if (isMap(doc.contents)) doc.contents.flow = false;
   mkdirSync(dirname(file), { recursive: true });
@@ -200,11 +203,50 @@ function saveConfigDocument(file: string, doc: Document): void {
  * chemin écrit.
  */
 export function writeGithubConfig(projectRoot: string, mutation: GithubMutation): string {
+  return editConfig(projectRoot, (doc) => applyGithubMutation(doc, mutation));
+}
+
+/** Édite `.vectorz/config.yml` (créé s'il manque) par `edit` ; un YAML malformé lève sans rien écraser. */
+function editConfig(projectRoot: string, edit: (doc: Document) => void): string {
   const file = targetConfigFile(projectRoot);
-  const doc = openConfigDocument(file);
-  applyGithubMutation(doc, mutation);
-  saveConfigDocument(file, doc);
+  const doc = openYamlDocument(file);
+  edit(doc);
+  saveYamlDocument(file, doc);
   return file;
+}
+
+/**
+ * Pose `table.key = value` dans le document, ou retire la clé quand `value` est `undefined` (et la table
+ * avec, si elle devient vide : retour au défaut). Les clés voisines et les commentaires survivent.
+ */
+export function setNestedKey(doc: Document, table: string, key: string, value: string | number | undefined): void {
+  const current = doc.get(table);
+  if (value === undefined) {
+    if (!isMap(current)) return;
+    current.delete(key);
+    if (current.items.length === 0) doc.delete(table);
+    return;
+  }
+  if (isMap(current)) current.set(key, value);
+  else doc.set(table, { [key]: value });
+}
+
+/**
+ * Écrit la revue adverse : `skip` pose `review.adverse: skip` (mode POC, affaiblit le plancher de
+ * toute fusion) ; `run` retire la clé, donc le plancher par défaut (ADR-0059).
+ */
+export function writeAdverseReviewConfig(projectRoot: string, review: AdverseReview): string {
+  return editConfig(projectRoot, (doc) => setNestedKey(doc, 'review', 'adverse', review === 'skip' ? 'skip' : undefined));
+}
+
+/** Écrit la gate de release : `off` pose `release.gate: off` (affaiblit un contrôle) ; `on` retire la clé (défaut : active). */
+export function writeReleaseGateConfig(projectRoot: string, gate: 'on' | 'off'): string {
+  return editConfig(projectRoot, (doc) => setNestedKey(doc, 'release', 'gate', gate === 'off' ? 'off' : undefined));
+}
+
+/** Écrit le menu de groom : `grooming.techniques: all` (toutes les techniques du catalogue) ou `none` (aucune). */
+export function writeGroomingConfig(projectRoot: string, techniques: 'all' | 'none'): string {
+  return editConfig(projectRoot, (doc) => setNestedKey(doc, 'grooming', 'techniques', techniques));
 }
 
 /**
@@ -213,9 +255,5 @@ export function writeGithubConfig(projectRoot: string, mutation: GithubMutation)
  * s'il manque, YAML malformé refusé sans écraser. La stratégie est validée par l'appelant, qui la type.
  */
 export function writeIntegrationConfig(projectRoot: string, strategy: IntegrationStrategy): string {
-  const file = targetConfigFile(projectRoot);
-  const doc = openConfigDocument(file);
-  doc.set('integration', strategy);
-  saveConfigDocument(file, doc);
-  return file;
+  return editConfig(projectRoot, (doc) => doc.set('integration', strategy));
 }

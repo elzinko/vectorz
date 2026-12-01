@@ -6,7 +6,7 @@
  * La commande tourne en mémoire (`runDor`) ; un seul vrai processus prouve le câblage du script et de `--root`.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -46,7 +46,7 @@ health:
   min-ready: 2
 `;
 
-const run = (verb: 'check' | 'show' | 'health', root: string, args: string[] = []) => {
+const run = (verb: 'check' | 'show' | 'health' | 'threshold', root: string, args: string[] = []) => {
   let out = '';
   let err = '';
   const code = runDor({ verb, args, root, out: (t) => (out += t), err: (t) => (err += t) });
@@ -256,6 +256,78 @@ describe('bin/ezk-dor.ts — le câblage du script et de --root', () => {
     );
     expect(r.status).toBe(1);
     expect(r.stdout).toContain('surfaces : VIDE');
+  });
+});
+
+describe('ezk dor threshold — écrit le seuil de lot (fiche 20261130184136504)', () => {
+  const threshold = (root: string, args: string[]) => run('threshold', root, args);
+  const seuil = (root: string): unknown => JSON.parse(run('show', root, ['--json']).out).seuil_de_lot;
+  const dorFile = (root: string): string => join(root, '.vectorz', 'dor.yml');
+
+  it('pose le seuil sur un projet sans fichier (créé) ; `show --json` le relit', () => {
+    const P = project({ 'features/20260101000000001_une.md': fiche('idea') });
+    expect(seuil(P)).toBeNull();
+    const r = threshold(P, ['3']);
+    expect(r.code, r.err).toBe(0);
+    expect(r.out).toContain(dorFile(P));
+    expect(readFileSync(dorFile(P), 'utf8')).toBe('health:\n  min-ready: 3\n');
+    expect(seuil(P)).toBe(3);
+  });
+
+  it('change le seuil en gardant le critère ajouté, puis `none` le retire', () => {
+    const P = project({ '.vectorz/dor.yml': DOR_YML, 'features/20260101000000001_une.md': fiche('idea') });
+    expect(threshold(P, ['5']).code).toBe(0);
+    expect(seuil(P)).toBe(5);
+    expect(readFileSync(dorFile(P), 'utf8')).toContain('id: surfaces');
+    expect(threshold(P, ['none']).code).toBe(0);
+    expect(seuil(P)).toBeNull();
+    const after = JSON.parse(run('show', P, ['--json']).out);
+    expect(after.ajouts.map((a: { id: string }) => a.id)).toEqual(['surfaces']);
+    expect(readFileSync(dorFile(P), 'utf8')).not.toContain('health');
+  });
+
+  it('`none` sans fichier : n’en crée pas, le dit, code 0', () => {
+    const P = project({ 'features/20260101000000001_une.md': fiche('idea') });
+    const r = threshold(P, ['none']);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('aucun seuil');
+    expect(existsSync(dorFile(P))).toBe(false);
+  });
+
+  it('`none` sur un fichier sans seuil : « Rien à retirer », code 0, fichier identique', () => {
+    const P = project({ '.vectorz/dor.yml': 'slots: []\n', 'features/20260101000000001_une.md': fiche('idea') });
+    const r = threshold(P, ['none']);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('Rien à retirer');
+    expect(r.out).not.toContain('Écrit');
+    expect(readFileSync(dorFile(P), 'utf8')).toBe('slots: []\n');
+  });
+
+  it('une valeur inconnue (0, négatif, décimal, mot, vide, en trop) : code 2, rien d’écrit', () => {
+    const P = project({ '.vectorz/dor.yml': DOR_YML, 'features/20260101000000001_une.md': fiche('idea') });
+    for (const args of [['0'], ['-1'], ['2.5'], ['beaucoup'], ['1e3'], [], ['2', '3']]) {
+      const r = threshold(P, args);
+      expect(r.code, args.join(' ')).toBe(2);
+      expect(readFileSync(dorFile(P), 'utf8'), args.join(' ')).toBe(DOR_YML);
+    }
+    expect(threshold(P, ['beaucoup']).err).toContain('« beaucoup »');
+  });
+
+  it('un YAML malformé est refusé en 1 sans être écrasé', () => {
+    const r = threshold(D, ['2']);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain(dorFile(D));
+    expect(readFileSync(dorFile(D), 'utf8')).toBe('slots: [\n');
+  });
+
+  it('le vrai script : `--root <projet> threshold 4`', () => {
+    const P = project({ 'features/20260101000000001_une.md': fiche('idea') });
+    const r = spawnSync(process.execPath, [tsxCli, join(megaCity, 'bin', 'ezk-dor.ts'), 'threshold', '4', '--root', P], {
+      cwd: megaCity,
+      encoding: 'utf8',
+    });
+    expect(r.status, r.stderr).toBe(0);
+    expect(seuil(P)).toBe(4);
   });
 });
 

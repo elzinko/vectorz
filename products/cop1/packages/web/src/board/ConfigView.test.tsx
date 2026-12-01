@@ -141,10 +141,16 @@ function card(title: RegExp): HTMLElement {
   return h.closest('section') as HTMLElement;
 }
 
-/** Ce que dit la ligne de réglage `lab`. */
+/** La ligne de réglage `lab`. */
+function settingRow(lab: string): HTMLElement {
+  return screen.getByText(lab, { selector: '.lab' }).closest('.srow') as HTMLElement;
+}
+
+/** Ce que dit la ligne de réglage `lab`, sans son geste « Modifier » (qui a ses propres tests). */
 function val(lab: string): string {
-  const row = screen.getByText(lab, { selector: '.lab' }).closest('.srow') as HTMLElement;
-  return row.querySelector('.val')!.textContent ?? '';
+  const value = settingRow(lab).querySelector('.val')!.cloneNode(true) as HTMLElement;
+  value.querySelectorAll('.cmdhint').forEach((hint) => hint.remove());
+  return value.textContent ?? '';
 }
 
 function tableRows(block: HTMLElement): (string | null)[][] {
@@ -435,22 +441,49 @@ describe('ConfigView — gestes (fiche 20261128093846682)', () => {
     expect(card(/^Niveaux/).querySelector('button.btn')).toBeNull();
   });
 
-  it('un réglage sans commande n’a aucun bouton : son « i » dit le fichier et la clé', () => {
+  it('revue adverse, gate de release et grooming portent « Modifier » ; le clic montre la commande et ses valeurs', async () => {
     renderProject(liveProject());
-    const info = (lab: string): string => {
-      const row = screen.getByText(lab, { selector: '.lab' }).closest('.srow') as HTMLElement;
-      expect(row.querySelector('button.btn')).toBeNull();
-      return row.querySelector('.ibtn')?.getAttribute('title') ?? '';
+    const attendu: Record<string, string> = {
+      Grooming: 'ezk config grooming <all|none>',
+      'Revue adverse': 'ezk config review adverse <run|skip>',
+      'Gate de release': 'ezk config release gate <on|off>',
     };
-    expect(info('Revue adverse')).toContain('.vectorz/config.yml, clé review.adverse');
-    expect(info('Gate de release')).toContain('clé release.gate');
-    expect(info('Grooming')).toContain('clé grooming.techniques');
+    for (const [lab, command] of Object.entries(attendu)) {
+      const row = settingRow(lab);
+      const button = row.querySelector('button.btn') as HTMLElement;
+      expect(button.textContent, lab).toBe('Modifier');
+      expect(row.textContent, lab).not.toContain('ezk config');
+      await userEvent.click(button);
+      expect(row.querySelector('.cmdhint code')?.textContent, lab).toBe(command);
+    }
   });
 
-  it('aucun geste dans Projet ni Process : la méthode n’y offre aucune commande', () => {
+  it('plus aucune de ces lignes ne dit « aucune commande » ; leur « i » nomme la clé, et dit que skip et off affaiblissent', () => {
+    const { container } = renderProject(liveProject());
+    expect(container.textContent).not.toMatch(/aucune commande/i);
+    const info = (lab: string): string => settingRow(lab).querySelector('.ibtn')?.getAttribute('title') ?? '';
+    expect(info('Revue adverse')).toContain('review.adverse');
+    expect(info('Revue adverse')).toMatch(/AFFAIBLIT.*PO/);
+    expect(info('Gate de release')).toContain('release.gate');
+    expect(info('Gate de release')).toMatch(/AFFAIBLIT.*PO/);
+    expect(info('Grooming')).toContain('grooming.techniques');
+  });
+
+  it('une valeur que la méthode ne publie pas n’offre aucun geste : l’écran ne devine pas dans quel état la commande aboutirait', () => {
+    renderProject(withConfig({ adverseReview: undefined, releaseGate: undefined, groomingTechniques: undefined }));
+    for (const lab of ['Grooming', 'Revue adverse', 'Gate de release']) {
+      expect(settingRow(lab).querySelector('button.btn'), lab).toBeNull();
+      expect(val(lab), lab).toBe('non publié');
+    }
+  });
+
+  it('Projet n’a aucun geste, et Process seulement les trois réglages que la méthode écrit : la DoR, la DoD, les passes, les tests restent en lecture', () => {
     renderProject(liveProject());
     expect(card(/^Projet/).querySelector('button.btn')).toBeNull();
-    expect(card(/^Process/).querySelector('button.btn')).toBeNull();
+    const avecGeste = Array.from(card(/^Process/).querySelectorAll('.srow'))
+      .filter((r) => r.querySelector('button.btn'))
+      .map((r) => r.querySelector('.lab')!.textContent);
+    expect(avecGeste).toEqual(['Grooming', 'Revue adverse', 'Gate de release']);
   });
 });
 

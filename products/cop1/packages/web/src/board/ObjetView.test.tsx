@@ -557,14 +557,25 @@ describe('page DoR (fiches 20261128093846669 et 20261129163317180)', () => {
     expect(ajouts).toContain('Seuil de lot3');
   });
 
-  it('sans ajout, la page le dit ; le fichier est nommé, sans bouton « Modifier »', async () => {
+  it('le seuil de lot porte « Modifier » ; le clic montre la commande et ses valeurs, sans rien lancer', async () => {
+    await ouvrirDor({ state: 'ok', dor: publiee });
+    const ajouts = card('Ajouts de ce projet');
+    const seuil = within(ajouts).getByText('Seuil de lot').parentElement as HTMLElement;
+    expect(seuil.textContent).not.toContain('ezk dor');
+    await userEvent.click(within(seuil).getByRole('button', { name: 'Modifier' }));
+    expect(seuil.querySelector('code')?.textContent).toBe('ezk dor threshold <n|none>');
+  });
+
+  it('sans ajout : le seuil se règle par la commande, les critères restent en lecture avec leur fichier nommé', async () => {
     await ouvrirDor({ state: 'ok', dor: sansAjout });
     const ajouts = card('Ajouts de ce projet');
     expect(ajouts.textContent).toContain('Critères ajoutésaucun');
     expect(ajouts.textContent).toContain('Seuil de lotaucun');
-    expect(ajouts.textContent).toContain('dans le fichier .vectorz/dor.yml (absent : le socle seul) : aucune commande ne l’écrit');
+    expect(ajouts.textContent).toContain('les critères ajoutés : à la main, dans le fichier .vectorz/dor.yml (absent : le socle seul)');
+    expect(ajouts.textContent).not.toMatch(/aucune commande/);
     expect(screen.getByText(`3 critères du socle + dépendances · 0 ajouté par ${project.name}`)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /modifier|ajouter/i })).toBeNull();
+    // un seul geste dans la carte : le seuil ; aucun « Ajouter » de critère (la méthode n'a pas de commande pour cela)
+    expect(within(ajouts).getAllByRole('button', { name: /modifier|ajouter/i })).toHaveLength(1);
   });
 
   it('méthode plus ancienne ou commande en échec : « non publié » avec la raison, aucun critère en dur', async () => {

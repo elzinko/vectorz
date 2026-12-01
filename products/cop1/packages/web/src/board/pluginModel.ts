@@ -105,22 +105,24 @@ export function levelGeste(tier: Tier): ConfigGeste {
   return { label: 'Modifier', command: `ezk config modeles set ${tier} <modèle> <${LEVEL_EFFORTS.join('|')}>` };
 }
 
-/** Où se change à la main un réglage que la méthode n'écrit par aucune commande. */
-export interface FileSetting {
-  file: string;
-  key: string;
-  values: string;
+/** Les valeurs que la méthode accepte pour chaque réglage du process (listes de `bin/ezk-config.ts`). */
+export const ADVERSE_REVIEW_VALUES = ['run', 'skip'] as const;
+export const RELEASE_GATE_VALUES = ['on', 'off'] as const;
+export const GROOMING_VALUES = ['all', 'none'] as const;
+
+/** Une commande qui prend UNE valeur d'une liste : la liste est montrée entre chevrons, à choisir. */
+function choiceGeste(command: string, values: readonly string[]): ConfigGeste {
+  return { label: 'Modifier', command: `${command} <${values.join('|')}>` };
 }
 
-const CONFIG_FILE = '.vectorz/config.yml';
-
-export const FILE_SETTINGS = {
-  adverseReview: { file: CONFIG_FILE, key: 'review.adverse', values: 'run · skip' },
-  releaseGate: { file: CONFIG_FILE, key: 'release.gate', values: 'on · off' },
-  grooming: { file: CONFIG_FILE, key: 'grooming.techniques', values: 'all · none · une table par technique' },
-} satisfies Record<string, FileSetting>;
-
-/** La phrase du « i » : aucune commande n'existe, le réglage s'écrit dans le fichier. */
-export function fileSettingText(s: FileSetting): string {
-  return `Aucune commande de la méthode ne change ce réglage : il s'écrit dans ${s.file}, clé ${s.key} (${s.values}).`;
-}
+/**
+ * Les gestes des réglages du process (fiche 20261130184136504) : la commande de la méthode qui écrit la clé
+ * de `.vectorz/config.yml` (ou le seuil de `.vectorz/dor.yml`), avec ses valeurs. L'écran la montre, il ne la lance pas.
+ * `skip` et `off` affaiblissent un contrôle : ce sont des réglages du PO, la phrase du « i » le dit.
+ */
+export const PROCESS_GESTES = {
+  adverseReview: choiceGeste('ezk config review adverse', ADVERSE_REVIEW_VALUES),
+  releaseGate: choiceGeste('ezk config release gate', RELEASE_GATE_VALUES),
+  grooming: choiceGeste('ezk config grooming', GROOMING_VALUES),
+  dorThreshold: { label: 'Modifier', command: 'ezk dor threshold <n|none>' },
+} satisfies Record<string, ConfigGeste>;
