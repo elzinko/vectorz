@@ -1,0 +1,57 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "la-derniere-piece-competence-agent-et-regle-mont",
+    "product": "mega-city",
+    "numero": 104,
+    "but": "La dernière pièce : compétence, agent et règle montrent où ils jouent dans le process, depuis une donnée que la méthode publie déjà",
+    "branche": "claude/run-carte-methode-1117"
+  },
+  "generatedAt": "2026-12-01T11:07:18.325Z",
+  "window": {
+    "startTs": "2026-12-01T11:06:25.407Z",
+    "endTs": "2026-12-01T11:07:08.267Z"
+  },
+  "duration": {
+    "ms": 42860,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "note": "fenêtrage sprint vide (aucun message.usage dans la fenêtre) — repli au grain session (total du run).",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 0,
+      "ids": []
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261201103302112",
+        "result": "shipped",
+        "title": "Compétence, agent et règle montrent où ils jouent dans le process (depuis process show) (local d18770cd)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
