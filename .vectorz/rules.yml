@@ -1,0 +1,5 @@
+# Règles propres à vectorz — manifeste de la couche projet (ADR-0050).
+bundles: []
+bindings:
+  # SHOULD sans binding = un conseil (pas de gate ni de review).
+  verifie-avant-de-dire-impossible: advisory

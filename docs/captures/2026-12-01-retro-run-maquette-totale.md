@@ -10,20 +10,28 @@ actions:
     kind: regle
     target: projet
     by: [produit, dev, revue]
-    status: ⏳
+    status: ✅
+    decision: "Retenue par le PO le 2026-12-01 : règle de projet."
+    date: 2026-12-01
   - proposition: "La gate complète de la méthode se joue une seule fois par lot, avant le sceau, pas une fois par story ; une story ne rejoue que les tests ciblés de ce qu'elle touche. Aujourd'hui chaque story qui touche la méthode paie une gate complète sérialisée (~4 min), ce qui domine le temps du run."
     kind: feature
     by: [architecture, qualite, produit]
-    status: ⏳
+    status: ✅
+    decision: "Retenue par le PO le 2026-12-01 : feature au backlog."
+    date: 2026-12-01
   - proposition: "Un refus du shell isolé se rapporte au pilote, jamais contourné par un script ou un autre chemin qui fait la même chose. L'agent propose une autre façon de prouver le point."
     kind: regle
     target: agent:ezk-dev
     by: [revue, dev]
-    status: ⏳
+    status: ✅
+    decision: "Retenue par le PO le 2026-12-01 : règle suivie par ezk-dev."
+    date: 2026-12-01
   - proposition: "Un test confronte le registre des commandes que l'écran montre (ficheGestes.method.json) à la source réelle de la méthode (ezk help --json et les sous-commandes des skills), pour qu'une commande renommée ou retirée casse le test au lieu de glisser en silence."
     kind: feature
     by: [qualite, revue]
-    status: ⏳
+    status: ✅
+    decision: "Retenue par le PO le 2026-12-01 : feature au backlog."
+    date: 2026-12-01
 ---
 
 ## En clair
