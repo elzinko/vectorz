@@ -41,11 +41,11 @@ actions:
 
 # Rétro du run « mission control dit vrai » — 2026-12-01
 
-**En clair :** le run a rangé le backlog en trois objectifs et en a construit sept stories, chacune
-passée en revue adverse. Aucune n'est intégrée : le portier a bloqué l'ouverture du sprint, et seul
-le PO peut passer outre. En chemin, le run a vu en direct deux pannes graves de mission control : il
-lisait le dossier d'une autre session, et il affichait « 0 fiche » quand la méthode tardait. Les deux
-sont corrigées sur leur branche. Quatre propositions attendent ta décision.
+**En clair :** le run a rangé le backlog en trois objectifs et a construit sept stories, chacune
+passée en revue adverse. Le portier a bloqué l'ouverture du sprint jusqu'au passage outre du PO ;
+douze stories ont ensuite été intégrées (sprint 105). En chemin, le run a vu en direct deux pannes
+graves de mission control : il lisait le dossier d'une autre session, et il affichait « 0 fiche »
+quand la méthode tardait. Les deux sont corrigées. Le PO a accepté les quatre propositions.
 
 ## Le déroulé
 
