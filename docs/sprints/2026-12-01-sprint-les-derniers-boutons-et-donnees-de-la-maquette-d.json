@@ -1,0 +1,71 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "les-derniers-boutons-et-donnees-de-la-maquette-d",
+    "product": "mega-city",
+    "numero": 103,
+    "but": "Les derniers boutons et données de la maquette : des commandes pour régler le process et trancher une rétro, et quatre données de plus à l'écran",
+    "branche": "claude/run-carte-methode-1117"
+  },
+  "generatedAt": "2026-12-01T10:11:08.254Z",
+  "window": {
+    "startTs": "2026-11-30T18:44:50.395Z",
+    "endTs": "2026-12-01T10:10:55.684Z"
+  },
+  "duration": {
+    "ms": 55565289,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "note": "fenêtrage sprint vide (aucun message.usage dans la fenêtre) — repli au grain session (total du run).",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 3,
+      "ids": [
+        "20261130184136504",
+        "20261130184137614",
+        "20261130184138720"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261130184136504",
+        "result": "shipped",
+        "title": "Les réglages du process se changent par une commande, et la Configuration la montre (local 2c89cdb3)"
+      },
+      {
+        "id": "20261130184137614",
+        "result": "shipped",
+        "title": "Trancher une proposition de rétro : une commande écrit la décision dans la capture, la page la montre (local d3eb7db1)"
+      },
+      {
+        "id": "20261130184138720",
+        "result": "shipped",
+        "title": "Quatre données de plus à l'écran : qui a livré une version, le verdict des anciennes revues, les gestes d'une recette (local 9e2a8281)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
