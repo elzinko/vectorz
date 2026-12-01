@@ -49,8 +49,9 @@ const alertes = (type: string) => nowShowData(root).alertes.filter((a) => a.type
 describe('ezk now --json — les trois nouvelles alertes, par les vrais lecteurs', () => {
   it('version à poser : le compte est celui de prochaineCoupe.livrees, l’identifiant porte l’étiquette', () => {
     const { livrees, derniereEtiquette } = boardShowData(root).versions.prochaineCoupe;
-    // Trois fiches de la fixture sont déjà livrées depuis l'étiquette : avec les cinq ajoutées, huit.
-    expect(livrees).toHaveLength(8);
+    // Trois fiches de la fixture sont déjà rangées dans done/ depuis l'étiquette, dont une remplacée
+    // (close, pas livrée) : avec les cinq ajoutées, sept livrées.
+    expect(livrees).toHaveLength(7);
     const since = alertes('version-a-poser').filter((a) => a.id !== 'v1.5.0');
     expect(since).toHaveLength(1);
     expect(since[0].titre).toBe(`${livrees.length} fiches livrées depuis ${derniereEtiquette}`);

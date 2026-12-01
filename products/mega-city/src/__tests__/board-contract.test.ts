@@ -146,15 +146,16 @@ describe('board show --json — les versions publiées comme coupes', () => {
     expect(lot('v2.0.0')).toMatchObject({ nom: '', milestones: [], dateEtiquette: null });
   });
 
-  it('la prochaine coupe : la dernière étiquette, les fiches rangées dans done/ depuis, et leur nombre', () => {
+  it('la prochaine coupe : la dernière étiquette, les fiches LIVRÉES rangées dans done/ depuis, et leur nombre', () => {
+    // Une fiche close sans livraison (« Remplacée ») passe aussi par done/ : elle n'est pas comptée,
+    // le mission control l'affiche sous « livrées depuis » (samplerz, 2026-12-01 : 78 pour 75).
     expect(data.versions.prochaineCoupe).toMatchObject({
       derniereEtiquette: 'v0.9.0',
       livrees: [
-        { id: '20990101000000004', titre: 'Remplacée', objectif: '' },
         { id: '20990101000000006', titre: 'Livrée', objectif: 'board' },
         { id: '20990101000000009', titre: 'Lot à clore', objectif: '' },
       ],
-      nombre: 3,
+      nombre: 2,
       numeroPropose: null,
     });
   });

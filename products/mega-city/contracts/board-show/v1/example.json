@@ -241,11 +241,6 @@
    "derniereEtiquette": "v0.9.0",
    "livrees": [
     {
-     "id": "20990101000000004",
-     "titre": "Remplacée",
-     "objectif": ""
-    },
-    {
      "id": "20990101000000006",
      "titre": "Livrée",
      "objectif": "board"
@@ -256,7 +251,7 @@
      "objectif": ""
     }
    ],
-   "nombre": 3,
+   "nombre": 2,
    "gate": {
     "version": "v0.9.0",
     "verdict": "NO-GO",

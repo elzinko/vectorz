@@ -53,6 +53,22 @@ describe('livreesDepuis', () => {
     ]);
   });
 
+  it('ne compte pas une fiche close sans livraison (remplacée, découpée, fusionnée)', () => {
+    // Une fiche « superseded », « split » ou « merged » va aussi dans features/done/ : elle n'est
+    // pas livrée. Constaté sur samplerz le 2026-12-01 : 78 « livrées depuis v0.9.5 » pour 75.
+    const closes = [
+      { ...fiche('20990101000000003', 'features/done/20990101000000003_c.md', 'Remplacée'), status: 'superseded' },
+      { ...fiche('20990101000000004', 'features/done/20990101000000004_d.md', 'Découpée'), status: 'split' },
+      ...fiches,
+    ] as Fiche[];
+    const chemins = [
+      'features/done/20990101000000003_c.md',
+      'features/done/20990101000000004_d.md',
+      'features/done/20990101000000001_a.md',
+    ];
+    expect(livreesDepuis(chemins, closes).map((f) => f.id)).toEqual(['20990101000000001']);
+  });
+
   it('compte une fiche une seule fois, même ajoutée deux fois', () => {
     const chemins = ['features/done/20990101000000001_a.md', 'features/done/20990101000000001_a.md'];
     expect(livreesDepuis(chemins, fiches)).toHaveLength(1);

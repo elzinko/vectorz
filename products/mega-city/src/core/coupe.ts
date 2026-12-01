@@ -49,6 +49,9 @@ export function livreesDepuis(chemins: readonly string[], fiches: readonly Fiche
     const id = parFichier.get(chemin)?.id ?? idOfPath(chemin);
     if (livrees.has(id)) continue;
     const f = parId.get(id);
+    // Une fiche close sans livraison (remplacée, découpée, fusionnée) passe aussi par
+    // features/done/ : elle n'est pas « livrée ». Une fiche disparue reste comptée, faute de mieux.
+    if (f !== undefined && f.status !== 'shipped') continue;
     livrees.set(id, { id, titre: f?.title ?? '', objectif: f?.milestone ?? '' });
   }
   return [...livrees.values()].sort(croissant);
