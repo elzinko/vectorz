@@ -34,9 +34,9 @@ La pastille d'un verdict déduit porte sa provenance dans son texte lu : un nom 
 
 ## Critères d'acceptation
 
-- [ ] La pastille d'un verdict déduit a un nom accessible qui dit qu'il est déduit ; un test le vérifie.
-- [ ] Un verdict écrit n'a pas cette mention.
-- [ ] La distinction se perçoit sans survol (visible ou lue), vérifiée sur la page d'une fiche et la page Revue adverse.
+- [x] La pastille d'un verdict déduit a un nom accessible qui dit qu'il est déduit ; un test le vérifie.
+- [x] Un verdict écrit n'a pas cette mention.
+- [x] La distinction se perçoit sans survol (visible ou lue), vérifiée sur la page d'une fiche et la page Revue adverse.
 - [ ] Capture avant / après.
 
 ## Comment vérifier

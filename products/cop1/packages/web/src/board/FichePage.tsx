@@ -199,12 +199,20 @@ function Prose({ text, projet, ficheFile }: { text: string; projet: string; fich
  */
 function VerdictChip({ revue }: { revue: RevueData }): JSX.Element {
   if (revue.verdict === null) return <span className="chip nt">verdict : {NON_PUBLIE}</span>;
-  return (
+  const deduit = revue.verdictSource === 'status';
+  const chip = (
     <span
       className={`chip ${revue.verdict === 'GO' ? 'ok' : 'crit'}`}
-      title={revue.verdictSource === 'status' ? `Verdict déduit du statut du dossier de revue : ${revue.status}` : 'Verdict du relecteur'}
+      title={deduit ? `Verdict déduit du statut du dossier de revue : ${revue.status}` : 'Verdict du relecteur'}
     >
       {revue.verdict}
+    </span>
+  );
+  if (!deduit) return chip;
+  // La provenance se lit sans survol : nom accessible pour les lecteurs d'écran, mention visible pour tous.
+  return (
+    <span role="group" aria-label={`${revue.verdict}, déduit du statut de la revue`}>
+      {chip} <span className="note">· déduit</span>
     </span>
   );
 }

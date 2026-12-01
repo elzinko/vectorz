@@ -296,6 +296,20 @@ describe('FichePage — la carte « Revue adverse »', () => {
     expect(vignette.queryByText('verdict : non publié')).toBeNull();
   });
 
+  it('un verdict déduit se lit sans survol : nom accessible et mention visible', () => {
+    page({ revue: DEDUIT });
+    const vignette = within(vignetteRevue());
+    expect(vignette.getByRole('group', { name: 'GO, déduit du statut de la revue' })).toBeTruthy();
+    expect(vignette.getByText('· déduit')).toBeTruthy();
+  });
+
+  it('un verdict écrit n’a ni nom accessible de provenance ni mention « déduit »', () => {
+    page({ revue: GO });
+    const vignette = within(vignetteRevue());
+    expect(vignette.queryByRole('group', { name: /déduit/ })).toBeNull();
+    expect(vignette.queryByText(/déduit/)).toBeNull();
+  });
+
   it('un verdict écrit par le relecteur ne se dit pas déduit', () => {
     page({ revue: GO });
     expect(within(vignetteRevue()).getByText('GO').getAttribute('title')).toBe('Verdict du relecteur');
@@ -325,6 +339,17 @@ describe('RevuePage', () => {
     expect(tete.getByText('ezk-reviewer')).toBeTruthy();
     expect(tete.getByText('2026-11-29')).toBeTruthy();
     expect(screen.queryByText(/verdict : non publié/)).toBeNull();
+  });
+
+  it('page Revue adverse : le verdict déduit se lit sans survol, le verdict écrit non', () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ status: 200, json: async () => ({ name: 'REVIEW.md', text: 'x' }) })));
+    const { unmount } = render(<RevuePage project={project} fiche={{ ...fiche, revue: DEDUIT }} />);
+    expect(screen.getByRole('group', { name: 'GO, déduit du statut de la revue' })).toBeTruthy();
+    expect(screen.getByText('· déduit')).toBeTruthy();
+    unmount();
+    render(<RevuePage project={project} fiche={{ ...fiche, revue: GO }} />);
+    expect(screen.queryByRole('group', { name: /déduit/ })).toBeNull();
+    expect(screen.queryByText('· déduit')).toBeNull();
   });
 
   it('un NO-GO publié : la pastille NO-GO', () => {
