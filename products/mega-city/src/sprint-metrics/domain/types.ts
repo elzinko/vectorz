@@ -45,6 +45,13 @@ export interface TokensSummary {
  */
 export const UNDATED_NOTE = 'fenêtre de supervision absente — durée et tokens non datés (lot seulement)';
 
+/**
+ * La mention d'un sprint daté par son OUVERTURE seule (`sprint start` note l'heure) : la durée est connue,
+ * les jetons ne le sont pas faute de supervision. Posée par `collect`, dite telle quelle par le rendu
+ * (fiche 20261201102628614) — jamais un faux zéro de jetons.
+ */
+export const OPENING_DATED_NOTE = "supervision absente — durée datée par l'ouverture du sprint, jetons non mesurés";
+
 export interface ShippedFeaturesSummary {
   count: number;
   ids: string[];

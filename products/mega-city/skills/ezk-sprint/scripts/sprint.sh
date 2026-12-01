@@ -251,8 +251,9 @@ sprint_file_content() { # le nouveau journal de sprint, sur stdout (variables de
   echo "# Sprint ${n} — ${OBJ:-sans objectif}"
   echo "Statut: en cours   Ouvert: ${today}"
   echo "Branche: ${BRANCH}"
+  echo "Ouverture: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo
-  echo "## Lot  (1 ligne = 1 story = 1 PR ; [x] livrée · [~] reportée · [ ] ouverte)"
+  echo "## Lot (1 ligne = 1 story = 1 PR ; [x] livrée · [~] reportée · [ ] ouverte)"
   printf '%s' "$lot_text"
   echo
   echo "$H_NOTES"
@@ -435,7 +436,7 @@ next_report_numero() { # $1 = dépôt principal
 }
 
 emit_sprint_report() { # $1 = numéro du journal de branche (repli du slug) · $2 = objectif · $3 = raison d'abandon (vide si sceau normal)
-  local n="$1" obj="$2" reason="$3" root repo_main slug tmp report_md report_json day dest_rel helper tsx bounded rc numero
+  local n="$1" obj="$2" reason="$3" root repo_main slug tmp report_md report_json day dest_rel helper tsx bounded rc numero opened
   local -a header_args=() also_args=()
   # On appelle le bin DIRECTEMENT (pas `ezk sprint report`, dont le wrapper refuse hors dépôt de méthode).
   # tsx + le bin vivent dans le catalogue ($MC) ; absents (install en copie) → on dégrade proprement.
@@ -457,6 +458,10 @@ emit_sprint_report() { # $1 = numéro du journal de branche (repli du slug) · $
   header_args=(--numero "$numero")
   [[ -n "$obj" && "$obj" != "sans objectif" ]] && header_args+=(--objective "$obj")
   [[ "$BRANCH" != "_detached" ]] && header_args+=(--branch "$BRANCH")
+  # L'heure d'ouverture notée par `start` date le sprint même sans supervision (fiche 20261201102628614).
+  # Un journal d'ancien format n'en porte pas : le rapport reste alors non daté, comme avant.
+  opened="$(sed -nE 's/^Ouverture:[[:space:]]*([0-9T:Z-]+)[[:space:]]*$/\1/p' "$FILE" | head -1)"
+  [[ -n "$opened" ]] && header_args+=(--opened-at "$opened")
   # Sprint abandonné : la raison entre dans le compte rendu, markdown et JSON (ADR-0068, cas abandon).
   [[ -n "$reason" ]] && header_args+=(--abandon "$reason")
   tmp="$(mktemp -d)"

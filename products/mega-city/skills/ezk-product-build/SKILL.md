@@ -155,11 +155,10 @@ au poste. Détail : [ezk depuis un projet hôte](../../docs/ezk-depuis-un-projet
    du sprint (`ezk-sprint` te remonte l'incrément scellé au lieu de re-demander « on continue ? »
    à l'humain après chaque story). Le stop & ask immédiat d'`ezk-sprint` (blocage, gate rouge
    2 fois, action irréversible) et les 4 STOP humains jouent toujours, à tout moment.
-   **Dater le sprint (mode auto).** Comme tu tiens le checkpoint à la place d'`ezk-sprint`, c'est toi
-   qui poses son point de passage, **avant `close`** : `gate_reached` avec
-   `gate_id: "sprint-<slug>-checkpoint"`, puis `gate_resumed`. Le `<slug>` est celui que `close`
-   dérive de l'objectif du sprint (accents translittérés : « décisions » donne « decisions » ; minuscules, tirets, 48 caractères au plus ; `skills/ezk-sprint/scripts/slug.sh`). Sans ce point, le compte
-   rendu du sprint n'est pas daté : il le dit, et durée, jetons et fiches livrées restent non mesurés.
+   **Dater le sprint.** L'outil s'en charge : `ezk sprint start` note l'heure d'ouverture, et
+   `close` en tire la durée du compte rendu, même sans serveur de supervision. Tu ne poses aucun
+   point de passage à la main. Les jetons viennent de la supervision quand elle est branchée ;
+   sinon le compte rendu les dit « non mesurés », jamais un zéro.
    **Grain de livraison (`--delivery`, cf. § dédié)** : en `per-feature` (défaut) chaque PR du
    lot est livrée **au fil de l'eau**, avant `close` — son squash-merge suit son cours normal (statu quo
    strict : c'est `ezk-sprint` qui merge, **pas toi**). En `per-epic`, tu **ne

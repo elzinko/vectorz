@@ -47,10 +47,10 @@ Sans durée, mission control affiche « non mesuré » sur près d'un sprint sur
 
 ## Critères d'acceptation
 
-- [ ] Un sprint ouvert puis fermé sans aucun appel à la supervision a un compte rendu avec sa
+- [x] Un sprint ouvert puis fermé sans aucun appel à la supervision a un compte rendu avec sa
       durée.
-- [ ] Quand la supervision est branchée, le compte rendu porte aussi les jetons, comme avant.
-- [ ] Le texte de `ezk-product-build` ne demande plus à l'agent de poser ce point de passage à la
+- [x] Quand la supervision est branchée, le compte rendu porte aussi les jetons, comme avant.
+- [x] Le texte de `ezk-product-build` ne demande plus à l'agent de poser ce point de passage à la
       main.
 
 ## Comment vérifier
@@ -70,3 +70,4 @@ Sur un dépôt jetable : `sprint start`, puis `sprint close`, puis lire le compt
 - Voisine : [20261117141828101](20261117141828101_un-run-de-supervision-par-session.md) traite le
   cas de deux sessions sur le même dépôt, qui laissait aussi des sprints non datés.
 - 2026-12-01 — Groomée en autonomie (run /goal du PO). Prémisse confrontée au code : 42 sprints sur 104 sans `dureeMs` dans `ezk board show --json`. Trois critères, deux surfaces (la commande, le texte du skill) : tient dans un sprint.
+- 2026-12-01 — Revue adverse : NO-GO (le compte rendu affirmait « 0 fiche livrée, 0 PR »), corrigé, puis GO. Suite P1 : `ezk board show --json` publie `blocages: 0` au lieu de `null` pour un sprint daté par l'ouverture (`sprint-report-summary.ts`, `factsOfJson`).

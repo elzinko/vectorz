@@ -3,7 +3,7 @@ import { summarizeBlockages, summarizeIntegrations, summarizePrRetouches, summar
 import { parseSprintLot } from './domain/lot.js';
 import { buildSprintReport } from './domain/report.js';
 import { attributeTokens } from './domain/tokens.js';
-import { type ReviewMode, type SprintReport, UNDATED_NOTE } from './domain/types.js';
+import { OPENING_DATED_NOTE, type ReviewMode, type SprintReport, UNDATED_NOTE } from './domain/types.js';
 import type { JournalSource } from './ports/JournalSource.js';
 import type { RepoSource } from './ports/RepoSource.js';
 import type { TranscriptSource, TranscriptSourceOptions } from './ports/TranscriptSource.js';
@@ -23,6 +23,11 @@ export interface CollectSprintReportInput {
    * zéro avec mention) — ce que `close` veut pour committer un compte rendu même hors supervision (ADR-0068).
    */
   allowUndated?: boolean;
+  /**
+   * Heure d'ouverture du sprint (ISO 8601), notée par `sprint start`. Sans checkpoint de supervision, elle
+   * borne la fenêtre : la durée court de l'ouverture à la clôture (fiche 20261201102628614). Illisible → ignorée.
+   */
+  openedAt?: string;
   /** Mode de revue du run (`local` | `pr-codex`), déduit de la config par l'appelant I/O et posé sur les tokens (fiche 20261017110956989). */
   reviewMode?: ReviewMode;
   /** Le numéro continu, le but complet, la branche et la raison d'abandon, posés par `close` (fiche 20261114131612204). */
@@ -40,6 +45,15 @@ export interface SprintMetricsPorts {
   journal: JournalSource;
   transcript: TranscriptSource;
   repo: RepoSource;
+}
+
+/** La fenêtre « ouverture → clôture », ou null si l'heure d'ouverture manque, est illisible ou postérieure à la clôture. */
+function openingWindow(openedAt: string | undefined, closedAt: string) {
+  if (openedAt === undefined) return null;
+  const start = Date.parse(openedAt);
+  const end = Date.parse(closedAt);
+  if (Number.isNaN(start) || Number.isNaN(end) || start > end) return null;
+  return { startTs: new Date(start).toISOString(), endTs: closedAt, durationMs: end - start };
 }
 
 /**
@@ -72,6 +86,22 @@ export function collectSprintReport(input: CollectSprintReportInput, ports: Spri
           `(SUPERVISION_PROJECT_ROOT), à défaut sous ${input.projectRoot}.\n` +
           `  Pointe la bonne racine avec --root <projet supervisé>, ou vérifie que le run a bien été journalisé.`,
       );
+    }
+    const opened = openingWindow(input.openedAt, generatedAt);
+    if (opened !== null) {
+      // Daté par l'ouverture seule : durée connue, jetons non mesurés (dits, jamais un faux zéro).
+      return buildSprintReport({
+        slug: input.slug,
+        product: input.product,
+        window: opened,
+        tokens: { grain: 'session', inputTokens: 0, outputTokens: 0, cacheRead: 0, cacheCreation: 0, totalTokens: 0, mode: input.reviewMode, note: OPENING_DATED_NOTE },
+        shippedFeatures: { count: 0, ids: [] },
+        blockages: { count: 0, events: [] },
+        prRetouches: { total: 0, sansRetouche: 0, indetermine: 0 },
+        lot,
+        generatedAt,
+        ...header,
+      });
     }
     // Non daté : on NE SCANNE PAS l'historique (git merges, transcripts, fiches) — tout serait à zéro
     // sur une fenêtre vide, et le scan est coûteux sur un vrai dépôt. Lot seulement, KPIs à zéro,

@@ -33,7 +33,8 @@ Options:
   --product <name>       Nom du produit dans le rapport (défaut : mega-city)
   --sprint-md <path>     SPRINT.md dont lire le lot scellé (défaut : <repo-root>/SPRINT.md s'il existe)
   --allow-undated        Rapport non daté si aucun gate de supervision (lot seulement) au lieu d'échouer
-  --numero <n>           Numéro continu du sprint depuis le début du projet (écrit dans l'en-tête)
+  --opened-at <iso>      Heure d'ouverture du sprint (notée par sprint start) : borne la durée sans supervision
+  --numero <n>          Numéro continu du sprint depuis le début du projet (écrit dans l'en-tête)
   --objective <texte>    But complet du sprint (écrit dans l'en-tête)
   --branch <nom>         Branche sur laquelle le sprint est clos (écrite dans l'en-tête)
   --abandon <raison>     Raison d'abandon : ajoute la section « Abandon » (sprint clos par close --abandon)
@@ -59,6 +60,7 @@ function main(): void {
   let out: string | undefined;
   let sprintMdPath: string | undefined;
   let allowUndated = false;
+  let openedAt: string | undefined;
   let numero: number | undefined;
   let but: string | undefined;
   let branche: string | undefined;
@@ -77,6 +79,7 @@ function main(): void {
     else if (a === '--product') product = argv[++i];
     else if (a === '--sprint-md') sprintMdPath = resolve(argv[++i]);
     else if (a === '--allow-undated') allowUndated = true;
+    else if (a === '--opened-at') openedAt = argv[++i];
     else if (a === '--numero') {
       numero = Number(argv[++i]);
       if (!Number.isInteger(numero) || numero < 1) {
@@ -102,7 +105,7 @@ function main(): void {
   const mode = reviewMode(githubCapabilities(repoRoot));
 
   const report = collectSprintReport(
-    { projectRoot, repoRoot, slug, product, sprintMd, allowUndated, reviewMode: mode, numero, but, branche, abandon },
+    { projectRoot, repoRoot, slug, product, sprintMd, allowUndated, openedAt, reviewMode: mode, numero, but, branche, abandon },
     {
       journal: new SupervisionJournalSource(),
       transcript: new ClaudeCodeTranscriptSource(),

@@ -555,6 +555,30 @@ ok "le verdict de close ne change pas : CLOSE: SEALED sprint=1 done=1 deferred=0
 ok "la ligne d'avertissement dit que le compte rendu n'est pas intégré, et que le sprint est scellé" 'grep -q "^SPRINT-REPORT: commit non intégré .* sprint scellé" "$TMP/echec.err"'
 ok "aucun compte rendu n'est écrit dans le dépôt" '[ -z "$(git -C "$TMP/echec" log --all --format=%s --grep="compte rendu du sprint")" ]'
 
+echo "S28 — l'outil date le sprint : start note l'heure, close en tire la durée, sans aucune supervision (fiche 20261201102628614)"
+git init -q -b main "$TMP/date"
+(
+  cd "$TMP/date"
+  git config user.email test@test && git config user.name test && git config commit.gpgsign false
+  mkdir -p features && mkfiche "$A" "Alpha" alpha
+  echo node_modules/ > .gitignore
+  git add . && git commit -qm base
+  bash "$SPRINT" start --lot "$A" --objective "Sprint daté" > "$TMP/date.start"
+  J28="$(journal_of)"
+  grep -E '^Ouverture: [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$' "$J28" > "$TMP/date.ouverture" || true
+  # On recule l'ouverture de 2 h : la durée attendue est connue sans attendre.
+  OPENED28="$(date -u -v-2H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '2 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+  sed -i.bak -e "s/^Ouverture: .*/Ouverture: $OPENED28/" "$J28" && rm -f "$J28.bak"
+  sed -i.bak -e "s/^- \[ \] $A — Alpha\$/- [x] $A — Alpha (PR #60)/" "$J28" && rm -f "$J28.bak"
+  bash "$SPRINT" close > "$TMP/date.out" 2> "$TMP/date.err"
+)
+ok "start note l'heure d'ouverture dans le journal du sprint" '[ -s "$TMP/date.ouverture" ]'
+SHA28="$(git -C "$TMP/date" log -1 --all --format=%H --grep="compte rendu du sprint")"
+ok "close, sans supervision, donne au compte rendu sa durée (2 h) au lieu de « non daté »" 'MD28="$(git -C "$TMP/date" show "$SHA28" -- "docs/sprints/*.md")" && grep -q "a duré \*\*2 h" <<< "$MD28" && ! grep -q "n.est pas daté" <<< "$MD28"'
+ok "le JSON porte la durée de 2 h et l'heure d'ouverture comme début de fenêtre" 'J28J="$(git -C "$TMP/date" show "$SHA28" -- "docs/sprints/*.json")" && grep -qE "\"ms\": 72[0-9]{5}" <<< "$J28J" && grep -qF "\"startTs\": \"${OPENED28%Z}" <<< "$J28J"'
+ok "les jetons sont dits non mesurés, sans faux zéro" 'grep -q "jetons non mesurés" <<< "$MD28" && ! grep -q "\*\*0 tokens\*\*" <<< "$MD28"'
+ok "fiches, blocages et PR sont dits non mesurés : aucun faux zéro malgré une story [x]" '! grep -q "livré \*\*0 fiche" <<< "$MD28" && ! grep -q "mergé \*\*0 PR\*\*" <<< "$MD28" && grep -q "pas mesurés" <<< "$MD28"'
+
 if (( FAIL )); then
   echo "FAIL"
   exit 1

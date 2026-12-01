@@ -1,4 +1,4 @@
-import { type LotResult, type SprintReport, UNDATED_NOTE } from './types.js';
+import { type LotResult, OPENING_DATED_NOTE, type SprintReport, UNDATED_NOTE } from './types.js';
 
 function fmtDuration(ms: number): string {
   const totalMinutes = Math.round(ms / 60_000);
@@ -51,6 +51,7 @@ export function renderSprintReportMarkdown(report: SprintReport): string {
   lines.push('## En clair');
   lines.push('');
   const undated = report.tokens.note === UNDATED_NOTE;
+  const openingDated = report.tokens.note === OPENING_DATED_NOTE;
   if (undated) {
     // Non daté : aucune mesure n'a eu lieu. On le dit d'emblée, jamais par des zéros (fiche 20261101131506082).
     lines.push(
@@ -71,8 +72,10 @@ export function renderSprintReportMarkdown(report: SprintReport): string {
         : `compté ${localParts.map((p) => `**${p}**`).join(' et ')}`;
     lines.push(
       `Le sprint **${report.sprint.slug}** a duré **${fmtDuration(report.duration.ms)}**, et ${tokensPhrase}. ` +
-        `Il a livré **${report.kpi.shippedFeatures.count} fiche(s)**, essuyé **${report.kpi.blockages.count} blocage(s)** ` +
-        `et ${mergedPhrase} sur la fenêtre.`,
+        (openingDated
+          ? 'Les fiches livrées, les blocages et les PR ne sont **pas mesurés** (supervision absente) ; le lot scellé ci-dessous dit ce qui est livré.'
+          : `Il a livré **${report.kpi.shippedFeatures.count} fiche(s)**, essuyé **${report.kpi.blockages.count} blocage(s)** ` +
+            `et ${mergedPhrase} sur la fenêtre.`),
     );
   }
   lines.push('');
@@ -117,20 +120,24 @@ export function renderSprintReportMarkdown(report: SprintReport): string {
     const modeLabel = t.mode ? `mode \`${t.mode}\`` : 'mode non déterminé';
     lines.push(`- **Jetons par mode** (${modeLabel}) : local ${local} · pr-codex ${prCodex} (somme = total ${t.totalTokens})`);
   }
-  lines.push(
-    `- **Fiches livrées** (${report.kpi.shippedFeatures.count}) : ${report.kpi.shippedFeatures.ids.join(', ') || '—'}`,
-  );
-  lines.push(`- **Blocages** (${report.kpi.blockages.count})`);
-  for (const b of report.kpi.blockages.events) {
-    lines.push(`  - ${b.ts}${b.detail ? ` — ${b.detail}` : ''}`);
+  if (openingDated) {
+    lines.push('- **Fiches livrées**, **blocages**, **retouches PR** : non mesurés (supervision absente) — voir le lot scellé.');
+  } else {
+    lines.push(
+      `- **Fiches livrées** (${report.kpi.shippedFeatures.count}) : ${report.kpi.shippedFeatures.ids.join(', ') || '—'}`,
+    );
+    lines.push(`- **Blocages** (${report.kpi.blockages.count})`);
+    for (const b of report.kpi.blockages.events) {
+      lines.push(`  - ${b.ts}${b.detail ? ` — ${b.detail}` : ''}`);
+    }
+    const localParts = localIntegrationParts(report);
+    lines.push(
+      localParts === undefined
+        ? `- **Retouches PR** : ${report.kpi.prRetouches.total} PR mergée(s), ` +
+            `${report.kpi.prRetouches.sansRetouche} sans retouche confirmée, ${report.kpi.prRetouches.indetermine} indéterminée(s)`
+        : `- **Intégrations** : ${localParts.join(' et ')}`,
+    );
   }
-  const localParts = localIntegrationParts(report);
-  lines.push(
-    localParts === undefined
-      ? `- **Retouches PR** : ${report.kpi.prRetouches.total} PR mergée(s), ` +
-          `${report.kpi.prRetouches.sansRetouche} sans retouche confirmée, ${report.kpi.prRetouches.indetermine} indéterminée(s)`
-      : `- **Intégrations** : ${localParts.join(' et ')}`,
-  );
   lines.push('');
   lines.push(`_Rapport généré le ${report.generatedAt} — schéma \`${report.schema}\`._`);
   lines.push('');
