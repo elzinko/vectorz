@@ -12,6 +12,7 @@ import { DOD_REF, DOR_REF, type ObjetRef, agentRef, skillRef } from './objetMode
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import { expectRowIsTheOnlyTarget } from './testing/singleTarget.js';
 import { NO_PAGE_LINKS } from './testing/noPageLinks.js';
+import type { ProcessEtape, ProcessShow } from './processShow.js';
 import type { BoardProject, FicheDetail, FicheStatus } from './types.js';
 
 afterEach(() => {
@@ -91,11 +92,33 @@ interface Served {
   law?: unknown;
   /** La réponse de `/api/law-object/…` (texte d'une règle) ; par défaut, une méthode qui ne le publie pas. */
   objet?: unknown;
+  /** La réponse de `/api/process/…` ; par défaut, le process de la méthode est indisponible. */
+  process?: unknown;
 }
+const PROCESS_ABSENT = { state: 'unavailable', reason: 'process show : introuvable' };
+const etape = (id: string, num: number, titre: string, over: Partial<ProcessEtape> = {}): ProcessEtape => ({
+  id, num, titre, enClair: '', joueePar: [], agents: [], commandes: [], regles: [], reglages: [], ...over,
+});
+const processShow: ProcessShow = {
+  schema_version: 1,
+  skills: [
+    {
+      id: 'ezk-backlog', nom: 'ezk-backlog', enClair: '', outil: false,
+      etapes: [
+        etape('capturer', 1, 'Capturer', { regles: ['documentation-guidelines/human-facing-lisibility'] }),
+        etape('groomer', 2, 'Groomer', { agents: ['ezk-dev'] }),
+      ],
+    },
+    { id: 'ezk-sprint', nom: 'ezk-sprint', enClair: '', outil: false, etapes: [etape('build', 1, 'Construire', { agents: ['ezk-dev'] })] },
+    { id: 'ezk-archive', nom: 'ezk-archive', enClair: '', outil: true, etapes: [] },
+  ],
+  liens: [],
+  boucles: [],
+};
 const METHODE_ANCIENNE = { state: 'unavailable', reason: 'law show : objet inconnu « regle:x »' };
-function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law }, objet: o = METHODE_ANCIENNE }: Served = {}) {
+function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law }, objet: o = METHODE_ANCIENNE, process: pr = PROCESS_ABSENT }: Served = {}) {
   const fetchMock = vi.fn(async (url: string) => {
-    const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : url.startsWith('/api/law-object/') ? o : {};
+    const body = url.startsWith('/api/help/') ? h : url.startsWith('/api/law/') ? l : url.startsWith('/api/law-object/') ? o : url.startsWith('/api/process/') ? pr : {};
     return { ok: true, status: 200, json: async () => body } as Response;
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -210,9 +233,43 @@ describe('page d’une règle', () => {
     expect(card('Le texte').textContent).toContain('non publié · Identifiant refusé : lettres, chiffres.');
   });
 
-  it('dit « non publié » pour le rôle de la règle dans le process', async () => {
-    await ouvrir();
-    expect(card('Où elle joue dans le process').textContent).toContain('non publié');
+  describe('« Où elle joue dans le process »', () => {
+    const OU = 'Où elle joue dans le process';
+    const citee = (id: string) => renderObjet({ kind: 'regle', id, label: id }, { law: { state: 'ok', law: { ...law, regles: [...law.regles, rule(id)] } }, ...{ process: { state: 'ok', process: processShow } } });
+
+    it('règle citée : « skill · n · titre » de chaque étape qui la cite, sans « non publié »', async () => {
+      await citee('documentation-guidelines/human-facing-lisibility');
+      const c = card(OU);
+      expect(c.textContent).toContain('ezk-backlog · 1 · Capturer');
+      expect(c.textContent).not.toContain('Groomer');
+      expect(c.textContent).not.toContain('non publié');
+    });
+
+    it('règle non citée : « aucune étape publiée », jamais « non publié »', async () => {
+      await citee('docs/orpheline');
+      expect(card(OU).textContent).toContain('cette règle n’est rattachée à aucune étape publiée');
+      expect(card(OU).textContent).not.toContain('non publié');
+    });
+
+    it('lecture en cours : « lecture… » ; process indisponible : la raison', async () => {
+      await renderObjet({ kind: 'regle', id: noDeadCode.id, label: 'x' });
+      expect(card(OU).textContent).toContain('process indisponible : process show : introuvable');
+      expect(card(OU).textContent).not.toContain('aucune étape publiée');
+    });
+
+    it('un seul lien : « Voir le process → » ouvre le Process', async () => {
+      const onOpenProcess = vi.fn();
+      serve({ law: { state: 'ok', law: { ...law, regles: [...law.regles, rule('documentation-guidelines/human-facing-lisibility')] } }, process: { state: 'ok', process: processShow } });
+      render(<ObjetView project={project} objet={{ kind: 'regle', id: 'documentation-guidelines/human-facing-lisibility', label: 'x' }} onOpen={vi.fn()} {...NO_PAGE_LINKS} onOpenProcess={onOpenProcess} />);
+      await screen.findByRole('region', { name: OU });
+      await vi.waitFor(() => expect(screen.queryByText('lecture…')).toBeNull());
+      await userEvent.click(within(card(OU)).getByRole('button', { name: 'Voir le process →' }));
+      expect(onOpenProcess).toHaveBeenCalledOnce();
+      const lignes = within(card(OU)).getAllByRole('listitem');
+      expect(lignes).toHaveLength(1);
+      expect(within(lignes[0]).queryAllByRole('button')).toHaveLength(0);
+      expect(within(lignes[0]).queryAllByRole('link')).toHaveLength(0);
+    });
   });
 
   describe('« Lois qui la portent » — les deux lois, avec leur chemin court', () => {
@@ -331,9 +388,24 @@ describe('page d’un agent', () => {
     expect(within(verifie).getByRole('row', { name: 'Ouvrir Pas de code mort' })).toBeTruthy();
   });
 
-  it('« où il intervient dans le process » dit « non publié »', async () => {
+  it('« où il intervient dans le process » : les étapes qui citent l’agent, tous skills confondus', async () => {
+    await ouvrir('ezk-dev', { process: { state: 'ok', process: processShow } });
+    const c = card('Où il intervient dans le process');
+    expect(c.textContent).toContain('ezk-backlog · 2 · Groomer');
+    expect(c.textContent).toContain('ezk-sprint · 1 · Construire');
+    expect(c.textContent).not.toContain('Capturer');
+  });
+
+  it('un agent qu’aucune étape ne cite : le dire, sans « non publié »', async () => {
+    await ouvrir('ezk-reviewer', { process: { state: 'ok', process: processShow } });
+    const c = card('Où il intervient dans le process');
+    expect(c.textContent).toContain('aucune étape publiée ne le cite');
+    expect(c.textContent).not.toContain('non publié');
+  });
+
+  it('process indisponible : la raison', async () => {
     await ouvrir();
-    expect(card('Où il intervient dans le process').textContent).toContain('non publié');
+    expect(card('Où il intervient dans le process').textContent).toContain('process indisponible : process show : introuvable');
   });
 
   it('sans la loi : règles « non publié », jamais 0', async () => {
@@ -358,10 +430,43 @@ describe('page d’une compétence', () => {
     expect(card("Carte d'identité").textContent).toContain('Lit ses règles au démarrageoui');
   });
 
-  it('rangée du process : « non publié » ; sans graphe publié, « convoque · compose · lance » aussi', async () => {
+  it('sans graphe publié, « convoque · compose · lance » dit « non publié »', async () => {
     await ouvrir();
-    expect(card('Sa rangée du process').textContent).toContain('non publié');
     expect(card('Convoque · compose · lance').textContent).toContain('non publié');
+  });
+
+  it('rangée du process : « n · titre » de chaque étape de la compétence, et seulement les siennes', async () => {
+    await ouvrir('ezk-backlog', { process: { state: 'ok', process: processShow } });
+    const c = card('Sa rangée du process');
+    expect(c.textContent).toContain('1 · Capturer');
+    expect(c.textContent).toContain('2 · Groomer');
+    expect(c.textContent).not.toContain('Construire');
+  });
+
+  it('un outil sans étape (hors flux) : le dire en clair', async () => {
+    await ouvrir('ezk-archive', { process: { state: 'ok', process: processShow } });
+    expect(card('Sa rangée du process').textContent).toContain('cette compétence n’a pas d’étape dans le process publié');
+  });
+
+  it('une compétence absente du process : le dire en clair', async () => {
+    await ouvrir('ezk-chef', { process: { state: 'ok', process: processShow } });
+    expect(card('Sa rangée du process').textContent).toContain('cette compétence n’a pas d’étape dans le process publié');
+  });
+
+  it('pendant la lecture : « lecture… » ; process indisponible : la raison', async () => {
+    const repond = serve();
+    const answer = repond.getMockImplementation() as (url: string) => Promise<Response>;
+    let finLecture: () => void = () => {};
+    const attente = new Promise<void>((resolve) => (finLecture = resolve));
+    repond.mockImplementation(async (url: string) => {
+      if (url.startsWith('/api/process/')) await attente;
+      return answer(url);
+    });
+    render(<ObjetView project={project} objet={skillRef('ezk-sprint')} onOpen={vi.fn()} {...NO_PAGE_LINKS} />);
+    await screen.findByRole('heading', { level: 2 });
+    expect(card('Sa rangée du process').textContent).toContain('lecture…');
+    finLecture();
+    await vi.waitFor(() => expect(card('Sa rangée du process').textContent).toContain('process indisponible : process show : introuvable'));
   });
 
   it('règles appliquées : une ligne ouvre chacune', async () => {

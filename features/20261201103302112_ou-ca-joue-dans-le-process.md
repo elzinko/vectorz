@@ -41,19 +41,21 @@ Cette info est périmée : `ezk process show --json` publie `skills[].etapes[]` 
 
 ## Critères d'acceptation
 
-- [ ] La page d'une compétence montre ses étapes du process ; un test avec un skill qui a des étapes et un outil qui n'en a pas.
-- [ ] La page d'un agent montre les étapes où il intervient ; un test avec un agent cité et un agent non cité.
-- [ ] La page d'une règle montre les étapes qui la citent ; un test avec une règle citée (par ex. `documentation-guidelines/human-facing-lisibility` à l'étape « Capturer » d'ezk-backlog) et une règle non citée (« aucune étape publiée », pas « non publié »).
-- [ ] Chaque liste a un lien vers Process ; une ligne = une seule cible.
-- [ ] Pendant la lecture : « lecture… » ; process indisponible : la raison. Jamais un faux vide.
-- [ ] `git diff` ne montre aucun changement dans les six fichiers du diagramme.
-- [ ] Capture avant / après des trois pages.
+- [x] La page d'une compétence montre ses étapes du process ; un test avec un skill qui a des étapes et un outil qui n'en a pas.
+- [x] La page d'un agent montre les étapes où il intervient ; un test avec un agent cité et un agent non cité.
+- [x] La page d'une règle montre les étapes qui la citent ; un test avec une règle citée (par ex. `documentation-guidelines/human-facing-lisibility` à l'étape « Capturer » d'ezk-backlog) et une règle non citée (« aucune étape publiée », pas « non publié »).
+- [x] Chaque liste a un lien vers Process ; une ligne = une seule cible.
+- [x] Pendant la lecture : « lecture… » ; process indisponible : la raison. Jamais un faux vide.
+- [x] `git diff` ne montre aucun changement dans les six fichiers du diagramme.
+- [x] Capture avant / après des trois pages.
 
 ## Comment vérifier
 
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - l'adresse de l'instance de mission control → Annuaire → une compétence, un agent, une règle
+- Preuves d'écran : compétence [avant](../docs/pr-evidence/20261201103302112/avant-competence.png) / [après](../docs/pr-evidence/20261201103302112/apres-competence.png) · agent [avant](../docs/pr-evidence/20261201103302112/avant-agent.png) / [après](../docs/pr-evidence/20261201103302112/apres-agent.png) · règle [avant](../docs/pr-evidence/20261201103302112/avant-regle.png) / [après](../docs/pr-evidence/20261201103302112/apres-regle.png) · règle non citée [après](../docs/pr-evidence/20261201103302112/apres-regle-non-citee.png)
 
 ## Notes / décisions
 
 - 2026-12-01 — Fiche née du dernier contrôle du /goal : la maquette marque ces trois blocs « à publier par la méthode : process show » ; la méthode le publie déjà, c'est l'écran qui ne le lisait pas. Écran seul. Le nom d'un objectif reste « non publié » comme dans la maquette (déclaration PO), « Installer » reste sans objet (aucun second plugin).
+2026-12-01 — Livrée, écran seul. Les trois cartes « Sa rangée du process » (compétence), « Où il intervient dans le process » (agent) et « Où elle joue dans le process » (règle) lisaient « non publié » ; elles lisent maintenant ezk process show --json par le même hour que le diagramme (useDaemonContract, PROCESS_READING) et listent les étapes : une compétence montre les étapes de son skill ; un agent les étapes dont la méthode le cite (tous skills confondus) ; une règle les étapes qui citent son id exact, sans faux positif de préfixe. Une règle non citée dit « aucune étape publiée », jamais « non publié » (la donnée EST publiée). Pendant la lecture : « lecture… » ; process indisponible : la raison. Un lien « Voir le process → » par carte, une ligne = une seule cible. Le diagramme n'a pas bougé : diff vide sur ses six fichiers.

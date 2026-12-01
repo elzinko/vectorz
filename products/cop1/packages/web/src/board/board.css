@@ -1105,3 +1105,6 @@ button.chip.sprint-retro-link:hover { border-color: currentColor; }
 .qui-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
 .qui-livre .vig[data-openable] { cursor: pointer; }
 .qui-livre .note { margin: 0; }
+
+/* Fiche 20261201103302112 : les trois cartes « où ça joue dans le process » listent des étapes en texte simple */
+.proc-places { list-style: none; margin: 0; }

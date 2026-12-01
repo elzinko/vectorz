@@ -619,6 +619,7 @@ export function Board(): JSX.Element {
               }}
               onSeeFiches={seeFiches}
               onOpenConfig={() => go('config')}
+              onOpenProcess={() => go('process')}
             />
           ) : view === 'recipes' ? (
             <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} onOpenCatalogue={() => go('catalogue')} onOpenObjet={openObjet} onOpenRules={openRulesOf} />

@@ -41,6 +41,7 @@ import {
   verificateursDeToutes,
 } from './objetModel.js';
 import type { BoardProject } from './types.js';
+import { PROCESS_READING, type ProcessEtape, type ProcessShow } from './processShow.js';
 import { useDaemonContract } from './useDaemonContract.js';
 
 interface ObjetViewProps {
@@ -55,6 +56,8 @@ interface ObjetViewProps {
   onSeeFiches: (open: FichesOpen) => void;
   /** Ouvre la page Configuration (le lien de la page d'un agent). */
   onOpenConfig: () => void;
+  /** Ouvre l'écran Process (le lien des trois cartes « où ça joue dans le process »). */
+  onOpenProcess: () => void;
 }
 
 type Open = (ref: ObjetRef) => void;
@@ -168,10 +171,58 @@ function RulesCard({ title, info, rules, onOpen }: { title: string; info: string
   );
 }
 
-const PROCESS_INFO = 'La méthode ne publie pas encore le process par compétence ni par agent (à publier : process show).';
+const PROCESS_INFO = 'Source : ezk process show --json (skills[].etapes : titre, agents, règles).';
+
+/** Une étape du process, avec le skill qui la porte. */
+interface EtapeDuSkill {
+  skill: string;
+  etape: ProcessEtape;
+}
+
+const etapesDe = (process: ProcessShow): EtapeDuSkill[] => process.skills.flatMap((s) => s.etapes.map((etape) => ({ skill: s.id, etape })));
+
+/** Les étapes du skill affiché : « n · titre ». */
+const etapesDuSkill = (process: ProcessShow, id: string): EtapeDuSkill[] => etapesDe(process).filter((e) => e.skill === id);
+
+/** Les étapes dont `agents` cite l'identifiant nu de l'agent (`ezk-dev`, pas `agent:ezk-dev`). */
+const etapesDeLAgent = (process: ProcessShow, id: string): EtapeDuSkill[] => etapesDe(process).filter((e) => e.etape.agents.includes(id));
+
+/** Les étapes dont `regles` cite l'identifiant exact de la règle. */
+const etapesDeLaRegle = (process: ProcessShow, id: string): EtapeDuSkill[] => etapesDe(process).filter((e) => e.etape.regles.includes(id));
+
+/** Une carte « où ça joue dans le process » : lit `process show`, liste les étapes, un seul lien vers Process. */
+function ProcessPlaces({ projet, title, pick, avecSkill, vide, onOpenProcess }: { projet: string; title: string; pick: (process: ProcessShow) => EtapeDuSkill[]; avecSkill: boolean; vide: string; onOpenProcess: () => void }): JSX.Element {
+  const state = useDaemonContract<ProcessShow>(projet, PROCESS_READING);
+  return (
+    <Card title={title} info={PROCESS_INFO}>
+      {state.kind === 'loading' && <p className="note note-pad">lecture…</p>}
+      {state.kind === 'unavailable' && <p className="note note-pad">process indisponible : {state.reason}</p>}
+      {state.kind === 'ok' && <ProcessPlacesList etapes={pick(state.contract)} avecSkill={avecSkill} vide={vide} />}
+      <div className="cardline">
+        <button type="button" className="linkbtn inlink" onClick={onOpenProcess}>
+          Voir le process →
+        </button>
+      </div>
+    </Card>
+  );
+}
+
+function ProcessPlacesList({ etapes, avecSkill, vide }: { etapes: EtapeDuSkill[]; avecSkill: boolean; vide: string }): JSX.Element {
+  if (etapes.length === 0) return <p className="note note-pad">{vide}</p>;
+  return (
+    <ul className="cardline proc-places">
+      {etapes.map(({ skill, etape }) => (
+        <li key={`${skill}:${etape.id}`}>
+          {avecSkill && <>{skill} · </>}
+          {etape.num} · {etape.titre}
+        </li>
+      ))}
+    </ul>
+  );
+}
 const SOURCE_REGLES_ACTEUR = 'Source : ezk law show --json (objets[] : regles).';
 
-function SkillPage({ id, projet, help, law, onOpen, onOpenFile }: { id: string; projet: string; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile }): JSX.Element {
+function SkillPage({ id, projet, help, law, onOpen, onOpenFile, onOpenProcess }: { id: string; projet: string; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile; onOpenProcess: () => void }): JSX.Element {
   const skill = skillDe(help, id);
   const objet = law?.objets.find((o) => o.id === `skill:${id}`);
   const aussiAgent = agentDe(help, id) !== undefined;
@@ -195,9 +246,7 @@ function SkillPage({ id, projet, help, law, onOpen, onOpenFile }: { id: string; 
         </Facts>
         <FileRow path={skill?.fichier} base="methode" onOpenFile={onOpenFile} />
       </Card>
-      <Card title="Sa rangée du process" info={PROCESS_INFO}>
-        <NonPublie />
-      </Card>
+      <ProcessPlaces projet={projet} title="Sa rangée du process" pick={(p) => etapesDuSkill(p, id)} avecSkill={false} vide="cette compétence n’a pas d’étape dans le process publié" onOpenProcess={onOpenProcess} />
       <div className="plgrid">
         <ConvoqueComposeLance graph={graph} id={id} law={law} onOpen={onOpen} />
         <PlaceDansLaMethode graph={graph} id={id} law={law} onOpen={onOpen} />
@@ -223,7 +272,7 @@ const niveauPublie = (project: BoardProject, id: string): boolean => {
   return resolved !== undefined && !('error' in resolved);
 };
 
-function AgentPage({ id, project, help, law, onOpen, onOpenFile, onOpenConfig }: { id: string; project: BoardProject; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile; onOpenConfig: () => void }): JSX.Element {
+function AgentPage({ id, project, help, law, onOpen, onOpenFile, onOpenConfig, onOpenProcess }: { id: string; project: BoardProject; help: HelpData | null; law: LawData | null; onOpen: Open; onOpenFile?: OpenFile; onOpenConfig: () => void; onOpenProcess: () => void }): JSX.Element {
   const agent = agentDe(help, id);
   const objet = law?.objets.find((o) => o.id === `agent:${id}`);
   const verifiees = reglesVerifiees(law, id);
@@ -253,9 +302,7 @@ function AgentPage({ id, project, help, law, onOpen, onOpenFile, onOpenConfig }:
         </Facts>
         <FileRow path={agent?.fichier} base="methode" onOpenFile={onOpenFile} />
       </Card>
-      <Card title="Où il intervient dans le process" info={PROCESS_INFO}>
-        <NonPublie />
-      </Card>
+      <ProcessPlaces projet={project.name} title="Où il intervient dans le process" pick={(p) => etapesDeLAgent(p, id)} avecSkill vide="aucune étape publiée ne le cite" onOpenProcess={onOpenProcess} />
       <div className="plgrid">
       <RulesCard title="Règles qu'il applique" info={SOURCE_REGLES_ACTEUR} rules={reglesAppliquees(law, 'agent', id)} onOpen={onOpen} />
       <Card title="Règles qu'il vérifie" info="Source : ezk law show --json (regles[].verifieePar).">
@@ -345,7 +392,7 @@ function LoisQuiLaPortent({ law, rule }: { law: LawData | null; rule: LawRule })
   );
 }
 
-function RulePage({ id, projet, law, onOpen }: { id: string; projet: string; law: LawData | null; onOpen: Open }): JSX.Element {
+function RulePage({ id, projet, law, onOpen, onOpenProcess }: { id: string; projet: string; law: LawData | null; onOpen: Open; onOpenProcess: () => void }): JSX.Element {
   const rule = regleDe(law, id);
   if (!rule) {
     return (
@@ -404,9 +451,7 @@ function RulePage({ id, projet, law, onOpen }: { id: string; projet: string; law
           </div>
         </Card>
       </div>
-      <Card title="Où elle joue dans le process" info={PROCESS_INFO}>
-        <NonPublie />
-      </Card>
+      <ProcessPlaces projet={projet} title="Où elle joue dans le process" pick={(p) => etapesDeLaRegle(p, id)} avecSkill vide="cette règle n’est rattachée à aucune étape publiée" onOpenProcess={onOpenProcess} />
     </>
   );
 }
@@ -628,7 +673,7 @@ export function ObjetView(props: ObjetViewProps): JSX.Element {
 }
 
 /** Les pages qui lisent l'aide et la loi de la méthode. */
-function ObjetDeLaLoi({ project, objet, onOpen, onOpenFile, onOpenLaw, onOpenConfig }: ObjetViewProps): JSX.Element {
+function ObjetDeLaLoi({ project, objet, onOpen, onOpenFile, onOpenLaw, onOpenConfig, onOpenProcess }: ObjetViewProps): JSX.Element {
   const helpState = useDaemonContract<HelpData>(project.name, HELP_READING);
   const lawState = useDaemonContract<LawData>(project.name, LAW_READING);
   if (helpState.kind === 'loading' || lawState.kind === 'loading') {
@@ -647,8 +692,8 @@ function ObjetDeLaLoi({ project, objet, onOpen, onOpenFile, onOpenLaw, onOpenCon
   }
   const help = helpState.kind === 'ok' ? helpState.contract : null;
   const law = lawState.kind === 'ok' ? lawState.contract : null;
-  if (objet.kind === 'skill') return <SkillPage id={objet.id} projet={project.name} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} />;
+  if (objet.kind === 'skill') return <SkillPage id={objet.id} projet={project.name} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} onOpenProcess={onOpenProcess} />;
   if (objet.kind === 'dod') return <DodPage project={project} law={law} onOpen={onOpen} onOpenLaw={onOpenLaw} />;
-  if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} onOpenConfig={onOpenConfig} />;
-  return <RulePage id={objet.id} projet={project.name} law={law} onOpen={onOpen} />;
+  if (objet.kind === 'agent') return <AgentPage id={objet.id} project={project} help={help} law={law} onOpen={onOpen} onOpenFile={onOpenFile} onOpenConfig={onOpenConfig} onOpenProcess={onOpenProcess} />;
+  return <RulePage id={objet.id} projet={project.name} law={law} onOpen={onOpen} onOpenProcess={onOpenProcess} />;
 }
