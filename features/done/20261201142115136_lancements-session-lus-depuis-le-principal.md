@@ -7,10 +7,10 @@ product: cop1
 milestone: observabilite
 version:
 labels: [theme:mission-control, supervision]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (9af92468)"
 evidence: before-after
 created: 2026-12-01
 ---
