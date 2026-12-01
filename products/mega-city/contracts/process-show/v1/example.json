@@ -202,7 +202,8 @@
      ],
      "commandes": [],
      "regles": [
-      "development/acceptance-criteria-before-merge"
+      "development/acceptance-criteria-before-merge",
+      "development/adversarial-review-before-merge"
      ],
      "reglages": [
       {

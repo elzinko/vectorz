@@ -100,7 +100,7 @@ skills:
         joue_par: [agent:ezk-reviewer]
         ancre: "7. **Revue**"
         reglages: [review.adverse]
-        regles: [development/acceptance-criteria-before-merge]
+        regles: [development/acceptance-criteria-before-merge, development/adversarial-review-before-merge]
       - id: integration
         titre: Intégration
         en_clair: Après accord du PO, la story arrive sur main selon la config du projet.
