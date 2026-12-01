@@ -7,7 +7,7 @@ product: mega-city
 milestone: qualite
 version:
 labels: [dette]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -35,6 +35,10 @@ Au run autonome samplerz du 2026-11-30 :
 
 Rien ne garde l'accord entre le texte des skills et la commande : un verbe renommé ou jamais
 construit ne se voit qu'au moment où un run tombe dessus.
+
+## Valeur
+
+Un agent qui tombe sur un verbe inexistant improvise, et un run autonome dérive en silence. Le test rend l'accord entre skills et commande vérifiable à chaque gate, au lieu de le découvrir en plein run.
 
 ## Proposition
 
@@ -66,3 +70,4 @@ avec le nom du skill et du verbe.
   Retenue par le PO le 2026-12-01, priorité P1.
 - Voisine : la règle `documentation-guidelines/next-step-affordance` a déjà un test qui vérifie
   les commandes de ses tables « Et maintenant ? ». Ce test-ci couvre tout le texte des skills.
+- 2026-12-01 — Groomée en autonomie (run /goal du PO). Trois critères, deux surfaces (la commande, le texte des skills) : tient dans un sprint. Attention au grain : `/ezk-backlog next --lot` est une sous-commande de skill, `ezk backlog plan-lot` est le verbe de la commande ; le test ne vise que les appels `ezk <domaine> <verbe>`.
