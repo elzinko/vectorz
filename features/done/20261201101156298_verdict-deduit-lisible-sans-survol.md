@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, dette]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (da9ef1c2)"
 created: 2026-12-01
 ---
 
