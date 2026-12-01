@@ -7,10 +7,10 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, finitions]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (d18770cd)"
 evidence: before-after
 created: 2026-12-01
 ---
@@ -53,7 +53,7 @@ Cette info est périmée : `ezk process show --json` publie `skills[].etapes[]` 
 
 - `pnpm --dir products/cop1/packages/web exec vitest run`
 - l'adresse de l'instance de mission control → Annuaire → une compétence, un agent, une règle
-- Preuves d'écran : compétence [avant](../docs/pr-evidence/20261201103302112/avant-competence.png) / [après](../docs/pr-evidence/20261201103302112/apres-competence.png) · agent [avant](../docs/pr-evidence/20261201103302112/avant-agent.png) / [après](../docs/pr-evidence/20261201103302112/apres-agent.png) · règle [avant](../docs/pr-evidence/20261201103302112/avant-regle.png) / [après](../docs/pr-evidence/20261201103302112/apres-regle.png) · règle non citée [après](../docs/pr-evidence/20261201103302112/apres-regle-non-citee.png)
+- Preuves d'écran : compétence [avant](../../docs/pr-evidence/20261201103302112/avant-competence.png) / [après](../../docs/pr-evidence/20261201103302112/apres-competence.png) · agent [avant](../../docs/pr-evidence/20261201103302112/avant-agent.png) / [après](../../docs/pr-evidence/20261201103302112/apres-agent.png) · règle [avant](../../docs/pr-evidence/20261201103302112/avant-regle.png) / [après](../../docs/pr-evidence/20261201103302112/apres-regle.png) · règle non citée [après](../../docs/pr-evidence/20261201103302112/apres-regle-non-citee.png)
 
 ## Notes / décisions
 
