@@ -7,8 +7,8 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control]
-status: ready
-pr:
+status: shipped
+pr: "local (91569732)"
 evidence: before-after
 created: 2026-12-09
 ---
@@ -77,11 +77,11 @@ pnpm cop1:dev   # puis Règles d'un projet
 - À l'écran : les deux compteurs du bouton égalent les comptes imprimés par la première commande.
 - Process › L'annuaire : plus d'onglet Règles. Depuis la page d'une règle, le retour mène à Règles.
 - Captures avant / après dans `docs/pr-evidence/20261209070145678/` :
-  - Avant, la page Loi : ![La page Loi, les règles en vigueur seules](../docs/pr-evidence/20261209070145678/loi-before.png)
-  - Avant, l'onglet Règles de l'Annuaire : ![Le catalogue dans un onglet de l'Annuaire](../docs/pr-evidence/20261209070145678/annuaire-regles-before.png)
-  - Après, « En vigueur ici » : ![La page Règles ouverte sur les règles en vigueur](../docs/pr-evidence/20261209070145678/regles-ici-after.png)
-  - Après, « Tout le catalogue » : ![Le catalogue sur la page Règles, l'effet de chaque règle en mots](../docs/pr-evidence/20261209070145678/regles-catalogue-after.png)
-  - Après, l'Annuaire : ![L'Annuaire sans onglet Règles](../docs/pr-evidence/20261209070145678/annuaire-after.png)
+  - Avant, la page Loi : ![La page Loi, les règles en vigueur seules](../../docs/pr-evidence/20261209070145678/loi-before.png)
+  - Avant, l'onglet Règles de l'Annuaire : ![Le catalogue dans un onglet de l'Annuaire](../../docs/pr-evidence/20261209070145678/annuaire-regles-before.png)
+  - Après, « En vigueur ici » : ![La page Règles ouverte sur les règles en vigueur](../../docs/pr-evidence/20261209070145678/regles-ici-after.png)
+  - Après, « Tout le catalogue » : ![Le catalogue sur la page Règles, l'effet de chaque règle en mots](../../docs/pr-evidence/20261209070145678/regles-catalogue-after.png)
+  - Après, l'Annuaire : ![L'Annuaire sans onglet Règles](../../docs/pr-evidence/20261209070145678/annuaire-after.png)
 
 ## Données affichées et leur source
 

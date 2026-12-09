@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261209070145678_une-seule-page-regles.md](../20261209070145678_une-seule-page-regles.md)
+> 🗎 Rendu de la fiche [features/20261209070145678_une-seule-page-regles.md](../done/20261209070145678_une-seule-page-regles.md)
 
 # 20261209070145678 — Une seule page Règles
 
