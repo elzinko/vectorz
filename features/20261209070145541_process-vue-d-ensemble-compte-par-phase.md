@@ -48,8 +48,8 @@ peuvent diverger. C'est l'objectif « Mission control lisible ».
 ## Proposition
 
 - **Vue d'ensemble.** Chaque phase montre « N étapes · M fiches ». Le backlog compte les fiches
-  idée et prêtes. Le sprint compte les fiches en sprint et en revue. La rétro et la boîte à outils
-  montrent leurs étapes seules : la méthode ne rattache aucune fiche à ces phases.
+  idée et prêtes. Le sprint compte les fiches en sprint et en revue. La rétro montre ses étapes
+  seules : la méthode ne rattache aucune fiche à cette phase. L'archive n'est plus dessinée.
 - **Zoom.** Un clic sur une phase montre ses étapes et ses boucles internes, ensemble. Rien de cela
   n'est dessiné avant le zoom.
 - **Retrait.** Les cinq blocs listés plus haut quittent l'onglet. Le texte d'ouverture reste.
@@ -64,7 +64,8 @@ peuvent diverger. C'est l'objectif « Mission control lisible ».
 
 - [ ] À la vue d'ensemble, chaque phase du flux montre « N étapes · M fiches ». M égale le nombre de
   fiches que montre la page Fiches filtrée sur les étapes de cette phase, fiches parkées exclues.
-- [ ] La rétro et la boîte à outils montrent leur nombre d'étapes, sans compte de fiches.
+- [ ] La rétro montre son nombre d'étapes, sans compte de fiches. L'archive n'est plus dessinée
+  (fiche [L'archive sort du schéma du process](20261209202801520_archive-hors-du-schema-process.md)).
 - [ ] À la vue d'ensemble, aucune case d'étape ni boucle interne n'est dessinée. Au zoom sur une
   phase, ses cases et ses boucles internes apparaissent ensemble.
 - [ ] L'onglet « Le déroulé » ne montre plus les cinq blocs retirés. L'onglet « L'annuaire » est

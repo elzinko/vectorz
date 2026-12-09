@@ -1,0 +1,111 @@
+---
+id: "20261209202801520"
+title: "Process : l'archive sort du schéma, elle reste un outil listé dans l'Annuaire"
+type: feature
+priority: P1
+product: cop1
+milestone: board
+version:
+labels: [theme:mission-control]
+status: idea
+pr:
+evidence: before-after
+created: 2026-12-09
+---
+
+# 20261209202801520 — L'archive sort du schéma du process
+
+**En clair.** Le schéma de la page Process dessine encore l'archive. Elle est rangée dans une
+« Boîte à outils · hors du flux », mais elle a la même forme qu'une phase, avec ses étapes
+numérotées. Le lecteur la lit donc comme une quatrième étape du process. Or l'archive n'est pas une
+étape : c'est un outil de la méthode, qu'on lance à côté du flux pour clore une session. La
+proposition : le schéma ne dessine plus que le flux (backlog, sprint, rétro). L'archive reste visible
+là où vivent les outils : l'onglet « L'annuaire ».
+
+**Si tu arrives frais.** Mission control est l'app web de cop1 (`products/cop1/packages/web`). Le
+schéma est `ProcessMap.tsx`, sa mise en page `processLayout.ts`. Une **phase** est une boîte du
+schéma. Un **outil** est un skill que la méthode marque `outil: true` dans `ezk process show --json` :
+aujourd'hui, seule l'archive (`ezk-archive`).
+
+## Contexte / Problème
+
+- Le 2026-11-17, le PO a tranché : « l'archive n'est pas une étape du process, c'est un outil ».
+  La fiche [Écran Process en ligne avec ses boucles](done/20261117223348250_ecran-process-en-ligne-avec-ses-boucles.md)
+  a retiré le lien sprint → archive et a marqué l'archive `outil: true`. Mais l'écran l'a gardée,
+  dans une boîte à part sous le flux.
+- Constat du PO, le 2026-12-09 : « ezk-archive est considéré comme une étape du process. Or ce n'est
+  pas le cas, c'est censé être un outil de la méthode ezk simplement. » Il veut qu'elle
+  n'apparaisse plus dans le diagramme.
+- Pourquoi la boîte à outils ne suffit pas : elle a le style d'une phase, un titre, des étapes
+  numérotées (Portier, Clôture), et elle se zoome comme une phase. Seule une petite étiquette
+  « outil » la distingue. L'œil voit quatre boîtes, donc quatre phases.
+
+Schéma de ce qu'on voit aujourd'hui, puis de ce qu'on veut :
+
+```
+Aujourd'hui                                    Demain
+[Backlog] → [Sprint] → [Rétro]                 [Backlog] → [Sprint] → [Rétro]
+Boîte à outils · hors du flux : [Archive]      (rien d'autre)
+```
+
+## Valeur
+
+Le schéma montre le flux et rien d'autre. Le PO pilote par le séquencement des étapes : une boîte
+qui n'en est pas une brouille cette lecture. L'archive ne disparaît pas de mission control : elle
+reste listée avec les autres skills dans l'Annuaire, qui est la page des outils.
+
+## Proposition
+
+- **Écran seulement.** Le schéma ignore les skills marqués `outil: true` : pas de boîte, pas de titre
+  « Boîte à outils », pas de zoom possible dessus. La mise en page ne réserve plus de place pour eux.
+- **La donnée ne change pas.** `ezk process show --json` continue de publier l'archive avec
+  `outil: true`. Retirer l'archive du contrat toucherait la méthode, son contrat et ses tests, pour
+  un gain nul : le drapeau dit déjà « ceci n'est pas une étape ». Seul l'écran doit en tirer la
+  conséquence.
+- **Où la trouver.** L'onglet « L'annuaire » liste déjà `ezk-archive` (source : `ezk help --json`).
+  Rien à ajouter.
+- **Fiche sœur.** La fiche
+  [Process : un compte par phase, le détail au zoom](20261209070145541_process-vue-d-ensemble-compte-par-phase.md)
+  prévoyait un compte d'étapes pour la boîte à outils. Ce critère tombe avec cette fiche : il est
+  recalé là-bas. Les deux fiches touchent `ProcessMap.tsx` : à construire l'une après l'autre, ou
+  dans le même lot.
+
+## Critères d'acceptation
+
+- [ ] Sur la page Process, onglet « Le déroulé », le schéma ne montre ni l'archive ni le titre
+  « Boîte à outils · hors du flux ». Seules les phases du flux sont dessinées.
+- [ ] Un skill marqué `outil: true` dans le contrat ne produit aucune boîte ni aucun zoom dans le
+  schéma. Un test de `processLayout` le prouve avec un contrat qui contient un outil.
+- [ ] Sans outil dans le contrat, la mise en page est identique à celle d'aujourd'hui.
+- [ ] L'onglet « L'annuaire » liste toujours `ezk-archive`.
+- [ ] `ezk process show --json` est inchangé : l'archive y reste, avec `outil: true`.
+
+## Données affichées et leur source
+
+| Donnée | Source | Statut |
+|---|---|---|
+| phases du flux, leurs étapes et boucles | `ezk process show --json` → `skills[]` où `outil` est faux, `liens[]`, `boucles[]` | publié |
+| drapeau « outil » (pour l'exclure) | `ezk process show --json` → `skills[].outil` | publié |
+| l'archive dans l'Annuaire | `ezk help --json` → `skills[]` | publié |
+
+## Comment vérifier
+
+```bash
+ezk --root . process show --json | jq '[.skills[] | {id, outil}]'
+# → ezk-archive porte outil: true ; la commande n'a pas changé
+pnpm --filter @cop1/web test -- processLayout ProcessMap AnnuaireView
+```
+
+Puis lancer mission control (`pnpm cop1:dev`), ouvrir Process › Le déroulé : trois boîtes, aucune
+archive. Ouvrir Process › L'annuaire : l'archive y est.
+
+## Mesure de suivi
+
+- Le PO ne relève plus l'archive comme « étape du process » sur la page Process.
+
+## Notes
+
+- Décision PO du 2026-11-17 (archive = outil, hors du flux) prolongée le 2026-12-09 (hors du
+  schéma tout court).
+- Le nom du filtre de package (`@cop1/web`) est à vérifier au moment du build.
+- Priorité P1 posée par l'agent, alignée sur la fiche sœur : à confirmer par le PO.
