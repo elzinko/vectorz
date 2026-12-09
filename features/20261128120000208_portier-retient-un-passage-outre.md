@@ -6,7 +6,7 @@ priority: P3
 product: mega-city
 milestone: qualite
 version:
-labels: [theme:outillage-methode, origine:retro-2026-11-28, origine:retro-2026-12-01]
+labels: [theme:outillage-methode, origine:retro-2026-11-28, origine:retro-2026-12-01, origine:retro-2026-12-09]
 status: idea
 blocked:
 depends: []
@@ -59,3 +59,5 @@ Deux ajouts, venus de la rétro du 1er décembre :
 
 - 2026-11-28 — Née de [la rétro du 28 novembre](../docs/captures/2026-11-28-retro-run-migration-maquette.md), proposition retenue par le PO.
 - 2026-12-01 — Enrichie par [la rétro du 1er décembre](../docs/captures/2026-12-01-retro-run-donnees-justes.md), proposition 1 acceptée par le PO : reconnaître le travail du run et retenir une décision durable. Priorité inchangée.
+
+- 2026-12-09 (rétro du run « Process et Règles », [capture](../docs/captures/2026-12-09-retro-run-process-et-regles.md)) : le cas revient. Aux trois ouvertures de sprint du run, le portier a levé la même alerte sur le dossier de travail `ezk-product-build-autonomy-060fc6`, vieux brouillon d'une fiche déjà intégrée. L'agent a ressaisi trois fois le même `--override` journalisé. Le PO a retenu de groomer cette fiche avant le prochain run autonome.

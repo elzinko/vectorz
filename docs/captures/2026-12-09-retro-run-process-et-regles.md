@@ -10,27 +10,37 @@ actions:
     kind: feature
     by: [qualite, dev]
     mesure: "Sur les 5 prochaines clôtures de sprint, 0 lint rouge dû au JSON du compte rendu."
-    status: ⏳
+    status: ✅
+    decision: "Retenue par le PO : fiche « le compte rendu de sprint sort formaté » au backlog."
+    date: 2026-12-09
   - proposition: "L'enregistrement d'une revue accepte le chemin d'une fiche autant que son numéro, et range toujours la revue sous le numéro. Les deux revues d'octobre déjà rangées dans le mauvais dossier rejoignent leur bonne place."
     kind: feature
     by: [architecture, qualite]
     mesure: "0 dossier « features/reviews/features/ » dans le dépôt, et 0 nouveau dossier de ce nom sur les 5 prochaines revues."
-    status: ⏳
+    status: ✅
+    decision: "Retenue par le PO : fiche « une revue se range toujours sous le numéro de sa fiche » au backlog."
+    date: 2026-12-09
   - proposition: "L'intégration d'une story ne supprime plus la branche de session sur laquelle vit le journal du sprint ouvert. Aujourd'hui, il faut la recréer à la main avant chaque clôture, sinon la clôture ne retrouve pas son journal."
     kind: feature
     by: [architecture, dev]
     mesure: "Sur les 5 prochains runs, 0 branche de session recréée à la main avant une clôture."
-    status: ⏳
+    status: ✅
+    decision: "Retenue par le PO : fiche « l'intégration garde la branche du journal de sprint » au backlog."
+    date: 2026-12-09
   - proposition: "Le rangement d'un document sur la branche principale ne crie plus « échec » quand le commit est bien arrivé : il compare la seule première ligne du sujet, et il accepte un corps de message à part."
     kind: feature
     by: [qualite, produit]
     mesure: "0 annonce « LOCAL-FAILED » alors que le commit est sur la branche principale, sur les 5 prochains rangements."
-    status: ⏳
+    status: ✅
+    decision: "Retenue par le PO : fiche « plus de faux échec au rangement d'un document » au backlog."
+    date: 2026-12-09
   - proposition: "Ajouter le cas de ce run à la fiche existante « Le portier retient pour le run un passage outre déjà accordé » : la même alerte sur le même ancien dossier de travail est revenue aux trois ouvertures de sprint, contournée trois fois à la main. Puis la groomer, puisqu'elle se répète."
     kind: action
     by: [produit, dev]
     mesure: "La fiche porte le cas daté du 2026-12-09 et passe « prête » avant le prochain run autonome."
-    status: ⏳
+    status: ✅
+    decision: "Retenue par le PO : cas du 2026-12-09 ajouté à la fiche du portier, à groomer avant le prochain run autonome."
+    date: 2026-12-09
 ---
 
 **En clair :** les trois fiches du run sont livrées et poussées ; rien n'a cassé à l'écran. Ce qui a coûté, ce sont des outils de la méthode qui laissent du ménage à la main ou annoncent un faux résultat. Cette rétro propose quatre corrections d'outil et un ajout à une fiche déjà ouverte, toutes en attente de ta décision.
@@ -93,11 +103,11 @@ La rétro du 1er décembre (« Mission control dit vrai ») a retenu une fiche e
 
 | Proposition | Décision | Date |
 |---|---|---|
-| 1. Compte rendu formaté | ⏳ | |
-| 2. Revue rangée sous le numéro | ⏳ | |
-| 3. Branche de session gardée | ⏳ | |
-| 4. Plus de faux « échec » au rangement | ⏳ | |
-| 5. Fiche du portier nourrie puis groomée | ⏳ | |
+| 1. Compte rendu formaté | ✅ Retenue : fiche au backlog | 2026-12-09 |
+| 2. Revue rangée sous le numéro | ✅ Retenue : fiche au backlog | 2026-12-09 |
+| 3. Branche de session gardée | ✅ Retenue : fiche au backlog | 2026-12-09 |
+| 4. Plus de faux « échec » au rangement | ✅ Retenue : fiche au backlog | 2026-12-09 |
+| 5. Fiche du portier nourrie puis groomée | ✅ Retenue : cas ajouté à la fiche, groom avant le prochain run | 2026-12-09 |
 
 ## 8 · Glossaire
 
