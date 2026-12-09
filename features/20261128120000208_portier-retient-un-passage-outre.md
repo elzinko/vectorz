@@ -7,7 +7,7 @@ product: mega-city
 milestone: qualite
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28, origine:retro-2026-12-01, origine:retro-2026-12-09]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -76,3 +76,4 @@ bash products/mega-city/skills/ezk-sprint/scripts/test-sprint-lifecycle.sh
 
 - 2026-12-09 (rétro du run « Process et Règles », [capture](../docs/captures/2026-12-09-retro-run-process-et-regles.md)) : le cas revient. Aux trois ouvertures de sprint du run, le portier a levé la même alerte sur le dossier de travail `ezk-product-build-autonomy-060fc6`, vieux brouillon d'une fiche déjà intégrée. L'agent a ressaisi trois fois le même `--override` journalisé. Le PO a retenu de groomer cette fiche avant le prochain run autonome.
 - 2026-12-09 — Groomée à la demande du PO. Découpée : la décision durable dans `.vectorz/config.yml` part dans sa propre fiche (20261209213841025), pour que celle-ci tienne dans un sprint. « Touche un fichier du lot » devient « a changé depuis l'accord ». Constat : les accords sont déjà journalisés dans le journal de sprint, aucun stockage nouveau n'est requis. Priorité P3 inchangée.
+- 2026-12-09 — Passée « prête » par le PO (« Oui, vas-y »), contrôle d'entrée vert.
