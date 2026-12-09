@@ -65,7 +65,7 @@ reste listée avec les autres skills dans l'Annuaire, qui est la page des outils
 - **Où la trouver.** L'onglet « L'annuaire » liste déjà `ezk-archive` (source : `ezk help --json`).
   Rien à ajouter.
 - **Fiche sœur.** La fiche
-  [Process : un compte par phase, le détail au zoom](20261209070145541_process-vue-d-ensemble-compte-par-phase.md)
+  [Process : un compte par phase, le détail au zoom](done/20261209070145541_process-vue-d-ensemble-compte-par-phase.md)
   prévoyait un compte d'étapes pour la boîte à outils. Ce critère tombe avec cette fiche : il est
   recalé là-bas. Les deux fiches touchent `ProcessMap.tsx` : à construire l'une après l'autre, ou
   dans le même lot.

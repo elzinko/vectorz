@@ -15,7 +15,7 @@ Décidé le 2026-12-09 par le PO : les trois fiches Process et Règles passent e
 un sprint chacune. Elles relèvent de l'objectif « Mission control lisible » (milestone `board`).
 Elles passent devant l'ordre de marche du 2026-12-01 ci-dessous.
 
-- `20261209070145541` — Process : la vue d'ensemble montre un compte par phase, le détail au zoom · build
+- ~~`20261209070145541` — Process : la vue d'ensemble montre un compte par phase, le détail au zoom · build~~ — shipped
 - `20261209070145678` — une seule page Règles réunit les règles en vigueur et le catalogue · build
 - `20261209070145805` — le panneau d'une étape ouvre la page de ses agents et de ses règles · build
 

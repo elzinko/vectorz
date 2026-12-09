@@ -7,8 +7,8 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control]
-status: ready
-pr:
+status: shipped
+pr: "local (adb2441c)"
 evidence: before-after
 created: 2026-12-09
 ---
@@ -66,7 +66,7 @@ peuvent diverger. C'est l'objectif « Mission control lisible ».
   fiches que montre la page Fiches filtrée sur les étapes de cette phase, fiches parkées exclues.
 - [x] La rétro montre son nombre d'étapes, sans compte de fiches.
 - Hors de cette fiche : l'archive n'est plus dessinée. C'est l'objet de la fiche
-  [L'archive sort du schéma du process](20261209202801520_archive-hors-du-schema-process.md) ; ici,
+  [L'archive sort du schéma du process](../20261209202801520_archive-hors-du-schema-process.md) ; ici,
   l'archive reste dessinée comme outil (scission demandée par la revue adverse du 2026-12-09).
 - [x] À la vue d'ensemble, aucune case d'étape ni boucle interne n'est dessinée. Au zoom sur une
   phase, ses cases et ses boucles internes apparaissent ensemble.
@@ -87,9 +87,9 @@ pnpm cop1:dev   # puis Process d'un projet, onglet « Le déroulé »
 - Clique sur « Le sprint » : les cases et les boucles d'échec apparaissent. Reviens à la vue
   d'ensemble : elles disparaissent ensemble.
 - Captures avant / après dans `docs/pr-evidence/20261209070145541/` :
-  - Avant : ![Le déroulé avec ses cinq blocs et les cases à la vue d'ensemble](../docs/pr-evidence/20261209070145541/process-before.png)
-  - Après : ![Le déroulé réduit au schéma, un compte par phase](../docs/pr-evidence/20261209070145541/process-after.png)
-  - Après, zoom sur « Le sprint » : ![Les cases et les boucles du sprint au zoom](../docs/pr-evidence/20261209070145541/process-zoom-after.png)
+  - Avant : ![Le déroulé avec ses cinq blocs et les cases à la vue d'ensemble](../../docs/pr-evidence/20261209070145541/process-before.png)
+  - Après : ![Le déroulé réduit au schéma, un compte par phase](../../docs/pr-evidence/20261209070145541/process-after.png)
+  - Après, zoom sur « Le sprint » : ![Les cases et les boucles du sprint au zoom](../../docs/pr-evidence/20261209070145541/process-zoom-after.png)
 
 ## Données affichées et leur source
 
