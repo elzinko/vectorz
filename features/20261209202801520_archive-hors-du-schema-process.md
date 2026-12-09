@@ -72,13 +72,23 @@ reste listée avec les autres skills dans l'Annuaire, qui est la page des outils
 
 ## Critères d'acceptation
 
-- [ ] Sur la page Process, onglet « Le déroulé », le schéma ne montre ni l'archive ni le titre
-  « Boîte à outils · hors du flux ». Seules les phases du flux sont dessinées.
-- [ ] Un skill marqué `outil: true` dans le contrat ne produit aucune boîte ni aucun zoom dans le
-  schéma. Un test de `processLayout` le prouve avec un contrat qui contient un outil.
-- [ ] Sans outil dans le contrat, la mise en page est identique à celle d'aujourd'hui.
-- [ ] L'onglet « L'annuaire » liste toujours `ezk-archive`.
-- [ ] `ezk process show --json` est inchangé : l'archive y reste, avec `outil: true`.
+- [ ] **Mise en page.** Dans `processLayout.test.ts`, le test « pose les trois phases du flux
+  en ligne, dans l'ordre, et l'archive à part » est retourné. Sur le vrai contrat publié, la
+  mise en page n'a ni boîte ni étape `ezk-archive`. Les autres tests du fichier passent sans
+  modification : le flux ne bouge pas.
+- [ ] **Écran.** Dans `ProcessMap.test.tsx`, le test « les trois phases du flux, et l'archive
+  dans la boîte à outils » est retourné. Les trois phases sont affichées. « L'archive »,
+  « Boîte à outils · hors du flux » et le bouton « Zoomer sur L'archive » sont absents.
+- [ ] **Pas de code mort.** Ce qui ne servait qu'à l'outil est supprimé : `tools` et
+  `toolsLabel` dans la mise en page, le titre de la boîte à outils, l'étiquette « outil », la
+  teinte d'outil et le libellé « Outil » du panneau. Preuve : la commande de la section
+  « Comment vérifier » ne trouve plus rien.
+- [ ] **Contrat inchangé.** `ezk process show --json` publie toujours `ezk-archive` avec
+  `outil: true`. La branche ne touche ni la commande ni son contrat.
+- [ ] **L'archive reste trouvable.** `ezk help --json` liste toujours `ezk-archive`. C'est la
+  source de l'onglet « L'annuaire ».
+- [ ] **Preuve avant/après.** Deux captures de Process › Le déroulé, à la vue d'ensemble, sont
+  jointes : avant, quatre boîtes ; après, les trois phases du flux seulement.
 
 ## Données affichées et leur source
 
@@ -91,13 +101,14 @@ reste listée avec les autres skills dans l'Annuaire, qui est la page des outils
 ## Comment vérifier
 
 ```bash
-ezk --root . process show --json | jq '[.skills[] | {id, outil}]'
-# → ezk-archive porte outil: true ; la commande n'a pas changé
-pnpm --filter @cop1/web test -- processLayout ProcessMap AnnuaireView
+ezk --root . process show --json | jq '.skills[] | select(.id=="ezk-archive") | .outil'   # → true
+ezk --root . help --json | jq '[.skills[].id] | index("ezk-archive") != null'               # → true
+grep -rn "toolsLabel\|Boîte à outils\|pr-p-tag" products/cop1/packages/web/src/board        # → rien
+pnpm --filter @cop1/web test -- processLayout ProcessMap
 ```
 
-Puis lancer mission control (`pnpm cop1:dev`), ouvrir Process › Le déroulé : trois boîtes, aucune
-archive. Ouvrir Process › L'annuaire : l'archive y est.
+Puis lancer mission control (`pnpm cop1:dev`) et ouvrir Process › Le déroulé : trois boîtes,
+aucune archive. C'est l'écran des deux captures.
 
 ## Mesure de suivi
 
@@ -107,5 +118,6 @@ archive. Ouvrir Process › L'annuaire : l'archive y est.
 
 - Décision PO du 2026-11-17 (archive = outil, hors du flux) prolongée le 2026-12-09 (hors du
   schéma tout court).
-- Le nom du filtre de package (`@cop1/web`) est à vérifier au moment du build.
 - Priorité P1 posée par l'agent, alignée sur la fiche sœur : à confirmer par le PO.
+- Groom du 2026-12-09, passe « critères testables » gardée par le PO : tests à retourner nommés,
+  code mort à retirer, preuve avant/après exigée.
