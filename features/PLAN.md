@@ -9,6 +9,16 @@ version est une **étiquette** posée à la construction, dans l'ordre, qui s'in
 La priorité (P0→P3) reste l'importance d'une fiche. Les fiches parkées (`milestone: parked`) et les
 articles sont hors plan. Index (généré en local, non committé) : `BACKLOG.md`.
 
+## 🧭 Ordre de marche du 2026-12-09 — Process et Règles d'abord
+
+Décidé le 2026-12-09 par le PO : les trois fiches Process et Règles passent en tête, dans cet ordre,
+un sprint chacune. Elles relèvent de l'objectif « Mission control lisible » (milestone `board`).
+Elles passent devant l'ordre de marche du 2026-12-01 ci-dessous.
+
+- `20261209070145541` — Process : la vue d'ensemble montre un compte par phase, le détail au zoom · build
+- `20261209070145678` — une seule page Règles réunit les règles en vigueur et le catalogue · build
+- `20261209070145805` — le panneau d'une étape ouvre la page de ses agents et de ses règles · build
+
 ## 🧭 Ordre de marche du 2026-12-01 — un outil qui dit vrai, lisible et simple
 
 Décidé le 2026-12-01 par le run /goal du PO : « il faut vraiment que la méthode affiche des données

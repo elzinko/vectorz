@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control]
-status: idea
+status: ready
 pr:
 evidence: before-after
 created: 2026-12-09
@@ -101,3 +101,4 @@ pnpm cop1:dev   # puis Règles d'un projet
 - Voisine, pas doublon : la fiche « Un seul lecteur de la loi du projet » réunit deux commandes de la
   méthode ; celle-ci réunit deux écrans.
 - Taille : une surface (l'écran), six critères. Tient dans un sprint.
+- 2026-12-09 : priorité P1 confirmée par le PO ; deuxième du lot Process et Règles.

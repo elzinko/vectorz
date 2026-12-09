@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control]
-status: idea
+status: ready
 pr:
 evidence: before-after
 created: 2026-12-09
@@ -55,9 +55,10 @@ peuvent diverger. C'est l'objectif « Mission control lisible ».
 - **Retrait.** Les cinq blocs listés plus haut quittent l'onglet. Le texte d'ouverture reste.
 - **Pas d'invention.** Fiches non lues, ou plan illisible : le compte de fiches disparaît, il ne
   devient jamais 0.
-- Une première version est codée, non commitée, dans le worktree `ezk-product-build-autonomy-060fc6`
-  (branche `claude/run-carte-methode-1117`). Elle date d'avant les onglets de Process : elle se
-  reporte sur `main` en gardant l'onglet « L'annuaire » intact.
+- Une première version est commitée, jamais relue ni poussée, sur la branche locale
+  `feat/20261209070145541-process-compte-par-phase` (commit `59338ffd`). Elle date d'avant les
+  onglets de Process : elle se reporte sur `main` dans l'onglet « Le déroulé », en gardant l'onglet
+  « L'annuaire » intact. On part de ce brouillon, on ne recode pas tout.
 
 ## Critères d'acceptation
 
@@ -101,3 +102,4 @@ pnpm cop1:dev   # puis Process d'un projet, onglet « Le déroulé »
 - Un compte par étape fine demanderait à la méthode de suivre la position d'une fiche dans le
   sprint. C'est une autre fiche, côté méthode, pas un réglage d'écran.
 - Taille : une surface (l'écran), six critères. Tient dans un sprint.
+- 2026-12-09 : priorité P1 confirmée par le PO ; première du lot Process et Règles (ordre 1, 2, 3).
