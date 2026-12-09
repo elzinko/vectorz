@@ -17,43 +17,57 @@ created: 2026-11-28
 
 # 20261128120000208 — Le portier retient pour le run un passage outre déjà accordé sur le dossier d'une autre session
 
-**En clair.** Au run du 26 novembre, le portier a signalé sept fois le même dossier de travail, celui d'une autre session qui ne touchait que les dépendances. Il a fallu ressaisir le même passage outre à chaque sprint. Le premier essai a été refusé par le contrôle de sécurité de l'outil. Cette fiche fait retenir l'accord du PO pour la durée du run.
+**En clair.** À chaque ouverture de sprint, le portier ressort les mêmes alertes sur les mêmes dossiers, et il faut repasser outre à chaque fois : sept fois au run du 26 novembre, trois fois au run du 9 décembre. Avec cette fiche, un accord donné pendant une session vaut jusqu'à la fin de cette session, tant que le dossier visé n'a pas bougé. Un dossier qui change, ou une alerte nouvelle, bloque toujours.
 
-**Si tu arrives frais.** Le portier est le contrôle lancé à l'ouverture d'un sprint. Il alerte sur les dossiers de travail et les fiches en cours. Le PO peut passer outre, avec une raison journalisée.
+**Si tu arrives frais.** Le portier (`skills/ezk-sprint/scripts/check.sh`) est le contrôle lancé à l'ouverture d'un sprint. Il alerte sur les dossiers de travail voisins (point P2) et les fiches en cours (point P3). Le PO peut passer outre (`sprint.sh start --override "<raison>"`) ; la raison s'écrit dans le journal de sprint, qui vit hors du dépôt et dure toute la session.
 
 ## Contexte / Problème
 
-Le 17 novembre, quatorze passages outre du même type pour une session parallèle. Les 24 et 25 novembre, deux de plus pour la même branche que le 26.
+Le portier ne se souvient d'aucun accord. Chaque ouverture de sprint repart de zéro, même quand rien n'a bougé depuis l'accord précédent.
 
-Le 1er décembre, run « Mission control dit vrai » : le portier a bloqué l'ouverture pour deux raisons. Le dossier Dependabot laissé depuis le 25 novembre, déjà accordé par le PO le 28 novembre. Et les propres branches de story du run, vues comme « en cours ». Seul un nouveau passage outre du PO a débloqué le sprint, plusieurs heures après.
+- 17 novembre : quatorze passages outre du même type, pour une session parallèle.
+- 24 et 25 novembre : deux de plus pour la même branche que le 26.
+- 26 novembre : sept fois le même dossier, celui d'une session qui ne touchait que les dépendances. Le premier essai a été refusé par le contrôle de sécurité de l'outil.
+- 1er décembre : le portier a aussi bloqué sur les propres branches de story du run, vues comme « en cours ». Seul un nouveau passage outre a débloqué le sprint, des heures après.
+- 9 décembre : trois ouvertures, trois fois les mêmes alertes. Cinq dossiers voisins (dont `ezk-product-build-autonomy-060fc6`, modifications non committées d'un brouillon déjà intégré) et une fiche en cours d'une autre session. Trois `--override` journalisés, au texte presque identique.
+
+## Valeur
+
+Un run autonome ne s'arrête plus pour redemander un accord déjà donné. Le PO ne tranche qu'une fois par dossier et par session. Le garde-fou reste entier : un dossier qui bouge ou une alerte nouvelle bloque toujours.
 
 ## Proposition
 
-Un passage outre accordé par le PO vise un dossier de travail précis. Le portier le retient jusqu'à la fin du run, tant que ce dossier ne touche aucun fichier du lot. Il ne réalerte que si ce dossier change de branche ou touche un fichier du lot. Chaque ouverture de sprint écrit une ligne « passage outre repris » dans le journal.
+1. **Retenir l'accord dans la session.** Quand `start --override` passe une alerte, le journal de sprint note, pour chaque ligne d'alerte, une empreinte du dossier : son chemin, sa branche ou son commit, et un résumé de ses modifications en cours. Pour une fiche en cours (P3) : son id et son statut.
+2. **Le reprendre à l'ouverture suivante.** Au `start` suivant de la même session, une alerte dont l'empreinte est déjà accordée dans le journal ne bloque plus. Le journal écrit une ligne « passage outre repris : <dossier> ». Si toutes les alertes sont reprises, le sprint s'ouvre sans `--override`.
+3. **Réalerter sur tout changement.** Une empreinte différente (autre commit, autres modifications en cours, autre branche) ou une alerte jamais accordée bloque comme aujourd'hui.
+4. **Ne pas bloquer sur le lot lui-même.** Une branche `feat/<id>-…` dont l'id est dans le lot qu'on ouvre n'est pas une alerte.
 
-Deux ajouts, venus de la rétro du 1er décembre :
-
-1. Le portier distingue les alertes des autres sessions de celles du run qui ouvre le sprint. Les branches `feat/<id>-…` dont l'id est dans le lot, et les dossiers de développeurs du run, ne bloquent pas l'ouverture.
-2. Une décision durable du PO sur un dossier précis s'écrit une fois dans `.vectorz/config.yml`. Le PO l'écrit lui-même ; le portier la lit et ne réalerte plus sur ce dossier, d'un run à l'autre.
+Choix de groom (2026-12-09) : « le dossier a changé » remplace « le dossier touche un fichier du lot ». Les fichiers du lot ne sont pas connus à l'ouverture, alors que l'empreinte se calcule sans deviner.
 
 ## Critères d'acceptation
 
-- [ ] Un passage outre accordé une fois n'est pas redemandé au sprint suivant du même run.
-- [ ] Le portier réalerte si le dossier signalé touche un fichier du lot.
-- [ ] Chaque reprise est journalisée.
-- [ ] Un nouveau run redemande l'accord, sauf pour un dossier inscrit par le PO dans `.vectorz/config.yml`.
-- [ ] Une branche de story dont l'id est dans le lot ne bloque pas l'ouverture de ce lot ; un test du portier le prouve.
-- [ ] Un dossier inscrit dans `.vectorz/config.yml` ne déclenche plus d'alerte ; retiré de la config, il en redéclenche une.
+- [ ] Au sprint suivant de la même session, une alerte déjà passée outre sur un dossier inchangé ne bloque plus ; le journal écrit « passage outre repris » avec le dossier.
+- [ ] Si ce dossier a changé depuis l'accord (commit, modifications en cours ou branche), le portier réalerte et demande un nouvel accord.
+- [ ] Une alerte jamais accordée bloque toujours, même quand toutes les autres sont reprises.
+- [ ] Une nouvelle session (un journal neuf) redemande l'accord.
+- [ ] Une branche de story dont l'id est dans le lot ne bloque pas l'ouverture de ce lot.
+- [ ] Les tests de scripts du portier couvrent ces cinq cas, et `pnpm --dir products/mega-city test:scripts` est vert.
 
 ## Comment vérifier
 
-- Mesure de suivi : au prochain run à plusieurs sessions, un seul passage outre par session voisine.
-- Mesure de la rétro du 1er décembre : sur les 5 prochains runs, 0 blocage causé par les propres stories du run, et 0 passage outre redemandé pour un dossier déjà tranché.
+```bash
+pnpm --dir products/mega-city test:scripts
+bash products/mega-city/skills/ezk-sprint/scripts/test-check-gate.sh
+bash products/mega-city/skills/ezk-sprint/scripts/test-sprint-lifecycle.sh
+```
+
+- Mesure de suivi : au prochain run à plusieurs sprints, un seul `--override` par dossier voisin inchangé.
+- Mesure de la rétro du 1er décembre : sur les 5 prochains runs, 0 blocage causé par les propres stories du run.
 
 ## Hors périmètre
 
 - Accorder un passage outre sans le PO.
-- Écrire la décision durable à la place du PO : le portier la lit, il ne l'écrit jamais.
+- Retenir un accord d'une session à l'autre : c'est la fiche « Le PO inscrit une fois dans la config un dossier à ne plus signaler » (20261209213841025), découpée de celle-ci le 2026-12-09.
 
 ## Notes / décisions
 
@@ -61,3 +75,4 @@ Deux ajouts, venus de la rétro du 1er décembre :
 - 2026-12-01 — Enrichie par [la rétro du 1er décembre](../docs/captures/2026-12-01-retro-run-donnees-justes.md), proposition 1 acceptée par le PO : reconnaître le travail du run et retenir une décision durable. Priorité inchangée.
 
 - 2026-12-09 (rétro du run « Process et Règles », [capture](../docs/captures/2026-12-09-retro-run-process-et-regles.md)) : le cas revient. Aux trois ouvertures de sprint du run, le portier a levé la même alerte sur le dossier de travail `ezk-product-build-autonomy-060fc6`, vieux brouillon d'une fiche déjà intégrée. L'agent a ressaisi trois fois le même `--override` journalisé. Le PO a retenu de groomer cette fiche avant le prochain run autonome.
+- 2026-12-09 — Groomée à la demande du PO. Découpée : la décision durable dans `.vectorz/config.yml` part dans sa propre fiche (20261209213841025), pour que celle-ci tienne dans un sprint. « Touche un fichier du lot » devient « a changé depuis l'accord ». Constat : les accords sont déjà journalisés dans le journal de sprint, aucun stockage nouveau n'est requis. Priorité P3 inchangée.
