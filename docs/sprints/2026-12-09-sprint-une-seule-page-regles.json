@@ -1,0 +1,69 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "une-seule-page-regles",
+    "product": "mega-city",
+    "numero": 107,
+    "but": "Une seule page Règles",
+    "branche": "claude/awesome-wiles-fbbedd"
+  },
+  "generatedAt": "2026-12-09T21:06:36.427Z",
+  "window": {
+    "startTs": "2026-12-09T20:34:22.603Z",
+    "endTs": "2026-12-09T20:51:37.621Z"
+  },
+  "duration": {
+    "ms": 1035018,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "note": "fenêtrage sprint vide (aucun message.usage dans la fenêtre) — repli au grain session (total du run).",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 1,
+      "ids": [
+        "20261209070145678"
+      ]
+    },
+    "blockages": {
+      "count": 1,
+      "events": [
+        {
+          "ts": "2026-12-09T20:35:22.922Z",
+          "detail": "Portier ALERT : une session voisine (claude/angry-grothendieck-4a6b17) vient de modifier la fiche 20261209070145541 ; choix du PO attendu avant d'ouvrir le sprint."
+        }
+      ]
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    },
+    "integrations": {
+      "local": 1,
+      "github": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261209070145678",
+        "result": "shipped",
+        "title": "Une seule page Règles : « Loi » change de nom et réunit les règles en vigueur et le catalogue (local 91569732)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
