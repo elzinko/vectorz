@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261209070145805_panneau-d-etape-ouvre-agents-et-regles.md](../20261209070145805_panneau-d-etape-ouvre-agents-et-regles.md)
+> 🗎 Rendu de la fiche [features/20261209070145805_panneau-d-etape-ouvre-agents-et-regles.md](../done/20261209070145805_panneau-d-etape-ouvre-agents-et-regles.md)
 
 # 20261209070145805 — Le panneau d'une étape mène aux définitions
 

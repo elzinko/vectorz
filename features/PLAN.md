@@ -18,7 +18,7 @@ control lisible » (milestone `board`). Elles passent devant l'ordre de marche d
 
 - ~~`20261209070145541` — Process : la vue d'ensemble montre un compte par phase, le détail au zoom · build~~ — shipped
 - ~~`20261209070145678` — une seule page Règles réunit les règles en vigueur et le catalogue · build~~ — shipped
-- `20261209070145805` — le panneau d'une étape ouvre la page de ses agents et de ses règles · build
+- ~~`20261209070145805` — le panneau d'une étape ouvre la page de ses agents et de ses règles · build~~ — shipped
 - `20261209202801520` — l'archive sort du schéma Process, elle reste listée dans l'Annuaire · build (ajoutée par le PO le 2026-12-09)
 
 ## 🧭 Ordre de marche du 2026-12-01 — un outil qui dit vrai, lisible et simple

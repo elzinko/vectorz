@@ -7,8 +7,8 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control]
-status: ready
-pr:
+status: shipped
+pr: "local (f9902725)"
 evidence: before-after
 created: 2026-12-09
 ---
@@ -68,10 +68,10 @@ pnpm cop1:dev   # puis Process d'un projet
   page de l'agent s'ouvre. Reviens : le schéma est toujours zoomé, l'étape toujours sélectionnée.
 - Fais de même avec une règle du panneau.
 - Captures avant / après dans `docs/pr-evidence/20261209070145805/` :
-  - [avant : agents et règles en texte simple](../docs/pr-evidence/20261209070145805/panneau-before.png)
-  - [après : agents et règles en liens, la règle par son titre](../docs/pr-evidence/20261209070145805/panneau-after.png)
-  - [après : la page de l'agent, fil « Process › ezk-reviewer »](../docs/pr-evidence/20261209070145805/agent-depuis-process-after.png)
-  - [après : retour au schéma zoomé, « Revue adverse » toujours choisie](../docs/pr-evidence/20261209070145805/retour-process-after.png)
+  - [avant : agents et règles en texte simple](../../docs/pr-evidence/20261209070145805/panneau-before.png)
+  - [après : agents et règles en liens, la règle par son titre](../../docs/pr-evidence/20261209070145805/panneau-after.png)
+  - [après : la page de l'agent, fil « Process › ezk-reviewer »](../../docs/pr-evidence/20261209070145805/agent-depuis-process-after.png)
+  - [après : retour au schéma zoomé, « Revue adverse » toujours choisie](../../docs/pr-evidence/20261209070145805/retour-process-after.png)
 
 ## Données affichées et leur source
 
