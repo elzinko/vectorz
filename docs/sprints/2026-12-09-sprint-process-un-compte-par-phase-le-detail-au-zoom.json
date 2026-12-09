@@ -1,0 +1,57 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "process-un-compte-par-phase-le-detail-au-zoom",
+    "product": "mega-city",
+    "numero": 106,
+    "but": "Process : un compte par phase, le détail au zoom",
+    "branche": "claude/awesome-wiles-fbbedd"
+  },
+  "generatedAt": "2026-12-09T20:51:22.433Z",
+  "window": {
+    "startTs": "2026-12-09T20:38:16.000Z",
+    "endTs": "2026-12-09T20:51:22.433Z"
+  },
+  "duration": {
+    "ms": 786433,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "mode": "local",
+    "note": "supervision absente — durée datée par l'ouverture du sprint, jetons non mesurés"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 0,
+      "ids": []
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261209070145541",
+        "result": "shipped",
+        "title": "Process : la vue d'ensemble montre le compte de chaque phase, le détail vient au zoom (local adb2441c)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
