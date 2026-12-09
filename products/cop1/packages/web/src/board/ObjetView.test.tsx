@@ -369,7 +369,7 @@ describe('page d’un agent', () => {
   it('règles qu’il applique : une ligne par règle, avec portée et niveau', async () => {
     const onOpen = await ouvrir();
     const applique = within(card("Règles qu'il applique"));
-    expect(applique.getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual(['Pas de code mortlue partoutMUST']);
+    expect(applique.getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual(["Pas de code morts'applique · lue partoutMUST"]);
     await userEvent.click(applique.getByRole('row', { name: 'Ouvrir Pas de code mort' }));
     expect(onOpen).toHaveBeenCalledWith({ kind: 'regle', id: 'clean-code/no-dead-code', label: 'Pas de code mort' });
   });
@@ -529,11 +529,11 @@ describe('page DoD (fiche 20261128093846669)', () => {
     return onOpen;
   };
 
-  it('« Le paquet dod dans la Loi → » ouvre la Loi sur le paquet dod', async () => {
+  it('« Le paquet dod dans les Règles → » ouvre les Règles sur le paquet dod', async () => {
     serve();
     const onOpenLaw = vi.fn();
     render(<ObjetView project={avecRevue('run')} objet={DOD_REF} onOpen={() => {}} {...NO_PAGE_LINKS} onOpenLaw={onOpenLaw} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Le paquet dod dans la Loi →' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Le paquet dod dans les Règles →' }));
     expect(onOpenLaw).toHaveBeenCalledWith('dod');
   });
 
@@ -548,8 +548,8 @@ describe('page DoD (fiche 20261128093846669)', () => {
     const table = within(card('Les règles')).getByRole('table', { name: 'Règles du paquet dod' });
     expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Règle', 'Niveau', 'Portée', 'Vérifiée par']);
     expect(within(table).getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual([
-      'Pas de code mortMUSTlue partoutezk-reviewer',
-      'Testing PhilosophyMUSTau démarrage—',
+      "Pas de code mortMUSTs'applique · lue partoutezk-reviewer",
+      "Testing PhilosophyMUSTs'applique · lue au démarrage—",
     ]);
   });
 

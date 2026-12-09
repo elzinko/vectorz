@@ -1,53 +1,41 @@
 /**
- * Les onglets de l'Annuaire de la méthode (fiche 20261128093846629) : compétences, agents, règles,
- * profils, commandes. Chaque onglet LIT ce que la méthode publie ; une colonne sans donnée dit
- * « non publié », jamais 0 ni un texte inventé.
+ * Les onglets de l'Annuaire de la méthode (fiche 20261128093846629) : compétences, agents, profils,
+ * commandes, glossaire. Les règles ont leur page, Règles (fiche 20261209070145678). Chaque onglet LIT
+ * ce que la méthode publie ; une colonne sans donnée dit « non publié », jamais 0 ni un texte inventé.
  */
 import { useState } from 'react';
 import { InfoButton } from './Chrome.js';
 import { openable } from './clickable.js';
 import {
-  EFFET_FILTERS,
-  EFFET_LABEL,
-  type EffetFilterId,
   type HelpCommand,
   type HelpData,
   NON_PUBLIE,
   agentRows,
-  appliqueePar,
-  categoriesDe,
   commandDomains,
   commandName,
   ecritTexte,
   filterCommands,
-  filterRules,
   litSesReglesTexte,
-  paquetsDe,
   profileRows,
-  ruleCounts,
   skillRows,
-  verifieePar,
 } from './annuaireModel.js';
 import { type GlossaireData, type GlossaireTerm, VERDICT_WORD, filterTermes, termAnchor } from './glossaireModel.js';
-import { type LawData, titreClair } from './lawModel.js';
+import type { LawData } from './lawModel.js';
 import { inlineMarkdown } from './inlineMarkdown.js';
 import { markdownDocument } from './markdownDocument.js';
 import { NON_CITE, NonPublieParce, etapesDeLAgent } from './ObjetView.js';
 import { PROCESS_READING, type ProcessShow } from './processShow.js';
 import { type ContractState, useDaemonContract } from './useDaemonContract.js';
 import { type ProfilObjet, isProfilObjet } from './onDemandModel.js';
-import { type ObjetRef, agentRef, regleRef, skillRef } from './objetModel.js';
+import { type ObjetRef, agentRef, skillRef } from './objetModel.js';
 import { lawObjectUrl, useOnDemand } from './useOnDemand.js';
 
-const RULES_PAGE = 20;
 const COMMANDS_PAGE = 15;
 
 const SOURCE_COMPETENCES =
   "Source : ezk help --json (skills[].description) et ezk law show --json (objets[] : litSesRegles, regles[]). Non publié : le détail d'une compétence.";
 const SOURCE_AGENTS =
   'Source : ezk help --json (agents[].description) et ezk law show --json (objets[type = agent]). Qui convoque l’agent : ezk process show --json (skills[].etapes[].agents), les étapes qui le citent.';
-const SOURCE_REGLES =
-  "Le catalogue de la méthode, pas la Loi du projet : la Loi ne montre que les règles qui s'appliquent à ce projet. Source : ezk law show --json.";
 const SOURCE_PROFILS =
   'Un profil est l’ensemble skills + agents + paquets déployé sur un hôte. Source : ezk law show --json (objets[type = profile]) et ezk law show profile:<id> --json (paquets, agents, skills). Non publié par la méthode : l’hôte cible et le lien au projet.';
 const SOURCE_COMMANDES =
@@ -59,7 +47,7 @@ const SOURCE_GLOSSAIRE =
 const Tag = ({ children, kind }: { children: string; kind: 'ag' | 'sk' }): JSX.Element => <span className={`chip ${kind}`}>{children}</span>;
 
 /** Le pied de liste commun : « Afficher plus » au centre, le compte affiché sur le compte total à droite. */
-function MoreFoot({ shown, total, onMore, noun }: { shown: number; total: number; onMore: () => void; noun: string }): JSX.Element {
+export function MoreFoot({ shown, total, onMore, noun }: { shown: number; total: number; onMore: () => void; noun: string }): JSX.Element {
   return (
     <div className="more-row">
       {total > shown && (
@@ -163,134 +151,6 @@ export function AgentsTab({ help, law, projectName, onOpenObjet }: { help: HelpD
           </tbody>
         </table>
       </div>
-    </section>
-  );
-}
-
-export function RulesTab({
-  law,
-  projectName,
-  onOpenLaw,
-  onOpenObjet,
-  initialCategorie = '',
-}: {
-  law: LawData;
-  projectName: string;
-  onOpenLaw: () => void;
-  onOpenObjet: OpenObjet;
-  /** La catégorie sur laquelle l'onglet s'ouvre (depuis la page d'une recette) ; vide = toutes. */
-  initialCategorie?: string;
-}): JSX.Element {
-  const [effet, setEffet] = useState<EffetFilterId | null>(null);
-  const [paquet, setPaquet] = useState('');
-  const [categorie, setCategorie] = useState(initialCategorie);
-  const [query, setQuery] = useState('');
-  const [limit, setLimit] = useState(RULES_PAGE);
-  const counts = ruleCounts(law);
-  const rules = filterRules(law.regles, { effet, paquet, categorie, query });
-  const shown = rules.slice(0, limit);
-  const reset = (apply: () => void): void => {
-    apply();
-    setLimit(RULES_PAGE);
-  };
-  return (
-    <section className="card tabpanel" aria-label="Règles">
-      <h3>
-        Toutes les règles de la méthode
-        <span className="law-count" aria-label="Comptes des règles">
-          {counts.total} au catalogue ·{' '}
-          <button type="button" className="doclink linkbtn" onClick={onOpenLaw}>
-            {counts.appliquees} s'appliquent à {projectName} → sa page Loi
-          </button>{' '}
-          · {counts.nullePart} ne s'appliquent nulle part
-          {counts.citees > 0 && ` · ${counts.citees} citées sans être installées`}
-        </span>
-        <InfoButton text={SOURCE_REGLES} />
-      </h3>
-      <div className="law-filters">
-        <span>Filtres :</span>
-        <button type="button" className={effet === null ? 'tgl on' : 'tgl'} aria-pressed={effet === null} onClick={() => reset(() => setEffet(null))}>
-          toutes · {counts.total}
-        </button>
-        {EFFET_FILTERS.map((f) => {
-          const on = effet === f.id;
-          return (
-            <button key={f.id} type="button" className={on ? 'tgl on' : 'tgl'} aria-pressed={on} onClick={() => reset(() => setEffet(on ? null : f.id))}>
-              {f.label} · {law.comptes[f.portee]}
-            </button>
-          );
-        })}
-        <span>·</span>
-        <label>
-          Paquet :{' '}
-          <select aria-label="Paquet" value={paquet} onChange={(e) => reset(() => setPaquet(e.target.value))}>
-            <option value="">tous</option>
-            {paquetsDe(law.regles).map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Catégorie :{' '}
-          <select aria-label="Catégorie" value={categorie} onChange={(e) => reset(() => setCategorie(e.target.value))}>
-            <option value="">toutes</option>
-            {categoriesDe(law.regles).map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="search">
-          <input type="search" aria-label="Rechercher une règle" placeholder="Rechercher une règle…" value={query} onChange={(e) => reset(() => setQuery(e.target.value))} />
-        </div>
-      </div>
-      <div className="tblwrap">
-        <table className="tbl law-rules" aria-label="Règles de la méthode">
-          <thead>
-            <tr>
-              <th>Règle</th>
-              <th>Niveau</th>
-              <th>Catégorie</th>
-              <th>Effet aujourd'hui</th>
-              <th>Paquets</th>
-              <th>Appliquée par</th>
-              <th>Vérifiée par</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((r) => {
-              const par = appliqueePar(r);
-              return (
-                <tr key={r.id} {...openable(() => onOpenObjet(regleRef(r)), titreClair(r))}>
-                  <td title={r.id}>
-                    <span className="chip rg">{titreClair(r)}</span>
-                  </td>
-                  <td>
-                    <span className={r.niveau === 'MUST' ? 'chip must' : 'chip should'}>{r.niveau}</span>
-                  </td>
-                  <td className="note">{r.categorie}</td>
-                  <td>{EFFET_LABEL[r.portee]}</td>
-                  <td>
-                    {r.bundles.length === 0
-                      ? '—'
-                      : r.bundles.map((b) => (
-                          <span key={b} className="chip pk">
-                            {b}
-                          </span>
-                        ))}
-                  </td>
-                  <td className="n" title={par.join(', ') || undefined}>{par.length || '—'}</td>
-                  <td>{verifieePar(r).join(', ') || '—'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <MoreFoot shown={shown.length} total={rules.length} onMore={() => setLimit(limit + RULES_PAGE)} noun="règles" />
     </section>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * La vue Loi (fiche 20261126170000109) : « ce qui s'applique ici » — quatre compteurs, les règles en
+ * La page Règles, ex-vue Loi (fiches 20261126170000109 et 20261209070145678) : « ce qui s'applique ici » — quatre compteurs, les règles en
  * vigueur avec leurs filtres, les paquets et leur état. Page en lecture ; jamais de faux zéro.
  */
 import { cleanup, render, screen, within } from '@testing-library/react';
@@ -181,6 +181,53 @@ describe('LawView — les règles en vigueur', () => {
     render(<LawView project={project} onOpenObjet={() => {}} onOpenAnnuaire={onOpenAnnuaire} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Annuaire de la méthode →' }));
     expect(onOpenAnnuaire).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('LawView — une seule page Règles : en vigueur ici, ou tout le catalogue (fiche 20261209070145678)', () => {
+  const scopeTab = (name: RegExp) => screen.getByRole('tab', { name });
+
+  it('la page s’appelle « Règles » et s’ouvre sur « En vigueur ici »', async () => {
+    await renderLaw();
+    expect(screen.getByRole('heading', { name: 'Règles' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Loi' })).toBeNull();
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['En vigueur ici · 3', 'Tout le catalogue · 5']);
+    expect(scopeTab(/^En vigueur ici/).getAttribute('aria-selected')).toBe('true');
+    expect(titles()).toEqual(['no dead code', 'Une commande dont le code compte garde son statut', 'Testing Philosophy']);
+  });
+
+  it('les deux comptes du bouton sont ceux que publie la méthode, pas un recomptage de l’écran', async () => {
+    await renderLaw({ ...law, comptes: { ...law.comptes, total: 99, partout: 10, demarrage: 20 } });
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['En vigueur ici · 30', 'Tout le catalogue · 99']);
+  });
+
+  it('« Tout le catalogue » montre toutes les règles avec leur effet ici ; les paquets restent en bas', async () => {
+    await renderLaw();
+    await userEvent.click(scopeTab(/^Tout le catalogue/));
+    expect(scopeTab(/^Tout le catalogue/).getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByRole('table', { name: 'Règles en vigueur' })).toBeNull();
+    const catalogue = screen.getByRole('table', { name: 'Règles de la méthode' });
+    const effets = within(catalogue)
+      .getAllByRole('row')
+      .slice(1)
+      .map((r) => r.querySelectorAll('td')[3]?.textContent);
+    expect(effets).toEqual(["s'applique · lue partout", "s'applique · lue partout", "s'applique · lue au démarrage", 'paquet non pris', 'dans aucun paquet']);
+    expect(screen.getByRole('table', { name: 'Paquets' })).toBeTruthy();
+  });
+
+  it('s’ouvre sur le catalogue filtré sur une catégorie (le lien d’une recette)', async () => {
+    serve({ state: 'ok', law: { ...law, regles: regles.map((r) => (r.id.startsWith('docs/') ? { ...r, categorie: 'docs' } : r)) } });
+    render(<LawView project={project} onOpenObjet={() => {}} onOpenAnnuaire={() => {}} initialScope="catalogue" initialCategorie="docs" />);
+    const catalogue = await screen.findByRole('table', { name: 'Règles de la méthode' });
+    expect(within(catalogue).getAllByRole('row')).toHaveLength(3);
+    expect((screen.getByLabelText('Catégorie') as HTMLSelectElement).value).toBe('docs');
+  });
+
+  it('sans règle publiée, le bouton ne montre aucun compte, jamais 0', async () => {
+    serve({ state: 'ok', law: { ...law, regles: [], objets: [] } });
+    render(<LawView project={project} onOpenObjet={() => {}} onOpenAnnuaire={() => {}} />);
+    await screen.findByLabelText("Ce qui s'applique ici");
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['En vigueur ici', 'Tout le catalogue']);
   });
 });
 

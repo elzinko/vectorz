@@ -55,15 +55,15 @@ une définition, disparaît du menu. C'est l'objectif « Mission control lisible
 
 ## Critères d'acceptation
 
-- [ ] Le menu du projet et le fil d'Ariane disent « Règles » ; « Loi » n'apparaît plus comme titre de
+- [x] Le menu du projet et le fil d'Ariane disent « Règles » ; « Loi » n'apparaît plus comme titre de
   page ni comme entrée de menu.
-- [ ] La page s'ouvre sur « En vigueur ici · N » et montre les mêmes règles que la page Loi d'avant.
-- [ ] « Tout le catalogue · M » montre toutes les règles publiées, chacune avec son effet sur le
+- [x] La page s'ouvre sur « En vigueur ici · N » et montre les mêmes règles que la page Loi d'avant.
+- [x] « Tout le catalogue · M » montre toutes les règles publiées, chacune avec son effet sur le
   projet en mots.
-- [ ] N et M sont les comptes que publie la méthode, pas un recomptage de l'écran.
-- [ ] L'Annuaire n'a plus d'onglet Règles. Chaque lien qui l'ouvrait mène à la page Règles sur le
+- [x] N et M sont les comptes que publie la méthode, pas un recomptage de l'écran.
+- [x] L'Annuaire n'a plus d'onglet Règles. Chaque lien qui l'ouvrait mène à la page Règles sur le
   catalogue, filtré sur sa catégorie quand il en porte une.
-- [ ] Les tests du web couvrent ces points et la gate de cop1 est verte.
+- [x] Les tests du web couvrent ces points et la gate de cop1 est verte.
 
 ## Comment vérifier
 
@@ -76,7 +76,12 @@ pnpm cop1:dev   # puis Règles d'un projet
 
 - À l'écran : les deux compteurs du bouton égalent les comptes imprimés par la première commande.
 - Process › L'annuaire : plus d'onglet Règles. Depuis la page d'une règle, le retour mène à Règles.
-- Captures avant / après dans `docs/pr-evidence/20261209070145678/`.
+- Captures avant / après dans `docs/pr-evidence/20261209070145678/` :
+  - Avant, la page Loi : ![La page Loi, les règles en vigueur seules](../docs/pr-evidence/20261209070145678/loi-before.png)
+  - Avant, l'onglet Règles de l'Annuaire : ![Le catalogue dans un onglet de l'Annuaire](../docs/pr-evidence/20261209070145678/annuaire-regles-before.png)
+  - Après, « En vigueur ici » : ![La page Règles ouverte sur les règles en vigueur](../docs/pr-evidence/20261209070145678/regles-ici-after.png)
+  - Après, « Tout le catalogue » : ![Le catalogue sur la page Règles, l'effet de chaque règle en mots](../docs/pr-evidence/20261209070145678/regles-catalogue-after.png)
+  - Après, l'Annuaire : ![L'Annuaire sans onglet Règles](../docs/pr-evidence/20261209070145678/annuaire-after.png)
 
 ## Données affichées et leur source
 
@@ -102,3 +107,9 @@ pnpm cop1:dev   # puis Règles d'un projet
   méthode ; celle-ci réunit deux écrans.
 - Taille : une surface (l'écran), six critères. Tient dans un sprint.
 - 2026-12-09 : priorité P1 confirmée par le PO ; deuxième du lot Process et Règles.
+- 2026-12-09 (revue adverse, GO) : la méthode publie aujourd'hui 30 règles en vigueur sur 99 ; les
+  29/98 de l'« En clair » datent du 2026-12-08. L'écran lit les comptes publiés, pas ces chiffres.
+- 2026-12-09 : revenir d'une page de règle rouvre la page Règles sur « En vigueur ici », même depuis le
+  catalogue. Accepté pour ce sprint ; la position du bouton n'est pas gardée.
+- 2026-12-09 : l'avertissement de santé de l'Annuaire reprend les mots du catalogue (« paquet non
+  pris », « dans aucun paquet »), sur remarque de la revue.

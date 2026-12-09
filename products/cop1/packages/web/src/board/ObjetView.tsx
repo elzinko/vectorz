@@ -50,7 +50,7 @@ interface ObjetViewProps {
   onOpen: (ref: ObjetRef) => void;
   /** Ouvre la page d'un fichier Markdown de la méthode. Absent : le chemin s'écrit sans bouton. */
   onOpenFile?: OpenFile;
-  /** Ouvre la Loi sur un paquet (le lien de la page DoD). */
+  /** Ouvre la page Règles sur un paquet (le lien de la page DoD). */
   onOpenLaw: (paquet: string) => void;
   /** Ouvre la liste des fiches, déjà filtrée (le lien de la page DoR). */
   onSeeFiches: (open: FichesOpen) => void;
@@ -497,7 +497,7 @@ function DodPage({ project, law, onOpen, onOpenLaw }: { project: BoardProject; l
       <PageHead title="DoD — ce que « fini » veut dire">{regles && <span className="note">{comptesDod(regles)}</span>}
         <div className="sp">
           <button type="button" className="btn ghost sm" onClick={() => onOpenLaw(PAQUET_DOD)}>
-            Le paquet {PAQUET_DOD} dans la Loi →
+            Le paquet {PAQUET_DOD} dans les Règles →
           </button>
         </div>
       </PageHead>

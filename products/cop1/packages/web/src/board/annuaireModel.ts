@@ -101,21 +101,22 @@ export function litSesReglesTexte(lit: boolean | null, nbRegles: number | null):
   return nbRegles ? `oui · ${nbRegles} règle${nbRegles > 1 ? 's' : ''}` : 'oui';
 }
 
+/** L'effet d'une règle sur le projet, en mots : elle s'applique, son paquet n'est pas pris, ou elle n'est dans aucun paquet. */
 export const EFFET_LABEL: Record<Portee, string> = {
-  partout: 'lue partout',
-  demarrage: 'au démarrage',
-  projet: 'propre au projet',
+  partout: "s'applique · lue partout",
+  demarrage: "s'applique · lue au démarrage",
+  projet: "s'applique · propre au projet",
   citee: 'citée sans être installée',
-  rangee: 'sans effet',
-  orpheline: 'orpheline',
+  rangee: 'paquet non pris',
+  orpheline: 'dans aucun paquet',
 };
 
-/** Les quatre filtres par effet de la maquette, et la portée publiée que chacun retient. */
+/** Les quatre filtres par effet, et la portée publiée que chacun retient. */
 export const EFFET_FILTERS = [
   { id: 'partout', label: 'lues partout', portee: 'partout' },
-  { id: 'demarrage', label: 'au démarrage', portee: 'demarrage' },
-  { id: 'sans-effet', label: 'sans effet', portee: 'rangee' },
-  { id: 'orpheline', label: 'orphelines', portee: 'orpheline' },
+  { id: 'demarrage', label: 'lues au démarrage', portee: 'demarrage' },
+  { id: 'sans-effet', label: 'paquet non pris', portee: 'rangee' },
+  { id: 'orpheline', label: 'dans aucun paquet', portee: 'orpheline' },
 ] as const satisfies readonly { id: string; label: string; portee: Portee }[];
 export type EffetFilterId = (typeof EFFET_FILTERS)[number]['id'];
 
@@ -138,7 +139,7 @@ export function filterRules(regles: LawRule[], f: RuleFilters): LawRule[] {
   );
 }
 
-/** Les règles d'une catégorie : la liste que l'onglet Règles montre une fois filtré sur elle, jamais un autre recomptage. */
+/** Les règles d'une catégorie : la liste que le catalogue de la page Règles montre une fois filtré sur elle, jamais un autre recomptage. */
 export const rulesOfCategory = (regles: LawRule[], categorie: string): LawRule[] =>
   filterRules(regles, { effet: null, paquet: '', categorie, query: '' });
 
@@ -207,7 +208,7 @@ export function warnings(law: LawData | null): Warning[] {
   return [
     {
       id: 'regles-sans-effet',
-      text: `${plural(sansEffet, 'règle')} sur ${total} sans effet : ${rangee} rangée${rangee > 1 ? 's' : ''} dans un paquet que rien ne lit, ${plural(orpheline, 'orpheline')}`,
+      text: `${plural(sansEffet, 'règle')} sur ${total} sans effet : ${rangee} dans un paquet non pris, ${orpheline} dans aucun paquet`,
     },
   ];
 }

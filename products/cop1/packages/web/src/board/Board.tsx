@@ -23,7 +23,7 @@ import type { TileTarget } from './ProjectCard.js';
 import { OverviewView } from './OverviewView.js';
 import { ObjectifsView } from './ObjectifsView.js';
 import { VersionsView } from './VersionsView.js';
-import { LawView } from './LawView.js';
+import { LawView, type RulesScope } from './LawView.js';
 import { CatalogueView } from './CatalogueView.js';
 import { RecipesView } from './RecipesView.js';
 import { GraphMap } from './GraphMap.js';
@@ -59,7 +59,7 @@ const PROJECT_NAV: NavItem[] = [
   { id: 'retros', label: 'Rétros' },
   { id: 'versions', label: 'Versions' },
   { id: 'process', label: 'Process' },
-  { id: 'law', label: 'Loi' },
+  { id: 'law', label: 'Règles' },
   { id: 'config', label: 'Configuration' },
   { id: 'recipes', label: 'Recettes' },
 ];
@@ -179,8 +179,9 @@ export function Board(): JSX.Element {
   const [objetRoot, setObjetRoot] = useState<ObjetRoot>('annuaire');
   // Le fichier Markdown ouvert par-dessus la page d'où l'on vient — null = aucun (fiche 20261128093846710).
   const [lawPaquet, setLawPaquet] = useState('');
-  // La catégorie de règles sur laquelle l'Annuaire s'ouvre (depuis la page d'une recette) — undefined = sans.
-  const [annuaireRules, setAnnuaireRules] = useState<string | undefined>(undefined);
+  // La page Règles : la position de son bouton, et la catégorie sur laquelle son catalogue s'ouvre (depuis une recette).
+  const [lawScope, setLawScope] = useState<RulesScope>('ici');
+  const [lawCategorie, setLawCategorie] = useState('');
   // L'onglet de la page Process : le déroulé par défaut, l'annuaire quand un lien y mène.
   const [processTab, setProcessTab] = useState<ProcessTab>('deroule');
   const [fileOpen, setFileOpen] = useState<{ path: string; base: FileBase } | null>(null);
@@ -279,17 +280,24 @@ export function Board(): JSX.Element {
     setPluginOpen(false);
     setObjetStack([]);
     setLawPaquet('');
-    setAnnuaireRules(undefined);
+    setLawScope('ici');
+    setLawCategorie('');
     setProcessTab('deroule');
     setFileOpen(null);
     setView(v);
   }
 
-  /** Ouvre l'Annuaire de la méthode : la page Process, sur son onglet « L'annuaire » ; une catégorie ouvre l'onglet Règles filtré. */
-  function openAnnuaire(categorie?: string): void {
+  /** Ouvre l'Annuaire de la méthode : la page Process, sur son onglet « L'annuaire ». */
+  function openAnnuaire(): void {
     go('process');
     setProcessTab('annuaire');
-    setAnnuaireRules(categorie);
+  }
+
+  /** Ouvre la page Règles sur tout le catalogue ; une catégorie l'ouvre filtré sur elle. */
+  function openRules(categorie = ''): void {
+    go('law');
+    setLawScope('catalogue');
+    setLawCategorie(categorie);
   }
 
   /** Ouvre la page d'une recette, dans la vue Recettes, d'où qu'on vienne. */
@@ -344,7 +352,8 @@ export function Board(): JSX.Element {
 
   function chooseProject(name: string): void {
     setProjectName(name);
-    setAnnuaireRules(undefined);
+    setLawScope('ici');
+    setLawCategorie('');
     setLawPaquet('');
     setRunDetailId(null);
     setFicheOpenId(null);
@@ -615,7 +624,15 @@ export function Board(): JSX.Element {
           ) : view === 'catalogue' ? (
             <CatalogueView project={project} onOpenRecipe={openRecipePage} />
           ) : view === 'law' ? (
-            <LawView key={lawPaquet} project={project} onOpenObjet={openObjet} onOpenAnnuaire={() => openAnnuaire()} initialPaquet={lawPaquet} />
+            <LawView
+              key={`${lawPaquet}|${lawScope}|${lawCategorie}`}
+              project={project}
+              onOpenObjet={openObjet}
+              onOpenAnnuaire={() => openAnnuaire()}
+              initialPaquet={lawPaquet}
+              initialScope={lawScope}
+              initialCategorie={lawCategorie}
+            />
           ) : view === 'objet' && objet ? (
             <ObjetView
               project={project}
@@ -631,7 +648,7 @@ export function Board(): JSX.Element {
               onOpenProcess={() => go('process')}
             />
           ) : view === 'recipes' ? (
-            <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} onOpenCatalogue={() => go('catalogue')} onOpenObjet={openObjet} onOpenRules={openAnnuaire} />
+            <RecipesView key={recipeFocus?.id ?? 'liste'} project={project} initialOpen={recipeFocus?.id ?? null} onFocusChange={setRecipeFocus} onOpenCatalogue={() => go('catalogue')} onOpenObjet={openObjet} onOpenRules={openRules} />
           ) : view === 'tool' ? (
             <ToolConfigView tool={toolConfig} onChange={setToolConfig} />
           ) : (
@@ -639,7 +656,7 @@ export function Board(): JSX.Element {
               project={project}
               tab={processTab}
               onTabChange={setProcessTab}
-              annuaire={{ onOpenGraph: () => go('graph'), onOpenCatalogue: () => go('catalogue'), onOpenLaw: () => go('law'), onOpenObjet: openObjet, initialRulesCategorie: annuaireRules }}
+              annuaire={{ onOpenGraph: () => go('graph'), onOpenCatalogue: () => go('catalogue'), onOpenRules: () => openRules(), onOpenObjet: openObjet }}
             />
           )}
           <Footer />

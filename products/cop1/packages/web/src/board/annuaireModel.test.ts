@@ -116,7 +116,7 @@ describe('commandes', () => {
 describe('warnings', () => {
   it('dit les règles sans effet quand les comptes en publient', () => {
     expect(warnings(law())).toEqual([
-      { id: 'regles-sans-effet', text: '2 règles sur 4 sans effet : 1 rangée dans un paquet que rien ne lit, 1 orpheline' },
+      { id: 'regles-sans-effet', text: '2 règles sur 4 sans effet : 1 dans un paquet non pris, 1 dans aucun paquet' },
     ]);
   });
 

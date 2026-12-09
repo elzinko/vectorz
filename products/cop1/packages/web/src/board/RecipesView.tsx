@@ -242,7 +242,7 @@ interface ViewProps {
   onOpenCatalogue: () => void;
   /** Ouvre la page d'un objet de la loi (l'agent gardien d'une recette). */
   onOpenObjet: (ref: ObjetRef) => void;
-  /** Ouvre l'Annuaire, onglet Règles, filtré sur cette catégorie. */
+  /** Ouvre la page Règles sur le catalogue, filtré sur cette catégorie. */
   onOpenRules: (categorie: string) => void;
 }
 

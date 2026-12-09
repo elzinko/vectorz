@@ -1,6 +1,6 @@
 /**
  * Dans la coque : les pages d'une compétence, d'un agent et d'une règle s'ouvrent depuis l'Annuaire et
- * depuis la Loi, se lient entre elles, et le fil d'Ariane ramène à la page d'où l'on vient
+ * depuis les Règles, se lient entre elles, et le fil d'Ariane ramène à la page d'où l'on vient
  * (fiche 20261128093846655).
  */
 import { cleanup, screen, within } from '@testing-library/react';
@@ -57,24 +57,24 @@ async function openBoard(): Promise<void> {
 const crumb = (): string => screen.getByRole('navigation', { name: "Fil d'Ariane" }).textContent ?? '';
 
 describe('Board — les pages d’objet', () => {
-  it('Annuaire › une règle › son agent, puis le fil d’Ariane ramène en arrière', async () => {
+  it('Règles › tout le catalogue › une règle › son agent, puis le fil d’Ariane ramène en arrière', async () => {
     await openBoard();
-    await openAnnuaire();
-    await userEvent.click(await screen.findByRole('tab', { name: 'Règles · 1' }));
-    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir Une règle' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Règles' }));
+    await userEvent.click(await screen.findByRole('tab', { name: /^Tout le catalogue/ }));
+    await userEvent.click(within(screen.getByRole('table', { name: 'Règles de la méthode' })).getByRole('row', { name: 'Ouvrir Une règle' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Une règle' })).toBeTruthy();
-    expect(crumb()).toBe('Projets › vectorz › Process › L’annuaire › Une règle');
+    expect(crumb()).toBe('Projets › vectorz › Règles › Une règle');
 
     await userEvent.click(within(await screen.findByRole('region', { name: 'Vérifiée par' })).getByRole('button', { name: 'ezk-reviewer' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'ezk-reviewer' })).toBeTruthy();
-    expect(crumb()).toBe('Projets › vectorz › Process › L’annuaire › Une règle › ezk-reviewer');
+    expect(crumb()).toBe('Projets › vectorz › Règles › Une règle › ezk-reviewer');
 
     await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Une règle' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Une règle' })).toBeTruthy();
-    expect(crumb()).toBe('Projets › vectorz › Process › L’annuaire › Une règle');
+    expect(crumb()).toBe('Projets › vectorz › Règles › Une règle');
 
-    await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'L’annuaire' }));
-    expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
+    await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Règles' }));
+    expect(screen.getByRole('heading', { name: 'Règles' })).toBeTruthy();
   });
 
   it('Annuaire › une compétence : sa page, avec ses règles', async () => {
@@ -94,13 +94,13 @@ describe('Board — les pages d’objet', () => {
     expect(screen.getByText('agent')).toBeTruthy();
   });
 
-  it('Loi › paquet dod › page DoD : le fil d’Ariane suit la maquette (fiche 20261128093846669)', async () => {
+  it('Règles › paquet dod › page DoD : le fil d’Ariane suit la maquette (fiche 20261128093846669)', async () => {
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Règles' }));
     const paquets = await screen.findByRole('table', { name: 'Paquets' });
     await userEvent.click(within(paquets).getByRole('button', { name: 'Ouvrir' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'DoD — ce que « fini » veut dire' })).toBeTruthy();
-    expect(crumb()).toBe('Projets › vectorz › Loi › DoD');
+    expect(crumb()).toBe('Projets › vectorz › Règles › DoD');
     expect(await screen.findByText('1 règle · 1 MUST, 0 SHOULD')).toBeTruthy();
   });
 
@@ -116,32 +116,32 @@ describe('Board — les pages d’objet', () => {
     expect(crumb()).toBe('Projets › vectorz › Configuration › DoR');
   });
 
-  it('Loi › une règle : le fil d’Ariane passe par le projet et la Loi', async () => {
+  it('Règles › une règle : le fil d’Ariane passe par le projet et les Règles', async () => {
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Règles' }));
     await userEvent.click(await screen.findByRole('row', { name: 'Ouvrir Une règle' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Une règle' })).toBeTruthy();
-    expect(crumb()).toBe('Projets › vectorz › Loi › Une règle');
-    await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Loi' }));
-    expect(screen.getByRole('heading', { name: 'Loi' })).toBeTruthy();
+    expect(crumb()).toBe('Projets › vectorz › Règles › Une règle');
+    await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Règles' }));
+    expect(screen.getByRole('heading', { name: 'Règles' })).toBeTruthy();
   });
 
-  it('Loi › « Annuaire de la méthode → » ouvre l’Annuaire (fiche 20261129163317024)', async () => {
+  it('Règles › « Annuaire de la méthode → » ouvre l’Annuaire (fiche 20261129163317024)', async () => {
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Règles' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Annuaire de la méthode →' }));
     expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'L’annuaire' }).getAttribute('aria-selected')).toBe('true');
     expect(crumb()).toBe('Projets › vectorz › Process › L’annuaire');
   });
 
-  it('DoD › « Le paquet dod dans la Loi → » ouvre la Loi, filtrée sur le paquet dod', async () => {
+  it('DoD › « Le paquet dod dans les Règles → » ouvre les Règles, filtrées sur le paquet dod', async () => {
     await openBoard();
-    await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Règles' }));
     const paquets = await screen.findByRole('table', { name: 'Paquets' });
     await userEvent.click(within(paquets).getByRole('button', { name: 'Ouvrir' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Le paquet dod dans la Loi →' }));
-    expect(crumb()).toBe('Projets › vectorz › Loi');
+    await userEvent.click(await screen.findByRole('button', { name: 'Le paquet dod dans les Règles →' }));
+    expect(crumb()).toBe('Projets › vectorz › Règles');
     const pastille = within(await screen.findByRole('group', { name: 'Paquet :' })).getByRole('button', { name: 'dod' });
     expect(pastille.getAttribute('aria-pressed')).toBe('true');
   });

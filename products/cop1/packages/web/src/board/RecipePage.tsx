@@ -277,7 +277,7 @@ function Where({ recipe, implementedIn, current, root }: { recipe: RecipeDetail;
 interface WhoProps {
   project: BoardProject;
   onOpenObjet: (ref: ObjetRef) => void;
-  /** Ouvre l'Annuaire, onglet Règles, filtré sur cette catégorie. */
+  /** Ouvre la page Règles sur le catalogue, filtré sur cette catégorie. */
   onOpenRules: (categorie: string) => void;
 }
 

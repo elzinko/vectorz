@@ -77,8 +77,8 @@ describe('Board — l’habillage commun (fiche 20261126170000101)', () => {
 
   it('pose un « i » à droite du titre et retire les sous-titres longs', async () => {
     await renderBoardOn();
-    await userEvent.click(screen.getByRole('button', { name: 'Loi' }));
-    const head = screen.getByRole('heading', { name: 'Loi' }).parentElement as HTMLElement;
+    await userEvent.click(screen.getByRole('button', { name: 'Règles' }));
+    const head = screen.getByRole('heading', { name: 'Règles' }).parentElement as HTMLElement;
     const info = within(head).getByRole('button', { name: /Aide/ });
     expect(info.getAttribute('title')).toMatch(/règles de la méthode/);
     expect(screen.queryByText('les règles de la méthode, et celles que personne ne lit')).toBeNull();

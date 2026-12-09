@@ -1,5 +1,6 @@
 /**
- * La page Annuaire de la méthode (fiche 20261128093846629) : six onglets, ce que la méthode publie,
+ * La page Annuaire de la méthode (fiche 20261128093846629) : cinq onglets (les règles ont leur page,
+ * Règles — fiche 20261209070145678), ce que la méthode publie,
  * « non publié » pour le reste. Chaque critère d'acceptation de la fiche a son test.
  */
 import { cleanup, render, screen, within } from '@testing-library/react';
@@ -130,9 +131,9 @@ function serve({ help: h = { state: 'ok', help }, law: l = { state: 'ok', law },
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
-const renderAnnuaire = async (served: Served = {}, props: { onOpenGraph?: () => void; onOpenCatalogue?: () => void; onOpenLaw?: () => void; onOpenObjet?: (ref: ObjetRef) => void } = {}) => {
+const renderAnnuaire = async (served: Served = {}, props: { onOpenGraph?: () => void; onOpenCatalogue?: () => void; onOpenRules?: () => void; onOpenObjet?: (ref: ObjetRef) => void } = {}) => {
   const fetchMock = serve(served);
-  render(<AnnuaireView project={project} onOpenGraph={props.onOpenGraph ?? (() => {})} onOpenCatalogue={props.onOpenCatalogue ?? (() => {})} onOpenLaw={props.onOpenLaw ?? (() => {})} onOpenObjet={props.onOpenObjet ?? (() => {})} />);
+  render(<AnnuaireView project={project} onOpenGraph={props.onOpenGraph ?? (() => {})} onOpenCatalogue={props.onOpenCatalogue ?? (() => {})} onOpenRules={props.onOpenRules ?? (() => {})} onOpenObjet={props.onOpenObjet ?? (() => {})} />);
   await screen.findByRole('tab', { name: /^Compétences/ });
   return fetchMock;
 };
@@ -145,7 +146,7 @@ const bodyRows = (table: HTMLElement): string[][] =>
     .slice(1)
     .map((r) => [...r.querySelectorAll('td')].map((c) => (c.textContent ?? '').trim()));
 
-describe('AnnuaireView — les six onglets', () => {
+describe('AnnuaireView — les cinq onglets', () => {
   it('lit l’aide et la loi du projet, titre « Annuaire de la méthode mega-city »', async () => {
     const fetchMock = await renderAnnuaire();
     expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
@@ -153,13 +154,12 @@ describe('AnnuaireView — les six onglets', () => {
     expect(fetchMock).toHaveBeenCalledWith(`/api/law/${project.name}`);
   });
 
-  it('six onglets avec leur compte quand la méthode le publie, Compétences ouvert par défaut', async () => {
+  it('cinq onglets, sans Règles, avec leur compte quand la méthode le publie, Compétences ouvert par défaut', async () => {
     await renderAnnuaire();
-    await screen.findByRole('tab', { name: 'Règles · 4' });
+    await screen.findByRole('tab', { name: 'Profils · 2' });
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
       'Compétences · 3',
       'Agents · 2',
-      'Règles · 4',
       'Profils · 2',
       'Commandes · 4',
       'Glossaire · 4',
@@ -198,7 +198,7 @@ describe('AnnuaireView — Compétences', () => {
     const rows = bodyRows(screen.getByRole('table', { name: 'Compétences' }));
     expect(rows.every((r) => r[2] === 'non publié' && r[3] === 'non publié')).toBe(true);
     expect(screen.getByRole('tab', { name: 'Compétences · 3' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Règles' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Profils' })).toBeTruthy();
   });
 });
 
@@ -229,88 +229,10 @@ describe('AnnuaireView — Agents', () => {
     const fetchMock = serve();
     const repondre = fetchMock.getMockImplementation() as (url: string) => Promise<Response>;
     fetchMock.mockImplementation((url: string) => (url.startsWith('/api/process/') ? new Promise<Response>(() => {}) : repondre(url)));
-    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenCatalogue={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
+    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenCatalogue={() => {}} onOpenRules={() => {}} onOpenObjet={() => {}} />);
     await screen.findByRole('tab', { name: /^Compétences/ });
     await openTab(/^Agents/);
     expect(bodyRows(screen.getByRole('table', { name: 'Agents' }))[0]?.[3]).toBe('lecture…');
-  });
-});
-
-describe('AnnuaireView — Règles', () => {
-  const openRules = async (props: Parameters<typeof renderAnnuaire>[1] = {}) => {
-    await renderAnnuaire({}, props);
-    await screen.findByRole('tab', { name: 'Règles · 4' });
-    await openTab(/^Règles/);
-    return screen.getByRole('table', { name: 'Règles de la méthode' });
-  };
-
-  it('titre, comptes, colonnes et effet de chaque règle', async () => {
-    const table = await openRules();
-    expect(screen.getByRole('heading', { name: /Toutes les règles de la méthode/ })).toBeTruthy();
-    const counts = screen.getByLabelText('Comptes des règles').textContent;
-    expect(counts).toContain('4 au catalogue');
-    expect(counts).toContain(`2 s'appliquent à ${project.name} → sa page Loi`);
-    expect(counts).toContain("2 ne s'appliquent nulle part");
-    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual([
-      'Règle',
-      'Niveau',
-      'Catégorie',
-      "Effet aujourd'hui",
-      'Paquets',
-      'Appliquée par',
-      'Vérifiée par',
-    ]);
-    expect(bodyRows(table)).toEqual([
-      ['Pas de code mort', 'MUST', 'clean-code', 'lue partout', 'base', '—', 'ezk-reviewer'],
-      ['Testing Philosophy', 'SHOULD', 'testing', 'au démarrage', 'dod', '2', '—'],
-      ['Une règle rangée', 'SHOULD', 'docs', 'sans effet', 'docs', '—', '—'],
-      ['Une règle orpheline', 'SHOULD', 'docs', 'orpheline', '—', '—', '—'],
-    ]);
-  });
-
-  it('le lien « sa page Loi » ouvre la page Loi du projet', async () => {
-    const onOpenLaw = vi.fn();
-    await openRules({ onOpenLaw });
-    await userEvent.click(screen.getByRole('button', { name: /sa page Loi/ }));
-    expect(onOpenLaw).toHaveBeenCalledTimes(1);
-  });
-
-  it('les filtres par effet portent les comptes publiés et réduisent la liste', async () => {
-    const table = await openRules();
-    expect(screen.getByRole('button', { name: 'lues partout · 1' })).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'sans effet · 1' }));
-    expect(bodyRows(table).map((r) => r[0])).toEqual(['Une règle rangée']);
-    await userEvent.click(screen.getByRole('button', { name: 'orphelines · 1' }));
-    expect(bodyRows(table).map((r) => r[0])).toEqual(['Une règle orpheline']);
-    await userEvent.click(screen.getByRole('button', { name: /^toutes/ }));
-    expect(bodyRows(table)).toHaveLength(4);
-  });
-
-  it('les filtres par paquet, par catégorie et la recherche réduisent la liste', async () => {
-    const table = await openRules();
-    await userEvent.selectOptions(screen.getByLabelText('Paquet'), 'dod');
-    expect(bodyRows(table).map((r) => r[0])).toEqual(['Testing Philosophy']);
-    await userEvent.selectOptions(screen.getByLabelText('Paquet'), '');
-    await userEvent.selectOptions(screen.getByLabelText('Catégorie'), 'docs');
-    expect(bodyRows(table)).toHaveLength(2);
-    await userEvent.type(screen.getByLabelText('Rechercher une règle'), 'orph');
-    expect(bodyRows(table).map((r) => r[0])).toEqual(['Une règle orpheline']);
-  });
-
-  it('« Afficher plus » charge les règles suivantes', async () => {
-    const many: LawData = {
-      ...law,
-      comptes: { ...law.comptes, total: 45, demarrage: 42 },
-      regles: Array.from({ length: 45 }, (_, i) => rule(`cat/r${i}`, 'demarrage')),
-    };
-    await renderAnnuaire({ law: { state: 'ok', law: many } });
-    await screen.findByRole('tab', { name: 'Règles · 45' });
-    await openTab(/^Règles/);
-    const table = screen.getByRole('table', { name: 'Règles de la méthode' });
-    expect(bodyRows(table)).toHaveLength(20);
-    expect(screen.getByText('20 règles affichées sur 45')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Afficher plus' }));
-    expect(bodyRows(table)).toHaveLength(40);
   });
 });
 
@@ -341,7 +263,7 @@ describe('AnnuaireView — Profils et Glossaire', () => {
       base: { genre: 'profile', id: 'base', extends: [], bundles: ['base'], agents: [], skills: [], regles: [] },
     };
     const fetchMock = serve({ objet: (url) => ({ state: 'ok', objet: contenus[new URL(url, 'http://x').searchParams.get('id') ?? ''] }) });
-    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenCatalogue={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
+    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenCatalogue={() => {}} onOpenRules={() => {}} onOpenObjet={() => {}} />);
     await screen.findByRole('tab', { name: 'Profils · 2' });
     await openTab(/^Profils/);
     const table = screen.getByRole('table', { name: 'Profils' });
@@ -355,7 +277,7 @@ describe('AnnuaireView — Profils et Glossaire', () => {
 
   it('un profil vide dit « — » ; une réponse mal formée dit « non publié » et pourquoi', async () => {
     serve({ objet: (url) => (url.endsWith('id=base') ? { state: 'ok', objet: { genre: 'profile', bundles: [], agents: [], skills: [] } } : { state: 'ok', objet: { bundles: 3 } }) });
-    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenCatalogue={() => {}} onOpenLaw={() => {}} onOpenObjet={() => {}} />);
+    render(<AnnuaireView project={project} onOpenGraph={() => {}} onOpenCatalogue={() => {}} onOpenRules={() => {}} onOpenObjet={() => {}} />);
     await screen.findByRole('tab', { name: 'Profils · 2' });
     await openTab(/^Profils/);
     const table = screen.getByRole('table', { name: 'Profils' });
@@ -546,22 +468,23 @@ describe('AnnuaireView — santé de la méthode', () => {
     const pill = await screen.findByRole('button', { name: '1 avertissement' });
     await userEvent.click(pill);
     const dialog = screen.getByRole('dialog', { name: 'Santé de la méthode' });
-    expect(dialog.textContent).toContain('2 règles sur 4 sans effet : 1 rangée dans un paquet que rien ne lit, 1 orpheline');
+    expect(dialog.textContent).toContain('2 règles sur 4 sans effet : 1 dans un paquet non pris, 1 dans aucun paquet');
     expect(dialog.textContent).toMatch(/ezk graph check\) : non publié/);
   });
 
-  it('un clic sur l’avertissement mène à l’onglet Règles', async () => {
-    await renderAnnuaire();
+  it('un clic sur l’avertissement mène à la page Règles', async () => {
+    const onOpenRules = vi.fn();
+    await renderAnnuaire({}, { onOpenRules });
     await userEvent.click(await screen.findByRole('button', { name: '1 avertissement' }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /sans effet/ }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByRole('tab', { name: /^Règles/ }).getAttribute('aria-selected')).toBe('true');
+    expect(onOpenRules).toHaveBeenCalledTimes(1);
   });
 
   it('sans avertissement, pas de pastille', async () => {
     const clean: LawData = { ...law, comptes: { ...law.comptes, rangee: 0, orpheline: 0 } };
     await renderAnnuaire({ law: { state: 'ok', law: clean } });
-    await screen.findByRole('tab', { name: 'Règles · 4' });
+    await screen.findByRole('tab', { name: 'Profils · 2' });
     expect(screen.queryByRole('button', { name: /avertissement/ })).toBeNull();
   });
 
@@ -572,7 +495,7 @@ describe('AnnuaireView — santé de la méthode', () => {
 });
 
 describe('AnnuaireView — chaque ligne ouvre sa page (fiches 20261128093846655 et 20261129160038195)', () => {
-  it('une compétence, un agent et une règle ouvrent leur page', async () => {
+  it('une compétence et un agent ouvrent leur page', async () => {
     const onOpenObjet = vi.fn();
     await renderAnnuaire({}, { onOpenObjet });
     await userEvent.click(screen.getByRole('row', { name: 'Ouvrir /ezk-sprint' }));
@@ -580,10 +503,6 @@ describe('AnnuaireView — chaque ligne ouvre sa page (fiches 20261128093846655 
     await openTab(/^Agents/);
     await userEvent.click(screen.getByRole('row', { name: 'Ouvrir ezk-dev' }));
     expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'agent', id: 'ezk-dev', label: 'ezk-dev' });
-    await screen.findByRole('tab', { name: 'Règles · 4' });
-    await openTab(/^Règles/);
-    await userEvent.click(screen.getByRole('row', { name: 'Ouvrir Pas de code mort' }));
-    expect(onOpenObjet).toHaveBeenLastCalledWith({ kind: 'regle', id: 'clean-code/no-dead-code', label: 'Pas de code mort' });
   });
 });
 
@@ -608,19 +527,16 @@ describe('AnnuaireView — la carte de la méthode et les données absentes', ()
     expect(status).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Compétences' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Commandes' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Règles · 4' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Profils · 2' })).toBeTruthy();
   });
 });
 
 describe('AnnuaireView — le nom d’une ligne est du texte, la ligne est la seule cible (fiche 20261129160038195)', () => {
-  it('compétences, agents, règles et commandes : ni lien ni bouton de titre dans la ligne', async () => {
+  it('compétences, agents et commandes : ni lien ni bouton de titre dans la ligne', async () => {
     await renderAnnuaire();
     expectRowIsTheOnlyTarget(screen.getByRole('row', { name: 'Ouvrir /ezk-sprint' }), '/ezk-sprint');
     await openTab(/^Agents/);
     expectRowIsTheOnlyTarget(screen.getByRole('row', { name: 'Ouvrir ezk-dev' }), 'ezk-dev');
-    await screen.findByRole('tab', { name: 'Règles · 4' });
-    await openTab(/^Règles/);
-    expectRowIsTheOnlyTarget(screen.getByRole('row', { name: 'Ouvrir Pas de code mort' }), 'Pas de code mort');
     await openTab(/^Commandes/);
     expectRowIsTheOnlyTarget(screen.getByRole('row', { name: 'Ouvrir law show' }), 'law show');
   });

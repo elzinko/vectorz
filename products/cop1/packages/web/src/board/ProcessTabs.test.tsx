@@ -41,9 +41,9 @@ function Host({ first, annuaire }: { first: ProcessTab; annuaire: ComponentProps
   return <ProcessView project={project} annuaire={annuaire} tab={tab} onTabChange={setTab} />;
 }
 
-const renderProcess = (first: ProcessTab = 'deroule', extra: { initialRulesCategorie?: string } = {}) => {
+const renderProcess = (first: ProcessTab = 'deroule') => {
   serve();
-  const annuaire = { onOpenGraph: vi.fn(), onOpenCatalogue: vi.fn(), onOpenLaw: vi.fn(), onOpenObjet: vi.fn(), ...extra };
+  const annuaire = { onOpenGraph: vi.fn(), onOpenCatalogue: vi.fn(), onOpenRules: vi.fn(), onOpenObjet: vi.fn() };
   render(<Host first={first} annuaire={annuaire} />);
   return annuaire;
 };
@@ -60,15 +60,14 @@ describe('Process — les deux onglets', () => {
     expect(screen.queryByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeNull();
   });
 
-  it('« L’annuaire » montre les six onglets de l’Annuaire avec leurs données', async () => {
+  it('« L’annuaire » montre les cinq onglets de l’Annuaire, sans Règles, avec leurs données', async () => {
     renderProcess();
     await userEvent.click(screen.getByRole('tab', { name: 'L’annuaire' }));
     expect(screen.getByRole('heading', { name: 'Annuaire de la méthode mega-city' })).toBeTruthy();
     expect(screen.queryByTestId('process-map')).toBeNull();
     const inner = screen.getByRole('tablist', { name: 'Onglets de l\'Annuaire' });
-    expect([...inner.querySelectorAll('[role="tab"]')].map((t) => (t.textContent ?? '').split(' · ')[0])).toEqual(['Compétences', 'Agents', 'Règles', 'Profils', 'Commandes', 'Glossaire']);
+    expect([...inner.querySelectorAll('[role="tab"]')].map((t) => (t.textContent ?? '').split(' · ')[0])).toEqual(['Compétences', 'Agents', 'Profils', 'Commandes', 'Glossaire']);
     expect(await screen.findByRole('tab', { name: 'Compétences · 1' })).toBeTruthy();
-    expect(await screen.findByRole('tab', { name: 'Règles · 1' })).toBeTruthy();
   });
 
   it('revient au déroulé en recliquant sur « Le déroulé »', async () => {
@@ -78,11 +77,10 @@ describe('Process — les deux onglets', () => {
     expect(screen.getByTestId('process-map')).toBeTruthy();
   });
 
-  it('peut s’ouvrir d’emblée sur « L’annuaire », onglet Règles sur une catégorie', async () => {
-    renderProcess('annuaire', { initialRulesCategorie: 'a' });
+  it('peut s’ouvrir d’emblée sur « L’annuaire », onglet Compétences', async () => {
+    renderProcess('annuaire');
     expect(screen.getByRole('tab', { name: 'L’annuaire' }).getAttribute('aria-selected')).toBe('true');
-    expect((await screen.findByRole('tab', { name: /^Règles/ })).getAttribute('aria-selected')).toBe('true');
-    expect((screen.getByRole('combobox', { name: 'Catégorie' }) as HTMLSelectElement).value).toBe('a');
+    expect((await screen.findByRole('tab', { name: /^Compétences/ })).getAttribute('aria-selected')).toBe('true');
   });
 
   it('la Carte et le Catalogue s’ouvrent depuis l’annuaire du Process', async () => {

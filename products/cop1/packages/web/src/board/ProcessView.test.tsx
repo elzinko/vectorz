@@ -23,7 +23,7 @@ const show = (): void => {
       project={{ ...base, name: 'vectorz' }}
       tab="deroule"
       onTabChange={vi.fn()}
-      annuaire={{ onOpenGraph: vi.fn(), onOpenCatalogue: vi.fn(), onOpenLaw: vi.fn(), onOpenObjet: vi.fn() }}
+      annuaire={{ onOpenGraph: vi.fn(), onOpenCatalogue: vi.fn(), onOpenRules: vi.fn(), onOpenObjet: vi.fn() }}
     />,
   );
 };

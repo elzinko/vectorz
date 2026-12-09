@@ -18,7 +18,7 @@ function EnClair(): JSX.Element {
     <section className="card">
       <h3>
         En clair{' '}
-        <InfoButton text="Fiche : une idée groomée jusqu'à être prête. Sprint : la construction d'un lot de fiches. Loi : les règles que lisent les skills et les agents." />
+        <InfoButton text="Fiche : une idée groomée jusqu'à être prête. Sprint : la construction d'un lot de fiches. Règles : ce que lisent les skills et les agents." />
       </h3>
       <div className="bd pc-pad">
         <p className="pc-clair">
@@ -76,7 +76,7 @@ export function ProcessView({ project, annuaire, tab, onTabChange }: ProcessView
       {tab === 'deroule' ? (
         <Deroule project={project} />
       ) : (
-        <AnnuaireView key={annuaire.initialRulesCategorie ?? 'annuaire'} project={project} {...annuaire} />
+        <AnnuaireView project={project} {...annuaire} />
       )}
     </>
   );

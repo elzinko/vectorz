@@ -58,7 +58,7 @@ describe('Board — la coque', () => {
       'Rétros',
       'Versions',
       'Process',
-      'Loi',
+      'Règles',
       'Configuration',
       'Recettes',
     ]);
@@ -176,7 +176,7 @@ describe('Board — la coque', () => {
     });
   });
 
-  it('« N règles de la catégorie recette » ouvre l’Annuaire sur ces N règles, pas sur une autre source (fiche 20261129175147914)', async () => {
+  it('« N règles de la catégorie recette » ouvre la page Règles sur ces N règles, pas sur une autre source (fiches 20261129175147914 et 20261209070145678)', async () => {
     await renderBoardOn();
     const rule = (id: string, categorie: string) => ({ id, titre: id, niveau: 'SHOULD', categorie, fichier: `${id}.md`, bundles: [], profils: [], appliqueePar: [], verifieePar: ['ezk-chef'], portee: 'orpheline' });
     // Deux sources possibles qui diffèrent : le préfixe de l'identifiant ne dit pas la catégorie.
@@ -204,17 +204,18 @@ describe('Board — la coque', () => {
     const announced = Number(/^(\d+)/.exec(link.textContent ?? '')?.[1]);
     expect(announced).toBe(3);
     await userEvent.click(link);
-    expect((await screen.findByRole('tab', { name: /^Règles/ })).getAttribute('aria-selected')).toBe('true');
+    expect(await screen.findByRole('heading', { name: 'Règles' })).toBeTruthy();
+    expect((await screen.findByRole('tab', { name: /^Tout le catalogue/ })).getAttribute('aria-selected')).toBe('true');
     const table = await screen.findByRole('table', { name: 'Règles de la méthode' });
     expect(within(table).getAllByRole('row').length - 1).toBe(announced);
     expect((screen.getByRole('combobox', { name: 'Catégorie' }) as HTMLSelectElement).value).toBe('recipe');
   });
 
-  it('le lien « sa page Loi » de l’Annuaire ouvre la page Loi', async () => {
+  it('l’avertissement de santé de l’Annuaire ouvre la page Règles sur tout le catalogue (fiche 20261209070145678)', async () => {
     await renderBoardOn();
     const law = {
-      comptes: { total: 1, partout: 1, projet: 0, demarrage: 0, citee: 0, rangee: 0, orpheline: 0 },
-      regles: [{ id: 'a/x', titre: 'Une règle', niveau: 'MUST', categorie: 'a', fichier: 'x.md', bundles: [], profils: [], appliqueePar: [], verifieePar: [], portee: 'partout' }],
+      comptes: { total: 1, partout: 0, projet: 0, demarrage: 0, citee: 0, rangee: 0, orpheline: 1 },
+      regles: [{ id: 'a/x', titre: 'Une règle', niveau: 'MUST', categorie: 'a', fichier: 'x.md', bundles: [], profils: [], appliqueePar: [], verifieePar: [], portee: 'orpheline' }],
       objets: [],
     };
     vi.stubGlobal(
@@ -222,9 +223,12 @@ describe('Board — la coque', () => {
       vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => (url.startsWith('/api/law/') ? { state: 'ok', law } : BOARD_DATA) }) as Response),
     );
     await openAnnuaire();
-    await userEvent.click(await screen.findByRole('tab', { name: 'Règles · 1' }));
-    await userEvent.click(screen.getByRole('button', { name: /sa page Loi/ }));
-    expect(screen.getByRole('heading', { name: 'Loi' })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: /^Règles/ })).toBeNull();
+    await userEvent.click(await screen.findByRole('button', { name: '1 avertissement' }));
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /sans effet/ }));
+    expect(await screen.findByRole('heading', { name: 'Règles' })).toBeTruthy();
+    expect((await screen.findByRole('tab', { name: 'Tout le catalogue · 1' })).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('navigation', { name: "Fil d'Ariane" }).textContent).toMatch(/vectorz\s*›\s*Règles$/);
   });
 
   it('le bouton ⚙ ouvre la configuration de l’outil', async () => {
