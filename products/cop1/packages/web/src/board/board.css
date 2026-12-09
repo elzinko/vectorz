@@ -238,7 +238,6 @@ a.chip:hover { border-color: currentColor; }
 /* --- Vue Recettes (fiche 20261104090518109) --- */
 
 /* --- Vue Process : la ligne des parkées, sous la carte --- */
-.wf-parked { margin: 12px 0 0; font-size: 12.5px; color: var(--faint); border-top: 1px dashed var(--line); padding-top: 9px; }
 .tgl { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 8px; padding: 4px 11px; font-size: 12.5px; }
 .tgl.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .col { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); min-width: 0; }
@@ -335,6 +334,7 @@ a.chip:hover { border-color: currentColor; }
 .pr-p-tag { font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--hue); }
 .pr-p-title { font-size: 44px; line-height: 1.05; font-weight: 700; color: var(--hue); }
 .pr-p-sub { font-size: 20px; line-height: 1.35; }
+.pr-p-count { font-size: 40px; margin-top: 8px; font-weight: 600; color: var(--hue); }
 .pr-tools-label { position: absolute; font-size: 22px; font-weight: 600; color: var(--faint); letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
 .pr-step { position: absolute; background: var(--surface); color: var(--fg); border: 1.5px solid color-mix(in srgb, var(--hue) 55%, var(--line)); border-radius: 10px; padding: 9px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; text-align: left; transition: box-shadow 200ms; }
 .pr-step:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hue) 30%, transparent); }
@@ -342,11 +342,6 @@ a.chip:hover { border-color: currentColor; }
 .pr-s-num { font-family: var(--font-data); font-size: 11px; font-weight: 600; color: var(--hue); }
 .pr-s-title { font-size: 18px; line-height: 1.15; font-weight: 600; overflow-wrap: anywhere; }
 .pr-s-body { font-size: 11.5px; line-height: 1.35; color: var(--muted); }
-.pr-s-big { display: none; font-size: 48px; line-height: 1; font-weight: 700; color: var(--hue); margin: auto; }
-/* Vue d'ensemble : les étapes ne montrent que leur numéro, un clic zoome sur leur phase. */
-.pr-stage.lvl-0 .pr-step { cursor: zoom-in; }
-.pr-stage.lvl-0 .pr-step > :not(.pr-s-big) { display: none; }
-.pr-stage.lvl-0 .pr-s-big { display: block; }
 .pr-edge { fill: none; stroke-width: 3; }
 .pr-edge.flow { stroke: var(--muted); }
 .pr-edge.improve { stroke: var(--warn); stroke-width: 6; }
@@ -363,7 +358,6 @@ a.chip:hover { border-color: currentColor; }
 .pr-stage.lvl-0 .pr-elabel.flow { font-size: 26px; }
 .pr-stage.lvl-0 .pr-elabel.improve { font-size: 40px; }
 .pr-stage.lvl-0 .pr-elabel.auto { font-size: 36px; }
-.pr-stage.lvl-0 .pr-elabel.story, .pr-stage.lvl-0 .pr-elabel.fail { display: none; }
 .pr-mk.flow { fill: var(--muted); } .pr-mk.improve { fill: var(--warn); } .pr-mk.story { fill: var(--go); } .pr-mk.fail { fill: var(--crit); } .pr-mk.auto { fill: var(--accent); }
 .pr-panel { position: absolute; z-index: 6; top: 0; right: 0; bottom: 0; width: 340px; background: var(--surface); border-left: 1px solid var(--line); padding: 56px 20px 20px; overflow-y: auto; display: grid; align-content: start; gap: 14px; }
 .pr-panel h3 { font-size: 24px; line-height: 1.15; margin: 0; }
@@ -558,30 +552,9 @@ button.pname-btn:hover { color: var(--accent); }
 /* Process (fiche 20261126170000108) : les blocs sous le schéma, dans l'ordre de la maquette. */
 .pc-pad { padding: 4px 16px 14px; margin: 0; }
 .pc-clair { font-size: 14.5px; margin: 0; line-height: 1.5; }
-.pc-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 4px 16px 14px; }
-.pc-stat { display: grid; gap: 2px; justify-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); font-size: 12.5px; }
-.pc-stat b { font-size: 13px; }
-.pc-count { font-family: var(--font-data); font-size: 26px; font-weight: 600; line-height: 1.2; }
-.pc-lane { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 16px; border-top: 1px solid var(--line); }
-.pc-lane:first-child { border-top: 0; }
-.pc-who { display: grid; gap: 4px; justify-items: start; font-size: 12.5px; }
-.pc-flow { display: flex; flex-wrap: wrap; gap: 8px; counter-reset: pcstep; }
-.pc-step { counter-increment: pcstep; font: inherit; font-size: 13px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--fg); cursor: pointer; }
-.pc-step::before { content: counter(pcstep) " · "; color: var(--faint); font-family: var(--font-data); }
-.pc-step:hover, .pc-step.cur { border-color: var(--accent); background: var(--accent-soft); }
-.pc-detail { margin: 4px 16px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); }
-.pc-detail h4 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 16px 0; font-size: 14px; }
-.pc-x { margin-left: auto; font-size: 18px; line-height: 1; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
-.pc-sub { padding: 10px 16px 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); }
-.pc-tbl .tbl { margin-bottom: 4px; }
 .tbl th[scope="row"] { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--fg); font-size: 13px; }
 .cmd { font-family: var(--font-data); font-size: 12px; background: var(--surface-2); padding: 2px 6px; border-radius: 5px; margin-right: 6px; }
-.warnc { color: var(--warn); }
 .tblwrap { overflow-x: auto; }
-@media (max-width: 760px) {
-  .pc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pc-lane { grid-template-columns: 1fr; }
-}
 .pc-note { margin: 4px 16px 10px; }
 .cmd + .faint { margin-right: 6px; }
 /* Rétros (fiche 20260826072532537) */

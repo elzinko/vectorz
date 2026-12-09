@@ -10,8 +10,9 @@
 import { type KeyboardEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { type Arc, type ArcKind, fitCamera, layoutProcess, type ProcessLayout, type Rect, stepKey } from './processLayout.js';
 import { InfoButton } from './Chrome.js';
+import { applyCriteria, buildRows, EMPTY_FILTERS, HIDE_PARKED_AT_OPEN, STAGE_LABEL } from './fichesListModel.js';
 import { PROCESS_READING, type ProcessEtape, type ProcessShow, type ProcessSkill } from './processShow.js';
-import type { BoardProject } from './types.js';
+import type { BoardProject, ProcessStageId } from './types.js';
 import { useDaemonContract } from './useDaemonContract.js';
 
 /** La couleur d'une phase suit son rang dans le flux ; un outil a la sienne. */
@@ -24,6 +25,47 @@ const hueOf = (layout: ProcessLayout, skillId: string): string => {
 const ARC_KINDS: ArcKind[] = ['flow', 'improve', 'story', 'fail', 'auto'];
 const PANEL_W = 340;
 const NARROW = 700;
+
+/**
+ * Les fiches par phase du flux, rattachées par l'identifiant du skill, jamais par son rang : le backlog
+ * porte les idées et les prêtes, le sprint les en-sprint et en-revue. La rétro et les outils (l'archive)
+ * ne portent pas de fiches. La méthode ne suit pas les fiches au grain de l'étape : on ne compte donc
+ * qu'à la phase.
+ */
+const PHASE_STAGES: Readonly<Record<string, readonly ProcessStageId[]>> = {
+  'ezk-backlog': ['idee', 'prete'],
+  'ezk-sprint': ['en-sprint', 'en-revue'],
+};
+
+/** Le compte d'une phase : « N étapes », et « · M fiches » quand la phase porte des fiches connues. */
+function phaseCountLabel(etapes: number, fiches: number | null | undefined): string {
+  const left = `${etapes} ${etapes > 1 ? 'étapes' : 'étape'}`;
+  return fiches == null ? left : `${left} · ${fiches} ${fiches > 1 ? 'fiches' : 'fiche'}`;
+}
+
+/** Le nombre de fiches par phase, compté comme la page Fiches ; `null` quand on ne peut pas savoir (plan ou fiches non lus) ou que la phase n'en porte pas. */
+function phaseFicheCounts(project: BoardProject, flow: string[]): Record<string, number | null> {
+  const planKnown = !project.plan || project.plan.state === 'ok';
+  const rows = project.fiches && planKnown ? buildRows(project) : null;
+  const counts: Record<string, number | null> = {};
+  for (const skillId of flow) {
+    const bucket = PHASE_STAGES[skillId];
+    counts[skillId] =
+      bucket && rows
+        ? bucket.reduce(
+            (n, stage) =>
+              n +
+              applyCriteria(rows, {
+                searches: [],
+                filters: { ...EMPTY_FILTERS, etape: [STAGE_LABEL[stage]] },
+                hideParked: HIDE_PARKED_AT_OPEN,
+              }).length,
+            0,
+          )
+        : null;
+  }
+  return counts;
+}
 
 function ArcPath({ arc }: { arc: Arc }): JSX.Element {
   return (
@@ -111,9 +153,10 @@ function useStageSize(ref: RefObject<HTMLDivElement>): { w: number; h: number } 
   return size;
 }
 
-function Stage({ contract }: { contract: ProcessShow }): JSX.Element {
+function Stage({ contract, project }: { contract: ProcessShow; project: BoardProject }): JSX.Element {
   const layout = useMemo(() => layoutProcess(contract), [contract]);
   const skills = useMemo(() => new Map(contract.skills.map((s) => [s.id, s])), [contract]);
+  const fiches = useMemo(() => phaseFicheCounts(project, layout.flow), [project, layout.flow]);
   const [focus, setFocus] = useState<string | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const size = useStageSize(stageRef);
@@ -228,40 +271,44 @@ function Stage({ contract }: { contract: ProcessShow }): JSX.Element {
                 {s.outil && <span className="pr-p-tag">outil</span>}
                 <span className="pr-p-title">{s.nom}</span>
                 <span className="pr-p-sub">{s.enClair}</span>
+                <span className="pr-p-count">{phaseCountLabel(s.etapes.length, fiches[s.id])}</span>
               </span>
             </button>
           );
         })}
-        {contract.skills.flatMap((s) =>
-          s.etapes.map((e) => {
-            const key = stepKey(s.id, e.id);
-            const box = layout.steps[key];
-            if (!box) return null;
-            return (
-              <button
-                type="button"
-                key={key}
-                className={`pr-step hue-${hueOf(layout, s.id)}${focus === key ? ' is-focus' : ''}`}
-                style={{ left: box.x, top: box.y, width: box.w, minHeight: box.h }}
-                aria-label={`${s.nom}, étape ${e.num} : ${e.titre}`}
-                onClick={() => setFocus(level === 0 ? s.id : key)}
-              >
-                <span className="pr-s-big">{e.num}</span>
-                <span className="pr-s-num">{String(e.num).padStart(2, '0')}</span>
-                <span className="pr-s-title">{e.titre}</span>
-                <span className="pr-s-body">{e.enClair}</span>
-              </button>
-            );
-          }),
-        )}
+        {/* Vue d'ensemble : une phase ne montre que son compte. Ses étapes et ses boucles internes n'existent qu'au zoom, toujours ensemble. */}
+        {level > 0 &&
+          contract.skills.flatMap((s) =>
+            s.etapes.map((e) => {
+              const key = stepKey(s.id, e.id);
+              const box = layout.steps[key];
+              if (!box) return null;
+              return (
+                <button
+                  type="button"
+                  key={key}
+                  className={`pr-step hue-${hueOf(layout, s.id)}${focus === key ? ' is-focus' : ''}`}
+                  style={{ left: box.x, top: box.y, width: box.w, minHeight: box.h }}
+                  aria-label={`${s.nom}, étape ${e.num} : ${e.titre}`}
+                  onClick={() => setFocus(key)}
+                >
+                  <span className="pr-s-num">{String(e.num).padStart(2, '0')}</span>
+                  <span className="pr-s-title">{e.titre}</span>
+                  <span className="pr-s-body">{e.enClair}</span>
+                </button>
+              );
+            }),
+          )}
         {/* Les boucles internes à une phase, au-dessus de son fond, pour rester visibles au zoom. */}
-        <svg className="pr-front" width={layout.world.w} height={layout.world.h} aria-hidden="true">
-          {layout.arcs
-            .filter((arc) => arc.inner)
-            .map((arc) => (
-              <ArcPath key={`${arc.kind}-${arc.d}`} arc={arc} />
-            ))}
-        </svg>
+        {level > 0 && (
+          <svg className="pr-front" width={layout.world.w} height={layout.world.h} aria-hidden="true">
+            {layout.arcs
+              .filter((arc) => arc.inner)
+              .map((arc) => (
+                <ArcPath key={`${arc.kind}-${arc.d}`} arc={arc} />
+              ))}
+          </svg>
+        )}
       </div>
       {skill && (
         <aside className={`pr-panel hue-${hueOf(layout, skill.id)}`} aria-label={etape ? "Détail de l'étape" : 'Détail de la phase'}>
@@ -282,7 +329,7 @@ export function ProcessMap({ project }: { project: BoardProject }): JSX.Element 
       </div>
       {state.kind === 'ok' ? (
         <div className="pr-stage-box">
-          <Stage contract={state.contract} />
+          <Stage contract={state.contract} project={project} />
         </div>
       ) : (
         <div className="row">

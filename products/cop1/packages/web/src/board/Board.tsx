@@ -637,8 +637,6 @@ export function Board(): JSX.Element {
           ) : (
             <ProcessView
               project={project}
-              onOpenConfig={() => go('config')}
-              onSeeFiches={seeFiches}
               tab={processTab}
               onTabChange={setProcessTab}
               annuaire={{ onOpenGraph: () => go('graph'), onOpenCatalogue: () => go('catalogue'), onOpenLaw: () => go('law'), onOpenObjet: openObjet, initialRulesCategorie: annuaireRules }}

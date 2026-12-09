@@ -38,7 +38,7 @@ const serve = () =>
 /** Un hôte minimal : il garde l'onglet, comme le fait le board. */
 function Host({ first, annuaire }: { first: ProcessTab; annuaire: ComponentProps<typeof ProcessView>['annuaire'] }): JSX.Element {
   const [tab, setTab] = useState<ProcessTab>(first);
-  return <ProcessView project={project} onOpenConfig={() => {}} onSeeFiches={() => {}} annuaire={annuaire} tab={tab} onTabChange={setTab} />;
+  return <ProcessView project={project} annuaire={annuaire} tab={tab} onTabChange={setTab} />;
 }
 
 const renderProcess = (first: ProcessTab = 'deroule', extra: { initialRulesCategorie?: string } = {}) => {

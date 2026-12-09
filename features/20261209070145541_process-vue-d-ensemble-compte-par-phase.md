@@ -62,16 +62,18 @@ peuvent diverger. C'est l'objectif « Mission control lisible ».
 
 ## Critères d'acceptation
 
-- [ ] À la vue d'ensemble, chaque phase du flux montre « N étapes · M fiches ». M égale le nombre de
+- [x] À la vue d'ensemble, chaque phase du flux montre « N étapes · M fiches ». M égale le nombre de
   fiches que montre la page Fiches filtrée sur les étapes de cette phase, fiches parkées exclues.
-- [ ] La rétro montre son nombre d'étapes, sans compte de fiches. L'archive n'est plus dessinée
-  (fiche [L'archive sort du schéma du process](20261209202801520_archive-hors-du-schema-process.md)).
-- [ ] À la vue d'ensemble, aucune case d'étape ni boucle interne n'est dessinée. Au zoom sur une
+- [x] La rétro montre son nombre d'étapes, sans compte de fiches.
+- Hors de cette fiche : l'archive n'est plus dessinée. C'est l'objet de la fiche
+  [L'archive sort du schéma du process](20261209202801520_archive-hors-du-schema-process.md) ; ici,
+  l'archive reste dessinée comme outil (scission demandée par la revue adverse du 2026-12-09).
+- [x] À la vue d'ensemble, aucune case d'étape ni boucle interne n'est dessinée. Au zoom sur une
   phase, ses cases et ses boucles internes apparaissent ensemble.
-- [ ] L'onglet « Le déroulé » ne montre plus les cinq blocs retirés. L'onglet « L'annuaire » est
+- [x] L'onglet « Le déroulé » ne montre plus les cinq blocs retirés. L'onglet « L'annuaire » est
   inchangé.
-- [ ] Sans fiches lues, une phase montre « N étapes » seul, jamais « 0 fiche ».
-- [ ] Les tests du web couvrent ces points et la gate de cop1 est verte.
+- [x] Sans fiches lues, une phase montre « N étapes » seul, jamais « 0 fiche ».
+- [x] Les tests du web couvrent ces points et la gate de cop1 est verte.
 
 ## Comment vérifier
 
@@ -84,7 +86,10 @@ pnpm cop1:dev   # puis Process d'un projet, onglet « Le déroulé »
 - À l'écran : compare le compte du backlog avec la page Fiches filtrée sur « idée » et « prête ».
 - Clique sur « Le sprint » : les cases et les boucles d'échec apparaissent. Reviens à la vue
   d'ensemble : elles disparaissent ensemble.
-- Captures avant / après dans `docs/pr-evidence/20261209070145541/`.
+- Captures avant / après dans `docs/pr-evidence/20261209070145541/` :
+  - Avant : ![Le déroulé avec ses cinq blocs et les cases à la vue d'ensemble](../docs/pr-evidence/20261209070145541/process-before.png)
+  - Après : ![Le déroulé réduit au schéma, un compte par phase](../docs/pr-evidence/20261209070145541/process-after.png)
+  - Après, zoom sur « Le sprint » : ![Les cases et les boucles du sprint au zoom](../docs/pr-evidence/20261209070145541/process-zoom-after.png)
 
 ## Données affichées et leur source
 

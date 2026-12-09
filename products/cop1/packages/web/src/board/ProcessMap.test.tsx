@@ -6,11 +6,12 @@
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { layoutProcess } from './processLayout.js';
 import { ProcessMap } from './ProcessMap.js';
 import type { ProcessShow } from './processShow.js';
 import { processShowExample } from './testing/processShowExample.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
-import type { BoardProject } from './types.js';
+import type { BoardProject, FicheDetail } from './types.js';
 
 afterEach(() => {
   cleanup();
@@ -53,15 +54,30 @@ describe('ProcessMap', () => {
     expect(within(screen.getByRole('button', { name: "Zoomer sur L'archive" })).getByText('outil')).toBeTruthy();
   });
 
-  it('dessine chaque lien et chaque boucle publiés, avec leur libellé, et rien d’autre', async () => {
+  it('au zoom, dessine chaque lien et chaque boucle publiés, avec leur libellé, et rien d’autre', async () => {
     await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Zoomer sur Le sprint' }));
     const labels = arcLabels();
     expect(labels).toHaveLength(example.liens.length + example.boucles.length);
     for (const { libelle } of [...example.liens, ...example.boucles]) expect(labels).toContain(libelle);
   });
 
+  it('vue d’ensemble : ni case d’étape ni boucle interne à une phase ; les deux reviennent ensemble au zoom', async () => {
+    await open();
+    const outer = layoutProcess(example).arcs.filter((arc) => !arc.inner).length;
+    // L'exemple porte bien des boucles internes : sans elles, ce test ne prouverait rien.
+    expect(outer).toBeLessThan(example.liens.length + example.boucles.length);
+    expect(arcLabels()).toHaveLength(outer);
+    expect(screen.queryAllByRole('button', { name: /, étape \d+ : / })).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zoomer sur Le backlog' }));
+    expect(arcLabels()).toHaveLength(example.liens.length + example.boucles.length);
+    expect(screen.getByRole('button', { name: 'Le backlog, étape 2 : Groomer' })).toBeTruthy();
+  });
+
   it('une boucle ajoutée au contrat apparaît à l’écran, sans toucher au code', async () => {
     await open({ ...example, boucles: [...example.boucles, { de: 'ezk-retro:juge', vers: 'ezk-retro:cadrer', libelle: 'Juge en désaccord.' }] });
+    fireEvent.click(screen.getByRole('button', { name: 'Zoomer sur La rétro' }));
     expect(arcLabels()).toContain('Juge en désaccord.');
   });
 
@@ -108,12 +124,6 @@ describe('ProcessMap', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
   });
 
-  it('de loin, un clic sur une étape zoome d’abord sur sa phase', async () => {
-    await open();
-    fireEvent.click(screen.getByRole('button', { name: 'Le backlog, étape 2 : Groomer' }));
-    expect(crumbs()).toEqual(['Process', 'Le backlog']);
-  });
-
   it('process indisponible : dit la raison', async () => {
     serve({ state: 'unavailable', reason: 'ezk trop ancien' });
     render(<ProcessMap project={project} />);
@@ -148,5 +158,42 @@ describe('ProcessMap', () => {
     serve({ state: 'loading' });
     render(<ProcessMap project={project} />);
     expect(screen.getByRole('status').textContent).toBe('process en cours de lecture');
+  });
+});
+
+describe('ProcessMap — le compte par phase (vue d’ensemble)', () => {
+  const fiche = (id: string, status: FicheDetail['status']): FicheDetail => ({
+    id,
+    title: `fiche ${id}`,
+    prio: 'P2',
+    status,
+    ver: '',
+    enclair: '—',
+    ctx: '—',
+    crit: [],
+    verif: '—',
+  });
+  // 2 idées + 1 prête = 3 au backlog ; 1 en sprint ; une parkée, masquée. Sans process.stages, l'étape vient du statut.
+  const counting = (): BoardProject => ({
+    ...project,
+    process: undefined,
+    plan: undefined,
+    fiches: { a: fiche('a', 'idea'), b: fiche('b', 'idea'), c: fiche('c', 'ready'), d: fiche('d', 'wip'), p: fiche('p', 'parked') },
+  });
+
+  it('chaque phase du flux montre « N étapes » et son nombre de fiches ; la rétro n’en porte pas', async () => {
+    serve({ state: 'ok', process: example });
+    render(<ProcessMap project={counting()} />);
+    const backlog = await screen.findByRole('button', { name: 'Zoomer sur Le backlog' });
+    expect(within(backlog).getByText(/· 3 fiches$/)).toBeTruthy();
+    expect(within(screen.getByRole('button', { name: 'Zoomer sur Le sprint' })).getByText(/· 1 fiche$/)).toBeTruthy();
+    expect(within(screen.getByRole('button', { name: 'Zoomer sur La rétro' })).getByText(/^\d+ étapes?$/)).toBeTruthy();
+  });
+
+  it('fiches non lues : la phase montre ses étapes, sans compte de fiches inventé', async () => {
+    serve({ state: 'ok', process: example });
+    render(<ProcessMap project={{ ...project, process: undefined, fiches: undefined }} />);
+    const backlog = await screen.findByRole('button', { name: 'Zoomer sur Le backlog' });
+    expect(within(backlog).getByText(/^\d+ étapes?$/)).toBeTruthy();
   });
 });
