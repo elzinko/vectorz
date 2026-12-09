@@ -13,6 +13,9 @@ import { InfoButton } from './Chrome.js';
 import { applyCriteria, buildRows, EMPTY_FILTERS, HIDE_PARKED_AT_OPEN, STAGE_LABEL } from './fichesListModel.js';
 import { PROCESS_READING, type ProcessEtape, type ProcessShow, type ProcessSkill } from './processShow.js';
 import type { BoardProject, ProcessStageId } from './types.js';
+import { LAW_READING } from './annuaireModel.js';
+import { type LawData, titreClair } from './lawModel.js';
+import { type ObjetRef, agentRef, regleRef } from './objetModel.js';
 import { useDaemonContract } from './useDaemonContract.js';
 
 /** La couleur d'une phase suit son rang dans le flux ; un outil a la sienne. */
@@ -93,8 +96,58 @@ function Items({ title, items, empty }: { title: string; items: string[]; empty:
   );
 }
 
-function StepPanel({ skill, etape }: { skill: ProcessSkill; etape: ProcessEtape }): JSX.Element {
-  const agents = [...etape.agents, ...(etape.joueePar.includes('humain') ? ['le PO (humain)'] : [])];
+/** Un nom du panneau : un lien vers sa page quand la méthode en publie une, du texte sinon. */
+interface Nom {
+  key: string;
+  label: string;
+  /** L'identifiant, en bulle, quand le nom affiché est un titre en clair. */
+  hint?: string;
+  open?: () => void;
+}
+
+function Names({ title, names, empty }: { title: string; names: Nom[]; empty: string }): JSX.Element {
+  return (
+    <div>
+      <p className="pr-k">{title}</p>
+      <ul>
+        {names.length === 0 ? (
+          <li className="none">{empty}</li>
+        ) : (
+          names.map((n) => (
+            <li key={n.key} title={n.hint}>
+              {n.open ? (
+                <button type="button" className="pr-lnk" onClick={n.open}>
+                  {n.label}
+                </button>
+              ) : (
+                n.label
+              )}
+            </li>
+          ))
+        )}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Les agents et les règles d'une étape (fiche 20261209070145805) : chacun ouvre sa page quand la loi
+ * publiée la connaît. Le PO humain, une règle absente du catalogue, une loi pas encore lue : du texte,
+ * jamais un lien mort.
+ */
+function stepNames(etape: ProcessEtape, law: LawData | null, onOpenObjet: (ref: ObjetRef) => void): { agents: Nom[]; regles: Nom[] } {
+  const agentIds = new Set(law ? law.objets.filter((o) => o.type === 'agent').map((o) => o.id.replace(/^agent:/, '')) : []);
+  const agents: Nom[] = etape.agents.map((a) => ({ key: a, label: a, open: agentIds.has(a) ? () => onOpenObjet(agentRef(a)) : undefined }));
+  if (etape.joueePar.includes('humain')) agents.push({ key: 'humain', label: 'le PO (humain)' });
+  const regles: Nom[] = etape.regles.map((id) => {
+    const rule = law?.regles.find((r) => r.id === id);
+    return rule ? { key: id, label: titreClair(rule), hint: id, open: () => onOpenObjet(regleRef(rule)) } : { key: id, label: id };
+  });
+  return { agents, regles };
+}
+
+function StepPanel({ skill, etape, law, onOpenObjet }: { skill: ProcessSkill; etape: ProcessEtape; law: LawData | null; onOpenObjet: (ref: ObjetRef) => void }): JSX.Element {
+  const { agents, regles } = stepNames(etape, law, onOpenObjet);
   return (
     <>
       <div>
@@ -105,8 +158,8 @@ function StepPanel({ skill, etape }: { skill: ProcessSkill; etape: ProcessEtape 
       </div>
       <p>{etape.enClair}</p>
       <Items title="Commandes" items={etape.commandes} empty="aucune commande" />
-      <Items title="Agents" items={agents} empty="aucun agent" />
-      <Items title="Règles" items={etape.regles} empty="aucune règle rattachée" />
+      <Names title="Agents" names={agents} empty="aucun agent" />
+      <Names title="Règles" names={regles} empty="aucune règle rattachée" />
       <Items title="Réglages du projet" items={etape.reglages.map((r) => `${r.cle} = ${r.valeur}`)} empty="aucun réglage" />
     </>
   );
@@ -153,11 +206,25 @@ function useStageSize(ref: RefObject<HTMLDivElement>): { w: number; h: number } 
   return size;
 }
 
-function Stage({ contract, project }: { contract: ProcessShow; project: BoardProject }): JSX.Element {
+interface StageProps {
+  contract: ProcessShow;
+  project: BoardProject;
+  /** Le zoom à l'ouverture : la phase ou l'étape d'où l'on était parti (retour d'une page d'agent ou de règle). */
+  initialFocus: string | null;
+  onFocusChange: (focus: string | null) => void;
+  onOpenObjet: (ref: ObjetRef) => void;
+}
+
+function Stage({ contract, project, initialFocus, onFocusChange, onOpenObjet }: StageProps): JSX.Element {
   const layout = useMemo(() => layoutProcess(contract), [contract]);
   const skills = useMemo(() => new Map(contract.skills.map((s) => [s.id, s])), [contract]);
   const fiches = useMemo(() => phaseFicheCounts(project, layout.flow), [project, layout.flow]);
-  const [focus, setFocus] = useState<string | null>(null);
+  const [focus, setFocusState] = useState<string | null>(initialFocus);
+  const law = useDaemonContract<LawData>(project.name, LAW_READING);
+  const setFocus = (next: string | null): void => {
+    setFocusState(next);
+    onFocusChange(next);
+  };
   const stageRef = useRef<HTMLDivElement>(null);
   const size = useStageSize(stageRef);
 
@@ -312,14 +379,24 @@ function Stage({ contract, project }: { contract: ProcessShow; project: BoardPro
       </div>
       {skill && (
         <aside className={`pr-panel hue-${hueOf(layout, skill.id)}`} aria-label={etape ? "Détail de l'étape" : 'Détail de la phase'}>
-          {etape ? <StepPanel skill={skill} etape={etape} /> : <PhasePanel skill={skill} onStep={setFocus} />}
+          {etape ? <StepPanel skill={skill} etape={etape} law={law.kind === 'ok' ? law.contract : null} onOpenObjet={onOpenObjet} /> : <PhasePanel skill={skill} onStep={setFocus} />}
         </aside>
       )}
     </div>
   );
 }
 
-export function ProcessMap({ project }: { project: BoardProject }): JSX.Element {
+interface ProcessMapProps {
+  project: BoardProject;
+  /** Le zoom à l'ouverture ; null = la vue d'ensemble. */
+  initialFocus: string | null;
+  /** Prévient l'hôte à chaque zoom, pour qu'il rouvre le schéma au même endroit. */
+  onFocusChange: (focus: string | null) => void;
+  /** Ouvre la page d'un agent ou d'une règle du panneau d'étape. */
+  onOpenObjet: (ref: ObjetRef) => void;
+}
+
+export function ProcessMap({ project, initialFocus, onFocusChange, onOpenObjet }: ProcessMapProps): JSX.Element {
   const state = useDaemonContract<ProcessShow>(project.name, PROCESS_READING);
   return (
     <section className="card pr" aria-label="Carte du process de la méthode">
@@ -329,7 +406,7 @@ export function ProcessMap({ project }: { project: BoardProject }): JSX.Element 
       </div>
       {state.kind === 'ok' ? (
         <div className="pr-stage-box">
-          <Stage contract={state.contract} project={project} />
+          <Stage contract={state.contract} project={project} initialFocus={initialFocus} onFocusChange={onFocusChange} onOpenObjet={onOpenObjet} />
         </div>
       ) : (
         <div className="row">

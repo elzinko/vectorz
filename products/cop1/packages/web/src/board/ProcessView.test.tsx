@@ -24,6 +24,7 @@ const show = (): void => {
       tab="deroule"
       onTabChange={vi.fn()}
       annuaire={{ onOpenGraph: vi.fn(), onOpenCatalogue: vi.fn(), onOpenRules: vi.fn(), onOpenObjet: vi.fn() }}
+      deroule={{ initialFocus: null, onFocusChange: vi.fn(), onOpenObjet: vi.fn() }}
     />,
   );
 };

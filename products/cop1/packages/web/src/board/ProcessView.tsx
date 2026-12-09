@@ -47,19 +47,21 @@ interface ProcessViewProps {
   /** L'onglet ouvert ; la page qui l'héberge le garde, pour que le fil d'Ariane et les liens le suivent. */
   tab: ProcessTab;
   onTabChange: (tab: ProcessTab) => void;
+  /** Le schéma du déroulé : son zoom à l'ouverture, son suivi, et les pages qu'ouvre le panneau d'étape. */
+  deroule: Omit<ComponentProps<typeof ProcessMap>, 'project'>;
 }
 
 /** Le déroulé : « En clair » et le schéma, rien d'autre (fiche 20261209070145541). */
-function Deroule({ project }: Pick<ProcessViewProps, 'project'>): JSX.Element {
+function Deroule({ project, deroule }: Pick<ProcessViewProps, 'project' | 'deroule'>): JSX.Element {
   return (
     <>
       <EnClair />
-      <ProcessMap project={project} />
+      <ProcessMap project={project} {...deroule} />
     </>
   );
 }
 
-export function ProcessView({ project, annuaire, tab, onTabChange }: ProcessViewProps): JSX.Element {
+export function ProcessView({ project, annuaire, tab, onTabChange, deroule }: ProcessViewProps): JSX.Element {
   return (
     <>
       <div className="vh">
@@ -74,7 +76,7 @@ export function ProcessView({ project, annuaire, tab, onTabChange }: ProcessView
         ))}
       </div>
       {tab === 'deroule' ? (
-        <Deroule project={project} />
+        <Deroule project={project} deroule={deroule} />
       ) : (
         <AnnuaireView project={project} {...annuaire} />
       )}

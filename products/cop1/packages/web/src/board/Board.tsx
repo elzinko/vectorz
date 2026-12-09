@@ -184,6 +184,10 @@ export function Board(): JSX.Element {
   const [lawCategorie, setLawCategorie] = useState('');
   // L'onglet de la page Process : le déroulé par défaut, l'annuaire quand un lien y mène.
   const [processTab, setProcessTab] = useState<ProcessTab>('deroule');
+  // Le zoom du schéma Process (phase ou étape) : retrouvé au retour d'une page d'agent ou de règle (fiche 20261209070145805).
+  const [processFocus, setProcessFocus] = useState<string | null>(null);
+  // Chaque passage par le menu rouvre le schéma sur sa vue d'ensemble, même si Process était déjà affiché.
+  const [processVisit, setProcessVisit] = useState(0);
   const [fileOpen, setFileOpen] = useState<{ path: string; base: FileBase } | null>(null);
   // La fiche dont la page est ouverte — null = aucune ; et, par-dessus, sa page de revue adverse.
   const [ficheOpenId, setFicheOpenId] = useState<string | null>(null);
@@ -283,6 +287,8 @@ export function Board(): JSX.Element {
     setLawScope('ici');
     setLawCategorie('');
     setProcessTab('deroule');
+    setProcessFocus(null);
+    setProcessVisit((n) => n + 1);
     setFileOpen(null);
     setView(v);
   }
@@ -291,6 +297,12 @@ export function Board(): JSX.Element {
   function openAnnuaire(): void {
     go('process');
     setProcessTab('annuaire');
+  }
+
+  /** Revient d'une page d'objet au schéma Process, sans perdre son zoom. */
+  function backToProcess(): void {
+    setObjetStack([]);
+    setView('process');
   }
 
   /** Ouvre la page Règles sur tout le catalogue ; une catégorie l'ouvre filtré sur elle. */
@@ -355,6 +367,7 @@ export function Board(): JSX.Element {
     setLawScope('ici');
     setLawCategorie('');
     setLawPaquet('');
+    setProcessFocus(null);
     setRunDetailId(null);
     setFicheOpenId(null);
     setRevueOpen(false);
@@ -405,6 +418,8 @@ export function Board(): JSX.Element {
       i === objetStack.length - 1 ? { label: s.label } : { label: s.label, onClick: () => setObjetStack(objetStack.slice(0, i + 1)) },
     );
     if (objetRoot === 'annuaire') return [home, proj, ...annuaireTrail({ label: ANNUAIRE_LABEL, onClick: () => openAnnuaire() }), ...steps];
+    // Depuis le schéma Process : revenir le rouvre au même zoom, l'étape toujours sélectionnée.
+    if (objetRoot === 'process') return [home, proj, { label: 'Process', onClick: backToProcess }, ...steps];
     const root: CrumbItem = { label: PROJECT_NAV.find((n) => n.id === objetRoot)?.label ?? '', onClick: () => go(objetRoot) };
     return [home, proj, root, ...steps];
   }
@@ -653,10 +668,12 @@ export function Board(): JSX.Element {
             <ToolConfigView tool={toolConfig} onChange={setToolConfig} />
           ) : (
             <ProcessView
+              key={processVisit}
               project={project}
               tab={processTab}
               onTabChange={setProcessTab}
               annuaire={{ onOpenGraph: () => go('graph'), onOpenCatalogue: () => go('catalogue'), onOpenRules: () => openRules(), onOpenObjet: openObjet }}
+              deroule={{ initialFocus: processFocus, onFocusChange: setProcessFocus, onOpenObjet: openObjet }}
             />
           )}
           <Footer />

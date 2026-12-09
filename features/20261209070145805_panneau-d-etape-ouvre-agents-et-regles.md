@@ -49,12 +49,12 @@ vient de lire.
 
 ## Critères d'acceptation
 
-- [ ] Dans le panneau d'une étape, chaque agent qui a une page est un lien qui l'ouvre.
-- [ ] Chaque règle rattachée qui existe au catalogue est un lien qui ouvre sa page.
-- [ ] Depuis la page ouverte, revenir à Process rouvre le schéma zoomé sur la même phase, la même
+- [x] Dans le panneau d'une étape, chaque agent qui a une page est un lien qui l'ouvre.
+- [x] Chaque règle rattachée qui existe au catalogue est un lien qui ouvre sa page.
+- [x] Depuis la page ouverte, revenir à Process rouvre le schéma zoomé sur la même phase, la même
   étape sélectionnée.
-- [ ] Un nom sans page publiée reste du texte, sans lien mort.
-- [ ] Les tests du web couvrent ces points et la gate de cop1 est verte.
+- [x] Un nom sans page publiée reste du texte, sans lien mort.
+- [x] Les tests du web couvrent ces points et la gate de cop1 est verte.
 
 ## Comment vérifier
 
@@ -67,7 +67,11 @@ pnpm cop1:dev   # puis Process d'un projet
 - À l'écran : zoome sur « Le sprint », sélectionne « Revue adverse », clique sur `ezk-reviewer`. La
   page de l'agent s'ouvre. Reviens : le schéma est toujours zoomé, l'étape toujours sélectionnée.
 - Fais de même avec une règle du panneau.
-- Captures avant / après dans `docs/pr-evidence/20261209070145805/`.
+- Captures avant / après dans `docs/pr-evidence/20261209070145805/` :
+  - [avant : agents et règles en texte simple](../docs/pr-evidence/20261209070145805/panneau-before.png)
+  - [après : agents et règles en liens, la règle par son titre](../docs/pr-evidence/20261209070145805/panneau-after.png)
+  - [après : la page de l'agent, fil « Process › ezk-reviewer »](../docs/pr-evidence/20261209070145805/agent-depuis-process-after.png)
+  - [après : retour au schéma zoomé, « Revue adverse » toujours choisie](../docs/pr-evidence/20261209070145805/retour-process-after.png)
 
 ## Données affichées et leur source
 
@@ -89,3 +93,7 @@ pnpm cop1:dev   # puis Process d'un projet
   bon endroit.
 - Taille : une surface (l'écran), cinq critères. Tient dans un sprint.
 - 2026-12-09 : priorité P2 confirmée par le PO ; troisième du lot, après « Une seule page Règles ».
+- 2026-12-09 (revue adverse, GO) : une règle du panneau s'affiche par son titre clair, son identifiant
+  en bulle. Le menu Process rouvre toujours la vue d'ensemble ; seul le fil d'Ariane d'une page
+  ouverte depuis le schéma y revient au même zoom.
+- 2026-12-09 : les commandes du panneau restent du texte (aucune page de commande publiée).

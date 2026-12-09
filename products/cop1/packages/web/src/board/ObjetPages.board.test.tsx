@@ -10,6 +10,7 @@ import { renderBoardOn } from './testing/renderBoard.js';
 import { BOARD_DATA } from './testing/sampleBoard.js';
 import type { BoardProject } from './types.js';
 import { openAnnuaire } from './testing/openAnnuaire.js';
+import { processShowExample } from './testing/processShowExample.js';
 
 afterEach(() => {
   cleanup();
@@ -49,12 +50,45 @@ async function openBoard(): Promise<void> {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      const body = url.startsWith('/api/law/') ? { state: 'ok', law } : url.startsWith('/api/help/') ? { state: 'ok', help } : BOARD_DATA;
+      const body = url.startsWith('/api/law/')
+        ? { state: 'ok', law }
+        : url.startsWith('/api/help/')
+          ? { state: 'ok', help }
+          : url.startsWith('/api/process/')
+            ? { state: 'ok', process: processShowExample() }
+            : BOARD_DATA;
       return { ok: true, status: 200, json: async () => body } as Response;
     }),
   );
 }
 const crumb = (): string => screen.getByRole('navigation', { name: "Fil d'Ariane" }).textContent ?? '';
+
+describe('Board — le panneau d’une étape mène aux définitions (fiche 20261209070145805)', () => {
+  const processCrumbs = (): string[] =>
+    within(screen.getByRole('navigation', { name: "Fil d'Ariane du process" }))
+      .getAllByText(/./, { selector: '.pr-crumb' })
+      .map((b) => b.textContent ?? '');
+
+  it('Process › Revue adverse › ezk-reviewer ouvre l’agent ; revenir rouvre le schéma zoomé, l’étape sélectionnée', async () => {
+    await openBoard();
+    await userEvent.click(screen.getByRole('button', { name: 'Process' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Zoomer sur Le sprint' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Le sprint, étape 7 : Revue adverse' }));
+    const panel = screen.getByRole('complementary', { name: "Détail de l'étape" });
+    await userEvent.click(await within(panel).findByRole('button', { name: 'ezk-reviewer' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'ezk-reviewer' })).toBeTruthy();
+    expect(crumb()).toBe('Projets › vectorz › Process › ezk-reviewer');
+
+    await userEvent.click(within(screen.getByRole('navigation', { name: "Fil d'Ariane" })).getByRole('button', { name: 'Process' }));
+    expect(await screen.findByRole('complementary', { name: "Détail de l'étape" })).toBeTruthy();
+    expect(processCrumbs()).toEqual(['Process', 'Le sprint', 'Revue adverse']);
+
+    // Le menu, lui, rouvre Process sur sa vue d'ensemble.
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Navigation du board' })).getByRole('button', { name: 'Process' }));
+    await screen.findByRole('button', { name: 'Zoomer sur Le sprint' });
+    expect(processCrumbs()).toEqual(['Process']);
+  });
+});
 
 describe('Board — les pages d’objet', () => {
   it('Règles › tout le catalogue › une règle › son agent, puis le fil d’Ariane ramène en arrière', async () => {
