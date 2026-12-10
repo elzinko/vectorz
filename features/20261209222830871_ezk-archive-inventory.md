@@ -21,7 +21,7 @@ created: 2026-12-09
 chemin complet d'un script : `bash ~/.claude/skills/ezk-archive/scripts/check.sh --inventory`. Aucune
 commande `ezk` ne le fait. Le PO pilote par des commandes `ezk`, pas par des chemins de fichiers. La
 proposition : deux commandes, `ezk archive inventory` et `ezk archive check`, qui lancent le même
-script. Rien ne change dans ce qu'il fait.
+script. Le script garde son travail ; il apprend seulement à viser un autre dépôt.
 
 **Si tu arrives frais.** La commande `ezk` est le guichet de la méthode. Chacun de ses verbes est
 déclaré dans `products/mega-city/ezk-manifest.yml` : un domaine, un verbe, le script lancé, une
@@ -52,7 +52,12 @@ l'objectif « La méthode tient debout ».
 
 - **Deux entrées dans le manifeste.** `archive inventory` lance `check.sh --inventory`. `archive check`
   lance `check.sh --gate` et transmet ses options (`--shipped`, `--worked`). Les deux sont en lecture
-  seule. Le script ne change pas.
+  seule. Elles se déclarent `root: none` et `project: true` : elles partent du dossier où tu tapes
+  la commande, et acceptent `--root <projet>` pour viser un autre dépôt.
+- **Une ligne change dans le script.** Aujourd'hui, `check.sh` se place toujours à la racine du dépôt
+  du dossier courant. Il doit d'abord regarder la variable `EZK_ROOT`, que le guichet lui passe quand
+  on donne `--root`. Sans ce changement, `ezk --root <autre dépôt> archive inventory` listerait en
+  silence le mauvais dépôt.
 - **Le skill cite les commandes.** Dans le `SKILL.md` d'`ezk-archive`, les appels à `check.sh` que le
   PO peut avoir à taper deviennent `ezk archive inventory` et `ezk archive check`.
 - **Hors périmètre.** Les autres scripts d'`ezk-archive` (`handoff.sh`, `archive-progress.sh`,
@@ -69,22 +74,42 @@ l'objectif « La méthode tient debout ».
   mêmes options.
 - [ ] `ezk help` liste les deux commandes, chacune avec sa phrase d'aide. `ezk help archive` ne répond
   plus « ni un domaine ni un skill ».
+- [ ] `ezk --root <autre dépôt> archive inventory`, lancé depuis vectorz, liste les branches de
+  l'autre dépôt, pas celles de vectorz. Un test du portier le prouve.
 - [ ] Le `SKILL.md` d'`ezk-archive` ne demande plus au PO de taper le chemin de `check.sh` : il cite
   `ezk archive inventory` et `ezk archive check`.
-- [ ] Les tests existants du portier (`test-check-gate.sh`, `test-cleanup.sh`) passent sans
-  modification.
+- [ ] Les tests existants du portier (`test-check-gate.sh`, `test-cleanup.sh`) passent toujours.
 
 ## Comment vérifier
 
 ```bash
 ezk help | grep "archive"
+ezk --dry-run archive inventory                                                         # montre le script lancé
 ezk archive inventory; echo "EXIT=$?"
 bash products/mega-city/skills/ezk-archive/scripts/check.sh --inventory; echo "EXIT=$?"   # même sortie
 ezk archive check --shipped none --worked none
+(cd /tmp && ezk --root "$OLDPWD" archive inventory)                                      # vise le dépôt donné, pas /tmp
 grep -n "scripts/check.sh" products/mega-city/skills/ezk-archive/SKILL.md                 # plus de commande à taper par le PO
 bash products/mega-city/skills/ezk-archive/scripts/test-check-gate.sh
 bash products/mega-city/skills/ezk-archive/scripts/test-cleanup.sh
 ```
+
+## Dépendances
+
+Vérifiées dans le code le 2026-12-10. Toutes sont dans le monorepo, aucune n'est externe.
+
+- **Le guichet transmet les options** — constaté le 2026-12-10. Le routeur `bin/ezk.ts` passe les
+  arguments au script tels quels (en-tête de `ezk-manifest.yml`). `--shipped` et `--worked`
+  arriveront donc à `check.sh` sans travail en plus.
+- **Le nom « archive » est libre** — constaté le 2026-12-10. `ezk help <sujet>` cherche d'abord un
+  domaine, puis un skill (`showHelp` dans `bin/ezk.ts`). Le skill s'appelle `ezk-archive`, pas
+  `archive` : le nouveau domaine ne cache rien.
+- **Le script marche depuis n'importe quel dossier** — constaté le 2026-12-10. `check.sh` trouve ses
+  scripts voisins par son propre chemin, puis se place à la racine git du dossier courant. Une entrée
+  `root: none` le lance depuis ton dossier : c'est le bon comportement.
+- **`--root` n'arrive pas jusqu'au script** — constaté le 2026-12-10. C'est le seul trou trouvé. Le
+  routeur traduit `--root` en variable `EZK_ROOT`, mais `check.sh` ne la lit pas. D'où la ligne à
+  changer dans la Proposition et le critère dédié.
 
 ## Mesure de suivi
 
