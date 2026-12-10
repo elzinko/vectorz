@@ -327,15 +327,12 @@ a.chip:hover { border-color: currentColor; }
 .hue-backlog { --hue: var(--accent); --hue-bg: var(--accent-soft); }
 .hue-sprint { --hue: var(--go); --hue-bg: var(--go-soft); }
 .hue-retro { --hue: var(--warn); --hue-bg: var(--warn-soft); }
-.hue-tool { --hue: var(--faint); --hue-bg: var(--surface); }
 .pr-phase { position: absolute; border-radius: 22px; border: 2px solid var(--hue); background: var(--hue-bg); cursor: zoom-in; padding: 0; text-align: left; color: var(--fg); }
 .pr-stage.lvl-0 .pr-phase:hover { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hue) 25%, transparent); }
 .pr-p-head { position: absolute; left: 30px; top: 24px; max-width: 520px; display: grid; gap: 10px; pointer-events: none; }
-.pr-p-tag { font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--hue); }
 .pr-p-title { font-size: 44px; line-height: 1.05; font-weight: 700; color: var(--hue); }
 .pr-p-sub { font-size: 20px; line-height: 1.35; }
 .pr-p-count { font-size: 40px; margin-top: 8px; font-weight: 600; color: var(--hue); }
-.pr-tools-label { position: absolute; font-size: 22px; font-weight: 600; color: var(--faint); letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
 .pr-step { position: absolute; background: var(--surface); color: var(--fg); border: 1.5px solid color-mix(in srgb, var(--hue) 55%, var(--line)); border-radius: 10px; padding: 9px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; text-align: left; transition: box-shadow 200ms; }
 .pr-step:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hue) 30%, transparent); }
 .pr-step.is-focus { box-shadow: 0 0 0 3px var(--fg); }

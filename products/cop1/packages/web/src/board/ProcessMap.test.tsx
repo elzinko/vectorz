@@ -1,7 +1,7 @@
 /**
  * L'écran Process de gauche à droite (fiche 20261117223348250, maquette B + panneau) : il lit le
- * contrat au daemon, dessine les phases, les liens et les boucles publiés, range l'archive dans la
- * boîte à outils, et ouvre le détail d'une étape dans le panneau. Il dit pourquoi quand le contrat
+ * contrat au daemon, dessine les phases, les liens et les boucles publiés, ne dessine pas l'archive
+ * (un outil, pas une étape), et ouvre le détail d'une étape dans le panneau. Il dit pourquoi quand le contrat
  * manque. jsdom ne mesure rien : la caméra est couverte par les tests de `processLayout`.
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -47,14 +47,15 @@ const crumbs = (): string[] =>
     .map((el) => el.textContent ?? '');
 
 describe('ProcessMap', () => {
-  it('lit /api/process/<projet> : les trois phases du flux, et l’archive dans la boîte à outils', async () => {
+  it('lit /api/process/<projet> : les trois phases du flux, et pas l’archive', async () => {
     await open();
     expect(screen.getByRole('heading', { name: 'Process de la méthode — vectorz' })).toBeTruthy();
-    for (const nom of ['Le backlog', 'Le sprint', 'La rétro', "L'archive"]) {
+    for (const nom of ['Le backlog', 'Le sprint', 'La rétro']) {
       expect(screen.getByRole('button', { name: `Zoomer sur ${nom}` })).toBeTruthy();
     }
-    expect(screen.getByText('Boîte à outils · hors du flux')).toBeTruthy();
-    expect(within(screen.getByRole('button', { name: "Zoomer sur L'archive" })).getByText('outil')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: "Zoomer sur L'archive" })).toBeNull();
+    expect(screen.queryByText("L'archive")).toBeNull();
+    expect(screen.queryByText(/hors du flux/)).toBeNull();
   });
 
   it('au zoom, dessine chaque lien et chaque boucle publiés, avec leur libellé, et rien d’autre', async () => {

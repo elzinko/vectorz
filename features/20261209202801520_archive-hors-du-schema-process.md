@@ -72,22 +72,24 @@ reste listée avec les autres skills dans l'Annuaire, qui est la page des outils
 
 ## Critères d'acceptation
 
-- [ ] **Mise en page.** Dans `processLayout.test.ts`, le test « pose les trois phases du flux
+- [x] **Mise en page.** Dans `processLayout.test.ts`, le test « pose les trois phases du flux
   en ligne, dans l'ordre, et l'archive à part » est retourné. Sur le vrai contrat publié, la
-  mise en page n'a ni boîte ni étape `ezk-archive`. Les autres tests du fichier passent sans
-  modification : le flux ne bouge pas.
-- [ ] **Écran.** Dans `ProcessMap.test.tsx`, le test « les trois phases du flux, et l'archive
+  mise en page n'a ni boîte ni étape `ezk-archive`. Le flux ne bouge pas. Les autres tests du
+  fichier passent ; seul le test « range les étapes de chaque phase en rang » est restreint aux
+  skills du flux, puisque l'archive n'a plus d'étape posée. Preuve du relecteur : l'ancienne et la
+  nouvelle mise en page, sur le vrai contrat, donnent les mêmes phases, étapes et arcs du flux.
+- [x] **Écran.** Dans `ProcessMap.test.tsx`, le test « les trois phases du flux, et l'archive
   dans la boîte à outils » est retourné. Les trois phases sont affichées. « L'archive »,
   « Boîte à outils · hors du flux » et le bouton « Zoomer sur L'archive » sont absents.
-- [ ] **Pas de code mort.** Ce qui ne servait qu'à l'outil est supprimé : `tools` et
+- [x] **Pas de code mort.** Ce qui ne servait qu'à l'outil est supprimé : `tools` et
   `toolsLabel` dans la mise en page, le titre de la boîte à outils, l'étiquette « outil », la
   teinte d'outil et le libellé « Outil » du panneau. Preuve : la commande de la section
   « Comment vérifier » ne trouve plus rien.
-- [ ] **Contrat inchangé.** `ezk process show --json` publie toujours `ezk-archive` avec
+- [x] **Contrat inchangé.** `ezk process show --json` publie toujours `ezk-archive` avec
   `outil: true`. La branche ne touche ni la commande ni son contrat.
-- [ ] **L'archive reste trouvable.** `ezk help --json` liste toujours `ezk-archive`. C'est la
+- [x] **L'archive reste trouvable.** `ezk help --json` liste toujours `ezk-archive`. C'est la
   source de l'onglet « L'annuaire ».
-- [ ] **Preuve avant/après.** Deux captures de Process › Le déroulé, à la vue d'ensemble, sont
+- [x] **Preuve avant/après.** Deux captures de Process › Le déroulé, à la vue d'ensemble, sont
   jointes : avant, quatre boîtes ; après, les trois phases du flux seulement.
 
 ## Données affichées et leur source
@@ -109,6 +111,10 @@ pnpm --filter @cop1/web test -- processLayout ProcessMap
 
 Puis lancer mission control (`pnpm cop1:dev`) et ouvrir Process › Le déroulé : trois boîtes,
 aucune archive. C'est l'écran des deux captures.
+
+- Captures avant / après dans `docs/pr-evidence/20261209202801520/` (Process › Le déroulé, vue d'ensemble) :
+  - [avant : quatre boîtes, l'archive dans la « Boîte à outils · hors du flux »](../docs/pr-evidence/20261209202801520/deroule-before.png)
+  - [après : les trois phases du flux seulement](../docs/pr-evidence/20261209202801520/deroule-after.png)
 
 ## Mesure de suivi
 

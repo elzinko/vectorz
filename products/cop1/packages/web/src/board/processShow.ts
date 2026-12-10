@@ -20,7 +20,7 @@ export interface ProcessSkill {
   id: string;
   nom: string;
   enClair: string;
-  /** Un outil se lance à côté du flux (l'archive) : la carte le range dans sa boîte à outils. */
+  /** Un outil se lance à côté du flux (l'archive) : ce n'est pas une étape, le schéma ne le dessine pas. */
   outil: boolean;
   etapes: ProcessEtape[];
 }

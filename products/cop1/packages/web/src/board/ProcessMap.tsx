@@ -18,12 +18,9 @@ import { type LawData, titreClair } from './lawModel.js';
 import { type ObjetRef, agentRef, regleRef } from './objetModel.js';
 import { useDaemonContract } from './useDaemonContract.js';
 
-/** La couleur d'une phase suit son rang dans le flux ; un outil a la sienne. */
+/** La couleur d'une phase suit son rang dans le flux. */
 const HUES = ['backlog', 'sprint', 'retro'];
-const hueOf = (layout: ProcessLayout, skillId: string): string => {
-  if (layout.tools.includes(skillId)) return 'tool';
-  return HUES[layout.flow.indexOf(skillId) % HUES.length] ?? 'backlog';
-};
+const hueOf = (layout: ProcessLayout, skillId: string): string => HUES[layout.flow.indexOf(skillId) % HUES.length] ?? 'backlog';
 
 const ARC_KINDS: ArcKind[] = ['flow', 'improve', 'story', 'fail', 'auto'];
 const PANEL_W = 340;
@@ -31,8 +28,8 @@ const NARROW = 700;
 
 /**
  * Les fiches par phase du flux, rattachées par l'identifiant du skill, jamais par son rang : le backlog
- * porte les idées et les prêtes, le sprint les en-sprint et en-revue. La rétro et les outils (l'archive)
- * ne portent pas de fiches. La méthode ne suit pas les fiches au grain de l'étape : on ne compte donc
+ * porte les idées et les prêtes, le sprint les en-sprint et en-revue. La rétro ne porte pas de
+ * fiches. La méthode ne suit pas les fiches au grain de l'étape : on ne compte donc
  * qu'à la phase.
  */
 const PHASE_STAGES: Readonly<Record<string, readonly ProcessStageId[]>> = {
@@ -169,7 +166,7 @@ function PhasePanel({ skill, onStep }: { skill: ProcessSkill; onStep: (key: stri
   return (
     <>
       <div>
-        <p className="pr-k">{skill.outil ? 'Outil' : 'Phase'}</p>
+        <p className="pr-k">Phase</p>
         <h3>{skill.nom}</h3>
       </div>
       <p>{skill.enClair}</p>
@@ -317,11 +314,6 @@ function Stage({ contract, project, initialFocus, onFocusChange, onOpenObjet }: 
               <ArcPath key={`${arc.kind}-${arc.d}`} arc={arc} />
             ))}
         </svg>
-        {layout.toolsLabel && (
-          <div className="pr-tools-label" style={{ left: layout.toolsLabel.x, top: layout.toolsLabel.y }}>
-            Boîte à outils · hors du flux
-          </div>
-        )}
         {contract.skills.map((s) => {
           const box = layout.phases[s.id];
           if (!box) return null;
@@ -335,7 +327,6 @@ function Stage({ contract, project, initialFocus, onFocusChange, onOpenObjet }: 
               onClick={() => (phaseId === s.id && level === 1 ? setFocus(null) : setFocus(s.id))}
             >
               <span className="pr-p-head">
-                {s.outil && <span className="pr-p-tag">outil</span>}
                 <span className="pr-p-title">{s.nom}</span>
                 <span className="pr-p-sub">{s.enClair}</span>
                 <span className="pr-p-count">{phaseCountLabel(s.etapes.length, fiches[s.id])}</span>

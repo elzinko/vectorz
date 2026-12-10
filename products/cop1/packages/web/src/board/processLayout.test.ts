@@ -1,6 +1,7 @@
 /**
  * La mise en page de l'écran Process (fiche 20261117223348250) : le flux de gauche à droite, les
- * arcs déduits des données, les outils hors du flux. Lue sur le vrai contrat publié par la méthode.
+ * arcs déduits des données, et rien hors du flux : un outil n'est pas dessiné. Lue sur le vrai contrat
+ * publié par la méthode.
  */
 import { describe, expect, it } from 'vitest';
 import { fitCamera, layoutProcess, wrapLabel } from './processLayout.js';
@@ -10,22 +11,24 @@ import { processShowExample } from './testing/processShowExample.js';
 const example = processShowExample();
 
 describe('layoutProcess — le flux de gauche à droite', () => {
-  it('pose les trois phases du flux en ligne, dans l’ordre, et l’archive à part', () => {
+  it('pose les trois phases du flux en ligne, dans l’ordre, et ne dessine pas l’archive', () => {
     const l = layoutProcess(example);
+    // L'exemple publie bien l'archive, marquée outil : sans elle, ce test ne prouverait rien.
+    expect(example.skills.find((s) => s.id === 'ezk-archive')?.outil).toBe(true);
     expect(l.flow).toEqual(['ezk-backlog', 'ezk-sprint', 'ezk-retro']);
-    expect(l.tools).toEqual(['ezk-archive']);
     const [b, s, r] = l.flow.map((id) => l.phases[id]);
     expect(b.x + b.w).toBeLessThan(s.x);
     expect(s.x + s.w).toBeLessThan(r.x);
     expect(b.y).toBe(s.y);
-    // La boîte à outils est sous tout le flux.
-    expect(l.phases['ezk-archive'].y).toBeGreaterThan(b.y + b.h);
-    expect(l.toolsLabel?.y).toBeLessThan(l.phases['ezk-archive'].y);
+    // L'archive n'a ni boîte ni étape.
+    expect(Object.keys(l.phases)).toEqual(['ezk-backlog', 'ezk-sprint', 'ezk-retro']);
+    expect(Object.keys(l.steps).filter((k) => k.startsWith('ezk-archive:'))).toEqual([]);
   });
 
   it('range les étapes de chaque phase en rang, sans chevauchement, et tout tient dans le monde', () => {
     const l = layoutProcess(example);
-    for (const skill of example.skills) {
+    // Seul le flux est dessiné : l'archive, outil, n'a pas d'étape posée.
+    for (const skill of example.skills.filter((s) => !s.outil)) {
       const boxes = skill.etapes.map((e) => l.steps[`${skill.id}:${e.id}`]);
       for (let i = 1; i < boxes.length; i++) expect(boxes[i].x).toBeGreaterThan(boxes[i - 1].x + boxes[i - 1].w);
       const phase = l.phases[skill.id];

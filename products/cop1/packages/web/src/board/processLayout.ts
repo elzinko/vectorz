@@ -2,14 +2,14 @@
  * Mise en page pure de l'écran Process (fiche 20261117223348250, maquette B).
  *
  * En clair : les skills du flux se posent en ligne, de gauche à droite, chacun avec ses étapes en
- * rang. Les liens entre skills et les boucles entre étapes deviennent des arcs. Les outils (l'archive)
- * vont dans une boîte à part, sous le flux. Aucun React ici, et aucune boucle écrite en dur : tout
- * vient du contrat `process show`.
+ * rang. Les liens entre skills et les boucles entre étapes deviennent des arcs. Un outil (l'archive,
+ * marqué `outil: true`) n'est pas une étape : le schéma ne le dessine pas (fiche 20261209202801520), il
+ * reste listé dans l'Annuaire. Aucun React ici, et aucune boucle écrite en dur : tout vient du contrat
+ * `process show`.
  *
  *   [ Backlog ] ──lien──▶ [ Sprint ] ──lien──▶ [ Rétro ]
  *        ▲  ╰── boucle au-dessus : retour dans un skill, ou d'un skill à un autre
  *        ╰──── lien vers l'arrière : arc sous les phases
- *   Boîte à outils · hors du flux : [ Archive ]
  */
 import type { ProcessShow, ProcessSkill } from './processShow.js';
 
@@ -49,11 +49,8 @@ export interface ProcessLayout {
   /** Un rectangle par étape, rangé par `<skill>:<étape>`. */
   steps: Record<string, Rect>;
   arcs: Arc[];
-  /** Les skills du flux, dans l'ordre ; puis les outils. */
+  /** Les skills du flux, dans l'ordre. */
   flow: string[];
-  tools: string[];
-  /** Où poser le titre de la boîte à outils ; `null` sans outil. */
-  toolsLabel: { x: number; y: number } | null;
 }
 
 export const STEP_W = 130;
@@ -66,8 +63,6 @@ const PHASE_GAP = 300;
 const MARGIN = 60;
 /** De la place au-dessus des phases pour les boucles d'un skill à l'autre. */
 const TOP = 240;
-const TOOL_HEAD = 150;
-const TOOL_FOOT = 30;
 
 export const stepKey = (skill: string, etape: string): string => `${skill}:${etape}`;
 
@@ -85,11 +80,11 @@ export function wrapLabel(text: string, width = 28): string[] {
   return lines;
 }
 
-function placeRow(skill: ProcessSkill, x: number, y: number, head: number, foot: number, out: ProcessLayout): Rect {
+function placeRow(skill: ProcessSkill, x: number, y: number, out: ProcessLayout): Rect {
   const n = skill.etapes.length;
-  const box = { x, y, w: n * STEP_W + Math.max(0, n - 1) * STEP_GAP + 2 * PAD, h: head + STEP_H + foot };
+  const box = { x, y, w: n * STEP_W + Math.max(0, n - 1) * STEP_GAP + 2 * PAD, h: HEAD + STEP_H + FOOT };
   skill.etapes.forEach((e, i) => {
-    out.steps[stepKey(skill.id, e.id)] = { x: x + PAD + i * (STEP_W + STEP_GAP), y: y + head, w: STEP_W, h: STEP_H };
+    out.steps[stepKey(skill.id, e.id)] = { x: x + PAD + i * (STEP_W + STEP_GAP), y: y + HEAD, w: STEP_W, h: STEP_H };
   });
   out.phases[skill.id] = box;
   return box;
@@ -98,14 +93,13 @@ function placeRow(skill: ProcessSkill, x: number, y: number, head: number, foot:
 const midX = (r: Rect): number => r.x + r.w / 2;
 
 export function layoutProcess(contract: ProcessShow): ProcessLayout {
-  const out: ProcessLayout = { world: { w: 0, h: 0 }, phases: {}, steps: {}, arcs: [], flow: [], tools: [], toolsLabel: null };
+  const out: ProcessLayout = { world: { w: 0, h: 0 }, phases: {}, steps: {}, arcs: [], flow: [] };
+  // Un outil n'a ni boîte ni étape : ses liens et ses boucles, sans extrémité posée, tombent d'eux-mêmes.
   const flowSkills = contract.skills.filter((s) => !s.outil);
-  const toolSkills = contract.skills.filter((s) => s.outil);
   out.flow = flowSkills.map((s) => s.id);
-  out.tools = toolSkills.map((s) => s.id);
 
   let x = MARGIN;
-  for (const s of flowSkills) x += placeRow(s, x, TOP, HEAD, FOOT, out).w + PHASE_GAP;
+  for (const s of flowSkills) x += placeRow(s, x, TOP, out).w + PHASE_GAP;
   const flowRight = flowSkills.length > 0 ? x - PHASE_GAP : MARGIN;
   const bottom = TOP + HEAD + STEP_H + FOOT;
   const order = new Map(out.flow.map((id, i) => [id, i]));
@@ -140,7 +134,7 @@ export function layoutProcess(contract: ProcessShow): ProcessLayout {
 
   // Les boucles : les plus courtes au plus près des étapes, pour que les arcs ne se croisent pas.
   const skillOf = (key: string): string => key.split(':')[0];
-  const firstStep = new Map(contract.skills.map((s) => [s.id, s.etapes[0] ? stepKey(s.id, s.etapes[0].id) : '']));
+  const firstStep = new Map(flowSkills.map((s) => [s.id, s.etapes[0] ? stepKey(s.id, s.etapes[0].id) : '']));
   const span = (de: string, vers: string): number => Math.abs((out.steps[de]?.x ?? 0) - (out.steps[vers]?.x ?? 0));
   const boucles = [...contract.boucles].filter((b) => out.steps[b.de] && out.steps[b.vers]).sort((p, q) => span(p.de, p.vers) - span(q.de, q.vers));
   let above = 0;
@@ -177,21 +171,7 @@ export function layoutProcess(contract: ProcessShow): ProcessLayout {
     }
   }
 
-  // Les outils : une boîte sous le flux, hors de toute flèche.
-  let worldH = bottom + 210 + 60 * Math.max(0, improveDepth - 1) + 60;
-  if (toolSkills.length > 0) {
-    const ty = worldH + 70;
-    out.toolsLabel = { x: MARGIN, y: ty - 44 };
-    let tx = MARGIN;
-    let toolBottom = ty;
-    for (const s of toolSkills) {
-      const box = placeRow(s, tx, ty, TOOL_HEAD, TOOL_FOOT, out);
-      tx += box.w + 40;
-      toolBottom = Math.max(toolBottom, box.y + box.h);
-    }
-    worldH = toolBottom + MARGIN;
-  }
-  out.world = { w: Math.max(flowRight + MARGIN, MARGIN * 2), h: worldH };
+  out.world = { w: Math.max(flowRight + MARGIN, MARGIN * 2), h: bottom + 210 + 60 * Math.max(0, improveDepth - 1) + 60 };
   return out;
 }
 
