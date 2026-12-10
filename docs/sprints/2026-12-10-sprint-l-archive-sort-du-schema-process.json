@@ -1,0 +1,64 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "l-archive-sort-du-schema-process",
+    "product": "mega-city",
+    "numero": 109,
+    "but": "l'archive sort du schéma Process",
+    "branche": "claude/nifty-matsumoto-09b4df"
+  },
+  "generatedAt": "2026-12-10T14:40:40.938Z",
+  "window": {
+    "startTs": "2026-12-09T21:38:23.899Z",
+    "endTs": "2026-12-09T22:43:49.507Z"
+  },
+  "duration": {
+    "ms": 3925608,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "session",
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "cacheRead": 0,
+    "cacheCreation": 0,
+    "totalTokens": 0,
+    "note": "fenêtrage sprint vide (aucun message.usage dans la fenêtre) — repli au grain session (total du run).",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 1,
+      "ids": [
+        "20261209202801520"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    },
+    "integrations": {
+      "local": 1,
+      "github": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261209202801520",
+        "result": "shipped",
+        "title": "Process : l'archive sort du schéma, elle reste un outil listé dans l'Annuaire (local 82c8a1a7)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
