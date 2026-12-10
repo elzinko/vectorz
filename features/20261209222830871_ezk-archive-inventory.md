@@ -7,7 +7,7 @@ product: mega-city
 milestone: qualite
 version:
 labels: [dette]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
