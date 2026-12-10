@@ -29,9 +29,7 @@
   "kpi": {
     "shippedFeatures": {
       "count": 1,
-      "ids": [
-        "20261209202801520"
-      ]
+      "ids": ["20261209202801520"]
     },
     "blockages": {
       "count": 0,
