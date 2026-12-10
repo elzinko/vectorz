@@ -73,8 +73,12 @@ un schéma où l'objet est absent : c'est une impasse.
 - **La donnée ne change pas.** `ezk process show --json` garde l'archive, son drapeau et ses étapes.
   C'est la même ligne que la fiche du sprint 109 : le contrat dit déjà « ceci est un outil », seul
   l'écran doit en tirer la conséquence.
-- **À vérifier au grooming.** Relire la page de l'archive dans la maquette du PO. Si elle montre un
-  bloc pour un outil, on reprend sa forme et ses mots. Sinon, la phrase ci-dessus fait foi.
+- **La maquette ne tranche pas ce cas.** Relue le 2026-12-10 au grooming. Les pages d'exemple
+  « compétence » et « agent » montrent `/ezk-sprint` et `ezk-reviewer`, deux objets du flux. Aucune
+  page ne montre un outil. La page Process de la maquette dessine encore l'archive comme une 4e phase,
+  « Se lever ». Elle date du 5 novembre, avant la décision du PO du 17 novembre. Sur ce point, la
+  décision du PO l'emporte, comme au sprint 109. La phrase ci-dessus fait donc foi, avec la forme
+  des cartes existantes.
 - **Fiche voisine.** La fiche
   [Les pages d'une compétence et d'un agent montrent leur usage dans le projet](20261129171614949_competence-et-agent-leur-usage-dans-le-projet.md)
   touche la même carte, pour les compétences du flux. Les deux fiches modifient `ObjetView.tsx` : à
