@@ -7,8 +7,8 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control]
-status: ready
-pr:
+status: shipped
+pr: "local (82c8a1a7)"
 evidence: before-after
 created: 2026-12-09
 ---
@@ -30,7 +30,7 @@ aujourd'hui, seule l'archive (`ezk-archive`).
 ## Contexte / Problème
 
 - Le 2026-11-17, le PO a tranché : « l'archive n'est pas une étape du process, c'est un outil ».
-  La fiche [Écran Process en ligne avec ses boucles](done/20261117223348250_ecran-process-en-ligne-avec-ses-boucles.md)
+  La fiche [Écran Process en ligne avec ses boucles](20261117223348250_ecran-process-en-ligne-avec-ses-boucles.md)
   a retiré le lien sprint → archive et a marqué l'archive `outil: true`. Mais l'écran l'a gardée,
   dans une boîte à part sous le flux.
 - Constat du PO, le 2026-12-09 : « ezk-archive est considéré comme une étape du process. Or ce n'est
@@ -65,7 +65,7 @@ reste listée avec les autres skills dans l'Annuaire, qui est la page des outils
 - **Où la trouver.** L'onglet « L'annuaire » liste déjà `ezk-archive` (source : `ezk help --json`).
   Rien à ajouter.
 - **Fiche sœur.** La fiche
-  [Process : un compte par phase, le détail au zoom](done/20261209070145541_process-vue-d-ensemble-compte-par-phase.md)
+  [Process : un compte par phase, le détail au zoom](20261209070145541_process-vue-d-ensemble-compte-par-phase.md)
   prévoyait un compte d'étapes pour la boîte à outils. Ce critère tombe avec cette fiche : il est
   recalé là-bas. Les deux fiches touchent `ProcessMap.tsx` : à construire l'une après l'autre, ou
   dans le même lot.
@@ -113,8 +113,8 @@ Puis lancer mission control (`pnpm cop1:dev`) et ouvrir Process › Le déroulé
 aucune archive. C'est l'écran des deux captures.
 
 - Captures avant / après dans `docs/pr-evidence/20261209202801520/` (Process › Le déroulé, vue d'ensemble) :
-  - [avant : quatre boîtes, l'archive dans la « Boîte à outils · hors du flux »](../docs/pr-evidence/20261209202801520/deroule-before.png)
-  - [après : les trois phases du flux seulement](../docs/pr-evidence/20261209202801520/deroule-after.png)
+  - [avant : quatre boîtes, l'archive dans la « Boîte à outils · hors du flux »](../../docs/pr-evidence/20261209202801520/deroule-before.png)
+  - [après : les trois phases du flux seulement](../../docs/pr-evidence/20261209202801520/deroule-after.png)
 
 ## Mesure de suivi
 

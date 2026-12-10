@@ -66,7 +66,7 @@ peuvent diverger. C'est l'objectif « Mission control lisible ».
   fiches que montre la page Fiches filtrée sur les étapes de cette phase, fiches parkées exclues.
 - [x] La rétro montre son nombre d'étapes, sans compte de fiches.
 - Hors de cette fiche : l'archive n'est plus dessinée. C'est l'objet de la fiche
-  [L'archive sort du schéma du process](../20261209202801520_archive-hors-du-schema-process.md) ; ici,
+  [L'archive sort du schéma du process](20261209202801520_archive-hors-du-schema-process.md) ; ici,
   l'archive reste dessinée comme outil (scission demandée par la revue adverse du 2026-12-09).
 - [x] À la vue d'ensemble, aucune case d'étape ni boucle interne n'est dessinée. Au zoom sur une
   phase, ses cases et ses boucles internes apparaissent ensemble.
