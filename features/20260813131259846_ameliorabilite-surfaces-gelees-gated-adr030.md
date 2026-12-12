@@ -10,7 +10,7 @@ labels: [contrat]
 blocked: panel
 pr:
 created: 2026-08-13
-depends: ["0165"]
+depends: ["20261212140709207", "20261212140710340"]
 ---
 
 # 20260813131259846 — Surfaces gelées du contrat d'améliorabilité (gated ADR-030)
@@ -85,3 +85,6 @@ fiche. → **Cette fiche ne peut pas passer `ready` tant qu'ADR-030 n'est pas ra
   mesureur nu et `outcomes.jsonl` existent déjà quand cette fiche démarre).
 - 2026-10-27 : raison blocked: passée à `panel` ; contexte d'origine déplacé de la valeur : ADR-030 non ratifié (panel adverse + arbitrage PO en attente sur la décision A2 transport)
 - 2026-12-12 — Réécrite à la demande du PO (« pas compris »). Ouverture « En clair » ajoutée, titre en clair. Passée en P2 : elle suit la fiche 0165, qui pose le contrat.
+- 2026-12-12 — Reste parkée. L'[ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md)
+  en fait le recours si une triche est constatée. Un garde-fou plus léger vient avant elle : la fiche
+  [L'empreinte d'une sonde est gelée à l'ouverture d'une promesse](20261212140710340_empreinte-de-sonde-gelee.md).

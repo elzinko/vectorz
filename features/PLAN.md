@@ -9,6 +9,32 @@ version est une **étiquette** posée à la construction, dans l'ordre, qui s'in
 La priorité (P0→P3) reste l'importance d'une fiche. Les fiches parkées (`milestone: parked`) et les
 articles sont hors plan. Index (généré en local, non committé) : `BACKLOG.md`.
 
+## 🧭 Ordre de marche du 2026-12-12 — les promesses de la méthode se mesurent
+
+Décidé le 2026-12-12. Le PO a ratifié
+l'[ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md) et demandé de préparer les
+fiches et de les prioriser pour les prochains sprints. Elles passent en tête, devant le reste de
+l'ordre de marche du 2026-12-01. Elles relèvent de l'objectif « Les promesses de la méthode se
+mesurent » (milestone `promesses-mesurees`). Les fiches d'écran attendent leur planche dans la
+maquette (`blocked: design`) : le PO valide la planche, puis on retire la réserve.
+
+**Tranche 1 — le mesureur, la cloche et la vue :**
+- `20261212140709101` — une métrique se déclare, et sa sonde se prouve par un cas rouge · build
+- `20261212140709207` — une promesse de rétro porte sa métrique, et le mesureur rend son verdict · build
+- `20261212140709314` — la clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche · build
+- `20261212140709423` — mission control montre les promesses et les métriques en place · build (maquette d'abord)
+- `20261212140709528` — les pages Rétro et Règle montrent le verdict à côté de la mesure · build (maquette d'abord)
+
+**Tranche 2 — les sondes lisent le travail des agents :**
+- `20261212140709636` — la sonde transcripts compte les commandes vraiment lancées par les agents · build
+- `20261212140709747` — les sondes du travail de sprint, et la conversion des promesses restantes · build
+- `20261212140709935` — un projet déclare ses métriques, et une métrique en compose d'autres · groom
+
+**Tranche 3 — le juge agent et la reprise des règles :**
+- `20261212140710047` — le juge agent rend un verdict cité et vérifié · groom
+- `20261212140710153` — les mesures des règles deviennent des promesses · groom
+- `20261212140710340` — l'empreinte d'une sonde est gelée à l'ouverture d'une promesse · groom
+
 ## 🧭 Ordre de marche du 2026-12-09 — Process et Règles d'abord
 
 Décidé le 2026-12-09 par le PO : les trois fiches Process et Règles passent en tête, dans cet ordre,

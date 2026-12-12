@@ -62,3 +62,8 @@ Fiche parking façon 0029/0042. Items, chacun avec son gate :
 - Rien ici n'est décidé : chaque ouverture d'item est un arbitrage PO (après panel pour 4 et 5).
 - La garde CI de chemins gelés (véhicule : fiche 0040) n'est PAS un item parking : c'est une option de scope MVP soumise à arbitrage PO immédiat (vs invariant surfaces en classe B + miroir).
 - Si la clause de moisson est retirée (échec du MVP), cette fiche part en done/ avec note « caduque ».
+- 2026-12-12 — L'[ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md) retire le
+  circuit de l'ancien contrat : les fichiers `.improvement/` et le kit émetteur. La rétro devient
+  l'émetteur, et la capture de rétro le registre des décisions. Les items 1, 2, 4 et 5 reposent sur ce
+  circuit et tombent avec lui. Les items 3, 6 et 7 n'en dépendent pas. À la prochaine revue du
+  backlog : dire où vont ces trois items, puis clore la fiche.

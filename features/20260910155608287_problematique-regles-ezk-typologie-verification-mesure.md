@@ -91,3 +91,11 @@ Une cérémonie ezk (brainstorm / retro dédiée) **dans le repo vectorz** sur l
 >
 > **Action** : au moment de groomer, réécrire l'« En clair » et les critères sur ce qui RESTE ;
 > ne pas reconstruire ce qui est déjà livré. Note issue de la passe du 2026-09-30 (PR #263).
+
+## Notes / décisions
+
+- 2026-12-12 — Le point 3, la mesure d'efficacité des règles de rétro, trouve sa réponse dans
+  l'[ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md) : chaque décision porte
+  une promesse, que le mesureur de la méthode vérifie. La causalité reste hors de portée, et l'ADR le
+  dit. La reprise des mesures déjà écrites dans les règles est la fiche
+  [Les mesures des règles deviennent des promesses](20261212140710153_mesures-des-regles-en-promesses.md).
