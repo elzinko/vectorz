@@ -8,7 +8,6 @@ milestone: promesses-mesurees
 version:
 labels: [mesure]
 status: ready
-blocked: design
 depends: ["20261212140709423"]
 pr:
 evidence: before-after
@@ -99,8 +98,8 @@ lettre, de A à K : le glossaire, en bas, relie chaque lettre à sa fiche.
 
 **Maquette d'abord.** Les deux pages existent déjà dans la
 [maquette de mission control](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP). La planche
-ci-dessous y ajoute le verdict. Le build attend sa validation par le PO : d'ici là, la fiche porte
-`blocked: design`.
+ci-dessous y ajoute le verdict. Le PO l'a validée le 2026-12-12 : la fiche ne porte plus
+`blocked: design`, et le build peut partir.
 
 ## Critères d'acceptation
 
@@ -173,6 +172,14 @@ preuve »).
 
 ## La planche à dessiner
 
+Le PO a validé ces planches le 2026-12-12. Elles sont rangées sous le titre « Promesses mesurées »
+de la maquette :
+
+- [la rétro du 2026-12-09 avec ses verdicts](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP#artboard-RetroVerdicts) ;
+- [la règle et sa promesse](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP#artboard-RegleVerdict) ;
+- [les états du verdict](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP#artboard-VerdictsEtats) : la
+  rétro sans relevé, la rétro sans lecture des mesures, et une règle sans promesse.
+
 **La page d'une rétro** (page Rétro de la maquette). La phrase « mesure : … » garde sa place sur la
 ligne de chaque proposition. Juste après elle vient :
 
@@ -226,8 +233,9 @@ Le verdict d'exemple est celui de la même promesse sur la planche de la page Me
 donnée » porte sa raison dessous, comme sur cette page.
 
 Le lien vers la rétro est la seule cible de la ligne. Deux promesses sur la même règle donnent deux
-lignes. Une règle sans promesse garde sa section telle quelle : ni badge, ni « à outiller ». Exemple :
-la règle `development/ouvrir-le-sprint-avant-de-construire`.
+lignes. Une règle sans promesse garde sa section telle quelle : ni badge, ni « à outiller ». La
+planche des états le montre sur la règle `agent-ops/pipe-garde-le-code-de-sortie`, qu'aucune promesse
+ne nomme.
 
 ## Glossaire
 

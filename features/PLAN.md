@@ -15,15 +15,15 @@ Décidé le 2026-12-12. Le PO a ratifié
 l'[ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md) et demandé de préparer les
 fiches et de les prioriser pour les prochains sprints. Elles passent en tête, devant le reste de
 l'ordre de marche du 2026-12-01. Elles relèvent de l'objectif « Les promesses de la méthode se
-mesurent » (milestone `promesses-mesurees`). Les fiches d'écran attendent leur planche dans la
-maquette (`blocked: design`) : le PO valide la planche, puis on retire la réserve.
+mesurent » (milestone `promesses-mesurees`). Les fiches d'écran attendaient leur planche dans la
+maquette (`blocked: design`). Le PO a validé leurs planches le 2026-12-12 : la réserve est retirée.
 
 **Tranche 1 — le mesureur, la cloche et la vue :**
 - ~~`20261212140709101` — une métrique se déclare, et sa sonde se prouve par un cas rouge · build~~ — shipped
 - `20261212140709207` — une promesse de rétro porte sa métrique, et le mesureur rend son verdict · build
 - `20261212140709314` — la clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche · build
-- `20261212140709423` — mission control montre les promesses et les métriques en place · build (maquette d'abord)
-- `20261212140709528` — les pages Rétro et Règle montrent le verdict à côté de la mesure · build (maquette d'abord)
+- `20261212140709423` — mission control montre les promesses et les métriques en place · build (maquette validée le 2026-12-12)
+- `20261212140709528` — les pages Rétro et Règle montrent le verdict à côté de la mesure · build (maquette validée le 2026-12-12)
 
 **Tranche 2 — les sondes lisent le travail des agents :**
 - `20261212140709636` — la sonde transcripts compte les commandes vraiment lancées par les agents · build

@@ -8,7 +8,6 @@ milestone: promesses-mesurees
 version:
 labels: [mesure]
 status: ready
-blocked: design
 depends: ["20261212140709207", "20261212140709314"]
 pr:
 evidence: before-after
@@ -101,9 +100,9 @@ de ses pages ne montre un verdict.
 - La fermeture d'une alerte (`board/alertCloser.ts`) accepte les deux types de la cloche. Leur id,
   `<capture>#<rang>`, se vérifie comme celui de `proposition-retro` (`checkAlertId`).
 
-**Maquette d'abord.** Le build attend la planche décrite plus bas. Elle est dessinée dans la
-[maquette de mission control](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP), puis validée par le
-PO. D'ici là, la fiche porte `blocked: design`.
+**Maquette d'abord.** La planche décrite plus bas est dessinée dans la
+[maquette de mission control](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP). Le PO l'a validée le
+2026-12-12 : la fiche ne porte plus `blocked: design`, et le build peut partir.
 
 ## Critères d'acceptation
 
@@ -186,8 +185,14 @@ gagne, et cette table se corrige.
 
 ## La planche à dessiner
 
-Une page neuve dans la maquette, dans le style des pages Rétros et Règles. Trois planches : la page
-remplie, ses états, et la page Fichier d'une métrique. Plus deux alertes dans la cloche existante.
+Une page neuve dans la maquette, dans le style des pages Rétros et Règles. Le PO a validé ses
+planches le 2026-12-12. Elles sont rangées sous le titre « Promesses mesurées » de la maquette :
+
+- [la page remplie](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP#artboard-Mesures) ;
+- [la même page, cloche ouverte](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP#artboard-MesuresCloche) :
+  les deux alertes de promesse, dans la cloche existante ;
+- [ses cinq états](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP#artboard-MesuresEtats) ;
+- [la page Fichier d'une métrique](https://claude.ai/artifact/Q6UFuLx4BoCon1CLNrmcTP#artboard-FichierMetrique).
 
 ```text
 Projets › vectorz › Mesures
@@ -240,9 +245,9 @@ Toute la ligne s'ouvre au clic et mène à la rétro. Aucun lien dans la ligne.
 | `a-juger` | à juger | ambre (`warn`) |
 
 **La liste « À outiller ».** Dans la même carte, sous le tableau, un sous-titre « À OUTILLER » avec
-son compte. Une ligne par action de `a_outiller[]`. Deux colonnes : la proposition
-(comme plus haut, avec « Rétro du … · proposition N »), puis la mesure écrite, en italique. Un badge
-gris « à outiller » à droite. La ligne mène à la rétro.
+son compte. Une ligne par action de `a_outiller[]`. Trois colonnes : la proposition
+(comme plus haut, avec « Rétro du … · proposition N »), la mesure écrite en italique, et « État », qui
+porte un badge gris « à outiller ». La ligne mène à la rétro.
 
 **La section « Métriques ».** Une carte titrée « MÉTRIQUES », avec son compte et son « i » (« Source :
 ezk mesure show --json → metriques[] »). Six colonnes :
@@ -312,7 +317,9 @@ Métriques, sept : une par promesse, plus une sans promesse. Toutes sont de la c
 | `delai-de-test-depasse` | `transcripts` | 2, du 2026-12-12 au 2026-12-19 | 1 |
 | `tuyau-sans-pipefail` | `transcripts` | 2, du 2026-12-12 au 2026-12-19 | 0 |
 
-Les ids et les sondes viennent des fiches A, F et G. Les valeurs sont inventées.
+Les ids et les sondes viennent des fiches A, F et G. Les valeurs sont inventées. Trois phrases en
+clair sont écrites pour le dessin : celles de `revue-dans-mauvais-dossier`,
+`branche-de-session-recreee` et `annonce-local-failed`.
 
 ## Glossaire
 
