@@ -1,0 +1,63 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "les-jetons-d-un-sprint-sont-vraiment-mesures",
+    "product": "mega-city",
+    "numero": 110,
+    "but": "Les jetons d'un sprint sont vraiment mesurés",
+    "branche": "claude/awesome-wiles-fbbedd"
+  },
+  "generatedAt": "2026-12-12T14:13:39.250Z",
+  "window": {
+    "startTs": "2026-12-09T21:38:23.899Z",
+    "endTs": "2026-12-09T22:43:49.507Z"
+  },
+  "duration": {
+    "ms": 3925608,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "sprint",
+    "inputTokens": 36,
+    "outputTokens": 17458,
+    "cacheRead": 5765822,
+    "cacheCreation": 20843,
+    "totalTokens": 5804159,
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 1,
+      "ids": [
+        "20261008182705779"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    },
+    "integrations": {
+      "local": 1,
+      "github": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261008182705779",
+        "result": "shipped",
+        "title": "Les jetons d'un sprint sont vraiment mesurés : le compte rendu trouve les transcripts de la session (local e1431abe)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
