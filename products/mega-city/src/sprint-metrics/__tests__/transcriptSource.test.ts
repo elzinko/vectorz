@@ -85,4 +85,40 @@ describe('ClaudeCodeTranscriptSource (fixture jsonl réelle sur disque)', () => 
       found: false,
     });
   });
+
+  describe('une réponse compte une fois, sous-agents compris (fiche 20261212144333111)', () => {
+    const usageLine = (id: string | undefined, input: number, ts = '2026-08-30T09:30:00.000Z') =>
+      line({ type: 'assistant', timestamp: ts, sessionId: 's1', message: { ...(id ? { id } : {}), usage: { input_tokens: input, output_tokens: 1 } } });
+
+    it('deux lignes d’une même réponse comptent une fois ; une ligne sans identifiant compte toujours', () => {
+      writeFileSync(
+        transcriptPath,
+        `${[usageLine('msg_a', 10), usageLine('msg_a', 10), usageLine('msg_b', 20), usageLine(undefined, 5)].join('\n')}\n`,
+        'utf8',
+      );
+      const events = new ClaudeCodeTranscriptSource().listUsageEvents('/fake/project', { transcript: transcriptPath });
+      expect(events.map((e) => e.inputTokens)).toEqual([10, 20, 5]);
+    });
+
+    it('lit aussi le transcript d’un sous-agent, rangé sous <session>/subagents/', () => {
+      const projectsDir = mkdtempSync(join(tmpdir(), 'claude-projects-'));
+      const sessionDir = join(projectsDir, '-depot');
+      mkdirSync(join(sessionDir, 's1', 'subagents'), { recursive: true });
+      writeFileSync(join(sessionDir, 's1.jsonl'), `${usageLine('msg_session', 100)}\n`, 'utf8');
+      writeFileSync(join(sessionDir, 's1', 'subagents', 'agent-x.jsonl'), `${usageLine('msg_agent', 40)}\n`, 'utf8');
+      const events = new ClaudeCodeTranscriptSource().listUsageEvents('/depot', { claudeProjectsDir: projectsDir });
+      expect(events.map((e) => e.inputTokens).sort((a, b) => a - b)).toEqual([40, 100]);
+    });
+
+    it('le mode fichier unique ne lit que ce fichier, sans ses sous-agents', () => {
+      const projectsDir = mkdtempSync(join(tmpdir(), 'claude-projects-'));
+      const sessionDir = join(projectsDir, '-depot');
+      mkdirSync(join(sessionDir, 's1', 'subagents'), { recursive: true });
+      const session = join(sessionDir, 's1.jsonl');
+      writeFileSync(session, `${usageLine('msg_session', 100)}\n`, 'utf8');
+      writeFileSync(join(sessionDir, 's1', 'subagents', 'agent-x.jsonl'), `${usageLine('msg_agent', 40)}\n`, 'utf8');
+      const events = new ClaudeCodeTranscriptSource().listUsageEvents('/depot', { transcript: session, claudeProjectsDir: projectsDir });
+      expect(events.map((e) => e.inputTokens)).toEqual([100]);
+    });
+  });
 });

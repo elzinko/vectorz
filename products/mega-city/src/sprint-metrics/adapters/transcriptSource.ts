@@ -1,4 +1,5 @@
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { findTranscriptFiles, transcriptLocation } from '../../supervision/analyze.js';
 import type {
   TranscriptSource,
@@ -48,6 +49,30 @@ function peekFirstTs(file: string): string | undefined {
 }
 
 /**
+ * Les transcripts des sous-agents d'un dossier de projet : `<session>/subagents/*.jsonl`. Claude Code les
+ * range à côté du transcript de la session ; leurs jetons sont dépensés pendant le sprint, ils comptent
+ * (fiche 20261212144333111).
+ */
+function subagentTranscripts(projectDir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(projectDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const subagents = join(projectDir, entry.name, 'subagents');
+    if (!existsSync(subagents)) continue;
+    for (const f of readdirSync(subagents)) if (f.endsWith('.jsonl')) files.push(join(subagents, f));
+  }
+  return files.sort();
+}
+
+/** Les fichiers à lire : ceux des sessions, plus ceux de leurs sous-agents. Le mode fichier unique ne lit que ce fichier. */
+function sprintTranscriptFiles(projectRoot: string, options: TranscriptSourceOptions): string[] {
+  const sessions = findTranscriptFiles(projectRoot, options);
+  if (options.transcript) return sessions;
+  const location = transcriptLocation(projectRoot, options);
+  return existsSync(location) ? [...sessions, ...subagentTranscripts(location)] : sessions;
+}
+
+/**
  * Adaptateur réel : lit les transcripts Claude Code (`~/.claude/projects/<slug>/*.jsonl`)
  * via `findTranscriptFiles` (réutilisé de `supervision/analyze.ts`). Extrait les lignes
  * assistant qui portent `message.usage` — pas encore fait par `analyze.ts` (qui extrait
@@ -64,8 +89,11 @@ export class ClaudeCodeTranscriptSource implements TranscriptSource {
 
   listUsageEvents(projectRoot: string, options: TranscriptSourceOptions = {}): UsageEvent[] {
     const events: UsageEvent[] = [];
+    // Claude Code écrit une même réponse sur plusieurs lignes, chacune avec le même relevé : une réponse
+    // (`message.id`) ne compte qu'une fois, même recopiée dans un autre fichier (fiche 20261212144333111).
+    const counted = new Set<string>();
     const window = options.window;
-    for (const file of findTranscriptFiles(projectRoot, options)) {
+    for (const file of sprintTranscriptFiles(projectRoot, options)) {
       if (window) {
         let mtimeMs = Number.NaN;
         try {
@@ -93,6 +121,11 @@ export class ClaudeCodeTranscriptSource implements TranscriptSource {
         if (!ts || !message || typeof message !== 'object') continue;
         const usage = (message as Record<string, unknown>).usage;
         if (!usage || typeof usage !== 'object') continue;
+        const messageId = (message as Record<string, unknown>).id;
+        if (typeof messageId === 'string') {
+          if (counted.has(messageId)) continue;
+          counted.add(messageId);
+        }
         const u = usage as Record<string, unknown>;
         const inputTokens = numberOr0(u.input_tokens); // entrée NEUVE seule — le cache est capté à part
         const cacheCreation = numberOr0(u.cache_creation_input_tokens);

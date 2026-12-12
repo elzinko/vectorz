@@ -9,26 +9,27 @@
   },
   "generatedAt": "2026-12-12T14:13:39.250Z",
   "window": {
-    "startTs": "2026-12-09T21:38:23.899Z",
-    "endTs": "2026-12-09T22:43:49.507Z"
+    "startTs": "2026-12-12T13:55:50.000Z",
+    "endTs": "2026-12-12T14:13:39.250Z"
   },
   "duration": {
-    "ms": 3925608,
+    "ms": 1069250,
     "grain": "sprint"
   },
   "tokens": {
     "grain": "sprint",
-    "inputTokens": 36,
-    "outputTokens": 17458,
-    "cacheRead": 5765822,
-    "cacheCreation": 20843,
-    "totalTokens": 5804159,
+    "inputTokens": 118,
+    "outputTokens": 39584,
+    "cacheRead": 18519829,
+    "cacheCreation": 193415,
+    "totalTokens": 18752946,
+    "note": "aucun point de passage de supervision pour ce sprint — durée datée par son ouverture, jetons lus dans les transcripts",
     "mode": "local"
   },
   "kpi": {
     "shippedFeatures": {
-      "count": 1,
-      "ids": ["20261008182705779"]
+      "count": 0,
+      "ids": []
     },
     "blockages": {
       "count": 0,
@@ -37,11 +38,6 @@
     "prRetouches": {
       "total": 0,
       "sansRetouche": 0,
-      "indetermine": 0
-    },
-    "integrations": {
-      "local": 1,
-      "github": 0,
       "indetermine": 0
     }
   },
