@@ -1,0 +1,57 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "une-metrique-se-declare-et-sa-sonde-se-prouve-pa",
+    "product": "mega-city",
+    "numero": 112,
+    "but": "une métrique se déclare et sa sonde se prouve par un cas rouge",
+    "branche": "claude/sprint-1-promesses-mesurees-5701d0"
+  },
+  "generatedAt": "2026-12-12T22:33:35.752Z",
+  "window": {
+    "startTs": "2026-12-12T18:09:23.000Z",
+    "endTs": "2026-12-12T22:33:35.752Z"
+  },
+  "duration": {
+    "ms": 15852752,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "sprint",
+    "inputTokens": 154,
+    "outputTokens": 77668,
+    "cacheRead": 18876946,
+    "cacheCreation": 590302,
+    "totalTokens": 19545070,
+    "note": "aucun point de passage de supervision pour ce sprint — durée datée par son ouverture, jetons lus dans les transcripts",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 0,
+      "ids": []
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261212140709101",
+        "result": "shipped",
+        "title": "Une métrique se déclare, et sa sonde se prouve par un cas rouge (local 00c09d18)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
