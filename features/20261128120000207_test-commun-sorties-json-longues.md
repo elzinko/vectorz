@@ -7,7 +7,7 @@ product: mega-city
 milestone: donnees-justes
 version:
 labels: [theme:outillage-methode, origine:retro-2026-11-28]
-status: idea
+status: ready
 blocked:
 depends: []
 pr:
@@ -94,3 +94,4 @@ du 2026-12-10).
     (règle de voisinage) à 164 appels dans 53 fichiers (tout appel), comptés sur `main` ce jour.
   - Limite connue : dans un fichier listé, retirer un appel et en ajouter un autre garde le même
     nombre. La revue le voit dans le diff ; geler par ligne serait trop fragile, car les lignes bougent.
+- 2026-12-12 — Passée « prête » (porte DoR verte : problème, valeur, 6 critères testables, une seule surface — le test).
