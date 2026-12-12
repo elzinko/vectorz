@@ -6,9 +6,9 @@ priority: P1
 product: vectorz
 milestone:
 labels: [observabilite]
-status: ready
+status: shipped
 blocked:
-pr:
+pr: "local (cd488416)"
 evidence: none # plomberie de mesure, aucun écran touché
 created: 2026-12-12
 ---
@@ -33,7 +33,7 @@ le dernier point du run le plus récent. Il ne vérifie pas que ce point suit l'
 
 Quand aucun point ne date le sprint, le compte rendu se date par l'ouverture. Mais il ne lit pas
 les transcripts : les jetons restent « non mesurés », alors que la fiche
-[Les jetons d'un sprint sont vraiment mesurés](done/20261008182705779_adaptateur-cout-tokens-observabilite.md)
+[Les jetons d'un sprint sont vraiment mesurés](20261008182705779_adaptateur-cout-tokens-observabilite.md)
 sait maintenant les trouver.
 
 ## Proposition

@@ -6,9 +6,9 @@ priority: P1
 product: vectorz
 milestone:
 labels: [observabilite]
-status: ready
+status: shipped
 blocked:
-pr:
+pr: "local (93c5f483)"
 evidence: none # plomberie de mesure, aucun écran touché
 created: 2026-12-12
 ---
