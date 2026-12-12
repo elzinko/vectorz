@@ -57,6 +57,13 @@ describe('sonde git', () => {
     expect(sondeGit.mesurer({ commits }, parametres, { depuis: '2026-11-01', jusqu_a: '2026-11-01' })).toEqual({ valeur: 1, preuves: ['s4'] });
   });
 
+  it('les bornes à l’instant (de inclus, avant exclu) ne jugent que les commits qui portent leur instant', () => {
+    const a = (sha: string, instant?: string) => ({ sha, jour: '2026-11-01', ...(instant !== undefined && { instant }), sujet: 'style: x', chemins: [] as string[] });
+    const fenetre = { depuis: null, jusqu_a: null, de: new Date('2026-11-01T10:00:00Z'), avant: new Date('2026-11-01T12:00:00Z') };
+    const lus = [a('avant-de', '2026-11-01T09:59:59Z'), a('pile-de', '2026-11-01T10:00:00Z'), a('pile-avant', '2026-11-01T12:00:00Z'), a('sans-instant')];
+    expect(sondeGit.mesurer({ commits: lus }, { sujet: '^style' }, fenetre)).toEqual({ valeur: 2, preuves: ['pile-de', 'sans-instant'] });
+  });
+
   it('un seul paramètre suffit, et il filtre seul', () => {
     expect(sondeGit.mesurer({ commits }, { sujet: '^style' }, sansBorne)).toMatchObject({ valeur: 3 });
     expect(sondeGit.mesurer({ commits }, { chemins: ['docs/sprints/*.json'] }, sansBorne)).toMatchObject({ valeur: 3 });

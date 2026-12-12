@@ -14,16 +14,31 @@ import { z } from 'zod';
 /** Un jour, à l'heure locale du poste qui mesure : `AAAA-MM-JJ`. */
 export type Jour = string;
 
-/** La période où une sonde compte. `null` : pas de borne de ce côté. Bornes comprises. */
+/** Le jour local d'un instant, `AAAA-MM-JJ`. */
+export function jourLocal(date: Date = new Date()): Jour {
+  const deux = (n: number): string => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}`;
+}
+
+/**
+ * La période où une sonde compte. `null` : pas de borne de ce côté. Bornes en jours comprises.
+ * `de` (inclus) et `avant` (exclu) resserrent la fenêtre à l'instant près : une promesse de rétro
+ * part d'un instant (un commit, une clôture), pas d'un jour entier. Ils n'agissent que sur les
+ * commits qui portent leur instant.
+ */
 export interface Fenetre {
   depuis: Jour | null;
   jusqu_a: Jour | null;
+  de?: Date;
+  avant?: Date;
 }
 
 /** Un commit tel que l'adaptateur git le lit. `jour` : sa date de commit, à l'heure locale. */
 export interface CommitLu {
   sha: string;
   jour: Jour;
+  /** L'instant du commit, ISO 8601 avec décalage ; absent : seul le jour décide. */
+  instant?: string;
   /** La première ligne du message. */
   sujet: string;
   /** Les chemins que le commit touche. */
@@ -52,6 +67,15 @@ export const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 export function dansFenetre(jour: Jour, fenetre: Fenetre): boolean {
   if (fenetre.depuis !== null && jour < fenetre.depuis) return false;
   if (fenetre.jusqu_a !== null && jour > fenetre.jusqu_a) return false;
+  return true;
+}
+
+/** L'instant du commit est-il dans les bornes à l'instant ? Sans instant, le jour a déjà décidé. */
+function dansInstants(instant: string | undefined, fenetre: Fenetre): boolean {
+  if (instant === undefined) return true;
+  const ms = new Date(instant).getTime();
+  if (fenetre.de !== undefined && ms < fenetre.de.getTime()) return false;
+  if (fenetre.avant !== undefined && ms >= fenetre.avant.getTime()) return false;
   return true;
 }
 
@@ -127,7 +151,7 @@ export const sondeGit: Sonde<ParametresGit> = {
     const sujet = parametres.sujet === undefined ? null : new RegExp(parametres.sujet);
     const motifs = (parametres.chemins ?? []).map(motifVersRegex);
     const preuves = commits
-      .filter((c) => dansFenetre(c.jour, fenetre))
+      .filter((c) => dansFenetre(c.jour, fenetre) && dansInstants(c.instant, fenetre))
       .filter((c) => sujet === null || sujet.test(c.sujet))
       .filter((c) => motifs.length === 0 || c.chemins.some((chemin) => motifs.some((m) => m.test(chemin))))
       .map((c) => c.sha);
@@ -226,6 +250,7 @@ const commitCas = z
   .object({
     sha: z.string().min(1),
     jour: z.string().regex(JOUR),
+    instant: z.string().datetime({ offset: true }).optional(),
     sujet: z.string(),
     chemins: z.array(z.string()),
   })

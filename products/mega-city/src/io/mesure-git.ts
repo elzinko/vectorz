@@ -44,12 +44,26 @@ function essayer(root: string, args: string[]): string | null {
 /** La fin de la fenêtre, pour git : la dernière seconde du jour, à l'heure locale. */
 const finDuJour = (jour: Jour): string => `${jour} 23:59:59`;
 
+/**
+ * La fin d'une fenêtre fermée à un instant, borne exclue, pour git : la dernière seconde entière avant
+ * lui, en UTC. Les dates de commit sont à la seconde, et `--before` garde une date égale à la borne.
+ */
+function derniereSecondeAvant(instant: Date): string {
+  const seconde = new Date((Math.ceil(instant.getTime() / 1000) - 1) * 1000);
+  return `${seconde.toISOString().slice(0, 19).replace('T', ' ')} +0000`;
+}
+
 /** Le dernier commit de la ligne principale avant la fin de la fenêtre, ou la raison de son absence. */
 function commitDeFin(root: string, fenetre: Fenetre): { sha: string } | { sans_donnee: string } {
   if (essayer(root, ['rev-parse', '--is-inside-work-tree'])?.trim() !== 'true') {
     return { sans_donnee: 'pas un dépôt git' };
   }
-  const avant = fenetre.jusqu_a === null ? [] : [`--before=${finDuJour(fenetre.jusqu_a)}`];
+  const avant =
+    fenetre.avant !== undefined
+      ? [`--before=${derniereSecondeAvant(fenetre.avant)}`]
+      : fenetre.jusqu_a === null
+        ? []
+        : [`--before=${finDuJour(fenetre.jusqu_a)}`];
   const sha = essayer(root, ['rev-list', '-1', '--first-parent', ...avant, 'HEAD'])?.trim() ?? '';
   if (sha === '') {
     return { sans_donnee: fenetre.jusqu_a === null ? 'aucun commit dans le dépôt' : `aucun commit avant la fin de la fenêtre (${fenetre.jusqu_a})` };
@@ -76,13 +90,14 @@ const SEP_COMMIT = '\u001e';
 const SEP_CHAMP = '\u001f';
 const FIN_MESSAGE = '\u001d';
 
-/** Un bloc de `git log` : en-tête (sha, jour, message entier), puis les chemins touchés. */
+/** Un bloc de `git log` : en-tête (sha, jour, instant, message entier), puis les chemins touchés. */
 function lireBloc(bloc: string): CommitLu {
   const [entete = '', chemins = ''] = bloc.split(FIN_MESSAGE);
-  const [sha = '', jour = '', message = ''] = entete.split(SEP_CHAMP);
+  const [sha = '', jour = '', instant = '', message = ''] = entete.split(SEP_CHAMP);
   return {
     sha,
     jour,
+    instant,
     sujet: message.split('\n')[0] ?? '',
     chemins: chemins.split('\n').filter((l) => l !== ''),
   };
@@ -110,7 +125,7 @@ export function lireCommits(root: string, fenetre: Fenetre): Lecture {
       '--no-merges',
       '--name-only',
       DATE_LOCALE,
-      `--format=${SEP_COMMIT}%H${SEP_CHAMP}%cd${SEP_CHAMP}%B${FIN_MESSAGE}`,
+      `--format=${SEP_COMMIT}%H${SEP_CHAMP}%cd${SEP_CHAMP}%cI${SEP_CHAMP}%B${FIN_MESSAGE}`,
       'HEAD',
     ]);
     const commits = sortie

@@ -66,6 +66,12 @@ describe('le gabarit de capture', () => {
     expect(template).toContain('`projet` (le défaut)');
   });
 
+  it('décrit le champ promesse, ses règles et ses deux horloges (fiche 20261212140709207)', () => {
+    for (const mot of ['promesse', 'metrique', 'seuil', 'fenetre', 'depart', 'juge', 'raison_juge', '`clotures`', '`jours`', '(n+1)', 'ezk mesure check']) {
+      expect(template, mot).toContain(mot);
+    }
+  });
+
   it('décrit les mêmes natures et les mêmes statuts que l’extracteur', () => {
     for (const kind of RETRO_KINDS) expect(template, kind).toContain(`\`${kind}\``);
     for (const status of RETRO_STATUSES) expect(template, status).toContain(status);
@@ -133,6 +139,78 @@ describe('retro:captures --check — la commande', { timeout: 30_000 }, () => {
     const bad = run('[vrai, invente]');
     expect(bad.code).toBe(1);
     expect(bad.err).toMatch(/sprints — « invente » n'a pas de compte rendu/);
+  });
+
+  describe('la promesse (fiche 20261212140709207)', () => {
+    const CAPTURE = `---
+type: retro
+date: 2026-12-09
+theme: "Un thème"
+scope: "Un périmètre"
+actions:
+  - proposition: "Le compte rendu sort formaté"
+    kind: feature
+    mesure: "Sur 5 clôtures, 0 lint rouge."
+    promesse:
+      metrique: METRIQUE
+      seuil: { max: 0 }
+      fenetre: { n: 5, horloge: clotures }
+      depart: { livraison: "FICHE" }
+      juge: sonde
+    status: ✅
+    decision: "Retenue."
+    date: 2026-12-09
+---
+
+**En clair :** un thème.
+`;
+    const projet = (metrique: string, fiche: string): { root: string; file: string } => {
+      const root = mkdtempSync(join(tmpdir(), 'retro-promesse-'));
+      mkdirSync(join(root, 'features'), { recursive: true });
+      writeFileSync(join(root, 'features', '20261209213344236_x.md'), '---\nid: "20261209213344236"\nstatus: ready\n---\n');
+      const file = join(root, '2026-12-09-retro-essai.md');
+      writeFileSync(file, CAPTURE.replace('METRIQUE', metrique).replace('FICHE', fiche));
+      return { root, file };
+    };
+    const run = (root: string, ...args: string[]): { code: number | null; out: string; err: string } => {
+      const r = spawnSync(process.execPath, [tsx, join(mega, 'bin', 'retro-captures.ts'), '--root', root, ...args], { encoding: 'utf8', cwd: mega });
+      return { code: r.status, out: r.stdout, err: r.stderr };
+    };
+
+    it('accepte une métrique du catalogue et une fiche de départ du backlog', () => {
+      const { root, file } = projet('formatage-json-compte-rendu', '20261209213344236');
+      const r = run(root, '--check', file);
+      expect(r.code, r.err).toBe(0);
+    });
+
+    it('refuse une métrique absente du catalogue, en nommant l’action et le champ', () => {
+      const { root, file } = projet('metrique-inventee', '20261209213344236');
+      const r = run(root, '--check', file);
+      expect(r.code).toBe(1);
+      expect(r.err).toMatch(/actions\[0\] \(« Le compte rendu sort formaté »\)\.promesse\.metrique — la métrique « metrique-inventee » n'est pas au catalogue/);
+    });
+
+    it('refuse une fiche de départ inconnue, en nommant l’action et le champ', () => {
+      const { root, file } = projet('formatage-json-compte-rendu', '20269999999999999');
+      const r = run(root, '--check', file);
+      expect(r.code).toBe(1);
+      expect(r.err).toMatch(/promesse\.depart\.livraison — la fiche « 20269999999999999 » n'existe pas au backlog/);
+    });
+
+    it('--json publie la promesse', () => {
+      const { root, file } = projet('formatage-json-compte-rendu', '20261209213344236');
+      mkdirSync(join(root, 'docs', 'captures'), { recursive: true });
+      writeFileSync(join(root, 'docs', 'captures', '2026-12-09-retro-essai.md'), readFileSync(file, 'utf8'));
+      const r = run(root, '--json');
+      expect(r.code, r.err).toBe(0);
+      expect(JSON.parse(r.out).captures[0].actions[0].promesse).toEqual({
+        metrique: 'formatage-json-compte-rendu',
+        seuil: { max: 0 },
+        fenetre: { n: 5, horloge: 'clotures' },
+        depart: { livraison: '20261209213344236' },
+        juge: 'sonde',
+      });
+    });
   });
 
   it('refuse une capture valide au mauvais nom : elle resterait invisible de la liste', () => {

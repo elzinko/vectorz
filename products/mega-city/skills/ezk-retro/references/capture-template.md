@@ -51,9 +51,37 @@ actions:
 | `target` | oui pour une `regle` | `projet` (le défaut), `global`, `agent:<nom>` ou `skill:<nom>` |
 | `by` | non | qui a proposé : les lentilles du tour 1 |
 | `mesure` | non | le chiffre qui dira si la proposition a marché, en un texte. Publié par `ezk retro captures --json` ; absent, la valeur publiée est vide. Une valeur qui n'est pas un texte est refusée par `--check` |
+| `promesse` | non | la `mesure` rendue lisible par la machine (fiche 20261212140709207). Un bloc `metrique`, `seuil`, `fenetre`, `depart`, `juge`, décrit juste sous ce tableau. Absent : la phrase `mesure` reste « à outiller » |
 | `status` | oui | `⏳` en attente, `✅` retenue, `❌` écartée |
 | `decision` | oui si `✅` ou `❌`, **interdite** si `⏳` | ce que le PO a décidé, et où cela atterrit |
 | `date` (de l'action) | oui si `✅` ou `❌`, **interdite** si `⏳` | date de la décision |
+
+### Le champ `promesse:` (facultatif, à côté de `mesure:`)
+
+```yaml
+    mesure: "Sur les 5 prochaines clôtures de sprint, 0 lint rouge dû au JSON du compte rendu."
+    promesse:
+      metrique: formatage-json-compte-rendu
+      seuil: { max: 0 }
+      fenetre: { n: 5, horloge: clotures }
+      depart: { livraison: "20261209213344236" }
+      juge: sonde
+```
+
+| Champ | Règle |
+|---|---|
+| `promesse` | seulement si `mesure` est une phrase non vide |
+| `metrique` | l'id d'une métrique du catalogue (`products/mega-city/metrics/`) ; obligatoire si le juge est `sonde`. `--check` vérifie qu'elle existe |
+| `seuil` | `{ max: n }` ou `{ min: n }`, n entier positif ou nul ; obligatoire si le juge est `sonde` |
+| `fenetre` | `{ n, horloge }` : n entier positif ; horloge `clotures` ou `jours` |
+| `depart` | `decision` (le lendemain de la décision, à 0 h), ou `{ livraison: "<id de fiche>" }` (l'instant où la fiche est rangée dans `features/done/`). L'id va **entre guillemets** : sans eux, YAML le lit comme un nombre et perd des chiffres. `--check` vérifie que la fiche existe |
+| `juge` | `sonde` (le défaut : la machine tranche), `agent` ou `po` |
+| `raison_juge` | obligatoire si le juge n'est pas `sonde` : pourquoi la sonde ne suffit pas |
+
+Les deux horloges : en `jours`, la fenêtre se ferme n jours après le départ. En `clotures`, elle
+couvre les n clôtures de sprint qui suivent le départ et **se ferme à la (n+1)-ième** : le symptôme
+d'une clôture se voit juste après elle. `ezk mesure check` rend le verdict de chaque promesse, et
+`ezk mesure check --write` le range dans un relevé daté. `ezk retro decide` ne touche jamais au champ.
 
 ## Le récit (lu par l'humain)
 

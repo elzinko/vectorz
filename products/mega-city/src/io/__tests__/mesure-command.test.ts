@@ -153,6 +153,6 @@ describe('ezk mesure run', () => {
   });
 
   it('un verbe inconnu : code 2', () => {
-    expect(runMesure({ verb: 'show', args: [], root: '/', out: () => {}, err: () => {} })).toBe(2);
+    expect(runMesure({ verb: 'truc', args: [], root: '/', out: () => {}, err: () => {} })).toBe(2);
   });
 });

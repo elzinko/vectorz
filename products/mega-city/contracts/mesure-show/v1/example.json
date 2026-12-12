@@ -1,0 +1,223 @@
+{
+ "schema_version": 1,
+ "releve": {
+  "date": "2026-12-12T15:04:05+01:00",
+  "contexte": "cloture"
+ },
+ "promesses": [
+  {
+   "id": "docs/captures/2026-12-09-retro-exemple.md#1",
+   "capture": "docs/captures/2026-12-09-retro-exemple.md",
+   "rang": 1,
+   "proposition": "Le compte rendu sort formaté",
+   "mesure": "Sur les 5 prochaines clôtures, 0 lint rouge.",
+   "metrique": "formatage-json-compte-rendu",
+   "seuil": {
+    "max": 0
+   },
+   "fenetre": {
+    "n": 5,
+    "horloge": "clotures",
+    "ecoule": null
+   },
+   "depart": {
+    "livraison": "20261209213344236"
+   },
+   "depart_date": null,
+   "juge": "sonde",
+   "raison_juge": null,
+   "verdict": "pas-commencee",
+   "valeur": null,
+   "preuves": [],
+   "sans_donnee": null,
+   "tombe_le": null
+  },
+  {
+   "id": "docs/captures/2026-12-09-retro-exemple.md#2",
+   "capture": "docs/captures/2026-12-09-retro-exemple.md",
+   "rang": 2,
+   "proposition": "Les revues se rangent sous leur numéro",
+   "mesure": "Sur les 5 prochaines clôtures, 0 lint rouge.",
+   "metrique": "revue-dans-mauvais-dossier",
+   "seuil": {
+    "max": 0
+   },
+   "fenetre": {
+    "n": 5,
+    "horloge": "clotures",
+    "ecoule": 2
+   },
+   "depart": {
+    "livraison": "20261209213344236"
+   },
+   "depart_date": "2026-12-10",
+   "juge": "sonde",
+   "raison_juge": null,
+   "verdict": "en-cours",
+   "valeur": 0,
+   "preuves": [],
+   "sans_donnee": null,
+   "tombe_le": null
+  },
+  {
+   "id": "docs/captures/2026-12-09-retro-exemple.md#3",
+   "capture": "docs/captures/2026-12-09-retro-exemple.md",
+   "rang": 3,
+   "proposition": "Le portier retient le passage outre",
+   "mesure": "Sur les 5 prochaines clôtures, 0 lint rouge.",
+   "metrique": "formatage-json-compte-rendu",
+   "seuil": {
+    "max": 0
+   },
+   "fenetre": {
+    "n": 5,
+    "horloge": "jours",
+    "ecoule": 5
+   },
+   "depart": "decision",
+   "depart_date": "2026-12-10",
+   "juge": "sonde",
+   "raison_juge": null,
+   "verdict": "tenue",
+   "valeur": 0,
+   "preuves": [],
+   "sans_donnee": null,
+   "tombe_le": "2026-12-15"
+  },
+  {
+   "id": "docs/captures/2026-12-09-retro-exemple.md#4",
+   "capture": "docs/captures/2026-12-09-retro-exemple.md",
+   "rang": 4,
+   "proposition": "Plus de faux échec au rangement",
+   "mesure": "Sur les 5 prochaines clôtures, 0 lint rouge.",
+   "metrique": "formatage-json-compte-rendu",
+   "seuil": {
+    "max": 0
+   },
+   "fenetre": {
+    "n": 5,
+    "horloge": "clotures",
+    "ecoule": 2
+   },
+   "depart": {
+    "livraison": "20261209213344236"
+   },
+   "depart_date": "2026-12-10",
+   "juge": "sonde",
+   "raison_juge": null,
+   "verdict": "ratee",
+   "valeur": 2,
+   "preuves": [
+    "1ba78c14",
+    "7b3ea961"
+   ],
+   "sans_donnee": null,
+   "tombe_le": "2026-12-12"
+  },
+  {
+   "id": "docs/captures/2026-12-09-retro-exemple.md#5",
+   "capture": "docs/captures/2026-12-09-retro-exemple.md",
+   "rang": 5,
+   "proposition": "Une métrique qui manque",
+   "mesure": "Sur les 5 prochaines clôtures, 0 lint rouge.",
+   "metrique": "metrique-retiree",
+   "seuil": {
+    "max": 0
+   },
+   "fenetre": {
+    "n": 5,
+    "horloge": "clotures",
+    "ecoule": 2
+   },
+   "depart": {
+    "livraison": "20261209213344236"
+   },
+   "depart_date": "2026-12-10",
+   "juge": "sonde",
+   "raison_juge": null,
+   "verdict": "sans-donnee",
+   "valeur": null,
+   "preuves": [],
+   "sans_donnee": "la métrique « metrique-retiree » manque au catalogue",
+   "tombe_le": null
+  },
+  {
+   "id": "docs/captures/2026-12-09-retro-exemple.md#6",
+   "capture": "docs/captures/2026-12-09-retro-exemple.md",
+   "rang": 6,
+   "proposition": "La page se lit sans aide",
+   "mesure": "Sur les 5 prochaines clôtures, 0 lint rouge.",
+   "metrique": null,
+   "seuil": null,
+   "fenetre": {
+    "n": 30,
+    "horloge": "jours",
+    "ecoule": 30
+   },
+   "depart": "decision",
+   "depart_date": "2026-12-10",
+   "juge": "po",
+   "raison_juge": "Seul le PO voit si la page est claire.",
+   "verdict": "a-juger",
+   "valeur": null,
+   "preuves": [],
+   "sans_donnee": null,
+   "tombe_le": "2026-12-12"
+  }
+ ],
+ "metriques": [
+  {
+   "id": "formatage-json-compte-rendu",
+   "en_clair": "Les commits qui reformatent un compte rendu de sprint JSON après coup.",
+   "sonde": "git",
+   "couche": "methode",
+   "fichier": "products/mega-city/metrics/formatage-json-compte-rendu.yml",
+   "promesses": [
+    "docs/captures/2026-12-09-retro-exemple.md#1",
+    "docs/captures/2026-12-09-retro-exemple.md#4"
+   ],
+   "fenetre": {
+    "depuis": "2026-12-10",
+    "jusqu_a": "2026-12-12"
+   },
+   "valeur": 2,
+   "preuves": [
+    "1ba78c14",
+    "7b3ea961"
+   ],
+   "sans_donnee": null
+  },
+  {
+   "id": "revue-dans-mauvais-dossier",
+   "en_clair": "Les revues rangées sous un chemin au lieu du numéro de leur fiche.",
+   "sonde": "fichiers",
+   "couche": "methode",
+   "fichier": "products/mega-city/metrics/revue-dans-mauvais-dossier.yml",
+   "promesses": [
+    "docs/captures/2026-12-09-retro-exemple.md#2"
+   ],
+   "fenetre": {
+    "depuis": null,
+    "jusqu_a": "2026-12-12"
+   },
+   "valeur": null,
+   "preuves": [],
+   "sans_donnee": "pas un dépôt git"
+  }
+ ],
+ "a_outiller": [
+  {
+   "id": "docs/captures/2026-12-09-retro-exemple.md#7",
+   "capture": "docs/captures/2026-12-09-retro-exemple.md",
+   "rang": 7,
+   "proposition": "Une branche de session gardée",
+   "mesure": "Sur les 5 prochains runs, 0 branche recréée à la main."
+  }
+ ],
+ "captures_illisibles": [
+  {
+   "capture": "docs/captures/2026-11-01-retro-cassee.md",
+   "raison": "l’en-tête de la capture ne respecte pas le format : lance `ezk retro captures --check` pour le détail"
+  }
+ ]
+}

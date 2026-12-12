@@ -13,6 +13,7 @@ import {
   captureNameProblem,
   isRetroCaptureName,
   parseRetroCapture,
+  promesseReferenceProblems,
   readabilityProblems,
   renderCaptures,
   type RetroCapture,
@@ -264,3 +265,184 @@ describe('readabilityProblems — la lentille de lisibilité du récit (fiche 20
     expect(problems[0]?.message).toContain('archive-commit.sh');
   });
 })
+
+// ─── Le champ `promesse:` (fiche 20261212140709207) ─────────────────────────────────────────────
+describe('parseRetroCapture — le champ promesse', () => {
+  const MESURE = `${ACTION_OK}\n    mesure: "Sur les 5 prochaines clôtures, 0 lint rouge."`;
+  const PROMESSE_OK = [
+    '    promesse:',
+    '      metrique: formatage-json-compte-rendu',
+    '      seuil: { max: 0 }',
+    '      fenetre: { n: 5, horloge: clotures }',
+    '      depart: { livraison: "20261209213344236" }',
+    '      juge: sonde',
+  ];
+  /** Une action avec sa mesure et sa promesse, dont on retire ou remplace des lignes. */
+  const avec = (change: (lignes: string[]) => string[] = (l) => l, base: string = MESURE): string =>
+    `${base}\n${change([...PROMESSE_OK]).join('\n')}`;
+  const sans = (cle: string) => (l: string[]) => l.filter((x) => !x.trimStart().startsWith(`${cle}:`));
+  const remplace = (cle: string, ligne: string) => (l: string[]) => l.map((x) => (x.trimStart().startsWith(`${cle}:`) ? ligne : x));
+
+  it('lit une promesse complète à côté de la mesure', () => {
+    const { capture: c, problems } = parseRetroCapture('x-retro.md', capture(avec()));
+    expect(problems).toEqual([]);
+    expect(c?.actions[0]?.promesse).toEqual({
+      metrique: 'formatage-json-compte-rendu',
+      seuil: { max: 0 },
+      fenetre: { n: 5, horloge: 'clotures' },
+      depart: { livraison: '20261209213344236' },
+      juge: 'sonde',
+    });
+  });
+
+  it('une action sans promesse n’en publie pas', () => {
+    expect(parseRetroCapture('x-retro.md', capture(MESURE)).capture?.actions[0]).not.toHaveProperty('promesse');
+  });
+
+  it('le départ « decision » et un seuil « min » sont acceptés', () => {
+    const md = capture(avec((l) => remplace('depart', '      depart: decision')(remplace('seuil', '      seuil: { min: 2 }')(l))));
+    const p = parseRetroCapture('x-retro.md', md).capture?.actions[0]?.promesse;
+    expect(p).toMatchObject({ depart: 'decision', seuil: { min: 2 } });
+  });
+
+  it('un juge agent ou po porte sa raison, et n’a besoin ni de métrique ni de seuil', () => {
+    const l = (j: string) => ['    promesse:', `      fenetre: { n: 30, horloge: jours }`, '      depart: decision', `      juge: ${j}`, '      raison_juge: "Seul le PO voit la clarté."'];
+    const md = capture(`${MESURE}\n${l('po').join('\n')}`);
+    const { capture: c, problems } = parseRetroCapture('x-retro.md', md);
+    expect(problems).toEqual([]);
+    expect(c?.actions[0]?.promesse).toEqual({
+      fenetre: { n: 30, horloge: 'jours' },
+      depart: 'decision',
+      juge: 'po',
+      raison_juge: 'Seul le PO voit la clarté.',
+    });
+  });
+
+  it('sans juge écrit, le juge est la sonde', () => {
+    const p = parseRetroCapture('x-retro.md', capture(avec(sans('juge')))).capture?.actions[0]?.promesse;
+    expect(p?.juge).toBe('sonde');
+  });
+
+  describe('chaque forme interdite est refusée en nommant l’action et le champ', () => {
+    it('une promesse sans phrase mesure', () => {
+      expect(problemsOf(capture(avec((l) => l, ACTION_OK)))).toEqual([expect.stringMatching(at('promesse', 'une promesse accompagne une phrase « mesure »'))]);
+    });
+    it('un juge sonde sans métrique', () => {
+      expect(problemsOf(capture(avec(sans('metrique'))))).toEqual([expect.stringMatching(at('promesse.metrique', 'obligatoire'))]);
+    });
+    it('une métrique qui n’a pas la forme d’un id', () => {
+      expect(problemsOf(capture(avec(remplace('metrique', '      metrique: "Pas un Id"'))))).toEqual([expect.stringMatching(at('promesse.metrique', 'id de métrique attendu'))]);
+    });
+    it('un juge sonde sans seuil', () => {
+      expect(problemsOf(capture(avec(sans('seuil'))))).toEqual([expect.stringMatching(at('promesse.seuil', 'obligatoire'))]);
+    });
+    it.each([
+      ['{ max: -1 }', 'entier positif ou nul'],
+      ['{ max: 1.5 }', 'entier positif ou nul'],
+      ['{ max: "zéro" }', 'entier positif ou nul'],
+      ['{ max: 0, min: 0 }', 'exactement une clé'],
+      ['{ moyenne: 3 }', 'max ou min'],
+      ['0', 'max ou min'],
+    ])('un seuil %s', (seuil, raison) => {
+      expect(problemsOf(capture(avec(remplace('seuil', `      seuil: ${seuil}`))))).toEqual([expect.stringMatching(at('promesse.seuil', raison))]);
+    });
+    it('une fenêtre absente', () => {
+      expect(problemsOf(capture(avec(sans('fenetre'))))).toEqual([expect.stringMatching(at('promesse.fenetre', 'obligatoire'))]);
+    });
+    it.each([
+      ['{ n: 0, horloge: clotures }', 'promesse.fenetre.n', 'entier positif'],
+      ['{ n: 2.5, horloge: jours }', 'promesse.fenetre.n', 'entier positif'],
+      ['{ n: 5, horloge: semaines }', 'promesse.fenetre.horloge', 'clotures ou jours'],
+      ['{ n: 5 }', 'promesse.fenetre.horloge', 'clotures ou jours'],
+    ])('une fenêtre %s', (fenetre, champ, raison) => {
+      expect(problemsOf(capture(avec(remplace('fenetre', `      fenetre: ${fenetre}`))))).toEqual([expect.stringMatching(at(champ.replace('.', '\\.'), raison))]);
+    });
+    it('un départ absent', () => {
+      expect(problemsOf(capture(avec(sans('depart'))))).toEqual([expect.stringMatching(at('promesse.depart', 'obligatoire'))]);
+    });
+    it.each([
+      ['demain', 'decision ou'],
+      ['{ livraison: 20261209213344236 }', 'entre guillemets'],
+      ['{ livraison: "" }', 'chaîne vide'],
+      ['{ fiche: "1" }', 'decision ou'],
+    ])('un départ %s', (depart, raison) => {
+      expect(problemsOf(capture(avec(remplace('depart', `      depart: ${depart}`))))).toEqual([expect.stringMatching(at('promesse\\.depart', raison))]);
+    });
+    it('un juge inconnu', () => {
+      expect(problemsOf(capture(avec(remplace('juge', '      juge: oracle'))))).toEqual([expect.stringMatching(at('promesse.juge', 'sonde, agent ou po'))]);
+    });
+    it('un juge agent sans raison', () => {
+      expect(problemsOf(capture(avec(remplace('juge', '      juge: agent'))))).toEqual([expect.stringMatching(at('promesse.raison_juge', 'obligatoire'))]);
+    });
+    it('une promesse qui n’est pas un bloc', () => {
+      expect(problemsOf(capture(`${MESURE}\n    promesse: bientôt`))).toEqual([expect.stringMatching(at('promesse', 'un bloc YAML'))]);
+    });
+    it('une clé inconnue', () => {
+      expect(problemsOf(capture(avec((l) => [...l, '      couleur: rouge'])))).toEqual([expect.stringMatching(at('promesse.couleur', 'champ inconnu'))]);
+    });
+  });
+});
+
+describe('promesseReferenceProblems — les références d’une promesse, vérifiées au bord par --check', () => {
+  const ACTION = `${ACTION_OK}
+    mesure: "Sur 5 clôtures, 0."
+    promesse:
+      metrique: formatage-json-compte-rendu
+      seuil: { max: 0 }
+      fenetre: { n: 5, horloge: clotures }
+      depart: { livraison: "20261209213344236" }
+      juge: sonde`;
+  const lue = (actions: string = ACTION) => parseRetroCapture('x-retro.md', capture(actions)).capture as RetroCapture;
+  const connu = { metriques: new Set(['formatage-json-compte-rendu']), fiches: new Set(['20261209213344236']) };
+
+  it('une promesse dont la métrique et la fiche existent ne pose aucun problème', () => {
+    expect(promesseReferenceProblems(lue(), connu)).toEqual([]);
+  });
+
+  it('une métrique absente du catalogue est refusée, en nommant l’action, le champ et le catalogue', () => {
+    const p = promesseReferenceProblems(lue(), { ...connu, metriques: new Set(['autre-metrique']) });
+    expect(p).toHaveLength(1);
+    expect(p[0]?.where).toContain('actions[0] (« Vérifier avant de citer »).promesse.metrique');
+    expect(p[0]?.message).toContain('formatage-json-compte-rendu');
+    expect(p[0]?.message).toContain('autre-metrique');
+  });
+
+  it('une fiche de départ inconnue est refusée, en nommant l’action et le champ', () => {
+    const p = promesseReferenceProblems(lue(), { ...connu, fiches: new Set(['0001']) });
+    expect(p).toHaveLength(1);
+    expect(p[0]?.where).toContain('actions[0] (« Vérifier avant de citer »).promesse.depart.livraison');
+    expect(p[0]?.message).toContain('20261209213344236');
+  });
+
+  it('un départ « decision » n’a pas de fiche à vérifier, et une action sans promesse rien', () => {
+    const decision = ACTION.replace('depart: { livraison: "20261209213344236" }', 'depart: decision');
+    expect(promesseReferenceProblems(lue(decision), { ...connu, fiches: new Set() })).toEqual([]);
+    expect(promesseReferenceProblems(lue(ACTION_OK), connu)).toEqual([]);
+  });
+});
+
+describe('les deux premières promesses du dépôt (fiche 20261212140709207)', () => {
+  const nom = '2026-12-09-retro-run-process-et-regles.md';
+  const { capture: c, problems } = parseRetroCapture(nom, readFileSync(join(capturesDir, nom), 'utf8'));
+
+  it('la capture du 2026-12-09 reste lisible', () => {
+    expect(problems).toEqual([]);
+  });
+
+  it.each([
+    [0, 'formatage-json-compte-rendu', '20261209213344236'],
+    [1, 'revue-dans-mauvais-dossier', '20261209213344327'],
+  ])('l’action %i porte sa promesse : 5 clôtures, au plus 0, départ à la livraison de sa fiche', (index, metrique, fiche) => {
+    expect(c?.actions[index]?.promesse).toEqual({
+      metrique,
+      seuil: { max: 0 },
+      fenetre: { n: 5, horloge: 'clotures' },
+      depart: { livraison: fiche },
+      juge: 'sonde',
+    });
+  });
+
+  it('les trois autres actions n’ont pas de promesse : leur mesure reste à outiller', () => {
+    expect(c?.actions.slice(2).every((a) => a.promesse === undefined && a.mesure !== '')).toBe(true);
+  });
+});

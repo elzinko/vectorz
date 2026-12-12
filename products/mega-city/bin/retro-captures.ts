@@ -14,15 +14,19 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  type ReferencesConnues,
   type RetroCapture,
   type RetroProblem,
   captureNameProblem,
   isRetroCaptureName,
   parseRetroCapture,
+  promesseReferenceProblems,
   readabilityProblems,
   renderCaptures,
 } from '../src/core/retro-capture.js';
 import { unknownSprints } from '../src/core/retro-sprints.js';
+import { CATALOGUE_METHODE, idsDuCatalogue } from '../src/io/mesure-catalogue.js';
+import { idsDeFiches } from '../src/io/mesure-entrees.js';
 import { sprintReportNames } from '../src/io/retro-sprints-load.js';
 import { projectRootOrExit } from '../src/io/project-root.js';
 import { scrumPaths } from '../src/loaders/project-config.js';
@@ -35,7 +39,8 @@ function usage(): never {
 
   (sans option)     liste les décisions de toutes les captures de docs/captures/
   --check <fichier> valide ces captures (n'importe quel projet) et dit combien de décisions chacune porte
-  --check           vérifie aussi que chaque slug de sprints: a son compte rendu dans docs/sprints/ du projet
+  --check           vérifie aussi que chaque slug de sprints: a son compte rendu dans docs/sprints/ du projet,
+                    que la métrique d'une promesse est au catalogue et que sa fiche de départ est au backlog
   --lens            avec --check : vérifie aussi la lisibilité du récit (ouverture « En clair », pas de code interne nu dans l'ouverture)
   --json            rend les captures valides en JSON
   --root <projet>   le projet dont on lit les captures (aussi EZK_ROOT) ; --check se lit depuis lui`);
@@ -47,7 +52,11 @@ interface Loaded {
   problems: RetroProblem[];
 }
 
-function load(files: Array<{ label: string; path: string }>, reportNames: readonly string[] | undefined): Loaded {
+function load(
+  files: Array<{ label: string; path: string }>,
+  reportNames: readonly string[] | undefined,
+  references: ReferencesConnues | undefined,
+): Loaded {
   const captures: RetroCapture[] = [];
   const problems: RetroProblem[] = [];
   for (const { label, path } of files) {
@@ -68,6 +77,8 @@ function load(files: Array<{ label: string; path: string }>, reportNames: readon
           problems.push({ file: label, where: 'sprints', message: `« ${slug} » n'a pas de compte rendu dans docs/sprints/` });
         }
       }
+      // De même, la métrique d'une promesse doit être au catalogue et sa fiche de départ au backlog.
+      if (references !== undefined) problems.push(...promesseReferenceProblems(parsed.capture, references));
     }
   }
   return { captures, problems };
@@ -102,7 +113,9 @@ function main(): void {
     files = names.map((n) => ({ label: `${capturesRel}/${n}`, path: join(dir, n) }));
   }
 
-  const { captures, problems } = load(files, checkAt === -1 ? undefined : sprintReportNames(target.root));
+  const references: ReferencesConnues | undefined =
+    checkAt === -1 ? undefined : { metriques: new Set(idsDuCatalogue(CATALOGUE_METHODE)), fiches: idsDeFiches(target.root) };
+  const { captures, problems } = load(files, checkAt === -1 ? undefined : sprintReportNames(target.root), references);
 
   // Lentille de lisibilité (opt-in) : le récit ouvre par « En clair », sans code interne nu dedans.
   if (lens) {

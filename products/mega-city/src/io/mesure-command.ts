@@ -2,17 +2,28 @@
  * `ezk mesure run` — la commande, sans le processus (fiche 20261212140709101, ADR-091).
  *
  *   ezk mesure run <metrique> [--depuis AAAA-MM-JJ] [--jusqu-a AAAA-MM-JJ] [--json] [--root <projet>]
+ *   ezk mesure check [--write] [--contexte <mot>] [--root <projet>]   (fiche 20261212140709207)
+ *   ezk mesure show [--json] [--root <projet>]
  *
- * Avant de mesurer, la commande joue les deux cas de la métrique : une sonde qui ne voit pas son cas
+ * `check` calcule le verdict de chaque promesse de rétro ; avec `--write`, il range un relevé
+ * `docs/mesures/<date>-<heure>-<contexte>.json`, jamais réécrit. `show` relit le dernier relevé.
+ *
+ * `run` : avant de mesurer, la commande joue les deux cas de la métrique : une sonde qui ne voit pas son cas
  * rouge, ou qui voit quelque chose dans son cas vert, est refusée. Puis elle lit la source du projet
  * visé et rend la valeur et ses preuves, ou « sans donnée » avec sa raison.
  *
- * Codes : 0 quand la commande répond (« sans donnée » compris) ; 1 pour une métrique inconnue ou
- * refusée ; 2 pour une erreur d'usage. Jamais de `process.exit`, jamais de `console` directe.
+ * Codes : 0 quand la commande répond (« sans donnée » compris, et quels que soient les verdicts) ; 1 pour une
+ * métrique inconnue ou refusée, un calcul ou une écriture impossible ; 2 pour une erreur d'usage. Jamais de `process.exit`, jamais de `console` directe.
  */
-import { type Fenetre, JOUR, mesurer, prouverMetrique } from '../core/mesure.js';
+import { type Fenetre, JOUR, jourLocal, mesurer, prouverMetrique } from '../core/mesure.js';
+import { ReleveSchema } from '../core/mesure-contract.js';
+import { construireReleve, releveVide } from '../core/mesure-releve.js';
+import { rendreReleve } from '../core/mesure-rendu.js';
 import { CATALOGUE_METHODE, chargerMetrique, idsDuCatalogue } from './mesure-catalogue.js';
+import { cloturesDuProjet, livraisonsDuProjet, sondeDuProjet } from './mesure-entrees.js';
 import { type Lecture, lireSource } from './mesure-git.js';
+import { MESURES_DIR, dernierReleve, ecrireReleve, nomDeReleve, normaliserContexte, texteDeReleve } from './mesure-releves.js';
+import { readCaptures } from './retro-sprints-load.js';
 
 export interface MesureRun {
   verb: string;
@@ -23,19 +34,18 @@ export interface MesureRun {
   err(text: string): void;
   /** Le catalogue des métriques ; défaut : celui de la méthode. */
   catalogue?: string;
-  /** Aujourd'hui, à l'heure locale : la fin de fenêtre par défaut. */
+  /** Aujourd'hui, à l'heure locale : la fin de fenêtre par défaut de `run`. */
   aujourdhui?: string;
+  /** L'instant du relevé de `check` ; défaut : maintenant. */
+  maintenant?: Date;
   /** L'adaptateur de source ; défaut : git. */
   lire?: typeof lireSource;
 }
 
-const USAGE = 'usage : ezk mesure run <metrique> [--depuis AAAA-MM-JJ] [--jusqu-a AAAA-MM-JJ] [--json] [--root <projet>]';
-
-/** Le jour local, `AAAA-MM-JJ`. */
-export function jourLocal(date: Date = new Date()): string {
-  const deux = (n: number): string => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}`;
-}
+const USAGE_RUN = 'usage : ezk mesure run <metrique> [--depuis AAAA-MM-JJ] [--jusqu-a AAAA-MM-JJ] [--json] [--root <projet>]';
+const USAGE_CHECK = 'usage : ezk mesure check [--write] [--contexte <mot>] [--root <projet>]';
+const USAGE_SHOW = 'usage : ezk mesure show [--json] [--root <projet>]';
+const USAGE = `${USAGE_RUN}\n       ${USAGE_CHECK.slice('usage : '.length)}\n       ${USAGE_SHOW.slice('usage : '.length)}`;
 
 /** Un jour du calendrier, et pas seulement sa forme : `2026-02-30` est refusé. */
 function jourValide(jour: string): boolean {
@@ -74,20 +84,16 @@ function lireOptions(args: string[]): Options | { erreur: string } {
   return { id, depuis, jusquA, json };
 }
 
-export function runMesure(run: MesureRun): number {
-  if (run.verb !== 'run') {
-    run.err(`verbe inconnu « ${run.verb || ''} » — ${USAGE}\n`);
-    return 2;
-  }
+function runRun(run: MesureRun): number {
   const options = lireOptions(run.args);
   if ('erreur' in options) {
-    run.err(`${options.erreur}\n${USAGE}\n`);
+    run.err(`${options.erreur}\n${USAGE_RUN}\n`);
     return 2;
   }
   const fenetre: Fenetre = { depuis: options.depuis, jusqu_a: options.jusquA ?? run.aujourdhui ?? jourLocal() };
   // La fin par défaut (aujourd'hui) peut, elle aussi, précéder --depuis : une fenêtre vide rendrait un zéro muet.
   if (fenetre.depuis !== null && fenetre.jusqu_a !== null && fenetre.depuis > fenetre.jusqu_a) {
-    run.err(`--depuis ${fenetre.depuis} vient après la fin de la fenêtre (${fenetre.jusqu_a})\n${USAGE}\n`);
+    run.err(`--depuis ${fenetre.depuis} vient après la fin de la fenêtre (${fenetre.jusqu_a})\n${USAGE_RUN}\n`);
     return 2;
   }
   const catalogue = run.catalogue ?? CATALOGUE_METHODE;
@@ -125,4 +131,111 @@ export function runMesure(run: MesureRun): number {
   run.out(`Valeur : ${mesure.valeur}\n`);
   if (mesure.preuves.length > 0) run.out(`Preuves :\n${mesure.preuves.map((p) => `  - ${p}`).join('\n')}\n`);
   return 0;
+}
+
+type OptionsCheck = { write: boolean; contexte: string };
+
+function lireOptionsCheck(args: string[]): OptionsCheck | { erreur: string } {
+  let write = false;
+  let contexte = 'manuel';
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i] as string;
+    if (a === '--write') {
+      write = true;
+    } else if (a === '--contexte') {
+      const brut = args[i + 1];
+      i += 1;
+      const mot = brut === undefined || brut.startsWith('-') ? null : normaliserContexte(brut);
+      if (mot === null) return { erreur: `--contexte attend un mot (lettres, chiffres, tirets), reçu : ${brut === undefined ? 'rien' : `« ${brut} »`}` };
+      contexte = mot;
+    } else {
+      return { erreur: a.startsWith('-') ? `option inconnue : ${a}` : `argument inattendu : ${a}` };
+    }
+  }
+  return { write, contexte };
+}
+
+function runCheck(run: MesureRun): number {
+  const options = lireOptionsCheck(run.args);
+  if ('erreur' in options) {
+    run.err(`${options.erreur}\n${USAGE_CHECK}\n`);
+    return 2;
+  }
+  const precedent = dernierReleve(run.root);
+  if (!precedent.ok) {
+    run.err(`${precedent.fichier} : le relevé précédent est illisible — ${precedent.raison}\n`);
+    return 1;
+  }
+  const maintenant = run.maintenant ?? new Date();
+  let releve;
+  try {
+    const { captures, illisibles } = readCaptures(run.root);
+    const clotures = cloturesDuProjet(run.root, (fichier) =>
+      run.err(`Clôture ignorée : docs/sprints/${fichier} est illisible (JSON invalide) ; les fenêtres en clôtures la comptent comme absente.\n`),
+    );
+    const sonde = sondeDuProjet(run.root, { ...(run.catalogue !== undefined ? { catalogue: run.catalogue } : {}), ...(run.lire !== undefined ? { lire: run.lire } : {}) });
+    releve = construireReleve({
+      maintenant,
+      contexte: options.contexte,
+      captures,
+      illisibles,
+      catalogue: sonde.catalogue,
+      ctx: { clotures, livraison: livraisonsDuProjet(run.root), mesurer: sonde.mesurer },
+      precedent: precedent.releve,
+    });
+  } catch (error) {
+    run.err(`Calcul impossible : ${error instanceof Error ? error.message : String(error)}\n`);
+    return 1;
+  }
+  const conforme = ReleveSchema.safeParse(releve);
+  if (!conforme.success) {
+    run.err(`Calcul impossible : le relevé ne respecte pas son contrat (${conforme.error.issues[0]?.message ?? 'invalide'})\n`);
+    return 1;
+  }
+  run.out(rendreReleve(releve));
+  if (!options.write) return 0;
+  const nom = nomDeReleve(maintenant, options.contexte);
+  let ecriture: ReturnType<typeof ecrireReleve>;
+  try {
+    ecriture = ecrireReleve(run.root, nom, releve);
+  } catch (error) {
+    run.err(`écriture impossible : ${error instanceof Error ? error.message : String(error)}\n`);
+    return 1;
+  }
+  if (ecriture === 'existe') {
+    run.err(`Rien n'est écrit : ${MESURES_DIR}/${nom} existe déjà, et un relevé ne se réécrit jamais.\n`);
+    return 1;
+  }
+  run.out(`\nRelevé écrit : ${MESURES_DIR}/${nom}\n`);
+  return 0;
+}
+
+function runShow(run: MesureRun): number {
+  const inconnue = run.args.find((a) => a !== '--json');
+  if (inconnue !== undefined) {
+    run.err(`${inconnue.startsWith('-') ? 'option inconnue' : 'argument inattendu'} : ${inconnue}\n${USAGE_SHOW}\n`);
+    return 2;
+  }
+  const lu = dernierReleve(run.root);
+  if (!lu.ok) {
+    run.err(`${lu.fichier} : relevé illisible — ${lu.raison}\n`);
+    return 1;
+  }
+  const releve = lu.releve ?? releveVide();
+  run.out(run.args.includes('--json') ? texteDeReleve(releve) : rendreReleve(releve));
+  return 0;
+}
+
+export function runMesure(run: MesureRun): number {
+  switch (run.verb) {
+    case 'run':
+      return runRun(run);
+    case 'check':
+      return runCheck(run);
+    case 'show':
+      return runShow(run);
+    default:
+      run.err(`verbe inconnu « ${run.verb || ''} » — ${USAGE}\n`);
+      return 2;
+  }
 }

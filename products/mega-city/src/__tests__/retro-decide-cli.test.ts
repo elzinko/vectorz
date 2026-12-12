@@ -74,6 +74,26 @@ describe('ezk retro decide — la commande', { timeout: 30_000 }, () => {
     expect(check.code, check.err).toBe(0);
   });
 
+  it('laisse la promesse d’une proposition intacte, à l’octet près (fiche 20261212140709207)', () => {
+    const promesse = [
+      '    mesure: "Sur 5 clôtures, 0 lint rouge."',
+      '    promesse:',
+      '      metrique: formatage-json-compte-rendu',
+      '      seuil: { max: 0 }',
+      '      fenetre: { n: 5, horloge: clotures }',
+      '      depart: { livraison: "20261209213344236" }',
+      '      juge: sonde',
+    ].join('\n');
+    const avecPromesse = CAPTURE.replace('    by: [dev]\n    status: ⏳\n', `    by: [dev]\n${promesse}\n    status: ⏳\n`);
+    expect(avecPromesse).not.toBe(CAPTURE);
+    writeFileSync(file, avecPromesse);
+    const r = decide(NAME, '2', 'accept', '--decision', 'Retenue.');
+    expect(r.code, r.err).toBe(0);
+    const apres = read();
+    expect(apres).toContain(`${promesse}\n    status: ✅\n    decision: "Retenue."\n`);
+    expect(apres.replace(/    status: ✅\n    decision: "Retenue\."\n    date: \d{4}-\d{2}-\d{2}\n/, '    status: ⏳\n')).toBe(avecPromesse);
+  });
+
   it('accepte le chemin de la capture depuis le projet, et reject écrit ❌', () => {
     const r = decide(`docs/captures/${NAME}`, '2', 'reject', '--decision', 'Écartée.');
     expect(r.code).toBe(0);

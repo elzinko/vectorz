@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "releve": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "contexte": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "contexte"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "promesses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "capture": {
+            "type": "string"
+          },
+          "rang": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "proposition": {
+            "type": "string"
+          },
+          "mesure": {
+            "type": "string"
+          },
+          "metrique": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seuil": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "max": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "max"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "min"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fenetre": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "horloge": {
+                "type": "string",
+                "enum": [
+                  "clotures",
+                  "jours"
+                ]
+              },
+              "ecoule": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "n",
+              "horloge",
+              "ecoule"
+            ]
+          },
+          "depart": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "decision"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "livraison": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "livraison"
+                ]
+              }
+            ]
+          },
+          "depart_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "juge": {
+            "type": "string",
+            "enum": [
+              "sonde",
+              "agent",
+              "po"
+            ]
+          },
+          "raison_juge": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "pas-commencee",
+              "en-cours",
+              "tenue",
+              "ratee",
+              "sans-donnee",
+              "a-juger"
+            ]
+          },
+          "valeur": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "preuves": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sans_donnee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tombe_le": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "capture",
+          "rang",
+          "proposition",
+          "mesure",
+          "metrique",
+          "seuil",
+          "fenetre",
+          "depart",
+          "depart_date",
+          "juge",
+          "raison_juge",
+          "verdict",
+          "valeur",
+          "preuves",
+          "sans_donnee",
+          "tombe_le"
+        ]
+      }
+    },
+    "metriques": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "en_clair": {
+            "type": "string"
+          },
+          "sonde": {
+            "type": "string"
+          },
+          "couche": {
+            "type": "string",
+            "const": "methode"
+          },
+          "fichier": {
+            "type": "string"
+          },
+          "promesses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fenetre": {
+            "type": "object",
+            "properties": {
+              "depuis": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "jusqu_a": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "depuis",
+              "jusqu_a"
+            ]
+          },
+          "valeur": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "preuves": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sans_donnee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "en_clair",
+          "sonde",
+          "couche",
+          "fichier",
+          "promesses",
+          "fenetre",
+          "valeur",
+          "preuves",
+          "sans_donnee"
+        ]
+      }
+    },
+    "a_outiller": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "capture": {
+            "type": "string"
+          },
+          "rang": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "proposition": {
+            "type": "string"
+          },
+          "mesure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "capture",
+          "rang",
+          "proposition",
+          "mesure"
+        ]
+      }
+    },
+    "captures_illisibles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "capture": {
+            "type": "string"
+          },
+          "raison": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "capture",
+          "raison"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "releve",
+    "promesses",
+    "metriques",
+    "a_outiller",
+    "captures_illisibles"
+  ]
+}

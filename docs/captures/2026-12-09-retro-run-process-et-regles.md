@@ -10,6 +10,12 @@ actions:
     kind: feature
     by: [qualite, dev]
     mesure: "Sur les 5 prochaines clôtures de sprint, 0 lint rouge dû au JSON du compte rendu."
+    promesse:
+      metrique: formatage-json-compte-rendu
+      seuil: { max: 0 }
+      fenetre: { n: 5, horloge: clotures }
+      depart: { livraison: "20261209213344236" }
+      juge: sonde
     status: ✅
     decision: "Retenue par le PO : fiche « le compte rendu de sprint sort formaté » au backlog."
     date: 2026-12-09
@@ -17,6 +23,12 @@ actions:
     kind: feature
     by: [architecture, qualite]
     mesure: "0 dossier « features/reviews/features/ » dans le dépôt, et 0 nouveau dossier de ce nom sur les 5 prochaines revues."
+    promesse:
+      metrique: revue-dans-mauvais-dossier
+      seuil: { max: 0 }
+      fenetre: { n: 5, horloge: clotures }
+      depart: { livraison: "20261209213344327" }
+      juge: sonde
     status: ✅
     decision: "Retenue par le PO : fiche « une revue se range toujours sous le numéro de sa fiche » au backlog."
     date: 2026-12-09

@@ -194,3 +194,11 @@ pnpm --dir products/mega-city test -- fiche-read-via-loader-contract; echo "EXIT
   - Les commits se lisent sur tout HEAD, l'arbre sur la seule ligne principale. Un commit d'une
     branche de côté, daté dans la fenêtre mais fusionné après, compte quand même. C'est voulu et sans
     effet sur les deux métriques actuelles ; une métrique de projet pourrait en souffrir.
+- **Reçu de la revue du verdict (2026-12-12).** La revue de la fiche
+  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md)
+  laisse deux constats P2, non bloquants :
+  - Une date de commit vide donne `NaN`, et le commit est gardé sans le dire, jugé au seul jour
+    (`src/io/mesure-git.ts`, `src/core/mesure.ts`, `dansInstants`). `%cI` la remplit toujours ; l'échec
+    reste muet.
+  - Le relevé affiche `fenetre.depuis` au jour du relevé précédent, alors que la sonde compte depuis
+    son instant exact, plus 1 ms (`src/core/mesure-releve.ts`). L'affichage annonce plus que le compte.

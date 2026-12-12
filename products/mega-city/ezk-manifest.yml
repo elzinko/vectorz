@@ -224,12 +224,25 @@ commands:
     project: true
     writes: true
 
-  # --- mesure : le mesureur de la méthode (fiche 20261212140709101, ADR-091) ---
+  # --- mesure : le mesureur de la méthode (fiches 20261212140709101 et 20261212140709207, ADR-091) ---
   # Le catalogue est celui de la méthode (metrics/) ; la source lue est le dépôt du projet visé.
   - domain: mesure
     verb: run
     run: bin/ezk-mesure.ts run
     summary: Mesure une métrique sur le projet, sa sonde prouvée par ses cas (--json = contrat).
+    root: none
+    project: true
+  - domain: mesure
+    verb: check
+    run: bin/ezk-mesure.ts check
+    summary: Rend le verdict de chaque promesse de rétro ; --write range un relevé daté.
+    root: none
+    project: true
+    writes: true
+  - domain: mesure
+    verb: show
+    run: bin/ezk-mesure.ts show
+    summary: Lit le dernier relevé, sans rien recalculer (--json = contrat).
     root: none
     project: true
 

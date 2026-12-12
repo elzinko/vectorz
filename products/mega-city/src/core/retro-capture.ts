@@ -13,6 +13,7 @@
  * décision ET une date, un ⏳ n'en porte aucune.
  */
 import { parse as parseYaml } from 'yaml';
+import { type Promesse, lirePromesse } from './promesse.js';
 
 export const RETRO_KINDS = ['regle', 'feature', 'action', 'spike', 'recette'] as const;
 export type RetroKind = (typeof RETRO_KINDS)[number];
@@ -35,6 +36,8 @@ export interface RetroAction {
   date?: string;
   /** Le chiffre qui dira si la proposition a marché (facultatif dans l'en-tête) ; `''` quand la capture n'en porte pas. */
   mesure: string;
+  /** La promesse lisible par la machine, à côté de `mesure` (fiche 20261212140709207) ; absente quand l'action n'en porte pas. */
+  promesse?: Promesse;
 }
 
 export interface RetroCapture {
@@ -181,6 +184,12 @@ function parseAction(
     fail('mesure', 'texte attendu (le chiffre qui dira si la proposition a marché)');
   }
 
+  const mesure = text(raw.mesure);
+  let promesse: Promesse | undefined;
+  if (raw.promesse !== undefined) {
+    promesse = lirePromesse(raw.promesse, mesure, (field, message) => fail(field, message));
+  }
+
   if (!ok) return undefined;
   return {
     proposition,
@@ -190,7 +199,8 @@ function parseAction(
     status: status as RetroStatus,
     decision,
     ...(date ? { date } : {}),
-    mesure: text(raw.mesure),
+    mesure,
+    ...(promesse ? { promesse } : {}),
   };
 }
 
@@ -252,6 +262,34 @@ export function parseRetroCapture(file: string, markdown: string): RetroParse {
 
   if (problems.length > 0) return { problems };
   return { capture: { file, date, theme, scope, participants, sprints, relectures, actions }, problems };
+}
+
+/** Ce que `--check` sait du projet : les métriques du catalogue et les fiches du backlog (ids). */
+export interface ReferencesConnues {
+  metriques: ReadonlySet<string>;
+  fiches: ReadonlySet<string>;
+}
+
+/**
+ * Les références d'une promesse qui ne se voient qu'au bord : la métrique existe au catalogue, la fiche
+ * de départ existe au backlog. Pur : les ensembles viennent de l'appelant. `--check` vérifie de même
+ * les slugs de `sprints:`.
+ */
+export function promesseReferenceProblems(capture: RetroCapture, connu: ReferencesConnues): RetroProblem[] {
+  const problems: RetroProblem[] = [];
+  capture.actions.forEach((action, index) => {
+    const { promesse } = action;
+    if (promesse === undefined) return;
+    const at = (field: string): string => `actions[${index}] (« ${action.proposition} »).${field}`;
+    if (promesse.metrique !== undefined && !connu.metriques.has(promesse.metrique)) {
+      const connues = [...connu.metriques].sort().join(', ') || 'aucune';
+      problems.push({ file: capture.file, where: at('promesse.metrique'), message: `la métrique « ${promesse.metrique} » n'est pas au catalogue (au catalogue : ${connues})` });
+    }
+    if (typeof promesse.depart === 'object' && !connu.fiches.has(promesse.depart.livraison)) {
+      problems.push({ file: capture.file, where: at('promesse.depart.livraison'), message: `la fiche « ${promesse.depart.livraison} » n'existe pas au backlog (features/ ni features/done/)` });
+    }
+  });
+  return problems;
 }
 
 // ─── La lentille de lisibilité (fiche 20261010213353647) ─────────────────────────────────────

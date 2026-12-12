@@ -219,25 +219,25 @@ Mission control ignore le nouveau champ de `ezk retro captures --json` : son lec
 
 ## Critères d'acceptation
 
-- [ ] **Une promesse se déclare dans la capture.** `parseRetroCapture` accepte le champ `promesse:`.
+- [x] **Une promesse se déclare dans la capture.** `parseRetroCapture` accepte le champ `promesse:`.
   Il refuse chaque forme interdite du tableau, en nommant l'action et le champ. `ezk retro captures
   --check` refuse en plus une métrique absente du catalogue et une fiche de départ inconnue. `--json`
   publie le champ, et le gabarit de capture le décrit. `ezk retro decide` laisse une promesse intacte.
-- [ ] **Le départ et l'horloge suivent les règles.** Des tests du cœur couvrent : le départ au
+- [x] **Le départ et l'horloge suivent les règles.** Des tests du cœur couvrent : le départ au
   lendemain d'une décision ; le départ à la livraison, et l'attente avant elle ; l'action en attente ;
   la fenêtre en jours ; la fenêtre en clôtures, qui s'ouvre au départ et se ferme à la (n+1)-ième
   clôture ; l'avancement `ecoule`.
-- [ ] **Les six verdicts tombent au bon moment.** Des tests du cœur couvrent chaque verdict. « Ratée »
+- [x] **Les six verdicts tombent au bon moment.** Des tests du cœur couvrent chaque verdict. « Ratée »
   tombe avant la fin de la fenêtre pour un seuil `max`. « Tenue » ne tombe qu'à la fermeture. « À
   juger » vaut pour les juges `agent` et `po`. « Sans donnée » remplace tout zéro faute de source. Un
   verdict tombé au relevé précédent est reporté tel quel, tant que la promesse n'a pas changé.
-- [ ] **`ezk mesure check` écrit un relevé immuable.** Avec `--write`, il écrit
+- [x] **`ezk mesure check` écrit un relevé immuable.** Avec `--write`, il écrit
   `docs/mesures/<date>-<heure>-<contexte>.json`, conforme au schéma. Il ne réécrit jamais un relevé
   existant. Sans `--write`, il n'écrit rien. Ses codes de sortie sont 0, 1 et 2, comme dit plus haut.
-- [ ] **`ezk mesure show` lit sans recalculer.** Il rend le dernier relevé ; sans relevé, il rend
+- [x] **`ezk mesure show` lit sans recalculer.** Il rend le dernier relevé ; sans relevé, il rend
   `releve: null` et des listes vides, avec une phrase. Le contrat `contracts/mesure-show/v1/` est rangé
   et à jour. `ezk help mesure` liste `check` et `show`, et les tests du manifeste les comptent.
-- [ ] **Les deux premières promesses sont converties.** Sur vectorz, les actions 1 et 2 de la capture
+- [x] **Les deux premières promesses sont converties.** Sur vectorz, les actions 1 et 2 de la capture
   du 2026-12-09 portent leur promesse, et `retro captures --check` les accepte. `ezk mesure check` les
   rend « pas commencée », puisque leurs fiches ne sont pas livrées. Il liste les autres phrases de
   mesure « à outiller » : 7 au 2026-12-12.

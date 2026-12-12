@@ -16,6 +16,7 @@
  *   contracts/glossaire/v1/schema.json, example.json               ← le glossaire de la méthode (`ezk glossaire show --json`)
  *   contracts/dor-show/v1/schema.json, example.json                ← la « prête » : socle, ajouts du projet, seuil (`ezk dor show --json`)
  *   contracts/sprint-show/v1/schema.json, example.json             ← un compte rendu de sprint en champs (`ezk sprint show <slug> --json`)
+ *   contracts/mesure-show/v1/schema.json, example.json             ← le dernier relevé des promesses de rétro (`ezk mesure show --json`)
  * Chaque schéma est tiré du schéma zod ; chaque exemple est la sortie de la commande sur la fixture.
  * L'exemple de `ezk process show --json` porte les VRAIES étapes de `method/etapes.yml` (la fixture ne
  * donne que les réglages) : une étape ajoutée au fichier demande de régénérer l'exemple.
@@ -38,6 +39,7 @@ import { PROCESS_SHOW_SCHEMA_VERSION, ProcessShowSchema } from '../core/process-
 import { GRAPH_CHECK_SCHEMA_VERSION, GraphCheckSchema } from '../core/graph-check.js';
 import { DOR_SHOW_SCHEMA_VERSION, DorShowSchema } from '../core/dor-show.js';
 import { GLOSSAIRE_SCHEMA_VERSION, GlossaireShowSchema, buildGlossaireShow, validateGlossaire } from '../core/glossaire.js';
+import { MESURE_SHOW_SCHEMA_VERSION, MesureShowSchema, type Releve } from '../core/mesure-contract.js';
 import { NOW_SCHEMA_VERSION, NowShowSchema } from '../core/now-contract.js';
 import { SPRINT_SHOW_SCHEMA_VERSION, SprintShowSchema } from '../core/sprint-show-contract.js';
 import { BACKLOG_SCHEMA_VERSION, BacklogShowFicheSchema, BacklogShowListeSchema } from '../core/fiche-detail.js';
@@ -52,6 +54,7 @@ import { boardShowData } from './board-show.js';
 import { configShowData } from './config-show.js';
 import { dorShowData } from './dor-command.js';
 import { graphCheckExample } from './graph-check.js';
+import { MESURES_DIR, mesureShowData, texteDeReleve } from './mesure-releves.js';
 import { methodMapsData } from './method-maps.js';
 import { nowShowData } from './now-show.js';
 import { processShowData } from './process-show.js';
@@ -98,6 +101,9 @@ export const DOR_SHOW_EXAMPLE_FILE = `${DOR_SHOW_DIR}/example.json`;
 const SPRINT_SHOW_DIR =`contracts/sprint-show/v${SPRINT_SHOW_SCHEMA_VERSION}`;
 export const SPRINT_SHOW_SCHEMA_FILE = `${SPRINT_SHOW_DIR}/schema.json`;
 export const SPRINT_SHOW_EXAMPLE_FILE = `${SPRINT_SHOW_DIR}/example.json`;
+const MESURE_SHOW_DIR = `contracts/mesure-show/v${MESURE_SHOW_SCHEMA_VERSION}`;
+export const MESURE_SHOW_SCHEMA_FILE = `${MESURE_SHOW_DIR}/schema.json`;
+export const MESURE_SHOW_EXAMPLE_FILE = `${MESURE_SHOW_DIR}/example.json`;
 /** Le sprint de la fixture qui sert d'exemple à `ezk sprint show <slug> --json` : daté, avec son JSON rangé. */
 export const FIXTURE_SPRINT = 'second';
 
@@ -359,6 +365,84 @@ const FIXTURE_FICHES: readonly FixtureFiche[] = [
 ];
 
 /**
+ * Le relevé de la fixture (fiche 20261212140709207) : une promesse par verdict, pour que l'exemple de
+ * `ezk mesure show --json` les montre tous les six. Écrit tel quel dans `docs/mesures/`.
+ */
+const FIXTURE_CAPTURE = 'docs/captures/2026-12-09-retro-exemple.md';
+const FIXTURE_PROMESSE_BASE = {
+  capture: FIXTURE_CAPTURE,
+  proposition: 'Le compte rendu sort formaté',
+  mesure: 'Sur les 5 prochaines clôtures, 0 lint rouge.',
+  metrique: 'formatage-json-compte-rendu',
+  seuil: { max: 0 },
+  fenetre: { n: 5, horloge: 'clotures' as const, ecoule: 2 },
+  depart: { livraison: '20261209213344236' },
+  depart_date: '2026-12-10',
+  juge: 'sonde' as const,
+  raison_juge: null,
+  verdict: 'en-cours' as const,
+  valeur: 0,
+  preuves: [] as string[],
+  sans_donnee: null,
+  tombe_le: null,
+};
+export const FIXTURE_RELEVE: Releve = {
+  schema_version: MESURE_SHOW_SCHEMA_VERSION,
+  releve: { date: '2026-12-12T15:04:05+01:00', contexte: 'cloture' },
+  promesses: [
+    { ...FIXTURE_PROMESSE_BASE, id: `${FIXTURE_CAPTURE}#1`, rang: 1, verdict: 'pas-commencee', fenetre: { n: 5, horloge: 'clotures', ecoule: null }, depart_date: null, valeur: null },
+    { ...FIXTURE_PROMESSE_BASE, id: `${FIXTURE_CAPTURE}#2`, rang: 2, proposition: 'Les revues se rangent sous leur numéro', metrique: 'revue-dans-mauvais-dossier', verdict: 'en-cours' },
+    { ...FIXTURE_PROMESSE_BASE, id: `${FIXTURE_CAPTURE}#3`, rang: 3, proposition: 'Le portier retient le passage outre', depart: 'decision', depart_date: '2026-12-10', fenetre: { n: 5, horloge: 'jours', ecoule: 5 }, verdict: 'tenue', tombe_le: '2026-12-15' },
+    { ...FIXTURE_PROMESSE_BASE, id: `${FIXTURE_CAPTURE}#4`, rang: 4, proposition: 'Plus de faux échec au rangement', verdict: 'ratee', valeur: 2, preuves: ['1ba78c14', '7b3ea961'], tombe_le: '2026-12-12' },
+    { ...FIXTURE_PROMESSE_BASE, id: `${FIXTURE_CAPTURE}#5`, rang: 5, proposition: 'Une métrique qui manque', metrique: 'metrique-retiree', verdict: 'sans-donnee', valeur: null, sans_donnee: 'la métrique « metrique-retiree » manque au catalogue' },
+    {
+      ...FIXTURE_PROMESSE_BASE,
+      id: `${FIXTURE_CAPTURE}#6`,
+      rang: 6,
+      proposition: 'La page se lit sans aide',
+      metrique: null,
+      seuil: null,
+      depart: 'decision',
+      depart_date: '2026-12-10',
+      fenetre: { n: 30, horloge: 'jours', ecoule: 30 },
+      juge: 'po',
+      raison_juge: 'Seul le PO voit si la page est claire.',
+      verdict: 'a-juger',
+      valeur: null,
+      tombe_le: '2026-12-12',
+    },
+  ],
+  metriques: [
+    {
+      id: 'formatage-json-compte-rendu',
+      en_clair: 'Les commits qui reformatent un compte rendu de sprint JSON après coup.',
+      sonde: 'git',
+      couche: 'methode',
+      fichier: 'products/mega-city/metrics/formatage-json-compte-rendu.yml',
+      promesses: [`${FIXTURE_CAPTURE}#1`, `${FIXTURE_CAPTURE}#4`],
+      fenetre: { depuis: '2026-12-10', jusqu_a: '2026-12-12' },
+      valeur: 2,
+      preuves: ['1ba78c14', '7b3ea961'],
+      sans_donnee: null,
+    },
+    {
+      id: 'revue-dans-mauvais-dossier',
+      en_clair: 'Les revues rangées sous un chemin au lieu du numéro de leur fiche.',
+      sonde: 'fichiers',
+      couche: 'methode',
+      fichier: 'products/mega-city/metrics/revue-dans-mauvais-dossier.yml',
+      promesses: [`${FIXTURE_CAPTURE}#2`],
+      fenetre: { depuis: null, jusqu_a: '2026-12-12' },
+      valeur: null,
+      preuves: [],
+      sans_donnee: 'pas un dépôt git',
+    },
+  ],
+  a_outiller: [{ id: `${FIXTURE_CAPTURE}#7`, capture: FIXTURE_CAPTURE, rang: 7, proposition: 'Une branche de session gardée', mesure: 'Sur les 5 prochains runs, 0 branche recréée à la main.' }],
+  captures_illisibles: [{ capture: 'docs/captures/2026-11-01-retro-cassee.md', raison: 'l’en-tête de la capture ne respecte pas le format : lance `ezk retro captures --check` pour le détail' }],
+};
+
+/**
  * Construit la fixture dans un dossier jetable : fiches, pouces de revue, un dépôt git, une branche
  * de travail pour la fiche « en cours » (ADR-0077) et un gel `freeze/v2.0.0`. Rend son chemin ; à
  * effacer par l'appelant (`rmSync(root, { recursive: true, force: true })`).
@@ -375,6 +459,7 @@ export function makeContractFixture(): string {
   }
   write('features/reviews/verdicts/20990101000000002.json', '{\n  "verdict": "up",\n  "date": "2026-11-01"\n}\n');
   write('features/reviews/verdicts/20990101000000003.json', '{ illisible\n');
+  write(`${MESURES_DIR}/2026-12-12-150405-cloture.json`, texteDeReleve(FIXTURE_RELEVE));
   write('.vectorz/config.yml', FIXTURE_CONFIG);
   write('.vectorz/release-passes.yml', FIXTURE_RELEASE_PASSES);
   write('.vectorz/dor.yml', FIXTURE_DOR);
@@ -586,6 +671,8 @@ export function renderContractFiles(fixtureRoot?: string): Record<string, string
       [DOR_SHOW_EXAMPLE_FILE]: exampleText(dorShowData(root)),
       [SPRINT_SHOW_SCHEMA_FILE]: schemaText(SprintShowSchema),
       [SPRINT_SHOW_EXAMPLE_FILE]: exampleText(sprintShowData(root, FIXTURE_SPRINT)),
+      [MESURE_SHOW_SCHEMA_FILE]: schemaText(MesureShowSchema),
+      [MESURE_SHOW_EXAMPLE_FILE]: exampleText(mesureShowData(root)),
     };
   } finally {
     if (fixtureRoot === undefined) rmSync(root, { recursive: true, force: true });

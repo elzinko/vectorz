@@ -61,10 +61,10 @@ describe('lireCommits', () => {
     expect(lecture).toEqual({
       instantane: {
         commits: [
-          { sha: expect.any(String), jour: '2026-11-15', sujet: 'style: format b', chemins: ['src/b.ts'] },
-          { sha: expect.any(String), jour: '2026-11-10', sujet: 'feat: une revue mal rangée', chemins: ['features/reviews/features/x.md/REVIEW.md'] },
-          { sha: expect.any(String), jour: '2026-11-05', sujet: 'style(sprints): format a', chemins: ['docs/sprints/a.json'] },
-          { sha: expect.any(String), jour: '2026-11-01', sujet: 'docs(sprints): compte rendu a', chemins: ['docs/sprints/a.json'] },
+          { sha: expect.any(String), instant: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/), jour: '2026-11-15', sujet: 'style: format b', chemins: ['src/b.ts'] },
+          { sha: expect.any(String), instant: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/), jour: '2026-11-10', sujet: 'feat: une revue mal rangée', chemins: ['features/reviews/features/x.md/REVIEW.md'] },
+          { sha: expect.any(String), instant: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/), jour: '2026-11-05', sujet: 'style(sprints): format a', chemins: ['docs/sprints/a.json'] },
+          { sha: expect.any(String), instant: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/), jour: '2026-11-01', sujet: 'docs(sprints): compte rendu a', chemins: ['docs/sprints/a.json'] },
         ],
       },
     });
@@ -131,6 +131,22 @@ describe('lireArbre', () => {
     expect(lireArbre(depot, { depuis: null, jusqu_a: null })).toEqual({
       instantane: { chemins: ['docs/sprints/a.json', 'features/reviews/features/x.md/REVIEW.md', 'src/b.ts'] },
     });
+  });
+
+  it('une fenêtre fermée à un instant ignore l’arbre d’un commit posé après lui, le même jour', () => {
+    const d = depotNeuf();
+    mkdirSync(join(d, 'docs'), { recursive: true });
+    writeFileSync(join(d, 'a.txt'), 'a\n');
+    git(d, ['add', 'a.txt']);
+    git(d, ['commit', '-q', '-m', 'docs: a'], '2026-12-13T09:00:00');
+    mkdirSync(join(d, 'features/reviews/features/x'), { recursive: true });
+    writeFileSync(join(d, 'features/reviews/features/x/REVIEW.md'), 'r\n');
+    git(d, ['add', 'features/reviews/features/x/REVIEW.md']);
+    git(d, ['commit', '-q', '-m', 'feat: une revue mal rangée'], '2026-12-13T14:00:00');
+    const fenetre = { depuis: null, jusqu_a: '2026-12-13', avant: new Date('2026-12-13T09:30:00') };
+    expect(lireArbre(d, fenetre)).toEqual({ instantane: { chemins: ['a.txt'] } });
+    // Borne exclue : un commit posé à l'instant exact de la fermeture n'est pas lu.
+    expect(lireArbre(d, { ...fenetre, avant: new Date('2026-12-13T14:00:00') })).toEqual({ instantane: { chemins: ['a.txt'] } });
   });
 
   it('hors dépôt git, « sans donnée »', () => {
