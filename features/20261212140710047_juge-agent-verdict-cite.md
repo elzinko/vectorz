@@ -87,7 +87,7 @@ sous contrôle. Les mots nouveaux sont définis dans le glossaire, en bas.
    Le mesureur relit chaque source par l'adaptateur de sa sonde : git et fichiers d'abord, transcripts
    et supervision quand leurs sondes sont livrées.
 4. **Le verdict** suit les règles de la fiche
-   [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md) :
+   [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md) :
    tenue, ratée, et les autres. Il porte le juge (`agent`), le nom de l'agent, la date du jugement et
    les références des citations. `ezk mesure show` l'écrit « jugé par un agent ». Mission control lit ce
    champ ; il ne le déduit pas. Deux fiches l'affichent :
@@ -166,7 +166,7 @@ pnpm --dir products/mega-city exec vitest run ezk-retro-capture-contract   # le 
 
 - 2026-12-12 — Écrite au statut idée, en P3. C'est la troisième tranche de l'ADR-091 : le juge agent
   vient en seconde étape, arbitrage accepté par le PO. Dépend de la fiche
-  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md),
+  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md),
   et de la fiche de la clôture, qui branche le mesureur au début de la rétro.
 - 2026-12-12 — Relue en revue adverse. Le premier verdict réel passe en mesure de suivi : il attend
   une vraie gate rouge dans la fenêtre, et la PR ne peut pas la prouver. Le jugement au début de la

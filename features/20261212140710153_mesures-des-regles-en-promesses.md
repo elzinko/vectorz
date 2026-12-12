@@ -178,7 +178,7 @@ ezk docs check-links
 
 - 2026-12-12 — Écrite au statut idée, en P3 : troisième tranche de l'ADR-091 (le juge agent et la
   reprise des règles). Dépend des fiches
-  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md),
+  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md),
   de la sonde transcripts et des sondes de sprint, citées plus haut.
 - 2026-12-12 — Relue en revue adverse. Le départ se justifie par l'horloge : une fenêtre ancienne
   s'étirerait sur des mois. La règle nomme sa promesse par la clé `regle:` de la fiche des pages Rétro

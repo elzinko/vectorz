@@ -149,7 +149,7 @@ ezk mesure show --json                          # promesses[] : les empreintes d
 ## Notes / décisions
 
 - 2026-12-12 — Écrite au statut idée, en P3 : troisième tranche de l'ADR-091. Dépend de la fiche
-  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md),
+  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md),
   qui écrit les relevés.
 - 2026-12-12 — Relue en revue adverse. Le trou est précisé : les cas d'essai se rejouent à chaque
   gate, la retouche dangereuse est celle qui garde leurs tests au vert. L'exemple suit la métrique de

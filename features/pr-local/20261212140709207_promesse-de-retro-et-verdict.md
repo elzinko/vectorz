@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261212140709207_promesse-de-retro-et-verdict.md](../20261212140709207_promesse-de-retro-et-verdict.md)
+> 🗎 Rendu de la fiche [features/20261212140709207_promesse-de-retro-et-verdict.md](../done/20261212140709207_promesse-de-retro-et-verdict.md)
 
 # 20261212140709207 — Une promesse de rétro porte sa métrique, et le mesureur rend son verdict
 

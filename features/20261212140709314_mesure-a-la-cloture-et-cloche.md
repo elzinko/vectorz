@@ -28,7 +28,7 @@ sprint, puis écrit et committe son compte rendu par `products/mega-city/bin/com
 La **rétro** est le skill `ezk-retro`. La **cloche** est la liste d'alertes de mission control : la
 méthode la publie par `ezk now --json`, et le serveur de mission control, le daemon, la relaie à
 l'écran. Les **verdicts** et les **relevés** viennent de la fiche
-[Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md).
+[Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md).
 Les mots sont définis dans le glossaire, en bas. Plus bas, un chemin qui commence par `src/`, `bin/` ou
 `skills/` part de `products/mega-city/`.
 

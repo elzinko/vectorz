@@ -7,10 +7,10 @@ product: mega-city
 milestone: promesses-mesurees
 version:
 labels: [mesure]
-status: ready
+status: shipped
 blocked:
 depends: ["20261212140709101"]
-pr:
+pr: "local (1d487bb7)"
 evidence: none # commande de la méthode, aucun écran
 created: 2026-12-12
 split_from: "0165"
@@ -27,7 +27,7 @@ verdict par promesse, et le range dans un relevé daté que personne ne réécri
 en-tête YAML liste les propositions dans `actions:`. Ce format est lu par
 `products/mega-city/src/core/retro-capture.ts`. Chaque action porte déjà `mesure:`, une phrase. Les
 métriques viennent de la fiche
-[Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
+[Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
 Les mots sont définis dans le glossaire, en bas. Plus bas, un chemin qui commence par `src/`, `bin/`,
 `skills/` ou `contracts/` part de `products/mega-city/`.
 
@@ -45,17 +45,17 @@ action ── mesure: « 0 … sur 5 … »     ezk mesure check --write ──�
 - **Neuf promesses en prose, aucun verdict.** Vérifié le 2026-12-12 par
   `ezk --root . retro captures --json` : 67 captures lisibles, et 9 actions qui portent une phrase
   `mesure:`, toutes retenues par le PO. Quatre viennent de la rétro du 2026-12-01
-  ([capture](../docs/captures/2026-12-01-retro-run-donnees-justes.md)). Cinq viennent de celle du
-  2026-12-09 ([capture](../docs/captures/2026-12-09-retro-run-process-et-regles.md)). Aucune commande
+  ([capture](../../docs/captures/2026-12-01-retro-run-donnees-justes.md)). Cinq viennent de celle du
+  2026-12-09 ([capture](../../docs/captures/2026-12-09-retro-run-process-et-regles.md)). Aucune commande
   ne les calcule.
 - **Le suivi se fait de mémoire.** La rétro du 2026-12-09 déclare « a tenu » trois règles du
   1er décembre, sur le souvenir d'un seul run. Deux de leurs mesures parlent pourtant de cinq runs.
 - **Un symptôme n'est pas un échec tant que la promesse n'a pas commencé.** La rétro du 2026-12-09
   promet « 0 lint rouge dû au JSON du compte rendu ». Git montre un commit de formatage le 2026-12-10,
   `ccbaa174`, et un autre le 2026-12-12, `7b3ea961`. Mais la fiche qui corrige,
-  [Le compte rendu JSON d'une clôture de sprint sort déjà formaté pour le lint](20261209213344236_compte-rendu-de-sprint-sort-formate.md),
+  [Le compte rendu JSON d'une clôture de sprint sort déjà formaté pour le lint](../20261209213344236_compte-rendu-de-sprint-sort-formate.md),
   n'est pas livrée. Un verdict doit donc savoir quand une promesse commence.
-- **Le PO ne veut plus arbitrer.** L'[ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md),
+- **Le PO ne veut plus arbitrer.** L'[ADR-091](../../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md),
   ratifié le 2026-12-12, fait mesurer chaque promesse par un outil de la méthode. Le PO ne juge que ce
   qu'aucun outil ne mesure. Il veut aussi voir les mesures dans mission control (point 8). Mission
   control n'a encore aucun canal pour les lire.
@@ -65,10 +65,10 @@ action ── mesure: « 0 … sur 5 … »     ezk mesure check --write ──�
 - **Pour le PO.** Chaque promesse a un verdict en mots, une valeur face au seuil, et ses preuves. Il
   ne juge que ce qui est marqué « à juger ».
 - **Pour la rétro.** Elle part de faits, plus de souvenirs. Le branchement est la fiche
-  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md).
+  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](../20261212140709314_mesure-a-la-cloture-et-cloche.md).
 - **Pour mission control.** Un contrat versionné à afficher, sans rien calculer. Deux fiches le lisent :
-  [Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md)
-  et [Les pages Rétro et Règle montrent le verdict à côté de la mesure](20261212140709528_verdict-a-cote-de-la-mesure.md).
+  [Mission control montre les promesses et les métriques en place](../20261212140709423_mission-control-page-mesures.md)
+  et [Les pages Rétro et Règle montrent le verdict à côté de la mesure](../20261212140709528_verdict-a-cote-de-la-mesure.md).
 - **Pour la confiance.** Le journal garde chaque relevé. Un verdict ne se réécrit pas après coup.
 
 ## Proposition
@@ -205,8 +205,8 @@ champ `promesse:`.
 
 | action | métrique | seuil | fenêtre | départ |
 |---|---|---|---|---|
-| 1, le JSON du compte rendu | `formatage-json-compte-rendu` | `max: 0` | 5 clôtures | livraison de la fiche [du compte rendu formaté](20261209213344236_compte-rendu-de-sprint-sort-formate.md) |
-| 2, le dossier des revues | `revue-dans-mauvais-dossier` | `max: 0` | 5 clôtures | livraison de la fiche [de la revue bien rangée](20261209213344327_revue-rangee-sous-le-numero-de-sa-fiche.md) |
+| 1, le JSON du compte rendu | `formatage-json-compte-rendu` | `max: 0` | 5 clôtures | livraison de la fiche [du compte rendu formaté](../20261209213344236_compte-rendu-de-sprint-sort-formate.md) |
+| 2, le dossier des revues | `revue-dans-mauvais-dossier` | `max: 0` | 5 clôtures | livraison de la fiche [de la revue bien rangée](../20261209213344327_revue-rangee-sous-le-numero-de-sa-fiche.md) |
 
 L'action 2 dit « sur les 5 prochaines revues ». Aucune trace ne compte les revues comme une horloge.
 Elle se convertit en 5 clôtures : chaque sprint livre au moins une story, et chaque story passe une
@@ -311,7 +311,7 @@ pnpm --dir products/mega-city board:contract; echo "EXIT=$?"
   décision, sans heure.
 - **Trou à placer : le verdict du PO.** Une promesse `juge: po` reste « à juger » : rien n'enregistre
   encore la parole du PO. La fiche
-  [Le juge agent rend un verdict cité et vérifié](20261212140710047_juge-agent-verdict-cite.md) prévoit
+  [Le juge agent rend un verdict cité et vérifié](../20261212140710047_juge-agent-verdict-cite.md) prévoit
   `ezk mesure judge` pour un agent. La même commande pourrait recevoir le verdict du PO, « sur
   l'honneur », comme le veut l'arbitrage 5 de l'ADR-091. À trancher par le pilote.
 - **Le glossaire de la méthode.** `products/mega-city/method/glossaire.yml` n'a pas encore les mots
@@ -321,13 +321,13 @@ pnpm --dir products/mega-city board:contract; echo "EXIT=$?"
 - **Deux relevés dans la même seconde.** Avec le même contexte, le second est refusé, code 1. C'est
   voulu : un relevé ne s'écrase jamais.
 - **L'ancien contrat.** Cette fiche reprend une part de
-  [Contrat d'améliorabilité v0.1 — texte, registre des surfaces, kit émetteur, extension ezk-backlog, première boucle fermée (MVP B)](done/0165-contrat-ameliorabilite-v01-mvp-b.md).
+  [Contrat d'améliorabilité v0.1 — texte, registre des surfaces, kit émetteur, extension ezk-backlog, première boucle fermée (MVP B)](0165-contrat-ameliorabilite-v01-mvp-b.md).
   Elle répond à la question « un registre ou deux » de
-  l'[ADR-030](../docs/adr/ADR-030-contrat-ameliorabilite.md) : deux, la capture pour les décisions
+  l'[ADR-030](../../docs/adr/ADR-030-contrat-ameliorabilite.md) : deux, la capture pour les décisions
   et le journal pour les mesures. Les différés de l'ancien contrat restent dans
-  [Différés du contrat d'améliorabilité — parking gated « après boucles réelles »](0046-differes-contrat-ameliorabilite-parking.md).
+  [Différés du contrat d'améliorabilité — parking gated « après boucles réelles »](../0046-differes-contrat-ameliorabilite-parking.md).
   Le point 3 de
-  [Cadrer toute la problématique des règles (mesure d'efficacité…)](20260910155608287_problematique-regles-ezk-typologie-verification-mesure.md),
+  [Cadrer toute la problématique des règles (mesure d'efficacité…)](../20260910155608287_problematique-regles-ezk-typologie-verification-mesure.md),
   la mesure d'efficacité des règles, trouve ici son premier outil.
 - **Taille.** 6 critères, une surface : la commande. La fiche reste entière. Sans verdict, le champ
   `promesse:` ne sert à rien. Sans `show`, la clôture, la rétro et mission control n'ont rien à lire.

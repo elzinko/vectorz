@@ -35,7 +35,7 @@ lit une source     une sonde réglée         une métrique + un seuil + une fen
 ```
 
 Cette fiche livre les deux premiers. La promesse vient avec la fiche
-[Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](../20261212140709207_promesse-de-retro-et-verdict.md).
+[Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md).
 Les mots sont définis dans le glossaire, en bas. Plus bas, un chemin qui commence par `src/`, `bin/`
 ou `method/` part de `products/mega-city/`.
 

@@ -233,7 +233,7 @@ promesses n'en a besoin. Elles passent à la fiche
 - [ ] **Plus rien à outiller dans ces deux captures.** `ezk mesure check` ne liste plus aucune mesure
   « à outiller » dans la capture « données justes » du 2026-12-01, ni dans celle du 2026-12-09.
   Chacune des cinq promesses a un verdict, calculé selon les règles de la fiche
-  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md).
+  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md).
 
 ## Comment vérifier
 

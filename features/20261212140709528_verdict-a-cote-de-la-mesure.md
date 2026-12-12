@@ -259,7 +259,7 @@ ne nomme.
   construit. Une **planche** est le dessin d'un écran dans la maquette.
 - **fiches A à K** — les fiches de l'objectif « Les promesses de la méthode se mesurent », dans
   l'ordre de leur numéro. Cette fiche-ci est la E. Celles qu'elle cite :
-  - B : [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md) ;
+  - B : [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md) ;
   - D : [Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md) ;
   - G : [Les sondes du travail de sprint, et la conversion des promesses restantes](20261212140709747_sondes-du-travail-de-sprint.md) ;
   - J : [Les mesures des règles deviennent des promesses](20261212140710153_mesures-des-regles-en-promesses.md).
@@ -270,7 +270,7 @@ ne nomme.
   de mesure qu'elles affichent déjà. »
 - **Dépend de** [Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md) :
   la route, la lecture et les badges. Les verdicts viennent de
-  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md).
+  [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md).
 - **Fait vérifié : `target` ne nomme pas la règle.** Les trois règles nées de la rétro du 2026-12-01
   ont pour `target` `skill:ezk-product-build` (proposition 2), puis `projet` (propositions 3 et 4). D'où
   la clé `regle:`. Elle s'ajoute à la promesse de la fiche B sans rien y changer : elle est facultative.

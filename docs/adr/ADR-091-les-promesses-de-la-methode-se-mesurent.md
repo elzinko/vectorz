@@ -316,7 +316,7 @@ L'ordre est celui du plan. Elles reprennent la fiche 0165, l'ancien MVP du contr
 **Tranche 1 — le mesureur, la cloche et la vue.**
 
 1. [Une métrique se déclare, et sa sonde se prouve par un cas rouge](../../features/done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md) (P1)
-2. [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](../../features/20261212140709207_promesse-de-retro-et-verdict.md) (P1)
+2. [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](../../features/done/20261212140709207_promesse-de-retro-et-verdict.md) (P1)
 3. [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](../../features/20261212140709314_mesure-a-la-cloture-et-cloche.md) (P1)
 4. [Mission control montre les promesses et les métriques en place](../../features/20261212140709423_mission-control-page-mesures.md) (P1, maquette d'abord)
 5. [Les pages Rétro et Règle montrent le verdict à côté de la mesure](../../features/20261212140709528_verdict-a-cote-de-la-mesure.md) (P2, maquette d'abord)
