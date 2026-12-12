@@ -6,7 +6,7 @@ priority: P1
 product: vectorz
 milestone:
 labels: [observabilite]
-status: idea
+status: ready
 blocked:
 pr:
 evidence: none # plomberie de mesure ; l'écran est la fiche 0056
@@ -95,3 +95,4 @@ Puis fermer un sprint dans un worktree et lire `tokens.totalTokens` dans le JSON
   sauf la lecture des transcripts. Le corps d'origine proposait un nouveau port `MetricSink` vers
   `.quality/` ; le module `sprint-metrics` a été construit autrement depuis. Le corps d'origine reste
   dans l'historique git. Drapeau `deferred` retiré : la correction est petite et concrète.
+- 2026-12-12 — Passée « prête » sur décision du PO (« oui, corrige la mesure des jetons ici »), contrôle d'entrée vert.
