@@ -348,7 +348,7 @@ describe('board show --json — sur le vrai dépôt', () => {
     expect(real.comptes.idees + real.comptes.parkees).toBeLessThanOrEqual(real.counts.idea ?? 0);
   });
 
-  it('la prochaine coupe compte les fiches ajoutées à features/done/ depuis la dernière étiquette (commande git de la fiche)', () => {
+  it('la prochaine coupe compte les fiches livrées ajoutées à features/done/ depuis la dernière étiquette (commande git de la fiche)', () => {
     const coupe = boardShowData(repoRoot).versions.prochaineCoupe;
     expect(coupe.derniereEtiquette).not.toBeNull();
     const out = spawnSync(
@@ -356,7 +356,13 @@ describe('board show --json — sur le vrai dépôt', () => {
       ['-C', repoRoot, 'log', '--no-renames', '--diff-filter=A', '--name-only', '--pretty=format:', `${coupe.derniereEtiquette}..HEAD`, '--', 'features/done'],
       { encoding: 'utf8' },
     ).stdout;
-    expect(coupe.nombre).toBe(out.split('\n').filter((l) => l.endsWith('.md')).length);
+    // Une fiche remplacée, découpée ou fusionnée entre aussi dans done/, mais elle n'est pas livrée :
+    // la coupe ne la compte pas (coupe.ts, `status !== 'shipped'`). Revue du backlog du 2026-12-12.
+    const livreesAjoutees = out
+      .split('\n')
+      .filter((l) => l.endsWith('.md'))
+      .filter((l) => /^status: shipped$/m.test(readFileSync(join(repoRoot, l), 'utf8')));
+    expect(coupe.nombre).toBe(livreesAjoutees.length);
     expect(coupe.livrees).toHaveLength(coupe.nombre ?? -1);
   });
 
