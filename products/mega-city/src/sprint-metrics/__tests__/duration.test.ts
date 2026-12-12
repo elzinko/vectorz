@@ -78,4 +78,29 @@ describe('computeSprintWindow', () => {
     const window = computeSprintWindow(checkpoints, 'deux');
     expect(window?.startTs).toBe('2026-08-30T09:00:00.000Z');
   });
+
+  describe('heure d’ouverture du sprint (fiche 20261212143926809)', () => {
+    // Le cas vécu : le dernier run du dépôt vient d'une autre session, trois jours avant l'ouverture.
+    const vieuxRun = [{ ts: '2026-12-09T22:43:49.507Z', slug: 'autre-sprint', runId: 'r-vieux' }];
+    const debutVieuxRun = () => '2026-12-09T21:38:23.899Z';
+
+    it('slug absent : un checkpoint qui finit avant l’ouverture n’est pas celui du sprint → null', () => {
+      expect(computeSprintWindow(vieuxRun, 'mon-sprint', debutVieuxRun, 'r-vieux', '2026-12-12T13:55:50Z')).toBeNull();
+    });
+
+    it('slug absent : un checkpoint qui suit l’ouverture date toujours le sprint', () => {
+      const window = computeSprintWindow(vieuxRun, 'mon-sprint', debutVieuxRun, 'r-vieux', '2026-12-09T22:00:00Z');
+      expect(window?.endTs).toBe('2026-12-09T22:43:49.507Z');
+    });
+
+    it('un checkpoint au slug du sprint garde la priorité, même antérieur à l’ouverture', () => {
+      const window = computeSprintWindow(vieuxRun, 'autre-sprint', debutVieuxRun, 'r-vieux', '2026-12-12T13:55:50Z');
+      expect(window?.endTs).toBe('2026-12-09T22:43:49.507Z');
+    });
+
+    it('une ouverture illisible ne change rien', () => {
+      const window = computeSprintWindow(vieuxRun, 'mon-sprint', debutVieuxRun, 'r-vieux', 'pas-une-date');
+      expect(window?.endTs).toBe('2026-12-09T22:43:49.507Z');
+    });
+  });
 });

@@ -3,7 +3,15 @@ import { summarizeBlockages, summarizeIntegrations, summarizePrRetouches, summar
 import { parseSprintLot } from './domain/lot.js';
 import { buildSprintReport } from './domain/report.js';
 import { attributeTokens } from './domain/tokens.js';
-import { OPENING_DATED_NOTE, type ReviewMode, type SprintReport, UNDATED_NOTE } from './domain/types.js';
+import {
+  OPENING_DATED_MEASURED_NOTE,
+  OPENING_DATED_NOTE,
+  type ReviewMode,
+  type SprintReport,
+  type SprintWindow,
+  type TokensSummary,
+  UNDATED_NOTE,
+} from './domain/types.js';
 import type { JournalSource } from './ports/JournalSource.js';
 import type { RepoSource } from './ports/RepoSource.js';
 import type { TranscriptSource, TranscriptSourceOptions } from './ports/TranscriptSource.js';
@@ -57,6 +65,17 @@ function openingWindow(openedAt: string | undefined, closedAt: string) {
 }
 
 /**
+ * Les jetons d'un sprint daté par son ouverture (fiche 20261212143926809) : ceux des transcripts DANS la
+ * fenêtre. Aucun relevé dedans → « non mesurés », jamais le total de toute la session ni un faux zéro.
+ */
+function openingTokens(input: CollectSprintReportInput, transcript: TranscriptSource, window: SprintWindow): TokensSummary {
+  const events = transcript.listUsageEvents(input.projectRoot, { ...input.transcriptOptions, window });
+  const measured = attributeTokens(events, window);
+  if (measured.grain === 'sprint' && measured.totalTokens > 0) return { ...measured, note: OPENING_DATED_MEASURED_NOTE };
+  return { grain: 'session', inputTokens: 0, outputTokens: 0, cacheRead: 0, cacheCreation: 0, totalTokens: 0, note: OPENING_DATED_NOTE };
+}
+
+/**
  * Composant DÉTERMINISTE (fiche 20260826082120062) : rejouer la collecte sur
  * les mêmes fixtures produit les mêmes chiffres. Orchestre les 3 ports à
  * travers le domaine pur — zéro logique métier ici.
@@ -77,6 +96,7 @@ export function collectSprintReport(input: CollectSprintReportInput, ports: Spri
     input.slug,
     (runId) => ports.journal.runStartedTs(input.projectRoot, runId),
     currentRunId,
+    input.openedAt,
   );
   if (window === null) {
     if (!input.allowUndated) {
@@ -89,12 +109,12 @@ export function collectSprintReport(input: CollectSprintReportInput, ports: Spri
     }
     const opened = openingWindow(input.openedAt, generatedAt);
     if (opened !== null) {
-      // Daté par l'ouverture seule : durée connue, jetons non mesurés (dits, jamais un faux zéro).
+      // Daté par l'ouverture seule : durée connue ; jetons lus dans cette fenêtre, sinon dits non mesurés.
       return buildSprintReport({
         slug: input.slug,
         product: input.product,
         window: opened,
-        tokens: { grain: 'session', inputTokens: 0, outputTokens: 0, cacheRead: 0, cacheCreation: 0, totalTokens: 0, mode: input.reviewMode, note: OPENING_DATED_NOTE },
+        tokens: { ...openingTokens(input, ports.transcript, opened), mode: input.reviewMode },
         shippedFeatures: { count: 0, ids: [] },
         blockages: { count: 0, events: [] },
         prRetouches: { total: 0, sansRetouche: 0, indetermine: 0 },

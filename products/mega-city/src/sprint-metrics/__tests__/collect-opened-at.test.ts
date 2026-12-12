@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { StubJournalSource, StubRepoSource, StubTranscriptSource } from '../adapters/stubs.js';
 import { collectSprintReport } from '../collect.js';
 import { renderSprintReportMarkdown } from '../domain/render.js';
+import { OPENING_DATED_MEASURED_NOTE, OPENING_DATED_NOTE } from '../domain/types.js';
 
 // Fiche 20261201102628614 : l'outil date le sprint lui-même (heure d'ouverture posée par `sprint start`),
 // même quand aucune supervision n'est branchée.
@@ -48,5 +49,30 @@ describe('collectSprintReport — sprint daté par son ouverture', () => {
     ]);
     const report = collectSprintReport({ ...base, openedAt: '2026-12-01T10:00:00.000Z' }, { ...sansSupervision, journal });
     expect(report.duration.ms).toBe(3600 * 1000);
+  });
+
+  describe('le dernier run du dépôt vient d’une autre session, avant l’ouverture (fiche 20261212143926809)', () => {
+    const vieuxRun = new StubJournalSource([{ ts: '2026-12-01T07:00:00.000Z', slug: 'autre-sprint', runId: 'r-vieux' }], [], '2026-12-01T06:00:00.000Z');
+    const ouverture = { ...base, openedAt: '2026-12-01T10:00:00.000Z' };
+
+    it('la fenêtre part de l’ouverture, et les jetons sont ceux des transcripts dans cette fenêtre', () => {
+      const transcript = new StubTranscriptSource([
+        { ts: '2026-12-01T06:30:00.000Z', sessionId: 's1', inputTokens: 999, outputTokens: 999 }, // pendant le vieux run
+        { ts: '2026-12-01T11:00:00.000Z', sessionId: 's1', inputTokens: 100, outputTokens: 20 },
+      ]);
+      const report = collectSprintReport(ouverture, { ...sansSupervision, journal: vieuxRun, transcript });
+      expect(report.window).toEqual({ startTs: '2026-12-01T10:00:00.000Z', endTs: '2026-12-01T12:30:00.000Z' });
+      expect(report.tokens).toMatchObject({ grain: 'sprint', totalTokens: 120, note: OPENING_DATED_MEASURED_NOTE });
+      const enClair = renderSprintReportMarkdown(report).split('## En clair')[1]?.split('##')[0] ?? '';
+      expect(enClair).toContain('**120 tokens**');
+      expect(enClair).toContain('ne sont **pas mesurés**');
+    });
+
+    it('aucun relevé dans la fenêtre : jetons non mesurés, jamais le total de la session', () => {
+      const transcript = new StubTranscriptSource([{ ts: '2026-12-01T06:30:00.000Z', sessionId: 's1', inputTokens: 999, outputTokens: 999 }]);
+      const report = collectSprintReport(ouverture, { ...sansSupervision, journal: vieuxRun, transcript });
+      expect(report.tokens).toMatchObject({ grain: 'session', totalTokens: 0, note: OPENING_DATED_NOTE });
+      expect(renderSprintReportMarkdown(report)).not.toMatch(/\*\*0 tokens\*\*/);
+    });
   });
 });

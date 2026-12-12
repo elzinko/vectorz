@@ -23,12 +23,17 @@ export interface SprintCheckpoint {
  *
  * Retourne `null` quand rien ne date ce sprint : aucun checkpoint du tout, ou — faute de slug — le run
  * courant n'en porte aucun. `close` tombe alors sur son rapport NON DATÉ (lot seulement), rapide.
+ *
+ * `openedAt` (l'heure notée par `sprint start`) écarte aussi le checkpoint pris faute de slug quand il
+ * se termine AVANT l'ouverture : le « run courant » est alors celui d'une autre session, des jours plus
+ * tôt (fiche 20261212143926809). Un checkpoint au slug du sprint garde toujours la priorité.
  */
 export function computeSprintWindow(
   checkpoints: readonly SprintCheckpoint[],
   slug: string,
   runStart?: (runId: string) => string | undefined,
   currentRunId?: string,
+  openedAt?: string,
 ): SprintWindow | null {
   const sorted = [...checkpoints].sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0));
   if (sorted.length === 0) return null;
@@ -44,6 +49,7 @@ export function computeSprintWindow(
       }
     }
     if (idx === -1) return null; // le run courant n'a aucun checkpoint de sprint → non daté
+    if (endsBeforeOpening(sorted[idx].ts, openedAt)) return null; // checkpoint d'avant ce sprint → pas le sien
   }
 
   const end = sorted[idx];
@@ -52,4 +58,11 @@ export function computeSprintWindow(
   const startTs = previous?.ts ?? runStart?.(end.runId) ?? endTs;
   const durationMs = Math.max(0, Date.parse(endTs) - Date.parse(startTs));
   return { startTs, endTs, durationMs };
+}
+
+/** Vrai quand le checkpoint finit avant l'ouverture lisible du sprint. Une ouverture absente ou illisible ne dit rien. */
+function endsBeforeOpening(checkpointTs: string, openedAt: string | undefined): boolean {
+  if (openedAt === undefined) return false;
+  const opening = Date.parse(openedAt);
+  return !Number.isNaN(opening) && Date.parse(checkpointTs) < opening;
 }

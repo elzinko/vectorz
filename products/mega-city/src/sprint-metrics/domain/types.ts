@@ -52,6 +52,14 @@ export const UNDATED_NOTE = 'fenêtre de supervision absente — durée et token
  */
 export const OPENING_DATED_NOTE = "supervision absente — durée datée par l'ouverture du sprint, jetons non mesurés";
 
+/**
+ * La mention d'un sprint daté par son OUVERTURE dont les jetons, eux, sont lus dans les transcripts de
+ * cette fenêtre (fiche 20261212143926809). Le rendu la traite comme `OPENING_DATED_NOTE` pour les fiches,
+ * blocages et PR, qu'il dit toujours non mesurés.
+ */
+export const OPENING_DATED_MEASURED_NOTE =
+  "aucun point de passage de supervision pour ce sprint — durée datée par son ouverture, jetons lus dans les transcripts";
+
 export interface ShippedFeaturesSummary {
   count: number;
   ids: string[];

@@ -1,4 +1,4 @@
-import { type LotResult, OPENING_DATED_NOTE, type SprintReport, UNDATED_NOTE } from './types.js';
+import { type LotResult, OPENING_DATED_MEASURED_NOTE, OPENING_DATED_NOTE, type SprintReport, UNDATED_NOTE } from './types.js';
 
 function fmtDuration(ms: number): string {
   const totalMinutes = Math.round(ms / 60_000);
@@ -51,7 +51,7 @@ export function renderSprintReportMarkdown(report: SprintReport): string {
   lines.push('## En clair');
   lines.push('');
   const undated = report.tokens.note === UNDATED_NOTE;
-  const openingDated = report.tokens.note === OPENING_DATED_NOTE;
+  const openingDated = report.tokens.note === OPENING_DATED_NOTE || report.tokens.note === OPENING_DATED_MEASURED_NOTE;
   if (undated) {
     // Non daté : aucune mesure n'a eu lieu. On le dit d'emblée, jamais par des zéros (fiche 20261101131506082).
     lines.push(
