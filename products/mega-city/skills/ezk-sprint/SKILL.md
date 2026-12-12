@@ -458,9 +458,15 @@ et son contenu est déjà rapatrié. Sinon, le portier le signale au sprint suiv
 
 **Le projet d'abord.** Lis le bloc « Modèle par agent » de
 `ezk --root "$(git rev-parse --show-toplevel)" config show`. Pour un agent dont la source
-n'est pas `defaut`, passe ce modèle à l'outil Agent (`model: "<id>"`) : c'est le choix du
-projet (`.vectorz/config.yml`, clés `roles` / `modeles` / `agents`). Exemple : vectorz règle
-le niveau performant sur `claude-opus-5-5`.
+n'est pas `defaut`, c'est le choix du projet (`.vectorz/config.yml`, clés `roles` /
+`modeles` / `agents`) : il passe avant le frontmatter. Exemple : vectorz règle le niveau
+performant sur `claude-opus-5-5`.
+
+L'outil Agent de Claude Code n'accepte qu'un alias de famille (`opus`, `sonnet`, `haiku`,
+`fable`), pas un id complet. Passe donc l'alias de la famille du modèle choisi
+(`claude-opus-5-5` → `model: "opus"`). Vérifie ensuite que l'alias désigne bien ce modèle
+dans ta session : c'est le cas quand la session tourne elle-même sur ce modèle. Sinon,
+dis-le en une ligne au checkpoint, avec le modèle réellement employé.
 
 **Sinon, le frontmatter** de chaque agent (`model` / `model_spare`) :
 jugement/PO (`ezk-architect`, `ezk-reviewer`, `ezk-pm`, `ezk-archive`) →

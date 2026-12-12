@@ -29,7 +29,9 @@ modèle Opus le plus récent.
 
 Quand l'appelant délègue :
 
-1. Préférer le modèle **du projet** (`config show`, source ≠ `defaut`), passé à l'outil Agent.
+1. Préférer le modèle **du projet** (`config show`, source ≠ `defaut`). L'outil Agent de
+   Claude Code n'accepte qu'un alias de famille : passe `opus` pour `claude-opus-5-5`, et
+   vérifie que l'alias désigne ce modèle dans la session (sinon, le dire en une ligne).
 2. Sinon, `model` du frontmatter (`claude-opus-4-8`).
 3. Si l'hôte refuse ce modèle → `model_spare` (`sonnet`) + le dire en une ligne.
 4. **Ne jamais** substituer un autre Opus (Opus 5, alias `opus`) « pour dépanner » : seul un
