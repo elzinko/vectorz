@@ -4,7 +4,7 @@
  */
 import type { BlockedEscalationEvent, JournalSource, SprintCheckpointEvent } from '../ports/JournalSource.js';
 import type { MergedPrRecord, RepoSource, ShippedFicheRecord } from '../ports/RepoSource.js';
-import type { TranscriptSource, UsageEvent } from '../ports/TranscriptSource.js';
+import type { TranscriptSource, TranscriptSourceStatus, UsageEvent } from '../ports/TranscriptSource.js';
 
 export class StubJournalSource implements JournalSource {
   constructor(
@@ -33,10 +33,17 @@ export class StubJournalSource implements JournalSource {
 }
 
 export class StubTranscriptSource implements TranscriptSource {
-  constructor(private readonly events: UsageEvent[] = []) {}
+  constructor(
+    private readonly events: UsageEvent[] = [],
+    private readonly status: TranscriptSourceStatus = { location: 'stub', found: true },
+  ) {}
 
   listUsageEvents(): UsageEvent[] {
     return this.events;
+  }
+
+  describeSource(): TranscriptSourceStatus {
+    return this.status;
   }
 }
 

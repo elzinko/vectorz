@@ -122,4 +122,12 @@ describe('collectSprintReport', () => {
     expect(md).not.toMatch(/\b0 min\b|\b0 tokens\b|\*\*0 tokens\*\*/);
     expect(md).toContain('20260826082120062');
   });
+
+  it('aucun transcript trouvé → la note du compte rendu nomme le dossier cherché (fiche 20261008182705779)', () => {
+    const ports = fixturePorts();
+    const absent = new StubTranscriptSource([], { location: '/home/x/.claude/projects/-depot', found: false });
+    const report = collectSprintReport(input, { ...ports, transcript: absent });
+    expect(report.tokens.totalTokens).toBe(0);
+    expect(report.tokens.note).toBe('aucun transcript dans /home/x/.claude/projects/-depot — jetons non mesurés.');
+  });
 });

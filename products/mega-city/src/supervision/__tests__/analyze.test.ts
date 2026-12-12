@@ -22,6 +22,18 @@ describe('analyzeSession (fiche 0104)', () => {
     );
   });
 
+  it('projectPathToClaudeSlug change aussi le point de .claude en tiret, comme Claude Code (fiche 20261008182705779)', () => {
+    // Dossier réel constaté le 2026-12-12 sous ~/.claude/projects pour une session de worktree.
+    expect(
+      projectPathToClaudeSlug('/Users/elzinko/git/bacasable/vectorz/.claude/worktrees/awesome-wiles-fbbedd'),
+    ).toBe('-Users-elzinko-git-bacasable-vectorz--claude-worktrees-awesome-wiles-fbbedd');
+  });
+
+  it('projectPathToClaudeSlug ne garde que lettres, chiffres et tirets', () => {
+    expect(projectPathToClaudeSlug('/tmp/mon_projet v2.1')).toBe('-tmp-mon-projet-v2-1');
+    expect(projectPathToClaudeSlug('C:\\Users\\moi\\depot')).toBe('C--Users-moi-depot');
+  });
+
   it('explique le dogfood 2026-07-29 : start seul → silence_explained + emission_gap', () => {
     const root = tmpProject();
     const runId = '2026-07-29T12-48-47-648Z-2a4f2f22';

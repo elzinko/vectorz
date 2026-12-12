@@ -51,10 +51,30 @@ function sumTokens(events: readonly UsageEvent[]): {
  * `grain: 'session'` avec une note expliquant le repli — jamais un total sprint
  * silencieusement faux.
  */
+/** Où la source a cherché les transcripts, et si cet endroit existe. */
+export interface TranscriptSourceStatus {
+  location: string;
+  found: boolean;
+}
+
+/**
+ * Sans aucun relevé, la note dit où la mesure a cherché : un dossier absent n'est pas un sprint
+ * sans consommation (fiche 20261008182705779 — des semaines de « 0 » muets).
+ */
+function noUsageNote(source: TranscriptSourceStatus): string {
+  return source.found
+    ? `aucun message.usage dans les transcripts de ${source.location} — jetons non mesurés.`
+    : `aucun transcript dans ${source.location} — jetons non mesurés.`;
+}
+
 export function attributeTokens(
   events: readonly UsageEvent[],
   window: { startTs: string; endTs: string },
+  source?: TranscriptSourceStatus,
 ): TokensSummary {
+  if (events.length === 0 && source) {
+    return { grain: 'session', ...sumTokens(events), note: noUsageNote(source) };
+  }
   const inWindow = events.filter((e) => e.ts > window.startTs && e.ts <= window.endTs);
   if (inWindow.length > 0) {
     return { grain: 'sprint', ...sumTokens(inWindow) };

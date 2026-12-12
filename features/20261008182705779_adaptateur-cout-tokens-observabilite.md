@@ -67,11 +67,11 @@ son propre adaptateur. Rien de plus à décider ici.
 
 ## Critères d'acceptation
 
-- [ ] Pour un chemin qui contient `.claude/worktrees/`, le nom de dossier calculé est celui que
+- [x] Pour un chemin qui contient `.claude/worktrees/`, le nom de dossier calculé est celui que
       Claude Code crée (test unitaire sur ce chemin).
-- [ ] Un compte rendu de sprint fermé dans un worktree d'une vraie session porte `totalTokens > 0`.
-- [ ] Sans dossier de transcripts, la note du compte rendu nomme le dossier cherché.
-- [ ] La gate locale est verte.
+- [x] Un compte rendu de sprint fermé dans un worktree d'une vraie session porte `totalTokens > 0`.
+- [x] Sans dossier de transcripts, la note du compte rendu nomme le dossier cherché.
+- [x] La gate locale est verte.
 
 ## Comment vérifier
 
@@ -96,3 +96,4 @@ Puis fermer un sprint dans un worktree et lire `tokens.totalTokens` dans le JSON
   `.quality/` ; le module `sprint-metrics` a été construit autrement depuis. Le corps d'origine reste
   dans l'historique git. Drapeau `deferred` retiré : la correction est petite et concrète.
 - 2026-12-12 — Passée « prête » sur décision du PO (« oui, corrige la mesure des jetons ici »), contrôle d'entrée vert.
+- 2026-12-12 — Livrée. Preuve réelle : le compte rendu calculé sur la session de ce worktree passe de 0 à 5 804 159 jetons (dont 5,77 M de cache lu). Revue ezk-reviewer : GO. Gate : 2902 tests verts.

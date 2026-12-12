@@ -1,6 +1,11 @@
-import { closeSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
-import { findTranscriptFiles } from '../../supervision/analyze.js';
-import type { TranscriptSource, TranscriptSourceOptions, UsageEvent } from '../ports/TranscriptSource.js';
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
+import { findTranscriptFiles, transcriptLocation } from '../../supervision/analyze.js';
+import type {
+  TranscriptSource,
+  TranscriptSourceOptions,
+  TranscriptSourceStatus,
+  UsageEvent,
+} from '../ports/TranscriptSource.js';
 
 function numberOr0(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : 0;
@@ -52,6 +57,11 @@ function peekFirstTs(file: string): string | undefined {
  * brut (domaine) les additionne quand même, donc le total consommé est inchangé.
  */
 export class ClaudeCodeTranscriptSource implements TranscriptSource {
+  describeSource(projectRoot: string, options: TranscriptSourceOptions = {}): TranscriptSourceStatus {
+    const location = transcriptLocation(projectRoot, options);
+    return { location, found: existsSync(location) };
+  }
+
   listUsageEvents(projectRoot: string, options: TranscriptSourceOptions = {}): UsageEvent[] {
     const events: UsageEvent[] = [];
     const window = options.window;

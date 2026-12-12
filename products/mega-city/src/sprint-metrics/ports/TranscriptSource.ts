@@ -1,4 +1,7 @@
 /** Port (DIP) : lecture des `message.usage` (tokens) des transcripts Claude Code. */
+import type { TranscriptSourceStatus } from '../domain/tokens.js';
+
+export type { TranscriptSourceStatus };
 
 export interface UsageEvent {
   ts: string;
@@ -21,4 +24,6 @@ export interface TranscriptSourceOptions {
 
 export interface TranscriptSource {
   listUsageEvents(projectRoot: string, options?: TranscriptSourceOptions): UsageEvent[];
+  /** Où la source cherche, et si l'endroit existe : de quoi nommer le dossier quand rien n'est trouvé. */
+  describeSource(projectRoot: string, options?: TranscriptSourceOptions): TranscriptSourceStatus;
 }

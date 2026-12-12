@@ -120,10 +120,12 @@ export function collectSprintReport(input: CollectSprintReportInput, ports: Spri
     });
   }
 
+  const transcriptOptions = { ...input.transcriptOptions, window };
   const tokens = {
     ...attributeTokens(
-      ports.transcript.listUsageEvents(input.projectRoot, { ...input.transcriptOptions, window }),
+      ports.transcript.listUsageEvents(input.projectRoot, transcriptOptions),
       window,
+      ports.transcript.describeSource(input.projectRoot, transcriptOptions),
     ),
     mode: input.reviewMode, // mode DÉDUIT au rapport (fiche 20261017110956989) — l'attribution reste pure
   };

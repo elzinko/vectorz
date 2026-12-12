@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -59,5 +59,30 @@ describe('ClaudeCodeTranscriptSource (fixture jsonl réelle sur disque)', () => 
     writeFileSync(transcriptPath, '{not json\n', 'utf8');
     const source = new ClaudeCodeTranscriptSource();
     expect(source.listUsageEvents('/fake/project', { transcript: transcriptPath })).toEqual([]);
+  });
+
+  it('trouve les transcripts d’une session de worktree, dont le chemin contient .claude (fiche 20261008182705779)', () => {
+    const projectsDir = mkdtempSync(join(tmpdir(), 'claude-projects-'));
+    const projectRoot = '/Users/moi/depot/.claude/worktrees/ma-session';
+    const sessionDir = join(projectsDir, '-Users-moi-depot--claude-worktrees-ma-session');
+    mkdirSync(sessionDir);
+    writeFileSync(
+      join(sessionDir, 's1.jsonl'),
+      `${line({ type: 'assistant', timestamp: '2026-08-30T09:30:00.000Z', sessionId: 's1', message: { usage: { input_tokens: 7, output_tokens: 3 } } })}\n`,
+      'utf8',
+    );
+    const source = new ClaudeCodeTranscriptSource();
+    expect(source.describeSource(projectRoot, { claudeProjectsDir: projectsDir })).toEqual({ location: sessionDir, found: true });
+    const [event] = source.listUsageEvents(projectRoot, { claudeProjectsDir: projectsDir });
+    expect(event).toMatchObject({ inputTokens: 7, outputTokens: 3 });
+  });
+
+  it('dit le dossier cherché quand il n’existe pas', () => {
+    const projectsDir = mkdtempSync(join(tmpdir(), 'claude-projects-'));
+    const source = new ClaudeCodeTranscriptSource();
+    expect(source.describeSource('/nulle/part', { claudeProjectsDir: projectsDir })).toEqual({
+      location: join(projectsDir, '-nulle-part'),
+      found: false,
+    });
   });
 });

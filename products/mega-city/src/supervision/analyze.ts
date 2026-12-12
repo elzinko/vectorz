@@ -83,11 +83,15 @@ function countTypes(events: JournalEvent[]): Record<string, number> {
   return counts;
 }
 
-/** Encode un chemin absolu comme slug Claude Code / Cursor (`~/.claude/projects/…`). */
+/**
+ * Encode un chemin absolu comme le nom de dossier que Claude Code crée sous `~/.claude/projects/`.
+ * Claude Code ne garde que lettres, chiffres et tirets : tout autre caractère devient un tiret.
+ * `/Users/foo/bar` → `-Users-foo-bar` ; `/x/.claude/worktrees/w` → `-x--claude-worktrees-w`.
+ * Ne remplacer que les `/` laissait le point de `.claude` : aucune session de worktree n'était
+ * trouvée, et les jetons d'un sprint valaient zéro (fiche 20261008182705779).
+ */
 export function projectPathToClaudeSlug(projectRoot: string): string {
-  const normalized = projectRoot.replace(/\\/g, '/');
-  // Claude Code : /Users/foo/bar → -Users-foo-bar
-  return normalized.replace(/\//g, '-');
+  return projectRoot.replace(/[^A-Za-z0-9-]/g, '-');
 }
 
 export function defaultClaudeProjectsDir(): string {
@@ -186,16 +190,24 @@ function extractToolCallsFromTranscript(
   return calls;
 }
 
+/** Où chercher les transcripts d'un projet : le fichier imposé, sinon le dossier de Claude Code. */
+export function transcriptLocation(
+  projectRoot: string,
+  options: { transcript?: string; claudeProjectsDir?: string } = {},
+): string {
+  if (options.transcript) return options.transcript;
+  return join(options.claudeProjectsDir ?? defaultClaudeProjectsDir(), projectPathToClaudeSlug(projectRoot));
+}
+
 export function findTranscriptFiles(
   projectRoot: string,
   options: { transcript?: string; claudeProjectsDir?: string } = {},
 ): string[] {
+  const location = transcriptLocation(projectRoot, options);
   if (options.transcript) {
-    return existsSync(options.transcript) ? [options.transcript] : [];
+    return existsSync(location) ? [location] : [];
   }
-  const projectsDir = options.claudeProjectsDir ?? defaultClaudeProjectsDir();
-  const slug = projectPathToClaudeSlug(projectRoot);
-  const dir = join(projectsDir, slug);
+  const dir = location;
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith('.jsonl'))

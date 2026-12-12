@@ -73,4 +73,21 @@ describe('attributeTokens', () => {
     const result = attributeTokens([], window);
     expect(result).toEqual({ grain: 'session', inputTokens: 0, outputTokens: 0, cacheRead: 0, cacheCreation: 0, totalTokens: 0, note: expect.any(String) });
   });
+
+  it('aucun relevé et dossier absent → la note nomme le dossier cherché (fiche 20261008182705779)', () => {
+    const result = attributeTokens([], window, { location: '/home/x/.claude/projects/-depot', found: false });
+    expect(result.totalTokens).toBe(0);
+    expect(result.note).toBe('aucun transcript dans /home/x/.claude/projects/-depot — jetons non mesurés.');
+  });
+
+  it('aucun relevé mais dossier présent → la note dit que les transcripts sont sans usage', () => {
+    const result = attributeTokens([], window, { location: '/home/x/.claude/projects/-depot', found: true });
+    expect(result.note).toBe('aucun message.usage dans les transcripts de /home/x/.claude/projects/-depot — jetons non mesurés.');
+  });
+
+  it('des relevés présents → l’état de la source ne change rien au calcul', () => {
+    const events = [{ ts: '2026-08-30T09:30:00.000Z', sessionId: 's1', inputTokens: 100, outputTokens: 50 }];
+    const status = { location: '/ailleurs', found: true };
+    expect(attributeTokens(events, window, status)).toEqual(attributeTokens(events, window));
+  });
 });
