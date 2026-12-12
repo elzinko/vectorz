@@ -16,12 +16,25 @@ Cursor n'est qu'un hôte de délégation éventuel.
 > **éviter Opus 5**, le frontmatter porte l'id complet `claude-opus-4-8`
 > ([model-config](https://code.claude.com/docs/en/model-config)).
 
+### Le projet peut choisir un autre modèle
+
+Le tableau ci-dessus donne le **défaut de la méthode**. Un projet le change dans
+`.vectorz/config.yml`, par la commande `ezk config modeles set <niveau> <modèle> [effort]`
+(ou `roles` / `agents`). `ezk config show` affiche alors la source `projet`.
+
+Exemple : vectorz règle le niveau performant sur `claude-opus-5-5`, effort élevé
+(décision PO du 2026-12-12). Opus 5.5 coûte 20 % de moins par jeton qu'Opus 4.8
+(4 $ / 20 $ le million contre 5 $ / 25 $), avec le même découpage en jetons. C'est aussi le
+modèle Opus le plus récent.
+
 Quand l'appelant délègue :
 
-1. Préférer `model` du frontmatter (`claude-opus-4-8`).
-2. Si l'hôte refuse 4.8 → `model_spare` (`sonnet`) + le dire en une ligne.
-3. **Ne jamais** substituer Opus 5 / `claude-opus-5` / alias `opus` « pour dépanner ».
-4. **Cursor Task** : mappe vers le slug catalogue **`claude-opus-4-8-thinking-high`**
+1. Préférer le modèle **du projet** (`config show`, source ≠ `defaut`), passé à l'outil Agent.
+2. Sinon, `model` du frontmatter (`claude-opus-4-8`).
+3. Si l'hôte refuse ce modèle → `model_spare` (`sonnet`) + le dire en une ligne.
+4. **Ne jamais** substituer un autre Opus (Opus 5, alias `opus`) « pour dépanner » : seul un
+   réglage du projet change de modèle.
+5. **Cursor Task** : mappe vers le slug catalogue **`claude-opus-4-8-thinking-high`**
    (ou équivalent 4.8 listé) ; sinon spare → Sonnet. **Grok / autres familles**
    uniquement sur demande humaine explicite.
 

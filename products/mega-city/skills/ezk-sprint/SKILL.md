@@ -456,9 +456,16 @@ et son contenu est déjà rapatrié. Sinon, le portier le signale au sprint suiv
 
 ### Modèle des sous-agents (fiche 0181)
 
-Honore le frontmatter de chaque agent (`model` / `model_spare`) :
+**Le projet d'abord.** Lis le bloc « Modèle par agent » de
+`ezk --root "$(git rev-parse --show-toplevel)" config show`. Pour un agent dont la source
+n'est pas `defaut`, passe ce modèle à l'outil Agent (`model: "<id>"`) : c'est le choix du
+projet (`.vectorz/config.yml`, clés `roles` / `modeles` / `agents`). Exemple : vectorz règle
+le niveau performant sur `claude-opus-5-5`.
+
+**Sinon, le frontmatter** de chaque agent (`model` / `model_spare`) :
 jugement/PO (`ezk-architect`, `ezk-reviewer`, `ezk-pm`, `ezk-archive`) →
-**`claude-opus-4-8`** (+ spare `sonnet`) — **jamais** l'alias `opus` ni Opus 5 ;
+**`claude-opus-4-8`** (+ spare `sonnet`) — **jamais** l'alias `opus`, ni un autre Opus
+que le projet n'a pas réglé ;
 mécanique (`ezk-dev`, `ezk-qa`, `ezk-steward`) → **`sonnet`**.
 Hôte Cursor : slug **`claude-opus-4-8-thinking-high`** (ou 4.8 listé) ; sinon spare.
 Grok / autres familles **seulement** si l'humain le demande. Détail :
