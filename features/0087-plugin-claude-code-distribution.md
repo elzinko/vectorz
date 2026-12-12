@@ -2,7 +2,7 @@
 id: 0087
 title: Distribuer le catalogue vectorz en plugin Claude Code (cap plugin + marketplace + versionnage)
 type: feature
-priority: P1
+priority: P3
 product: mega-city
 milestone: parked
 epic:
@@ -354,7 +354,7 @@ qu'à supposer.
   - **[0186](0186-skema-versioning-migrations-skills-deployees.md)** — propagation des MAJ *breaking* : traite les
     **données/schéma** là où 0087 traite le **code + la version**. Un plugin versionné donne
     à 0186 le `VERSION` qu'elle postule.
-  - **cop1 [0050](0050-release-pastille-dogfooding.md)** — canal de release +
+  - **cop1 [0050](done/0050-release-pastille-dogfooding.md)** — canal de release +
     pastille de MAJ au niveau vectorz. **Dépendance de conception** : si 0050 définit la version
     figée de vectorz, 0087 s'y branche.
   - **racine 0062 / 0063** — le **front** de la distribution côté Moniteur : lister les projets
@@ -379,3 +379,4 @@ qu'à supposer.
   reprise** : (a) le PO décide d'ouvrir la distribution à d'autres, ET (b) le socle amont
   vocabulaire + topologie (motif de fermeture de #37) est stabilisé. La branche reste sur
   `origin/` : aucune suppression, reprise = rouvrir/rebaser la PR le moment venu.
+- 2026-12-12 — Revue du backlog. Gardée, passée en P3. La distribution reste « plus tard » : le produit n'est pas public.

@@ -169,7 +169,7 @@ chacune référençant cette fiche + ADR-074 + ADR-079 + la maquette. Cette fich
 ## Décisions prises (PO, 2026-10-18)
 
 1. **La parente est dé-zombifiée, pas dé-parquée.** La fiche
-   [Unifier les tableaux de bord](../20261007135620590_refondre-vue-supervision-moniteur-lisible.md)
+   [Unifier les tableaux de bord](20261007135620590_refondre-vue-supervision-moniteur-lisible.md)
    repasse en `milestone: board`, son `blocked:` périmé est vidé, et elle porte un bandeau
    « réalisé » : ses surfaces sont livrées, elle reste le **document de design** (cité par ADR-074 et
    8 fiches livrées), le branchement données est repris ici. Pas d'archivage vers `done/` : il

@@ -92,3 +92,4 @@ capture cop1 §7) :
 - Preuve d'agnosticité (double-émetteur) : différée — critère de sortie à ajouter à la fiche vectorz 0038 à son tirage, pas une dépendance de cette fiche. Le « test n°1 » (retrait BMAD) est reconnu trivialement vide tant que le BMAD résiduel n'implémente pas le contrat — reformulation ou greffe réelle avant E4 = choix de scope PO.
 - Ne rouvre PAS le gel supervisabilité : lecture seule de `.supervision`, écriture dans `.improvement/` uniquement (deux fichiers à writer unique, ADR-030 Décision A2 — à ratifier).
 - FR59, policy d'autonomie, validateur replay complet, métrologie tokens pilote : fiche parking dédiée.
+- 2026-12-12 — Revue du backlog. Le PO : « toujours une super idée, mais complexe ; il faut itérer dessus pour voir ce que ça peut donner ». Prochaine étape : une session d'exploration, pas un build. Elle porte aussi la fiche 20260813131259846 (les garde-fous du contrat).

@@ -5,8 +5,8 @@ type: feature
 priority: P1
 product: vectorz
 milestone: parked
-status: idea
-pr:
+status: superseded
+pr: "superseded — repris par 20261209070037936 (l’écran dit quel commit il lit) et par la coupe de version (ezk release, version tag)"
 created: 2026-07-18
 labels: [installation]
 ---
@@ -30,7 +30,7 @@ Les briques amont existent déjà — il manque le maillon du milieu :
   §1, plan LIVRAISON) : **D1** pas de migration à chaud, jamais · **D2** adoption aux
   frontières de jalon · **D11** l'éligibilité de MAJ appartient à la méthode
   (`adopt_version` seulement si `upgrade_ok`).
-- 🟡 **Banc cobaye** ([0041](done/0041-cobaye-banc-test-rapide.md), ready) : le banc qui
+- 🟡 **Banc cobaye** ([0041](0041-cobaye-banc-test-rapide.md), ready) : le banc qui
   consommera ces versions figées.
 - ❌ **Le canal de release + la pastille** : cette fiche.
 
@@ -82,7 +82,7 @@ self-hosting au quotidien ».
   0047 = la **réflexion** migration réflexive (P3, idea, vise ADR+article) ; mega-city
   0007 = invariants de règles ; capture 13/07 = la **doctrine**. Aucune fiche ne portait
   le canal + la pastille.
-- **Lien mega-city [0087](0087-plugin-claude-code-distribution.md)**
+- **Lien mega-city [0087](../0087-plugin-claude-code-distribution.md)**
   (distribuer le catalogue en plugin Claude Code) : **dépendance de conception**. 0087 a besoin
   d'une version identifiable pour son `plugin.json` et pose frontalement la question laissée en
   réserve par ADR-023 (option D) / ADR-025 §2 — *version alignée sur le tag umbrella, ou version

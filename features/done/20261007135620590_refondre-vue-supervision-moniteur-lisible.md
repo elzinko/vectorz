@@ -9,7 +9,7 @@ version:
 labels: [supervision, moniteur, cockpit, board, dashboard, lisibilite, ux]
 status: split
 blocked:
-pr:
+pr: "split — son travail est livré par ses fiches filles (voir les notes)"
 evidence: before-after
 created: 2026-10-07
 ---
@@ -18,17 +18,17 @@ created: 2026-10-07
 
 > **Statut : réalisé (document de design, plus un travail en attente).** Les sept surfaces de
 > cette maquette sont **livrées** (milestone `board`, v0.17/v0.18) ; le modèle est gravé dans
-> [ADR-074](../docs/adr/ADR-074-board-unifie-run-moments-fiches-deux-portees-config.md) et
-> [ADR-079](../docs/adr/ADR-079-run-et-session-deux-entites-multi-llm.md). Le **seul reste** —
+> [ADR-074](../../docs/adr/ADR-074-board-unifie-run-moments-fiches-deux-portees-config.md) et
+> [ADR-079](../../docs/adr/ADR-079-run-et-session-deux-entites-multi-llm.md). Le **seul reste** —
 > brancher le board sur les vraies données au lieu de l'échantillon — est repris par la fiche
-> [Brancher le board web sur les vraies données](done/20261018121537582_brancher-board-web-vraies-donnees.md)
+> [Brancher le board web sur les vraies données](20261018121537582_brancher-board-web-vraies-donnees.md)
 > (v0.24.0). Cette fiche-ci n'est plus parkée : elle reste **le document de design** (maquette +
 > specs), cité par l'ADR et les tranches livrées, pas un chantier dormant.
 
 **En clair.** On remplace les **trois tableaux de bord éparpillés** par **un seul**, pour piloter la méthode d'un coup d'œil. On l'a conçu par **maquette** : plusieurs itérations, départagée par des agents UX puis validée par le PO. La maquette est la **référence** de ce qu'on construit. Cette fiche **enregistre le design validé**. Elle est trop grosse pour un sprint : on la **découpe** en fiches filles avant de coder (voir plus bas).
 
 La maquette (référence) :
-- dans le dépôt : [docs/maquettes/board-ezk-dashboard.html](../docs/maquettes/board-ezk-dashboard.html)
+- dans le dépôt : [docs/maquettes/board-ezk-dashboard.html](../../docs/maquettes/board-ezk-dashboard.html)
 - version interactive, pour le PO : https://claude.ai/artifact/FBouL8J1ojp75rBLfNLUGF
 
 **Si tu arrives frais.** Le produit concerné est **cop1**, la webapp qui observe les projets de la méthode. Aujourd'hui elle a trois écrans séparés : le **Moniteur** (les runs), le **cockpit** (les projets et leur config), et **ezk:map / board** (le plan et l'avancement). On les fond en un seul « board ». Trois mots-clés : un **run** est une session de la méthode ; un run contient des **moments** (les étapes : grooming, sprint, rétro…) ; chaque moment traite des **fiches**.
@@ -122,13 +122,13 @@ pnpm --dir products/cop1/packages/web build
 | Fiches | kanban/liste + filtre par catégorie de version | surfaces fiches existantes |
 | Chronologie | frise condensée + filtres | socle moments |
 | Config projet | lancement/qualité/intégration + modèle par rôle | la fille « config outil » |
-| Config outil (globale) + mapping tier→modèle | page ⚙, IDE, défauts, mapping éditable, indirection | **tranche [20261013132218656](done/20261013132218656_config-outil-page-reglage-mapping.md)** (découpée du moteur 20261002205205417 le 2026-10-13) |
+| Config outil (globale) + mapping tier→modèle | page ⚙, IDE, défauts, mapping éditable, indirection | **tranche [20261013132218656](20261013132218656_config-outil-page-reglage-mapping.md)** (découpée du moteur 20261002205205417 le 2026-10-13) |
 | Ajout de projet | assistant de démarrage | config projet + outil |
 
 Deux fiches voisines à **relier** (affichages du même board, pas des doublons) :
-- « cop1 — afficher les itérations lancées avec leurs paramètres » : [20260906142654370](done/20260906142654370_cop1-afficher-iterations-lancees-parametres.md) (v0.15).
-- « une page : une ligne par projet » : [20261002115451451](20261002115451451_page-une-ligne-par-projet.md) (cockpit).
-- « viz qualité par PR » : [0056](0056-viz-qualite-mission-control.md).
+- « cop1 — afficher les itérations lancées avec leurs paramètres » : [20260906142654370](20260906142654370_cop1-afficher-iterations-lancees-parametres.md) (v0.15).
+- « une page : une ligne par projet » : [20261002115451451](../20261002115451451_page-une-ligne-par-projet.md) (cockpit).
+- « viz qualité par PR » : [0056](../0056-viz-qualite-mission-control.md).
 
 ## Glossaire
 
@@ -150,10 +150,10 @@ Deux fiches voisines à **relier** (affichages du même board, pas des doublons)
   - **run → moments → fiches** comme hiérarchie de navigation ;
   - config à **deux portées** ; le mapping tier→modèle est **au niveau de l'outil** (sinon le projet casse dans un autre IDE) ;
   - 3 tiers figés ; défaut + surcharges par rôle ; surcharge projet **en réserve**.
-- **Dépendances données (socle).** Pour que l'activité et les coûts soient **vrais**, le journal doit enregistrer les moments par run et par fiche, et les tokens. Le socle est **livré** : [catalogue des moments](done/20261004101755756_contrat-bus-catalogue-moments.md) (v0.7). Les tokens par fiche/sprint/version relèvent du cluster métriques : [0052](0052-socle-metrique-port-adaptateur-silo.md), [0055](0055-kpi-agreges-commit-pr-sprint-version.md).
-- **Process view.** Le graphe du process s'appuie sur les étapes déclarées ; leur complétude déterministe est le sujet de [20260830110131228](20260830110131228_schema-etapes-skill-configurables.md) (étapes comme données). La pose des fiches sur le schéma est déjà livrée : [20261002115451315](done/20261002115451315_fiches-sur-le-process-avec-session.md).
+- **Dépendances données (socle).** Pour que l'activité et les coûts soient **vrais**, le journal doit enregistrer les moments par run et par fiche, et les tokens. Le socle est **livré** : [catalogue des moments](20261004101755756_contrat-bus-catalogue-moments.md) (v0.7). Les tokens par fiche/sprint/version relèvent du cluster métriques : [0052](../0052-socle-metrique-port-adaptateur-silo.md), [0055](../0055-kpi-agreges-commit-pr-sprint-version.md).
+- **Process view.** Le graphe du process s'appuie sur les étapes déclarées ; leur complétude déterministe est le sujet de [20260830110131228](../20260830110131228_schema-etapes-skill-configurables.md) (étapes comme données). La pose des fiches sur le schéma est déjà livrée : [20261002115451315](20261002115451315_fiches-sur-le-process-avec-session.md).
 - **Produit & version.** Un seul backlog, un seul train ; le produit est le champ `product:` (ici **cop1**). Version pressentie : **v0.15 « Voir les runs »**, ou une version UX dédiée. **Décision PO.**
-- **Chevauchement config/modèle** — résolu le 2026-10-13 : le moteur 20261002205205417 a été découpé en trois tranches v0.17 — [schéma/résolveur](done/20261013132218242_config-modeles-schema-et-resolveur-pur.md), [pointeurs/CLI](done/20261013132218451_config-modeles-pointeurs-et-cli.md), et la [page ⚙ config outil](done/20261013132218656_config-outil-page-reglage-mapping.md). Pas de duplication : le board affiche, le moteur calcule.
+- **Chevauchement config/modèle** — résolu le 2026-10-13 : le moteur 20261002205205417 a été découpé en trois tranches v0.17 — [schéma/résolveur](20261013132218242_config-modeles-schema-et-resolveur-pur.md), [pointeurs/CLI](20261013132218451_config-modeles-pointeurs-et-cli.md), et la [page ⚙ config outil](20261013132218656_config-outil-page-reglage-mapping.md). Pas de duplication : le board affiche, le moteur calcule.
 - Référence « ce qui se lit » (page rapide des 32 runs, PO) : https://claude.ai/artifact/5EevcXyhCQ14AEqnr3HEte
 - **2026-10-27 : retirée de la tête du plan (statut `split`).** Son travail est livré : les 7 surfaces
   par les tranches sœurs de la milestone `board` (v0.17/v0.18), et le seul reste — brancher le board

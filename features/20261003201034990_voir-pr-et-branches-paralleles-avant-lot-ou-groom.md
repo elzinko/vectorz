@@ -57,3 +57,4 @@ pnpm --dir products/mega-city test
 - Née de la rétro de l'itération V0.5 (capture `docs/captures/2026-10-03-retro-iteration-v0-5.md`), ralliée par les quatre lentilles. Retenue par
   choix délégué du PO à l'agent, P1. Traite la note de carnet sur les groomings parallèles.
 - 2026-10-27 : raison blocked: passée à `oversized` ; contexte d'origine déplacé de la valeur : parké hors version par auto-groom le 2026-10-17
+- 2026-12-12 — Décision PO : d'accord, à condition de réutiliser l'outillage de la méthode plutôt que d'écrire un nouveau scanner. Deux briques existent : le portier (`ezk-sprint/scripts/check.sh`) liste déjà les worktrees voisins et leurs dossiers modifiés ; `ezk forge changes` est le guichet unique vers les PR (ADR-0061). La vérification avant un groom s'écrit au-dessus d'eux, comme une fonction partagée par `ezk run context` et `groom`.

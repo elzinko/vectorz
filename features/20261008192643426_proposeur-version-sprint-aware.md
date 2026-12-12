@@ -1,71 +1,59 @@
 ---
 id: "20261008192643426"
-title: Proposer la version d'une fiche, sans entrer en conflit avec les sprints en cours
+title: "Proposer la milestone d'une nouvelle fiche et sa place dans le plan"
 type: feature
 priority: P1
 product: mega-city
 status: idea
-blocked: deferred
+blocked:
 pr:
 evidence: none # commande/règle de méthode, sans écran
 created: 2026-10-08
 ---
 
-# 20261008192643426 — Proposeur de version (sprint-aware)
+# 20261008192643426 — Proposer la milestone d'une nouvelle fiche et sa place dans le plan
 
-**En clair.** Quand tu ajoutes ou groomes une fiche, rien ne te dit dans quelle version la ranger.
-Tu voudrais que la méthode te le **propose**, en regardant les versions existantes. Et qu'elle
-**évite** les versions déjà prises par un sprint en cours — elle proposerait plutôt une version
-ultérieure.
+## En clair
 
-**Si tu arrives frais.** Une *version* (`v0.8.0`) est un lot de livraison. Un *sprint en cours*
-travaille une version précise ; y glisser une fiche neuve en plein vol crée des conflits.
+Quand une fiche naît, personne ne lui propose d'objectif. On la range à la main, ou elle reste sans
+milestone et sans place dans le plan. Cette fiche ajoute une proposition motivée : « cette fiche
+va avec la milestone X, après telle fiche du plan ». Le PO accepte ou refuse. La version, elle, se
+pose toujours à la construction (ADR-0083) : on ne la propose plus.
 
 ## Contexte / Problème
 
-Déclencheur daté : **2026-10-08**, demande PO, née d'un cas vécu le jour même. J'ai ajouté 4 fiches
-et je n'ai **pas su les positionner en version** sans tout inspecter à la main.
-
-L'existant ne couvre pas ce besoin :
-- `version check` **contrôle** la cohérence d'un lot (il repère qu'une fiche est mal rangée), mais
-  il ne **propose** pas de version pour une fiche qui n'en a pas ;
-- `review` et `aggregate` touchent la priorité et le regroupement, pas le placement en version ;
-- le slot `version:` d'`add` est à remplir **à la main**.
+- **Cas fondateur, 2026-10-08.** Quatre fiches ajoutées le même jour ; aucune n'a pu être placée sans
+  tout inspecter à la main.
+- **Le modèle a changé depuis.** L'[ADR-0083](../products/mega-city/docs/adr/0083-version-etiquette-milestone-unite-de-preparation.md)
+  fait de la milestone l'unité de préparation, et de la version une étiquette posée à la
+  construction. Proposer une version à l'ajout contredirait cette décision.
+- **Le trou qui reste.** `groom-milestone` prépare les fiches d'une milestone connue. `plan-lot` et
+  `plan-head` lisent l'ordre du plan. Rien ne propose la milestone d'une fiche qui n'en a pas, ni
+  l'endroit où l'insérer dans `PLAN.md`.
 
 ## Proposition
 
-Esquisse, à groomer : un **proposeur de version** — une commande (p.ex. `ezk backlog version suggest
-<id>`) et/ou une règle — qui :
+Une proposition, jamais une bascule. Au moment d'`add` (et à la demande pendant `review`) :
 
-- lit les **versions existantes** et leur état (livrée / en cours / à venir — source : le train de
-  versions de `PLAN.md` + le front-matter) ;
-- rapproche le **thème** de la fiche (`labels:`) du contenu des versions ;
-- **écarte** les versions livrées et celles **en cours** (sprint actif) — ne propose qu'une version
-  **ultérieure** à la plus avancée en cours ;
-- rend une **proposition motivée** (« cette fiche ↔ v0.8.0 : même thème, et v0.7.0 est en cours »),
-  **jamais** une bascule automatique (arbitrage PO, comme tout dans le backlog).
+1. lire les milestones ouvertes (`features/milestones/`) et leurs fiches ;
+2. rapprocher la nouvelle fiche par ses étiquettes (`labels:`) et son produit ;
+3. dire la milestone proposée, sa raison, et la fiche du plan après laquelle l'insérer ;
+4. sans milestone proche : le dire, et proposer d'en ouvrir une.
 
-Branché sur `add` (au moment de choisir la version) et sur `review` / `version` (passe de rangement).
-
-Point à trancher au grooming : **comment lire « sprint en cours »** — via `SPRINT.md` / le lot
-ouvert, ou via l'état des versions.
+Le script rassemble les faits ; l'agent rédige la raison (ADR-0001).
 
 ## Critères d'acceptation
 
-- [ ] *(à groomer)* Pour une fiche sans version, la méthode propose une version motivée, choisie
-      parmi les versions **non livrées**.
-- [ ] *(à groomer)* La proposition **écarte toute version en cours** (sprint actif) et préfère une
-      version ultérieure.
-- [ ] *(à groomer)* Elle **propose**, elle ne bascule jamais seule (arbitrage PO).
+- [ ] Pour une fiche sans milestone, la proposition nomme une milestone ouverte et sa raison.
+- [ ] Elle nomme la fiche du plan après laquelle insérer la nouvelle, ou dit « en fin de plan ».
+- [ ] Elle n'écrit rien : la fiche et `PLAN.md` ne changent qu'après l'accord du PO.
+- [ ] Sans milestone proche, elle le dit au lieu d'en inventer une.
 
 ## Comment vérifier
 
-À définir au grooming. Direction : sur une fiche sans version, lancer le proposeur → une version non
-livrée, jamais celle d'un sprint ouvert ; vérifier qu'il refuse de proposer une version déjà livrée
-ou en cours.
+À préciser au groom : la commande retenue, sur une fixture à deux milestones.
 
 ## Notes / décisions
-
 - **Étend** la famille `version` (`version check` / `list` / `close`) et le slot version d'`add`.
   Ne réimplémente pas `version check` (contrôle) — il le **complète** (proposition).
 - **Cas fondateur** : les 4 fiches ajoutées le 2026-10-08, que je n'ai pas pu placer
@@ -80,3 +68,4 @@ ou en cours.
   que la version se pose à la construction, et que la poser trop tôt a coincé des versions prêtes. Deux
   issues : clore la fiche, ou la changer en « proposer la milestone d'une fiche », le trou d'outillage
   que l'ADR-0083 nomme. Ces deux exigences se contredisent : le choix te revient.
+- 2026-12-12 — Décision PO : la version se pose quand on veut, plus de proposeur de version. La fiche devient « proposer la milestone et la place dans le plan », l'issue que la note du 2026-11-03 laissait au PO. Drapeau `deferred` retiré. Corps réécrit ; l'ancien reste dans git.

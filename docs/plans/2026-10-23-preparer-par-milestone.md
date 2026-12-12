@@ -95,7 +95,7 @@ Pourquoi : valeur visible et **à moitié prête**. Le board montre des données
 branche sur le réel, et on fond les trois tableaux de bord en un.
 
 - [Brancher le board web sur les vraies données (read-model + backlog)](../../features/done/20261018121537582_brancher-board-web-vraies-donnees.md) — **prête**.
-- [Unifier les tableaux de bord en un seul (Moniteur + cockpit + board), guidé par maquette](../../features/20261007135620590_refondre-vue-supervision-moniteur-lisible.md) — à groomer, P1.
+- [Unifier les tableaux de bord en un seul (Moniteur + cockpit + board), guidé par maquette](../../features/done/20261007135620590_refondre-vue-supervision-moniteur-lisible.md) — à groomer, P1.
 
 État : **1 prête, 1 en idée** (milestone `board` assignée ; l'unification est un sujet de design, à faire par maquette).
 

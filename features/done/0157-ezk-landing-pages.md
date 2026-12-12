@@ -6,8 +6,8 @@ priority: P1
 product: mega-city
 milestone: parked
 labels: [marketing]
-status: idea
-pr:
+status: superseded
+pr: "superseded — couverte par la capability launchpad 20260821171238990 et la recette « page d’attente »"
 created: 2026-07-15
 ---
 

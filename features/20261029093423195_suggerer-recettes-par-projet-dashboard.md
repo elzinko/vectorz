@@ -1,6 +1,6 @@
 ---
 id: "20261029093423195"
-title: "Suggérer les recettes à implémenter par projet, et les visualiser dans le dashboard"
+title: "Suggérer à un projet les recettes qu'il pourrait implémenter"
 type: feature
 priority: P1
 product: mega-city
@@ -37,7 +37,7 @@ maquette d'abord.
   badge de version. Ce rapprochement a été fait à la main le 2026-10-29 — c'est exactement ce
   qu'on veut outiller.
 - **Le dashboard.** Le « nouveau dashboard » visé est la fiche [Unifier les tableaux de bord en
-  un seul](20261007135620590_refondre-vue-supervision-moniteur-lisible.md). On y afficherait
+  un seul](done/20261007135620590_refondre-vue-supervision-moniteur-lisible.md). On y afficherait
   deux vues : le catalogue de toutes les recettes, et l'adoption par projet.
 
 ## Pistes (à cadrer au grooming — maquette d'abord)
@@ -60,7 +60,7 @@ maquette d'abord.
 - Capté le 2026-10-29 à la demande du PO. Né `idea`, P1.
 - Distinct de `ezk-chef scan` (découverte de recettes neuves) : ici, adoption des recettes
   existantes. Décision PO : nouvelle fiche.
-- Dépend du dashboard unifié ([20261007135620590](20261007135620590_refondre-vue-supervision-moniteur-lisible.md)) pour la partie visualisation.
+- Dépend du dashboard unifié ([20261007135620590](done/20261007135620590_refondre-vue-supervision-moniteur-lisible.md)) pour la partie visualisation.
 - **Mise en attente le 2026-11-03** (run autonome) : tu as demandé une maquette avant toute
   implémentation, et la fiche dit de ne pas trancher en silence entre une commande et un autre
   mécanisme. Depuis le 2026-10-28, `ezk recipes` montre déjà les recettes de la méthode et celles
@@ -71,3 +71,4 @@ maquette d'abord.
   [`ezk recipes --json`](done/20261104090518008_ezk-recipes-json.md) et
   [Mission control montre les recettes de chaque projet](done/20261104090518109_mission-control-montre-les-recettes.md).
   Cette fiche garde la **suggestion** par projet, toujours en attente de sa maquette.
+- 2026-12-12 — Revue du backlog (PO : « déjà fait ? »). En grande partie : `ezk recipes` et la page de mission control montrent le catalogue et les recettes déclarées par chaque projet. Reste la seule suggestion, qui attend toujours sa maquette. Titre resserré sur ce reste.

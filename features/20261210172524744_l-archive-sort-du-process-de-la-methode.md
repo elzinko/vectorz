@@ -148,4 +148,4 @@ et l'agent `ezk-archive`. Aucune des deux pages ne montre Portier ni Clôture.
   dans l'écran une donnée que la méthode publiait à tort.
 - Taille : 6 critères, deux surfaces touchées : la méthode, et les tests de cop1. Aucun code d'écran
   ni de serveur ne change.
-- Priorité P2 posée par l'agent : défaut visible mais sans blocage. À confirmer par le PO.
+- Priorité P2 posée par l'agent : défaut visible mais sans blocage. confirmée par le PO le 2026-12-12 (décision relayée par la session de sprint 5c45cc, qui a passé le relais).

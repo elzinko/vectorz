@@ -52,7 +52,7 @@ Preuve : capture avant/après de la vue d'ensemble, côte à côte avec la maque
 
 ## Notes / décisions
 
-- Design de référence : [Unifier les tableaux de bord](../20261007135620590_refondre-vue-supervision-moniteur-lisible.md).
+- Design de référence : [Unifier les tableaux de bord](20261007135620590_refondre-vue-supervision-moniteur-lisible.md).
 - Maquette : [docs/maquettes/board-ezk-dashboard.html](../../docs/maquettes/board-ezk-dashboard.html).
 - Décision : [ADR-074](../../docs/adr/ADR-074-board-unifie-run-moments-fiches-deux-portees-config.md).
 - **Données** : la vue d'ensemble lit un modèle typé d'amorçage (`src/board/data.ts`), une

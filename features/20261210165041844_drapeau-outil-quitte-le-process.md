@@ -99,4 +99,4 @@ pnpm gate
 
 - Coupée de la fiche voisine au grooming du 2026-12-10 : la retirer avec l'archive dépassait le
   seuil de taille d'une fiche (règle `token-economy/fiche-tient-dans-un-sprint`).
-- Priorité P3 posée par l'agent : dette sans effet visible. À confirmer par le PO.
+- Priorité P3 posée par l'agent : dette sans effet visible. confirmée par le PO le 2026-12-12 (décision relayée par la session de sprint 5c45cc, qui a passé le relais).

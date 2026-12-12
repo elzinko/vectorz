@@ -2,7 +2,7 @@
 id: 0052
 title: Socle vertical — port de métrique + 1er adaptateur (couverture) + remontée build PR + silo
 type: feature
-priority: P1
+priority: P2
 product: vectorz
 epic:
 milestone: parked
@@ -74,3 +74,4 @@ Tranche mince de bout en bout :
 - Remontée **minimale** ici (un chemin PUSH qui marche) ; la remontée **générique multi-outils**
   et l'ajout d'autres outils = [0054](0054-catalogue-adaptateurs-outils.md).
 - **Tête buildable de l'épic** — à groomer puis `ready` en premier.
+- 2026-12-12 — Revue du backlog (PO : « challenger les anciennes idées »). Gardée, passée en P2. Rien n'est construit et l'ADR-033 reste proposé. À réécrire au groom : la méthode tourne en local, sans PR (`github.pr: off`), donc plus de commentaire de PR. À trancher avec la mesure des jetons : la mesure fait-elle partie du cœur, ou d'un module activable ?

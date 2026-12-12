@@ -6,8 +6,8 @@ priority: P1
 product: mega-city
 milestone: parked
 labels: [marketing]
-status: idea
-pr:
+status: superseded
+pr: "superseded — le savoir de promotion se capitalise en recettes (ex. outreach presse, page d’attente), pas en skill"
 created: 2026-07-15
 ---
 

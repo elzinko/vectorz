@@ -1,8 +1,8 @@
 ---
 id: "20260813131259846"
-title: Contrat d'améliorabilité — validateur noyau + miroir + chien de garde (surfaces gelées) — gated ADR-030 ratifié
+title: "Le contrat d'améliorabilité devient infalsifiable : la méthode ne note pas ses propres améliorations"
 type: feature
-priority: P1
+priority: P2
 product: vectorz
 milestone: parked
 status: idea
@@ -10,9 +10,29 @@ labels: [contrat]
 blocked: panel
 pr:
 created: 2026-08-13
+depends: ["0165"]
 ---
 
 # 20260813131259846 — Surfaces gelées du contrat d'améliorabilité (gated ADR-030)
+
+## En clair
+
+La rétro propose des améliorations de la méthode. Chacune vient avec une mesure qui dira, plus tard,
+si elle a marché. Cette fiche empêche la méthode de tricher sur ce bilan. Elle pose quatre garde-fous :
+
+- **un guichet d'écriture** : il refuse une amélioration marquée « appliquée » sans l'accord prouvé du
+  PO, une preuve qu'un agent ne peut pas fabriquer ;
+- **une copie témoin** du registre des mesures, rangée hors du projet : si quelqu'un réécrit le
+  registre, l'écart se voit ;
+- **un réveil** : chaque promesse a une échéance. Passé ce délai, la méthode le signale ;
+- **un arbitre extérieur** : c'est le mesureur, pas la méthode, qui dit « ça a marché » ou « on retire ».
+
+Analogie : un élève ne note pas sa propre copie. Le registre, c'est le carnet de notes. La copie
+témoin, c'est le double gardé au secrétariat.
+
+Elle attend deux choses. D'abord le contrat lui-même, que porte la fiche 0165. Ensuite une décision
+du PO sur l'ADR-030 : un registre ou deux, et quelle preuve d'accord.
+
 
 > **Scission de [0044](done/0044-mesureur-outcomes-script-append-mvp-a.md)** (recadrage
 > 2026-08-13, décision PO « MVP mesureur nu »). 0044 livre le mesureur nu (inventaire +
@@ -64,3 +84,4 @@ fiche. → **Cette fiche ne peut pas passer `ready` tant qu'ADR-030 n'est pas ra
 - Dépend du socle livré par [0044](done/0044-mesureur-outcomes-script-append-mvp-a.md) (le
   mesureur nu et `outcomes.jsonl` existent déjà quand cette fiche démarre).
 - 2026-10-27 : raison blocked: passée à `panel` ; contexte d'origine déplacé de la valeur : ADR-030 non ratifié (panel adverse + arbitrage PO en attente sur la décision A2 transport)
+- 2026-12-12 — Réécrite à la demande du PO (« pas compris »). Ouverture « En clair » ajoutée, titre en clair. Passée en P2 : elle suit la fiche 0165, qui pose le contrat.

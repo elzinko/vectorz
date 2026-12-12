@@ -6,7 +6,7 @@ product: mega-city
 labels: [github-optionnel, plugin]
 milestone: parked
 version:
-priority: P1
+priority: P3
 epic:
 depends: [0170]
 status: idea
@@ -255,3 +255,4 @@ cette session. Elle **dépend de `0170`** et exige le **plugin GitHub** (accès 
 session), plus des arbitrages produit (quoi recopier, gestion des conflits). Les 3 autres fiches v0.7
 ont été livrées ; celle-ci est **parkée, sans version**, pour laisser la v0.7 se clore. **À re-verser par
 le PO** (re-mettre `version:` + dé-parker) quand le plugin GitHub est branché et `0170` prête.
+- 2026-12-12 — Décision PO : pas prioritaire, P3. Si un besoin se présente, on pose le port (l'interface que la méthode appelle), pas l'adaptateur GitHub lui-même. Pas de module GitHub tant qu'on peut s'en passer.

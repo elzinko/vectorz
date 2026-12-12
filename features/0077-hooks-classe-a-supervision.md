@@ -2,7 +2,7 @@
 id: 0077
 title: "Émettre les événements de supervision via des hooks Claude Code"
 type: feature
-priority: P1
+priority: P2
 product: mega-city
 labels: [supervision]
 milestone: parked
@@ -80,3 +80,4 @@ compte le plus (démarrage, gate, reprise, fin).
 >
 > **Action** : au moment de groomer, réécrire l'« En clair » et les critères sur ce qui RESTE ;
 > ne pas reconstruire ce qui est déjà livré. Note issue de la passe du 2026-09-30 (PR #263).
+- 2026-12-12 — Revue du backlog. Gardée, passée en P2. Les hooks ne sont toujours pas construits (`src/supervision/README.md` dit « à suivre »). Moins urgent qu'en juillet : la durée d'un sprint ne dépend plus de la supervision, `ezk sprint start` note l'heure d'ouverture.

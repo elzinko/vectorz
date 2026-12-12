@@ -2,7 +2,7 @@
 id: "20261003075821858"
 title: Deux formes de PR — la PR de dev rend la fiche, la PR de backlog la désigne
 type: feature
-priority: P1
+priority: P3
 product: mega-city
 milestone: parked
 version:
@@ -85,3 +85,8 @@ pnpm --dir products/mega-city test:scripts
   [« BACKLOG.md ne fait plus conflit »](done/20261002231845120_backlog-md-sans-conflit-entre-pr.md)).
 - Le corps de la PR #339 a été réécrit à la main dans la forme courte, le 2026-10-03, comme essai.
 - 2026-10-27 : raison blocked: passée à `github` ; contexte d'origine déplacé de la valeur : parké hors version par auto-groom le 2026-10-17
+- 2026-12-12 — Revue du backlog, passée en P3 (même famille que la fiche 0171 : GitHub, pas prioritaire). Le PO a demandé l'état de l'art :
+  - Scrum ne connaît pas la PR. Le backlog appartient au PO, il s'affine sans validation de « Definition of Done » : celle-ci vaut pour l'incrément, pas pour une fiche ;
+  - en entreprise, le backlog vit dans un outil de tickets (Jira, Linear, GitHub Issues), pas dans une PR. Quand des documents vivent dans le dépôt, on allège leur PR : un modèle de PR propre aux docs, un relecteur désigné, une CI qui ne lance pas les tests ;
+  - GitHub n'a pas de champ « type de PR ». Il offre plusieurs modèles de PR (dossier `.github/PULL_REQUEST_TEMPLATE/`, choix par le paramètre `template=`), des étiquettes posées selon les chemins touchés (action `labeler`), et des filtres de chemins dans la CI.
+  La proposition de la fiche (la forme se déduit des chemins touchés) suit donc la pratique courante. Pour vectorz, la question dort : `github.pr` est coupé, il n'y a pas de PR.

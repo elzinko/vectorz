@@ -2,7 +2,7 @@
 id: "20261114131612388"
 title: "L'émetteur nomme la session et dérive la clé de chantier de la milestone"
 type: bug
-priority: P1
+priority: P2
 product: mega-city
 milestone: board
 version:
@@ -157,3 +157,4 @@ cat "$ROOT"/.supervision/runs/*/events.jsonl | grep -c '"session.started"'    # 
 - Dépendances : aucune fiche du lot. En dépend : [`ezk board session`](20261114131614424_ezk-board-session-json.md).
 - Risques : les 69 journaux existants restent sans clé (le lecteur les montrera sous « sans
   chantier ») ; la fixture `@0.2` du validateur doit évoluer avec l'émetteur.
+- 2026-12-12 — Revue du backlog (PO : « déjà fait ? utile ? »). Pas fait : 0 `session.started` sur les 94 journaux du checkout principal, et `deriveChantierKey` ignore toujours une milestone seule (`runtime.ts:124-129`). Utile, mais un repli existe depuis la fiche 20261128094701695 : mission control range un lancement par période quand la branche manque. Passée en P2.

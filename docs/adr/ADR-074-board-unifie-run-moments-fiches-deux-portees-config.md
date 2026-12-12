@@ -7,7 +7,7 @@
   - [ADR-036](ADR-036-transport-emission-separable-du-runtime.md) — noyau d'émission ↔ transports interchangeables (monitoring live). Le board **lit** le journal, il ne l'écrit pas.
   - [ADR-038](ADR-038-pack-review-markdown-first-reporting-vs-monitoring.md) — reporting post-hoc vs monitoring live. Le board est la surface de **monitoring** (vivacité, où en est chaque projet), distincte du pack de review.
   - [ADR-033](ADR-033-port-metrique-qualite-produit.md) — les métriques se **lisent** par un port, jamais réécrites : le board agrège par référence.
-- **Fiches** : [20261007135620590](../../features/20261007135620590_refondre-vue-supervision-moniteur-lisible.md) (design de référence, guidé par maquette) ; le socle [20261004101755756](../../features/done/20261004101755756_contrat-bus-catalogue-moments.md) (catalogue des moments, livré) ; les 8 tranches de build (milestone `board`, version `v0.17.0`).
+- **Fiches** : [20261007135620590](../../features/done/20261007135620590_refondre-vue-supervision-moniteur-lisible.md) (design de référence, guidé par maquette) ; le socle [20261004101755756](../../features/done/20261004101755756_contrat-bus-catalogue-moments.md) (catalogue des moments, livré) ; les 8 tranches de build (milestone `board`, version `v0.17.0`).
 - **Déciders** : PO (Thomas). Conçu **par maquette** (17 itérations), départagé par des agents UX, validé par le PO le 2026-10-12.
 
 ## Contexte

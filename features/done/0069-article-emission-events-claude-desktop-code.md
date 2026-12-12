@@ -5,9 +5,9 @@ type: feature
 priority: P1
 product: mega-city
 milestone: parked
-status: idea
+status: superseded
 labels: [article]
-pr:
+pr: "superseded — article plus d’actualité : la chaîne d’émission a changé (ADR-034) et le produit n’est pas public"
 created: 2026-07-15
 ---
 
