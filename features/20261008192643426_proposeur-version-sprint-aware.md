@@ -57,7 +57,7 @@ Le script rassemble les faits ; l'agent rédige la raison (ADR-0001).
 - **Étend** la famille `version` (`version check` / `list` / `close`) et le slot version d'`add`.
   Ne réimplémente pas `version check` (contrôle) — il le **complète** (proposition).
 - **Cas fondateur** : les 4 fiches ajoutées le 2026-10-08, que je n'ai pas pu placer
-  automatiquement — dont [Mesurer le coût tokens…](20261008182705779_adaptateur-cout-tokens-observabilite.md).
+  automatiquement — dont [Mesurer le coût tokens…](done/20261008182705779_adaptateur-cout-tokens-observabilite.md).
 - Source de l'état « livrée / en cours / à venir » : le train de versions de `PLAN.md`.
 - Capturée en `idea` sur demande PO (2026-10-08), **P1**.
 - Rapatriée le 2026-11-03 de la branche `claude/ezk-grooming-sessions-dd9b52` (grooming du 2026-10-09, plan v0.11

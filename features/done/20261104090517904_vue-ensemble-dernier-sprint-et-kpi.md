@@ -75,6 +75,6 @@ Avant / après, Vue d'ensemble de vectorz (2026-11-04) :
 ## Notes / décisions
 
 - Lot « mission control lisible » du run du 2026-11-04.
-- Recoupe en partie la fiche [Mesurer le coût tokens des sprints/features](../20261008182705779_adaptateur-cout-tokens-observabilite.md) :
+- Recoupe en partie la fiche [Mesurer le coût tokens des sprints/features](20261008182705779_adaptateur-cout-tokens-observabilite.md) :
   ici on **affiche** ce que les comptes rendus mesurent déjà, sans changer la mesure.
 - Preuve avant/après : capture de la Vue d'ensemble.

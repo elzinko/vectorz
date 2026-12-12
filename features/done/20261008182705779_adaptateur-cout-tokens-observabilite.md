@@ -6,9 +6,9 @@ priority: P1
 product: vectorz
 milestone:
 labels: [observabilite]
-status: ready
+status: shipped
 blocked:
-pr:
+pr: "local (e1431abe)"
 evidence: none # plomberie de mesure ; l'écran est la fiche 0056
 created: 2026-10-08
 ---
@@ -26,7 +26,7 @@ recherche, pour que chaque sprint dise enfin ce qu'il a consommé.
 
 **Ce qui existe.** Le module `products/mega-city/src/sprint-metrics/` lit les transcripts de Claude
 Code et additionne les jetons de la fenêtre du sprint (fiche
-[jetons par mode](done/20261017110956989_jetons-par-mode-local-vs-pr-codex.md)). `sprint.sh close`
+[jetons par mode](20261017110956989_jetons-par-mode-local-vs-pr-codex.md)). `sprint.sh close`
 range le résultat dans `docs/sprints/<date>-sprint-<slug>.json`, champ `tokens`. Le stockage par
 sprint est donc fait.
 
