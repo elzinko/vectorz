@@ -1,0 +1,62 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "le-compte-rendu-compte-depuis-l-ouverture-du-spr",
+    "product": "mega-city",
+    "numero": 111,
+    "but": "Le compte rendu compte depuis l'ouverture du sprint",
+    "branche": "claude/awesome-wiles-fbbedd"
+  },
+  "generatedAt": "2026-12-12T14:56:40.811Z",
+  "window": {
+    "startTs": "2026-12-12T14:41:12.000Z",
+    "endTs": "2026-12-12T14:56:40.811Z"
+  },
+  "duration": {
+    "ms": 928811,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "sprint",
+    "inputTokens": 86,
+    "outputTokens": 55741,
+    "cacheRead": 10623044,
+    "cacheCreation": 238160,
+    "totalTokens": 10917031,
+    "note": "aucun point de passage de supervision pour ce sprint — durée datée par son ouverture, jetons lus dans les transcripts",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 0,
+      "ids": []
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261212143926809",
+        "result": "shipped",
+        "title": "Le compte rendu d'un sprint compte depuis son ouverture, pas depuis le run d'une autre session (local cd488416)"
+      },
+      {
+        "id": "20261212144333111",
+        "result": "shipped",
+        "title": "Les jetons d'une réponse du modèle comptent une seule fois, et ceux des sous-agents comptent aussi (local 93c5f483)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
