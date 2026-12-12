@@ -148,24 +148,24 @@ Ni promesse, ni verdict, ni journal ici.
 
 ## Critères d'acceptation
 
-- [ ] **Une métrique se déclare, ou elle est refusée en clair.** Le chargeur lit
+- [x] **Une métrique se déclare, ou elle est refusée en clair.** Le chargeur lit
   `products/mega-city/metrics/*.yml`. Il refuse, en nommant le fichier et le champ : un `id` qui
   diffère du nom du fichier, une phrase `en_clair` vide, une sonde inconnue, des paramètres que la sonde
   refuse, un fichier de cas absent. Un test couvre chaque refus.
-- [ ] **Sa sonde se prouve par ses deux cas.** Avant de mesurer, `ezk mesure run` joue le cas rouge,
+- [x] **Sa sonde se prouve par ses deux cas.** Avant de mesurer, `ezk mesure run` joue le cas rouge,
   qui doit compter au moins 1, et le cas vert, qui doit compter 0. Sinon, la métrique est refusée avec
   le code 1, et le message nomme le cas raté. Un seul test joue toutes les métriques du catalogue.
-- [ ] **Les sondes `git` et `fichiers` sont pures.** Elles vivent dans `src/core/` et ne lisent ni
+- [x] **Les sondes `git` et `fichiers` sont pures.** Elles vivent dans `src/core/` et ne lisent ni
   disque ni git. Leurs adaptateurs vivent dans `src/io/`. Une source absente rend « sans donnée » avec
   sa raison, jamais 0. Un test le montre pour un dossier qui n'est pas un dépôt git, et pour un clone
   superficiel coupé avant la fenêtre.
-- [ ] **La commande répond en texte et en JSON.** `ezk help mesure` liste `run`. `--depuis` et
+- [x] **La commande répond en texte et en JSON.** `ezk help mesure` liste `run`. `--depuis` et
   `--jusqu-a` bornent la fenêtre, bornes comprises. `--json` rend la forme de la proposition. Les codes
   de sortie sont 0, 1 et 2, comme dit plus haut. `ezk-manifest.test.ts` compte `mesure run` parmi les
   commandes qui travaillent sur un projet désigné.
-- [ ] **Deux métriques réelles au catalogue.** `formatage-json-compte-rendu` et
+- [x] **Deux métriques réelles au catalogue.** `formatage-json-compte-rendu` et
   `revue-dans-mauvais-dossier` existent, avec les cas rouge et vert du tableau.
-- [ ] **Elles voient les vrais incidents.** Sur vectorz, du 2026-11-01 au 2026-12-11,
+- [x] **Elles voient les vrais incidents.** Sur vectorz, du 2026-11-01 au 2026-12-11,
   `formatage-json-compte-rendu` compte 4 commits : `ccbaa174`, `1ba78c14`, `43d15745` et `df543278`.
   Au 2026-12-11, `revue-dans-mauvais-dossier` compte 2 chemins : les deux revues d'octobre.
 

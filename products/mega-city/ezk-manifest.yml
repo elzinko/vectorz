@@ -224,6 +224,15 @@ commands:
     project: true
     writes: true
 
+  # --- mesure : le mesureur de la méthode (fiche 20261212140709101, ADR-091) ---
+  # Le catalogue est celui de la méthode (metrics/) ; la source lue est le dépôt du projet visé.
+  - domain: mesure
+    verb: run
+    run: bin/ezk-mesure.ts run
+    summary: Mesure une métrique sur le projet, sa sonde prouvée par ses cas (--json = contrat).
+    root: none
+    project: true
+
   # --- graph : le graphe compilé de la méthode ---
   - domain: graph
     verb: compile

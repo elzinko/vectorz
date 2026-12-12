@@ -1,0 +1,47 @@
+{
+  "note": "Des commits voisins du symptôme sans en être : 0f690c10 touche un compte rendu sans être un commit de style ; cbbfe6d4 est un commit de style sur biome.json ; d7d0d865 et ea504b54 ne citent le formatage que dans leur texte.",
+  "instantane": {
+    "commits": [
+      {
+        "sha": "0f690c1012296aea166f4a6549783854376332e9",
+        "jour": "2026-12-12",
+        "sujet": "docs(sprints): compte rendu du sprint 110 — les-jetons-d-un-sprint-sont-vraiment-mesures",
+        "chemins": [
+          "docs/sprints/2026-12-12-sprint-les-jetons-d-un-sprint-sont-vraiment-mesures.json",
+          "docs/sprints/2026-12-12-sprint-les-jetons-d-un-sprint-sont-vraiment-mesures.md"
+        ]
+      },
+      {
+        "sha": "cbbfe6d48adbde771f1c39c2da4d32fad5143e61",
+        "jour": "2026-07-14",
+        "sujet": "style: biome format biome.json",
+        "chemins": [
+          "biome.json"
+        ]
+      },
+      {
+        "sha": "d7d0d865340d27fea6fba2b117f1dc5df65a2399",
+        "jour": "2026-12-09",
+        "sujet": "docs(captures): record the light retro of the process and rules run",
+        "chemins": [
+          "docs/captures/2026-12-09-retro-run-process-et-regles.md"
+        ]
+      },
+      {
+        "sha": "ea504b544bdac96dc58657c44e3bf6ae53f93c80",
+        "jour": "2026-12-09",
+        "sujet": "docs(features): file the five decisions of the process and rules retro",
+        "chemins": [
+          "docs/captures/2026-12-09-retro-run-process-et-regles.md",
+          "docs/retro-notes/traitees/20261201140429776-mission-control-deux-donn-es-fausses-sur-le-projet.md",
+          "docs/retro-notes/traitees/20261209080502827-commit-doc-via-worktree-annonce-local-failed-alors.md",
+          "features/20261128120000208_portier-retient-un-passage-outre.md",
+          "features/20261209213344236_compte-rendu-de-sprint-sort-formate.md",
+          "features/20261209213344327_revue-rangee-sous-le-numero-de-sa-fiche.md",
+          "features/20261209213344416_integration-garde-la-branche-du-journal-de-sprint.md",
+          "features/20261209213344507_rangement-doc-sans-faux-echec.md"
+        ]
+      }
+    ]
+  }
+}

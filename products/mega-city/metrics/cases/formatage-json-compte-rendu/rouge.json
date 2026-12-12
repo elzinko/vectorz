@@ -1,0 +1,35 @@
+{
+  "note": "Les trois commits qui ont reformaté le compte rendu JSON d'une clôture après coup, sprints 107 à 109.",
+  "fenetre": {
+    "depuis": "2026-12-09",
+    "jusqu_a": "2026-12-10"
+  },
+  "instantane": {
+    "commits": [
+      {
+        "sha": "ccbaa17485f7bfeab084cf1495eb76ace6f47583",
+        "jour": "2026-12-10",
+        "sujet": "style(sprints): format the sprint 109 report json",
+        "chemins": [
+          "docs/sprints/2026-12-10-sprint-l-archive-sort-du-schema-process.json"
+        ]
+      },
+      {
+        "sha": "1ba78c14a947abfd06aacdaabb9ad696e3d95858",
+        "jour": "2026-12-09",
+        "sujet": "style(sprints): format the sprint 108 report json",
+        "chemins": [
+          "docs/sprints/2026-12-09-sprint-le-panneau-d-une-etape-mene-aux-definitions.json"
+        ]
+      },
+      {
+        "sha": "43d157454bedd8ab27be6e11fc8caef25ee2fe03",
+        "jour": "2026-12-09",
+        "sujet": "style(sprints): format the sprint 107 report json",
+        "chemins": [
+          "docs/sprints/2026-12-09-sprint-une-seule-page-regles.json"
+        ]
+      }
+    ]
+  }
+}

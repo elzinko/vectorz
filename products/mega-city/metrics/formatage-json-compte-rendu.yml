@@ -1,0 +1,12 @@
+# Le symptôme de la décision 1 de la rétro du 2026-12-09 : « 0 lint rouge dû au JSON du compte rendu ».
+# La sonde compte la correction laissée dans git (un commit de style sur un compte rendu JSON),
+# car le lint rouge lui-même ne laisse aucune trace. Fiche 20261212140709101.
+id: formatage-json-compte-rendu
+en_clair: Les commits qui reformatent un compte rendu de sprint JSON après coup.
+sonde: git
+parametres:
+  sujet: "^style(\\(|:)"
+  chemins: ["docs/sprints/*.json"]
+cas:
+  rouge: cases/formatage-json-compte-rendu/rouge.json
+  vert: cases/formatage-json-compte-rendu/vert.json

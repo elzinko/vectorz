@@ -74,6 +74,7 @@ commandes:
   backlog: methode
   board: methode
   dor: methode
+  mesure: methode  # fiche 20261212140709101 : le mesureur, sondes et métriques (ADR-091)
   sprint: methode
   review: methode
   retro: methode

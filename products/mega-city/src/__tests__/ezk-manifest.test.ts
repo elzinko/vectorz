@@ -89,6 +89,7 @@ describe('ezk-manifest.yml', () => {
       'forge integrate',
       'journal add',
       'law show',
+      'mesure run',
       'now',
       'now close',
       'now reopen',

@@ -1,0 +1,10 @@
+# Le symptôme de la décision 2 de la rétro du 2026-12-09 : « 0 dossier features/reviews/features/
+# dans le dépôt ». Sonde d'état : elle voit l'arbre à la fin de la fenêtre. Fiche 20261212140709101.
+id: revue-dans-mauvais-dossier
+en_clair: Les revues rangées sous features/reviews/features/ au lieu du numéro de leur fiche.
+sonde: fichiers
+parametres:
+  motif: "features/reviews/features/**"
+cas:
+  rouge: cases/revue-dans-mauvais-dossier/rouge.json
+  vert: cases/revue-dans-mauvais-dossier/vert.json

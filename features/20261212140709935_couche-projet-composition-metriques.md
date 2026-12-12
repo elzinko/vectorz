@@ -182,3 +182,15 @@ pnpm --dir products/mega-city test -- fiche-read-via-loader-contract; echo "EXIT
   événements de supervision. L'adaptateur viendra avec la sonde `supervision` de cette fiche.
 - **Précédent des couches.** `src/core/recipe-discovery.ts` range déjà les recettes du projet à côté de
   celles du catalogue.
+- **Reçu de la revue de la sonde `git` (2026-12-12).** Les deux revues de la fiche
+  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
+  ont laissé cinq remarques mineures. Cette fiche ouvre la couche du projet, qui les rend utiles.
+  - Le chemin d'un fichier de cas n'est pas confiné au dossier du catalogue. Une métrique de projet
+    pourrait lire hors de son dossier.
+  - La regex `sujet` vient d'un fichier déclaré. Une regex mal écrite peut tourner très longtemps (ReDoS).
+  - Un dossier racine absent sort « git introuvable sur ce poste », au lieu de « pas un dépôt git ».
+    `execFileSync` lève `ENOENT` dans les deux cas (`src/io/mesure-git.ts`, `GitIntrouvable`).
+  - `lireCommits` lit tout l'historique à chaque mesure, sans `--since` : 1,6 s pour 2 129 commits.
+  - Les commits se lisent sur tout HEAD, l'arbre sur la seule ligne principale. Un commit d'une
+    branche de côté, daté dans la fenêtre mais fusionné après, compte quand même. C'est voulu et sans
+    effet sur les deux métriques actuelles ; une métrique de projet pourrait en souffrir.
