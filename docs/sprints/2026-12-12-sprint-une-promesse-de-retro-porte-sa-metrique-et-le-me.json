@@ -1,0 +1,57 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "une-promesse-de-retro-porte-sa-metrique-et-le-me",
+    "product": "mega-city",
+    "numero": 113,
+    "but": "Une promesse de rétro porte sa métrique, et le mesureur rend son verdict",
+    "branche": "claude/ecstatic-khayyam-643060"
+  },
+  "generatedAt": "2026-12-12T23:44:08.922Z",
+  "window": {
+    "startTs": "2026-12-12T22:44:13.000Z",
+    "endTs": "2026-12-12T23:44:08.922Z"
+  },
+  "duration": {
+    "ms": 3595922,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "sprint",
+    "inputTokens": 398,
+    "outputTokens": 185638,
+    "cacheRead": 41206199,
+    "cacheCreation": 1134599,
+    "totalTokens": 42526834,
+    "note": "aucun point de passage de supervision pour ce sprint — durée datée par son ouverture, jetons lus dans les transcripts",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 0,
+      "ids": []
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261212140709207",
+        "result": "shipped",
+        "title": "Une promesse de rétro porte sa métrique, et le mesureur rend son verdict (local 1d487bb7)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
