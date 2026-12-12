@@ -92,7 +92,7 @@ la nouvelle l'ADR-091. Les mots nouveaux sont définis dans le glossaire, en bas
    2026-11-28 : 17 au 2026-12-12. Une fenêtre ouverte en juillet n'atteindrait sa cinquième clôture
    que fin novembre : elle mesurerait quatre mois, pas cinq sprints.
 4. **Le juge.** `sonde` quand une sonde livrée lit la trace : celles des fiches
-   [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md),
+   [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md),
    [La sonde transcripts compte les commandes vraiment lancées par les agents](20261212140709636_sonde-transcripts.md)
    et celle des sondes de sprint. `agent` quand la mesure demande un jugement, si la fiche
    [Le juge agent rend un verdict cité et vérifié](20261212140710047_juge-agent-verdict-cite.md) est

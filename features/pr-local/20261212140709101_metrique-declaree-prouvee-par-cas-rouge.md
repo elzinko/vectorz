@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md](../20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
+> 🗎 Rendu de la fiche [features/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md](../done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
 
 # 20261212140709101 — Une métrique se déclare, et sa sonde se prouve par un cas rouge
 

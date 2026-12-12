@@ -32,7 +32,7 @@ commence par `src/` part de `products/mega-city/`.
 
 - **Deux couches sont décidées, une seule se construit.** L'ADR-091 (point 2) veut deux couches, un
   seul format : un projet ajoute des métriques, il ne redéfinit pas celles de la méthode. La fiche
-  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
+  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
   ne construit que le catalogue.
 - **Un projet a déjà des règles à mesurer chez lui.** La fiche
   [Les mesures des règles deviennent des promesses](20261212140710153_mesures-des-regles-en-promesses.md)
@@ -183,7 +183,7 @@ pnpm --dir products/mega-city test -- fiche-read-via-loader-contract; echo "EXIT
 - **Précédent des couches.** `src/core/recipe-discovery.ts` range déjà les recettes du projet à côté de
   celles du catalogue.
 - **Reçu de la revue de la sonde `git` (2026-12-12).** Les deux revues de la fiche
-  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
+  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
   ont laissé cinq remarques mineures. Cette fiche ouvre la couche du projet, qui les rend utiles.
   - Le chemin d'un fichier de cas n'est pas confiné au dossier du catalogue. Une métrique de projet
     pourrait lire hors de son dossier.

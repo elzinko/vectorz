@@ -179,7 +179,7 @@ pnpm --dir products/mega-city exec vitest run ezk-retro-capture-contract   # le 
   script range, le modèle juge aux bords. `ezk mesure check` reste déterministe, et ne coûte aucun jeton.
 - Précision du modèle partagé : la question fermée est un champ de plus dans la déclaration de métrique
   de la fiche
-  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
+  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
   Elle vit dans la déclaration : l'empreinte de la fiche
   [L'empreinte d'une sonde est gelée à l'ouverture d'une promesse](20261212140710340_empreinte-de-sonde-gelee.md)
   la couvre donc.

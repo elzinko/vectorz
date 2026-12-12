@@ -340,7 +340,7 @@ Les ids et les sondes viennent des fiches A, F et G. Les valeurs sont inventées
   construit. Une **planche** est le dessin d'un écran dans la maquette.
 - **fiches A à K** — les fiches de l'objectif « Les promesses de la méthode se mesurent », dans
   l'ordre de leur numéro. Cette fiche-ci est la D. Celles qu'elle cite :
-  - A : [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md) ;
+  - A : [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md) ;
   - B : [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md) ;
   - C : [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md) ;
   - E : [Les pages Rétro et Règle montrent le verdict à côté de la mesure](20261212140709528_verdict-a-cote-de-la-mesure.md) ;
@@ -358,7 +358,7 @@ Les ids et les sondes viennent des fiches A, F et G. Les valeurs sont inventées
   elle publie `ezk mesure show --json`. Dépend aussi de
   [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md) :
   elle publie les deux alertes de la cloche. Les métriques viennent de
-  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
+  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
   [Les pages Rétro et Règle montrent le verdict à côté de la mesure](20261212140709528_verdict-a-cote-de-la-mesure.md)
   réutilise la lecture et les badges de cette page.
 - **Fait vérifié : un YAML ne se lit pas aujourd'hui.** `markdownFileReader.ts` n'accepte que `.md`

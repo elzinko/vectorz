@@ -158,7 +158,7 @@ ezk mesure show --json                          # promesses[] : les empreintes d
   les écrit dans le relevé, jamais dans la capture, et chaque relevé les reporte pour
   `ezk mesure show`.
 - Hypothèse : « le code de la sonde » désigne les fichiers que la fiche
-  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
+  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
   range pour chaque sonde. Si cette fiche ne relie pas une sonde à ses fichiers, celle-ci ajoute le lien.
 - À trancher au groom : ce que couvre l'empreinte de la déclaration. Le fichier entier, ou seulement ce
   qui change le compte : la sonde, ses paramètres, et la question d'une métrique jugée. Comme

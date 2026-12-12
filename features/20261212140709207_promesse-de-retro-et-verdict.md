@@ -27,7 +27,7 @@ verdict par promesse, et le range dans un relevé daté que personne ne réécri
 en-tête YAML liste les propositions dans `actions:`. Ce format est lu par
 `products/mega-city/src/core/retro-capture.ts`. Chaque action porte déjà `mesure:`, une phrase. Les
 métriques viennent de la fiche
-[Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
+[Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
 Les mots sont définis dans le glossaire, en bas. Plus bas, un chemin qui commence par `src/`, `bin/`,
 `skills/` ou `contracts/` part de `products/mega-city/`.
 

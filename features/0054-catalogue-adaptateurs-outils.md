@@ -51,6 +51,6 @@ distinct de la règle et de l'ajout de règle.
   adaptateur ici.
 - Dépend de [0052](0052-socle-metrique-port-adaptateur-silo.md).
 - 2026-12-12 — Le port de métrique commun est posé par la fiche
-  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
+  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
   ([ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md), point 7). La couverture
   s'y branchera comme une sonde, et les outils de ce catalogue aussi.

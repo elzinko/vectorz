@@ -76,6 +76,6 @@ Tranche mince de bout en bout :
 - **Tête buildable de l'épic** — à groomer puis `ready` en premier.
 - 2026-12-12 — Revue du backlog (PO : « challenger les anciennes idées »). Gardée, passée en P2. Rien n'est construit et l'ADR-033 reste proposé. À réécrire au groom : la méthode tourne en local, sans PR (`github.pr: off`), donc plus de commentaire de PR. À trancher avec la mesure des jetons : la mesure fait-elle partie du cœur, ou d'un module activable ?
 - 2026-12-12 — Le port de métrique commun est posé par la fiche
-  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
+  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md)
   ([ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md), point 7). La couverture
   s'y branchera comme une sonde.

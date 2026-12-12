@@ -7,10 +7,10 @@ product: mega-city
 milestone: promesses-mesurees
 version:
 labels: [mesure]
-status: ready
+status: shipped
 blocked:
 depends: []
-pr:
+pr: "local (00c09d18)"
 evidence: none # commande de la méthode, aucun écran
 created: 2026-12-12
 split_from: "0165"
@@ -24,7 +24,7 @@ métrique se déclare dans un petit fichier, et une sonde la compte dans git. Un
 que si sa sonde trouve le symptôme dans un cas tiré d'un vrai incident, et ne le trouve pas dans un cas
 sain.
 
-**Si tu arrives frais.** L'[ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md),
+**Si tu arrives frais.** L'[ADR-091](../../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md),
 accepté le 2026-12-12, fait mesurer les promesses de la méthode par la méthode elle-même. Trois objets
 s'empilent :
 
@@ -35,14 +35,14 @@ lit une source     une sonde réglée         une métrique + un seuil + une fen
 ```
 
 Cette fiche livre les deux premiers. La promesse vient avec la fiche
-[Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md).
+[Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](../20261212140709207_promesse-de-retro-et-verdict.md).
 Les mots sont définis dans le glossaire, en bas. Plus bas, un chemin qui commence par `src/`, `bin/`
 ou `method/` part de `products/mega-city/`.
 
 ## Contexte / Problème
 
 - **Des promesses que rien ne compte.** La rétro du 2026-12-09 a retenu cinq décisions, chacune avec
-  une phrase de mesure ([capture](../docs/captures/2026-12-09-retro-run-process-et-regles.md)). La
+  une phrase de mesure ([capture](../../docs/captures/2026-12-09-retro-run-process-et-regles.md)). La
   première promet : « Sur les 5 prochaines clôtures de sprint, 0 lint rouge dû au JSON du compte
   rendu. » La deuxième promet « 0 dossier features/reviews/features/ dans le dépôt ». Aucun outil ne
   calcule ces chiffres. Le PO doit les juger de mémoire, et il a refusé ce rôle le 2026-12-12.
@@ -52,14 +52,14 @@ ou `method/` part de `products/mega-city/`.
   `products/mega-city/bin/sprint-report.ts`, ligne 117, écrit `JSON.stringify(report, null, 2)`, et le
   lint du dépôt veut les tableaux courts sur une seule ligne.
   La correction est la fiche
-  [Le compte rendu JSON d'une clôture de sprint sort déjà formaté pour le lint](20261209213344236_compte-rendu-de-sprint-sort-formate.md),
+  [Le compte rendu JSON d'une clôture de sprint sort déjà formaté pour le lint](../20261209213344236_compte-rendu-de-sprint-sort-formate.md),
   pas encore livrée.
 - **Le deuxième symptôme est encore dans le dépôt.** Deux revues d'octobre dorment dans
   `features/reviews/features/`. Les commits `f0a5b0a9` (2026-10-05) et `807fdd95` (2026-10-06) les y
   ont mises. La correction est la fiche
-  [Une revue se range toujours sous le numéro de sa fiche, même quand on lui donne son chemin](20261209213344327_revue-rangee-sous-le-numero-de-sa-fiche.md).
+  [Une revue se range toujours sous le numéro de sa fiche, même quand on lui donne son chemin](../20261209213344327_revue-rangee-sous-le-numero-de-sa-fiche.md).
 - **Une sonde non prouvée ment.** L'essai du 2026-12-12
-  ([brainstorm](../docs/captures/2026-12-12-brainstorm-mesurer-la-methode.md)) cherchait une commande
+  ([brainstorm](../../docs/captures/2026-12-12-brainstorm-mesurer-la-methode.md)) cherchait une commande
   interdite par une règle. Chercher son texte la trouvait dans 443 sessions. Ne lire que les commandes
   vraiment lancées la trouvait dans 11. Le texte de la règle, injecté dans chaque session, gonflait le
   compte. Une sonde doit donc se prouver sur un cas connu avant de compter.
@@ -140,10 +140,10 @@ ezk mesure run <metrique> [--depuis AAAA-MM-JJ] [--jusqu-a AAAA-MM-JJ] [--json] 
 | `revue-dans-mauvais-dossier` | `fichiers`, motif `features/reviews/features/**` | l'arbre du 2026-12-11, avec les deux revues d'octobre sous `features/reviews/features/` | le même arbre, où ces deux revues sont rangées sous leur numéro : `features/reviews/<id>-<slug>/REVIEW.md` |
 
 **6. Ce qui ne change pas.** Le mesureur de la fiche
-[Mesureur d'outcomes métier + script d'append — l'évaluateur d'abord (contrat d'améliorabilité, MVP A)](done/0044-mesureur-outcomes-script-append-mvp-a.md),
+[Mesureur d'outcomes métier + script d'append — l'évaluateur d'abord (contrat d'améliorabilité, MVP A)](0044-mesureur-outcomes-script-append-mvp-a.md),
 `tools/outcomes/`, reste en place. Ses deux métriques rejoindront le catalogue plus tard (ADR-091,
 point 7). La couche du projet, `.vectorz/metrics/`, vient avec la fiche
-[Un projet déclare ses métriques, et une métrique en compose d'autres](20261212140709935_couche-projet-composition-metriques.md).
+[Un projet déclare ses métriques, et une métrique en compose d'autres](../20261212140709935_couche-projet-composition-metriques.md).
 Ni promesse, ni verdict, ni journal ici.
 
 ## Critères d'acceptation
@@ -210,7 +210,7 @@ ezk --root . mesure run inconnue; echo "EXIT=$?"
   chemins.
 - **fenêtre** — la période où la sonde compte, du jour `--depuis` au jour `--jusqu-a`.
 - **port, adaptateur** — le port est la forme pure d'une sonde, sans accès au disque. L'adaptateur lit
-  la vraie source et la lui passe ([ADR-0003](../products/mega-city/docs/adr/0003-moteur-bind-plan-pur-coquille-io.md)).
+  la vraie source et la lui passe ([ADR-0003](../../products/mega-city/docs/adr/0003-moteur-bind-plan-pur-coquille-io.md)).
 - **catalogue** — les métriques livrées par la méthode, dans `products/mega-city/metrics/`.
 - **sans donnée** — la réponse d'une sonde qui n'a pas pu lire sa source. Ce n'est jamais un zéro.
 - **mesureur** — l'outil de la méthode qui calcule les mesures. On le lance par `ezk mesure`.
@@ -250,18 +250,18 @@ ezk --root . mesure run inconnue; echo "EXIT=$?"
   `classifyCommitMessage`. Mais il vit hors du paquet de la méthode, sans cas d'essai ni fenêtre, avec
   un registre ignoré par git. Dans `products/cop1/packages/quality-intelligence/`, `retro-metrics` et
   `improvement-kpi` calculent des scores, pas des sondes. Le port de métrique de
-  l'[ADR-033](../docs/adr/ADR-033-port-metrique-qualite-produit.md) n'existe pas
+  l'[ADR-033](../../docs/adr/ADR-033-port-metrique-qualite-produit.md) n'existe pas
   dans le code : la fiche
-  [Socle vertical — port de métrique + 1er adaptateur (couverture) + remontée build PR + silo](0052-socle-metrique-port-adaptateur-silo.md)
+  [Socle vertical — port de métrique + 1er adaptateur (couverture) + remontée build PR + silo](../0052-socle-metrique-port-adaptateur-silo.md)
   est une idée. Le port de cette fiche est celui que l'ADR-091 rend commun, à son point 7.
 - **Le motif de chemin.** Le paquet n'a aucun outil de motif : ni minimatch, ni picomatch. Ici, `*`
   couvre un seul segment de chemin, et `**` plusieurs. Le build choisit comment l'écrire. Piste
   vérifiée le 2026-12-12 : Node fournit `path.matchesGlob`, présent depuis Node 20.17 et 22.5. Le poste
   tourne en Node 22.18, mais le dépôt accepte Node 20.0 (`engines`).
 - **L'ancien contrat.** Cette fiche reprend une part de
-  [Contrat d'améliorabilité v0.1 — texte, registre des surfaces, kit émetteur, extension ezk-backlog, première boucle fermée (MVP B)](done/0165-contrat-ameliorabilite-v01-mvp-b.md),
+  [Contrat d'améliorabilité v0.1 — texte, registre des surfaces, kit émetteur, extension ezk-backlog, première boucle fermée (MVP B)](0165-contrat-ameliorabilite-v01-mvp-b.md),
   que le pilote découpe. La fiche
-  [Le contrat d'améliorabilité devient infalsifiable : la méthode ne note pas ses propres améliorations](20260813131259846_ameliorabilite-surfaces-gelees-gated-adr030.md)
+  [Le contrat d'améliorabilité devient infalsifiable : la méthode ne note pas ses propres améliorations](../20260813131259846_ameliorabilite-surfaces-gelees-gated-adr030.md)
   reste le recours si une triche est constatée.
 - **Taille.** 6 critères, une surface : la commande. Le catalogue, le port et la commande vont
   ensemble : sans commande, une métrique ne se lance pas ; sans ses cas, elle ne mérite pas confiance.
