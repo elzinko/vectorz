@@ -46,7 +46,9 @@ une commande en ajoute un        → 165 → le test échoue et nomme le fichier
 quelqu'un en retire un           → 163 → le test échoue tant que la liste n'est pas baissée
 ```
 
-Le test de la branche `feat/20261128120000207-no-exit-apres-ecriture` sert de point de départ : son
+Le test de la branche `wip/20261128120000207-no-exit-apres-ecriture` (commit `b5201e37`, fichier
+`products/mega-city/src/__tests__/no-exit-after-stdout-write.test.ts` ; elle s'appelait
+`feat/20261128120000207-no-exit-apres-ecriture` avant le 2026-12-12) sert de point de départ : son
 parcours des sources et son cliquet se reprennent. Sa règle de détection, elle, change (voir les notes
 du 2026-12-10).
 
@@ -82,7 +84,7 @@ du 2026-12-10).
 
 - 2026-11-28 — Née de [la rétro du 28 novembre](../docs/captures/2026-11-28-retro-run-migration-maquette.md), proposition retenue par le PO.
 - 2026-12-01 — Groomée en autonomie (run /goal du PO). Coupe : l'aide de `ezk` ne cite que 10 fois `--json` et faire produire 64 Ko à chaque commande est coûteux ; le test vérifie donc la cause (un `process.exit()` après écriture) dans les sources, pour toutes les commandes. Trois critères, une surface : tient dans un sprint.
-- 2026-12-01 — Essai de construction (branche `feat/20261128120000207-no-exit-apres-ecriture`, non intégrée) : un test par lecture des sources trouve 33 `process.exit()` après écriture dans 17 commandes de `main`. Ce sont surtout des messages d'usage courts, sans risque de coupure à 64 Ko : le critère « tout `process.exit` après écriture » donne de fausses alertes. Repassée en idée. À regroomer : ne viser que les écritures de sortie machine (`--json`), ou corriger les 33 cas d'abord.
+- 2026-12-01 — Essai de construction (branche `feat/20261128120000207-no-exit-apres-ecriture`, renommée `wip/20261128120000207-no-exit-apres-ecriture` le 2026-12-12, non intégrée) : un test par lecture des sources trouve 33 `process.exit()` après écriture dans 17 commandes de `main`. Ce sont surtout des messages d'usage courts, sans risque de coupure à 64 Ko : le critère « tout `process.exit` après écriture » donne de fausses alertes. Repassée en idée. À regroomer : ne viser que les écritures de sortie machine (`--json`), ou corriger les 33 cas d'abord.
 - 2026-12-10 — Regroomée avec le PO (technique « rendre chaque critère testable », consigne : « il
   faut un outil fiable »). Deux constats :
   - Le critère « passe sur `main` » ne tenait pas face aux cas existants. D'où le cliquet, qui gèle
