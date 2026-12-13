@@ -1,0 +1,63 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "rafraichir-le-verrou-racine-et-retirer-celui-de",
+    "product": "mega-city",
+    "numero": 115,
+    "but": "Rafraîchir le verrou racine et retirer celui de mega-city",
+    "branche": "feat/20261213110612324-verrous-dependabot"
+  },
+  "generatedAt": "2026-12-13T14:12:01.235Z",
+  "window": {
+    "startTs": "2026-12-13T13:40:45.317Z",
+    "endTs": "2026-12-13T14:10:50.372Z"
+  },
+  "duration": {
+    "ms": 1805055,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "sprint",
+    "inputTokens": 162,
+    "outputTokens": 31118,
+    "cacheRead": 13758775,
+    "cacheCreation": 201755,
+    "totalTokens": 13991810,
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 1,
+      "ids": [
+        "20261213110612324"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    },
+    "integrations": {
+      "local": 1,
+      "github": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261213110612324",
+        "result": "shipped",
+        "title": "Rafraîchir le verrou racine et retirer celui de mega-city : fermer les 75 alertes Dependabot du 13 décembre (local caf93080)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
