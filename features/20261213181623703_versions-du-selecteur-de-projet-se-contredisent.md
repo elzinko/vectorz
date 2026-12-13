@@ -1,6 +1,6 @@
 ---
 id: "20261213181623703"
-title: "Mission control : les versions du sélecteur de projet se contredisent"
+title: "Mission control : le sélecteur de projet montre la dernière version étiquetée, et elle seule"
 type: bug
 priority: P1
 product: cop1
@@ -13,18 +13,16 @@ evidence: before-after
 created: 2026-12-13
 ---
 
-# 20261213181623703 — Mission control : les versions du sélecteur de projet se contredisent
+# 20261213181623703 — Mission control : le sélecteur de projet montre la dernière version étiquetée, et elle seule
 
-**En clair.** En haut de mission control, deux numéros de version s'affichent côte à côte. Ils ne
-disent pas la même chose, et rien ne l'indique : samplerz montre `v1.0.0` dans le bouton et
-`v0.9.5` juste à côté. Pour vectorz, le bouton et la carte « Choisir un projet » montrent « – » au
-lieu d'une version. On veut que chaque numéro dise ce qu'il est, et qu'un projet ne paraisse jamais
-« sans version ».
+**En clair.** En haut de mission control, deux numéros de version s'affichent côte à côte et se
+contredisent : samplerz montre `v1.0.0` dans le bouton et `v0.9.5` juste à côté ; vectorz montre
+« – ». Le bouton annonce une version future, que la méthode ne fixe plus d'avance. On n'affiche
+plus qu'un numéro : la dernière version étiquetée du projet, partout.
 
 **Si tu arrives frais.** Mission control est l'écran web de la méthode (`products/cop1`). Le
 **sélecteur de projet** est le bouton en haut à gauche ; il ouvre la fenêtre « Choisir un projet ».
-Une **version en préparation** est un lot de fiches pas encore étiqueté. Une **étiquette** est le
-tag git `vX.Y.Z` posé quand la version est coupée.
+Une **étiquette** est le tag git `vX.Y.Z` posé quand on coupe une version.
 
 ## Contexte / Problème
 
@@ -35,53 +33,74 @@ Constaté par le PO le 2026-12-13, captures à l'appui :
    muti affiche `v1.8.0`.
 3. **samplerz** : bouton `samplerz v1.0.0`, pastille `v0.9.5` à côté.
 
-**Cause, lue dans le code.** Les trois endroits lisent deux sources différentes :
+**Cause, lue dans le code.** Deux sources différentes, sans légende :
 
 ```
 bouton du projet      ─┐
-carte du sélecteur    ─┴─> versions.current.ver   = la version EN PRÉPARATION (ou « – » s'il n'y en a pas)
-pastille à côté       ───> latestTaggedVersion()  = la DERNIÈRE version ÉTIQUETÉE
+carte du sélecteur    ─┴─> versions.courante       = le lot de fiches marqué d'une version future
+pastille à côté       ───> derniereEtiquette       = la dernière version étiquetée
 ```
 
-- samplerz prépare `v1.0.0` et a étiqueté `v0.9.5` en dernier : les deux numéros sont justes, mais
-  rien ne dit lequel est lequel. Le lecteur croit à une contradiction.
-- vectorz n'a aucune version en préparation : toutes ses versions sont étiquetées, jusqu'à
-  `v0.23.0`. Le bouton et la carte tombent donc sur « – ». Le lecteur croit que la version manque.
-- La pastille porte une infobulle « Dernière version étiquetée du projet ». Le bouton et la carte
-  n'ont aucune légende.
+**Pourquoi le bouton a tort.** Depuis l'ADR-0083, amendé par l'ADR-0088, on prépare le travail
+par objectif (milestone). Le numéro de version se pose à la coupe, après test, quand on veut. On ne
+connaît donc pas la version suivante d'avance. `versions.courante` ne vit plus que par d'anciens
+champs `version:` restés sur des fiches de samplerz et de muti. L'afficher fait croire à un plan de
+versions qui n'existe plus.
 
-Pointeurs :
+**Le point, fait le 2026-12-13.** Aucun numéro n'est faux. Chacun recopie fidèlement ce que la
+méthode publie. Le défaut est dans la présentation.
 
-- `products/cop1/packages/web/src/board/Board.tsx` — `currentVer` (bouton), classe `pv` (carte),
-  classe `bv` (pastille).
-- `products/cop1/packages/web/src/board/Chrome.tsx` — `latestTaggedVersion`.
-- `products/cop1/packages/app/src/features/board/ezkPlanTranslator.ts` — `current` vient de
-  `versions.courante`.
+| projet | bouton et carte (`versions.courante`) | pastille (`derniereEtiquette`) | étiquettes git |
+|---|---|---|---|
+| vectorz | aucune → « – » | `v0.23.0` | `v0.23.0` en dernier |
+| samplerz | `v1.0.0`, état « en cours » | `v0.9.5` | `v0.9.5` en dernier |
+| muti | `v1.8.0`, état « à clore » | `v1.7.0` | `v1.7.0`, puis des `-rc` |
 
-**Faire le point (demande du PO).** Avant de coder, vérifier sur les trois projets que chaque
-numéro affiché est juste par rapport à `ezk backlog version` et `git tag`. Si un numéro est faux,
-et pas seulement mal légendé, le noter dans cette fiche avant le passage à « prête ».
+Trois constats en sortent :
+
+1. **Le « – » de vectorz veut dire « tout est étiqueté ».** C'est un bon état, mais l'écran le
+   montre comme un manque.
+2. **Le bouton ne dit pas l'état du lot.** samplerz `v1.0.0` est en travail. muti `v1.8.0` est
+   entièrement livrée et attend seulement sa coupe. L'écran affiche les deux de la même façon.
+3. **La pastille a changé de sens depuis la maquette.** Dans
+   `docs/maquettes/board-ezk-dashboard.html`, la pastille `bv` est collée au nom de l'outil
+   (« board v0.11.0 »). Elle donne la version de la méthode, la même quel que soit le projet
+   choisi. Le code l'a déplacée à côté du bouton du projet, avec un autre sens : la dernière
+   étiquette du projet choisi. Changement fait lors de la reprise de l'habillage de la maquette, le
+   2026-11-26 (commit `3a29f901`).
+
+La maquette affiche elle aussi « — » quand aucune version n'est en préparation : elle n'avait pas
+prévu le cas d'un projet entièrement étiqueté.
+
+## Valeur
+
+Le sélecteur est le premier endroit que le PO lit en ouvrant mission control. Un numéro faux ou
+ambigu à cet endroit fait douter de tout le reste de l'écran. Il pousse aussi à vérifier à la main
+dans git, ce que mission control doit justement éviter.
 
 ## Proposition
 
-- Le bouton et la carte du sélecteur montrent **les deux** numéros, chacun avec son libellé court.
-  Exemple : `samplerz · livrée v0.9.5 · prépare v1.0.0`.
-- Sans version en préparation, le libellé le dit en mots (« rien en préparation »), jamais par un
-  « – » seul.
-- La pastille d'à côté disparaît si elle répète le bouton. Sinon, elle garde un libellé visible,
-  pas seulement une infobulle.
-- La forme exacte se cale sur la maquette (`docs/maquettes/board-ezk-dashboard.html`). Si la
-  maquette ne montre qu'un numéro, le PO tranche lequel garder.
+- Le **bouton du projet** et la **carte du sélecteur** affichent la dernière version étiquetée du
+  projet : la même donnée que la pastille aujourd'hui.
+- La **pastille** à côté du bouton disparaît : elle ferait doublon.
+- Un projet qui n'a encore **aucune étiquette** l'écrit en mots (« pas encore de version »), jamais
+  par un « – » seul.
+- L'écran n'affiche plus `versions.courante` nulle part dans le sélecteur.
+- **Hors de cette fiche** : la page Versions et le reste de mission control. Le nettoyage des
+  anciens champs `version:` dans samplerz et muti se décide à part.
+
+Écart assumé avec la maquette : elle montrait la version du lot dans le bouton. Le modèle a changé
+depuis (ADR-0088), et le PO a tranché le 2026-12-13 : « on ne doit afficher que la dernière
+version ».
 
 ## Critères d'acceptation
 
-- [ ] Le bouton du projet, la carte du sélecteur et la pastille montrent, pour un même projet, des
-      numéros qui ne se contredisent pas, chacun accompagné d'un libellé visible.
-- [ ] Un projet sans version en préparation n'affiche jamais « – » seul : un texte dit pourquoi.
-- [ ] Sur les trois projets du poste (vectorz, samplerz, muti), chaque numéro affiché correspond à
-      `ezk backlog version` et à `git tag` du projet.
-- [ ] Un test de `Board.test.tsx` couvre les deux cas : un projet avec une version en préparation,
-      un projet sans.
+- [ ] Le bouton du projet et sa carte dans « Choisir un projet » affichent le même numéro : la
+      dernière version étiquetée publiée par la méthode.
+- [ ] Aucune pastille de version ne reste à côté du bouton.
+- [ ] Un projet sans aucune étiquette affiche « pas encore de version », jamais « – » seul.
+- [ ] `Board.test.tsx` couvre deux cas : un projet avec une étiquette et un lot `courante` d'une
+      autre version (seule l'étiquette s'affiche), et un projet sans étiquette.
 
 ## Comment vérifier
 
@@ -89,13 +108,15 @@ et pas seulement mal légendé, le noter dans cette fiche avant le passage à «
 pnpm --dir products/cop1/packages/web test -- Board
 ```
 
-Puis, en vrai : `pnpm cop1:dev`, ouvrir mission control, et pour chaque projet comparer le bouton,
-la carte du sélecteur et la pastille à :
+Puis, en vrai : `pnpm cop1:dev`, ouvrir mission control. Pour chaque projet, comparer le bouton et
+sa carte à la dernière étiquette :
 
 ```bash
-ezk --root <projet> backlog version
-git -C <projet> tag --sort=-v:refname | head -3
+ezk --root <projet> board show --json   # champ versions.prochaineCoupe.derniereEtiquette
+git -C <projet> tag -l 'v*' --sort=-v:refname
 ```
+
+Attendu le 2026-12-13 : vectorz `v0.23.0`, samplerz `v0.9.5`, muti `v1.7.0`.
 
 Preuve avant / après : capture du bouton et de la fenêtre « Choisir un projet », pour vectorz et
 samplerz.
@@ -104,8 +125,8 @@ samplerz.
 
 | donnée affichée | commande et champ publiés | statut |
 |---|---|---|
-| version en préparation | `ezk board show --json` → `versions.courante`, puis `versions.lots[]` | publié |
-| dernière version étiquetée | `ezk board show --json` → page Versions, `prochaineCoupe.derniereEtiquette` | publié |
+| dernière version étiquetée | `ezk board show --json` → `versions.prochaineCoupe.derniereEtiquette` | publié |
+| version du lot en préparation | `ezk board show --json` → `versions.courante` | retiré du sélecteur |
 
 ## Notes
 
@@ -114,3 +135,7 @@ samplerz.
   ([20261124111115783](done/20261124111115783_page-versions-et-page-d-une-version.md)) et les
   versions publiées comme coupes
   ([20261114131612759](done/20261114131612759_versions-publiees-comme-coupes.md)).
+- Le modèle : [ADR-0083](../products/mega-city/docs/adr/0083-version-etiquette-milestone-unite-de-preparation.md),
+  amendé par [ADR-0088](../products/mega-city/docs/adr/0088-deux-plans-milestone-unite-du-lancement-version-coupe.md).
+- Pour muti, `git tag --sort=-v:refname` classe `v1.7.0-rc.6` avant `v1.7.0`. La méthode publie
+  bien `v1.7.0` : c'est la bonne valeur.
