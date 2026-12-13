@@ -169,7 +169,7 @@ ezk mesure show --json                          # promesses[] : les empreintes d
 - Limite : entre l'ouverture de la fenêtre et le premier relevé, une retouche passe inaperçue. Option
   gardée pour plus tard : recalculer l'empreinte d'ouverture depuis git, au commit du départ.
 - Choix de cette fiche, à confirmer au groom : un signal d'empreinte ne sonne pas la cloche. La fiche
-  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md)
+  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](done/20261212140709314_mesure-a-la-cloture-et-cloche.md)
   ne prévoit que deux types d'alerte, `promesse-ratee` et `promesse-a-juger`. La rétro lit le signal
   dans `ezk mesure show`.
 - La question fermée d'une métrique jugée vit dans sa déclaration

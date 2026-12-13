@@ -65,7 +65,7 @@ action ── mesure: « 0 … sur 5 … »     ezk mesure check --write ──�
 - **Pour le PO.** Chaque promesse a un verdict en mots, une valeur face au seuil, et ses preuves. Il
   ne juge que ce qui est marqué « à juger ».
 - **Pour la rétro.** Elle part de faits, plus de souvenirs. Le branchement est la fiche
-  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](../20261212140709314_mesure-a-la-cloture-et-cloche.md).
+  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md).
 - **Pour mission control.** Un contrat versionné à afficher, sans rien calculer. Deux fiches le lisent :
   [Mission control montre les promesses et les métriques en place](../20261212140709423_mission-control-page-mesures.md)
   et [Les pages Rétro et Règle montrent le verdict à côté de la mesure](../20261212140709528_verdict-a-cote-de-la-mesure.md).

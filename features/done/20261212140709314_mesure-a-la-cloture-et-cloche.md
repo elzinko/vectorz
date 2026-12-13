@@ -7,10 +7,10 @@ product: mega-city
 milestone: promesses-mesurees
 version:
 labels: [mesure]
-status: ready
+status: shipped
 blocked:
 depends: ["20261212140709207"]
-pr:
+pr: "local (59113b1f)"
 evidence: before-after # la cloche d'un projet jetable, avant et après : une ligne « promesse-ratee » apparaît
 created: 2026-12-12
 split_from: "0165"
@@ -28,7 +28,7 @@ sprint, puis écrit et committe son compte rendu par `products/mega-city/bin/com
 La **rétro** est le skill `ezk-retro`. La **cloche** est la liste d'alertes de mission control : la
 méthode la publie par `ezk now --json`, et le serveur de mission control, le daemon, la relaie à
 l'écran. Les **verdicts** et les **relevés** viennent de la fiche
-[Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md).
+[Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md).
 Les mots sont définis dans le glossaire, en bas. Plus bas, un chemin qui commence par `src/`, `bin/` ou
 `skills/` part de `products/mega-city/`.
 
@@ -45,12 +45,12 @@ cloche ◄─────────── ezk now --json ◄── promesse ra
 - **Une mesure qu'on doit penser à lancer ne se lance pas.** Les neuf promesses du 1er et du
   9 décembre n'ont jamais été recomptées. La rétro du 2026-12-09 a déclaré « a tenu » trois règles du
   1er décembre, sur le souvenir d'un seul run
-  ([capture](../docs/captures/2026-12-09-retro-run-process-et-regles.md), section 6). Deux de leurs
+  ([capture](../../docs/captures/2026-12-09-retro-run-process-et-regles.md), section 6). Deux de leurs
   mesures parlaient pourtant de cinq runs.
 - **L'ADR-091 fixe deux moments.** Le mesureur tourne à chaque clôture de sprint et au début de chaque
   rétro. Une promesse ratée ou à juger sonne la cloche. La rétro propose alors de retirer, d'ajuster
   ou d'outiller, et jamais rien n'est retiré tout seul
-  ([ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md), point 5).
+  ([ADR-091](../../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md), point 5).
 - **La clôture sait committer deux fichiers, pas trois.** Vérifié le 2026-12-12 :
   `commit-doc-via-worktree.sh` prend un document, plus un seul second document par `--also-file`. La
   clôture y met le compte rendu Markdown et son JSON.
@@ -147,7 +147,7 @@ alerte `promesse-ratee` tirée du relevé de la fixture des contrats.
 `ezkNowSource.ts`, avec un test. L'écran ne change pas. Il affiche déjà un type inconnu sous le nom
 que la méthode publie, dans le groupe « Autres alertes », sans croix de fermeture ni lien
 (`AlertsBell.tsx`, `nowAlerts.ts`). Les mots du type, sa croix et son lien viennent avec la fiche
-[Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md).
+[Mission control montre les promesses et les métriques en place](../20261212140709423_mission-control-page-mesures.md).
 
 ## Critères d'acceptation
 
@@ -247,7 +247,7 @@ cloche, depuis la branche de la story, montre la ligne `promesse-ratee` sous « 
 
 | Vue | Avant | Après |
 |---|---|---|
-| cloche | ![cloche avant](../docs/pr-evidence/20261212140709314/cloche-before.png) | ![cloche après](../docs/pr-evidence/20261212140709314/cloche-after.png) |
+| cloche | ![cloche avant](../../docs/pr-evidence/20261212140709314/cloche-before.png) | ![cloche après](../../docs/pr-evidence/20261212140709314/cloche-after.png) |
 
 ## Données affichées et leur source
 
@@ -260,7 +260,7 @@ La cloche montre une ligne de plus, sans code d'écran nouveau.
 | valeur face au seuil, ou raison du juge | `ezk now --json` → `alertes[].raison` | à publier (cette fiche) |
 | décision attendue du PO | `ezk now --json` → `alertes[].decision` | à publier (cette fiche) |
 | jour du verdict | `ezk now --json` → `alertes[].date` | à publier (cette fiche) |
-| mot du type, croix de fermeture, lien vers la rétro | `ezk now --json` → `alertes[].type`, `alertes[].id` et `alertes[].fichier`, sans champ de plus | à publier (cette fiche) ; l'écran les montre avec la fiche [Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md) |
+| mot du type, croix de fermeture, lien vers la rétro | `ezk now --json` → `alertes[].type`, `alertes[].id` et `alertes[].fichier`, sans champ de plus | à publier (cette fiche) ; l'écran les montre avec la fiche [Mission control montre les promesses et les métriques en place](../20261212140709423_mission-control-page-mesures.md) |
 
 ## Glossaire
 
@@ -315,7 +315,7 @@ La cloche montre une ligne de plus, sans code d'écran nouveau.
 - **Hors de cette fiche.** Écrire une promesse pour chaque nouvelle proposition, dès la rétro, demande
   des métriques nouvelles : ce sont les tranches suivantes de la milestone. Une promesse « à juger »
   par un agent se juge en premier au début de la rétro, avec la fiche
-  [Le juge agent rend un verdict cité et vérifié](20261212140710047_juge-agent-verdict-cite.md).
+  [Le juge agent rend un verdict cité et vérifié](../20261212140710047_juge-agent-verdict-cite.md).
 - **Taille.** 6 critères, deux surfaces : la commande, avec la clôture, la rétro et `ezk now` ; et le
   serveur, avec le daemon. La fiche reste entière. Le daemon doit connaître un type dès que la
   méthode le publie, sinon toute la cloche tombe. Les trois branchements lisent ou écrivent un seul

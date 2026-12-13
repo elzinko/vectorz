@@ -97,7 +97,7 @@ sous contrôle. Les mots nouveaux sont définis dans le glossaire, en bas.
    pilote du run. Recommandé : `ezk-reviewer`. Il tourne sur un autre modèle que le développeur, et il
    rend déjà des verdicts motivés. Le moment : le début de la rétro, où le mesureur tourne déjà
    (ADR-091, point 5). La fiche
-   [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md)
+   [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](done/20261212140709314_mesure-a-la-cloture-et-cloche.md)
    y branche la lecture de `ezk mesure show`. Cette fiche y ajoute le jugement des promesses « à
    juger », en premier.
 6. **Ce que le juge agent ne fait pas.** Il ne choisit pas les éléments : la sonde le fait. Il ne compte

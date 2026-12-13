@@ -21,7 +21,7 @@ maquette (`blocked: design`). Le PO a validé leurs planches le 2026-12-12 : la 
 **Tranche 1 — le mesureur, la cloche et la vue :**
 - ~~`20261212140709101` — une métrique se déclare, et sa sonde se prouve par un cas rouge · build~~ — shipped
 - ~~`20261212140709207` — une promesse de rétro porte sa métrique, et le mesureur rend son verdict · build~~ — shipped
-- `20261212140709314` — la clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche · build
+- ~~`20261212140709314` — la clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche · build~~ — shipped
 - `20261212140709423` — mission control montre les promesses et les métriques en place · build (maquette validée le 2026-12-12)
 - `20261212140709528` — les pages Rétro et Règle montrent le verdict à côté de la mesure · build (maquette validée le 2026-12-12)
 

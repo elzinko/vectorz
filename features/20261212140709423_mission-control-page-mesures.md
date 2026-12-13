@@ -349,7 +349,7 @@ clair sont écrites pour le dessin : celles de `revue-dans-mauvais-dossier`,
   l'ordre de leur numéro. Cette fiche-ci est la D. Celles qu'elle cite :
   - A : [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md) ;
   - B : [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md) ;
-  - C : [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md) ;
+  - C : [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](done/20261212140709314_mesure-a-la-cloture-et-cloche.md) ;
   - E : [Les pages Rétro et Règle montrent le verdict à côté de la mesure](20261212140709528_verdict-a-cote-de-la-mesure.md) ;
   - F : [La sonde transcripts compte les commandes vraiment lancées par les agents](20261212140709636_sonde-transcripts.md) ;
   - G : [Les sondes du travail de sprint, et la conversion des promesses restantes](20261212140709747_sondes-du-travail-de-sprint.md) ;
@@ -363,7 +363,7 @@ clair sont écrites pour le dessin : celles de `revue-dans-mauvais-dossier`,
   tout écran nouveau.
 - **Dépend de** [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md) :
   elle publie `ezk mesure show --json`. Dépend aussi de
-  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md) :
+  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](done/20261212140709314_mesure-a-la-cloture-et-cloche.md) :
   elle publie les deux alertes de la cloche. Les métriques viennent de
   [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
   [Les pages Rétro et Règle montrent le verdict à côté de la mesure](20261212140709528_verdict-a-cote-de-la-mesure.md)

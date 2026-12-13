@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261212140709314_mesure-a-la-cloture-et-cloche.md](../20261212140709314_mesure-a-la-cloture-et-cloche.md)
+> 🗎 Rendu de la fiche [features/20261212140709314_mesure-a-la-cloture-et-cloche.md](../done/20261212140709314_mesure-a-la-cloture-et-cloche.md)
 
 # 20261212140709314 — La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche
 
