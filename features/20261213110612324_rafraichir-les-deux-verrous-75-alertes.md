@@ -7,7 +7,7 @@ product: mega-city
 milestone:
 version:
 labels: [dependances, securite]
-status: idea
+status: ready
 pr:
 evidence: none # fichiers de verrouillage seulement, pas d'écran
 created: 2026-12-13
@@ -62,6 +62,12 @@ Chaque version corrigée existe sur npm et reste dans les bornes déjà déclar�
 | `undici` | 7.30.0 (racine seul) | 7.30.1 | jsdom |
 | `source-map-js` | 1.2.1 | 1.2.2 | vite, postcss |
 
+## Valeur
+
+Ne rien faire coûte cher en attention, pas en risque immédiat. Chaque push affiche 75 alertes, dont
+4 critiques : le vrai signal se noie dans le bruit. Une vraie faille future passerait inaperçue au
+milieu de celles-ci. Retirer le verrou mort divise aussi par deux le bruit des prochaines vagues.
+
 ## Proposition
 
 1. Supprimer `products/mega-city/pnpm-lock.yaml`. Plus personne ne le lit (voir l'enquête plus bas).
@@ -78,7 +84,9 @@ Chaque version corrigée existe sur npm et reste dans les bornes déjà déclar�
 
 - [ ] `products/mega-city/pnpm-lock.yaml` n'existe plus, et `pnpm install --frozen-lockfile` passe
       à la racine.
-- [ ] `pnpm audit` ne signale plus aucune vulnérabilité à la racine.
+- [ ] `pnpm audit` ne signale plus aucune vulnérabilité à la racine : il affiche « No known
+      vulnerabilities found » et rend le code 0. Point de départ mesuré le 2026-12-13 : 48
+      vulnérabilités (2 critiques, 15 hautes, 26 moyennes, 5 basses).
 - [ ] Le verrou racine porte le SDK MCP en 1.32.0 ou plus, et zod en 4.6.6 ou plus.
 - [ ] `products/mega-city/package.json` déclare `@modelcontextprotocol/sdk` `^1.32.0` et zod `^4.6.6`.
 - [ ] La gate locale est verte : lint, build, tests racine, tests web, tests mega-city, `test:scripts`.
@@ -97,7 +105,19 @@ pnpm --dir products/mega-city test && pnpm --dir products/mega-city test:scripts
 gh api 'repos/elzinko/vectorz/dependabot/alerts?state=open' --jq length   # après le push : 0
 ```
 
+## Dépendances
+
+- GitHub, l'API des alertes Dependabot du dépôt `elzinko/vectorz` (lue par `gh`), pour la mesure de
+  suivi seulement — accès constaté le 2026-12-13 (`gh api …/dependabot/alerts` rend 75 alertes ouvertes).
+- Le registre npm, pour le rafraîchissement du verrou — accès constaté le 2026-12-13 (`pnpm audit`
+  l'interroge et répond).
+
 ## Notes / décisions
+
+- Grooming sans opérateur, 2026-12-13. Une technique par slot faible : « Mesurer le coût de ne rien
+  faire » pour la valeur ; « Rendre chaque critère testable » pour le critère `pnpm audit` (code de
+  sortie et point de départ chiffré) ; « Constater les dépendances » pour GitHub et npm. Le problème
+  et les autres critères étaient déjà complets.
 
 - Création demandée par le PO le 2026-12-13, après le tri des alertes. Priorité P1 proposée.
 - C'est la troisième vague : 48 alertes le 2026-09-03 (PR #206), 20 le 2026-10-04
