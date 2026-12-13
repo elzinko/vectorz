@@ -23,7 +23,7 @@ mesure et son résultat se lisent au même endroit.
 **Si tu arrives frais.** Une **promesse** est la mesure chiffrée d'une proposition de rétro. Le
 **mesureur** de la méthode lui rend un **verdict** : « tenue », « ratée »… La page « Mesures » de
 mission control les liste tous
-([Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md)).
+([Mission control montre les promesses et les métriques en place](done/20261212140709423_mission-control-page-mesures.md)).
 Ici, le même verdict s'affiche là où la mesure se lit déjà. Les fiches de cet objectif portent une
 lettre, de A à K : le glossaire, en bas, relie chaque lettre à sa fiche.
 
@@ -260,7 +260,7 @@ ne nomme.
 - **fiches A à K** — les fiches de l'objectif « Les promesses de la méthode se mesurent », dans
   l'ordre de leur numéro. Cette fiche-ci est la E. Celles qu'elle cite :
   - B : [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md) ;
-  - D : [Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md) ;
+  - D : [Mission control montre les promesses et les métriques en place](done/20261212140709423_mission-control-page-mesures.md) ;
   - G : [Les sondes du travail de sprint, et la conversion des promesses restantes](20261212140709747_sondes-du-travail-de-sprint.md) ;
   - J : [Les mesures des règles deviennent des promesses](20261212140710153_mesures-des-regles-en-promesses.md).
 
@@ -268,7 +268,7 @@ ne nomme.
 
 - **Origine.** ADR-091, section 8 : « Les pages Rétro et Règle montrent le verdict à côté de la phrase
   de mesure qu'elles affichent déjà. »
-- **Dépend de** [Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md) :
+- **Dépend de** [Mission control montre les promesses et les métriques en place](done/20261212140709423_mission-control-page-mesures.md) :
   la route, la lecture et les badges. Les verdicts viennent de
   [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md).
 - **Fait vérifié : `target` ne nomme pas la règle.** Les trois règles nées de la rétro du 2026-12-01

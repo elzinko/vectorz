@@ -147,7 +147,7 @@ alerte `promesse-ratee` tirée du relevé de la fixture des contrats.
 `ezkNowSource.ts`, avec un test. L'écran ne change pas. Il affiche déjà un type inconnu sous le nom
 que la méthode publie, dans le groupe « Autres alertes », sans croix de fermeture ni lien
 (`AlertsBell.tsx`, `nowAlerts.ts`). Les mots du type, sa croix et son lien viennent avec la fiche
-[Mission control montre les promesses et les métriques en place](../20261212140709423_mission-control-page-mesures.md).
+[Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md).
 
 ## Critères d'acceptation
 
@@ -260,7 +260,7 @@ La cloche montre une ligne de plus, sans code d'écran nouveau.
 | valeur face au seuil, ou raison du juge | `ezk now --json` → `alertes[].raison` | à publier (cette fiche) |
 | décision attendue du PO | `ezk now --json` → `alertes[].decision` | à publier (cette fiche) |
 | jour du verdict | `ezk now --json` → `alertes[].date` | à publier (cette fiche) |
-| mot du type, croix de fermeture, lien vers la rétro | `ezk now --json` → `alertes[].type`, `alertes[].id` et `alertes[].fichier`, sans champ de plus | à publier (cette fiche) ; l'écran les montre avec la fiche [Mission control montre les promesses et les métriques en place](../20261212140709423_mission-control-page-mesures.md) |
+| mot du type, croix de fermeture, lien vers la rétro | `ezk now --json` → `alertes[].type`, `alertes[].id` et `alertes[].fichier`, sans champ de plus | à publier (cette fiche) ; l'écran les montre avec la fiche [Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md) |
 
 ## Glossaire
 

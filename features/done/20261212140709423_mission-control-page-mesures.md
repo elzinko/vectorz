@@ -7,9 +7,9 @@ product: cop1
 milestone: promesses-mesurees
 version:
 labels: [mesure]
-status: ready
+status: shipped
 depends: ["20261212140709207", "20261212140709314"]
-pr:
+pr: "local (4fd3feaa)"
 evidence: before-after
 created: 2026-12-12
 ---
@@ -31,15 +31,15 @@ mots et relie chaque lettre à sa fiche.
 Chaque proposition de rétro porte une phrase de mesure. Sur vectorz, 9 actions en portent une, dans
 deux captures : la rétro du 2026-12-01 (propositions 1 à 4) et celle du 2026-12-09 (propositions 1
 à 5). Depuis le 1er décembre, la page d'une rétro affiche cette phrase
-([La page d'une rétro affiche la mesure que la méthode publie](done/20261201223349166_mission-control-affiche-la-mesure-publiee.md)).
+([La page d'une rétro affiche la mesure que la méthode publie](20261201223349166_mission-control-affiche-la-mesure-publiee.md)).
 Mais rien ne dit si la promesse tient.
 
 L'essai du 2026-12-12 montre ce que ce silence coûte
-([brainstorm « mesurer la méthode »](../docs/captures/2026-12-12-brainstorm-mesurer-la-methode.md)).
+([brainstorm « mesurer la méthode »](../../docs/captures/2026-12-12-brainstorm-mesurer-la-methode.md)).
 La règle « le tuyau garde le code de sortie » date du 1er novembre. Une sonde d'essai a compté depuis
 4 commandes à risque, dont 2 le 12 décembre. Aucun écran ne l'avait montré.
 
-L'[ADR-091](../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md), accepté le 2026-12-12,
+L'[ADR-091](../../docs/adr/ADR-091-les-promesses-de-la-methode-se-mesurent.md), accepté le 2026-12-12,
 fait mesurer les promesses par la méthode. Le même jour, le PO a demandé à **voir les métriques en
 place dans mission control**. Mission control n'a aucune page pour cela. La maquette non plus : aucune
 de ses pages ne montre un verdict.
@@ -159,9 +159,9 @@ après, puis arrête l'instance (règle du projet « arrêter l'instance de preu
 par ses tests : sur vectorz, il se peut qu'aucune promesse ne soit encore ratée ni à juger.
 
 - Captures avant / après dans `docs/pr-evidence/20261212140709423/` (projet vectorz, 2026-12-13) :
-  - [avant : le menu du projet, sans « Mesures »](../docs/pr-evidence/20261212140709423/menu-before.png)
-  - [après : la page Mesures, ses promesses, sa liste « À outiller » et ses métriques](../docs/pr-evidence/20261212140709423/mesures-after.png)
-  - [après : la page Fichier d'une métrique, son YAML en bloc de code](../docs/pr-evidence/20261212140709423/fichier-metrique-after.png)
+  - [avant : le menu du projet, sans « Mesures »](../../docs/pr-evidence/20261212140709423/menu-before.png)
+  - [après : la page Mesures, ses promesses, sa liste « À outiller » et ses métriques](../../docs/pr-evidence/20261212140709423/mesures-after.png)
+  - [après : la page Fichier d'une métrique, son YAML en bloc de code](../../docs/pr-evidence/20261212140709423/fichier-metrique-after.png)
 
 ## Données affichées et leur source
 
@@ -354,13 +354,13 @@ clair sont écrites pour le dessin : celles de `revue-dans-mauvais-dossier`,
   construit. Une **planche** est le dessin d'un écran dans la maquette.
 - **fiches A à K** — les fiches de l'objectif « Les promesses de la méthode se mesurent », dans
   l'ordre de leur numéro. Cette fiche-ci est la D. Celles qu'elle cite :
-  - A : [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md) ;
-  - B : [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md) ;
-  - C : [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](done/20261212140709314_mesure-a-la-cloture-et-cloche.md) ;
-  - E : [Les pages Rétro et Règle montrent le verdict à côté de la mesure](20261212140709528_verdict-a-cote-de-la-mesure.md) ;
-  - F : [La sonde transcripts compte les commandes vraiment lancées par les agents](20261212140709636_sonde-transcripts.md) ;
-  - G : [Les sondes du travail de sprint, et la conversion des promesses restantes](20261212140709747_sondes-du-travail-de-sprint.md) ;
-  - H : [Un projet déclare ses métriques, et une métrique en compose d'autres](20261212140709935_couche-projet-composition-metriques.md).
+  - A : [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md) ;
+  - B : [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md) ;
+  - C : [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md) ;
+  - E : [Les pages Rétro et Règle montrent le verdict à côté de la mesure](../20261212140709528_verdict-a-cote-de-la-mesure.md) ;
+  - F : [La sonde transcripts compte les commandes vraiment lancées par les agents](../20261212140709636_sonde-transcripts.md) ;
+  - G : [Les sondes du travail de sprint, et la conversion des promesses restantes](../20261212140709747_sondes-du-travail-de-sprint.md) ;
+  - H : [Un projet déclare ses métriques, et une métrique en compose d'autres](../20261212140709935_couche-projet-composition-metriques.md).
 
 ## Notes / décisions
 
@@ -368,12 +368,12 @@ clair sont écrites pour le dessin : celles de `revue-dans-mauvais-dossier`,
   cliquable mène à une seule cible ; mission control n'invente aucune donnée (ADR-086) ; un « non
   publié » se dit en mots, jamais par un zéro. Maquette d'abord : décision du PO du 17 novembre, pour
   tout écran nouveau.
-- **Dépend de** [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](done/20261212140709207_promesse-de-retro-et-verdict.md) :
+- **Dépend de** [Une promesse de rétro porte sa métrique, et le mesureur rend son verdict](20261212140709207_promesse-de-retro-et-verdict.md) :
   elle publie `ezk mesure show --json`. Dépend aussi de
-  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](done/20261212140709314_mesure-a-la-cloture-et-cloche.md) :
+  [La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche](20261212140709314_mesure-a-la-cloture-et-cloche.md) :
   elle publie les deux alertes de la cloche. Les métriques viennent de
-  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](done/20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
-  [Les pages Rétro et Règle montrent le verdict à côté de la mesure](20261212140709528_verdict-a-cote-de-la-mesure.md)
+  [Une métrique se déclare, et sa sonde se prouve par un cas rouge](20261212140709101_metrique-declaree-prouvee-par-cas-rouge.md).
+  [Les pages Rétro et Règle montrent le verdict à côté de la mesure](../20261212140709528_verdict-a-cote-de-la-mesure.md)
   réutilise la lecture et les badges de cette page.
 - **Fait vérifié : un YAML ne se lit pas aujourd'hui.** `markdownFileReader.ts` n'accepte que `.md`
   (`extensions: ['.md']`, refus `pas_markdown`). Sans le troisième type de fichier, la ligne d'une
@@ -398,7 +398,7 @@ clair sont écrites pour le dessin : celles de `revue-dans-mauvais-dossier`,
   métrique a vu depuis le relevé précédent. L'écran montre toujours les deux ensemble.
 - **La couche projet attend la fiche H.** La fiche B ne publie que `couche: methode`. La lecture gardée
   n'ouvre donc que le dossier des métriques de la méthode. `.vectorz/metrics/` s'ouvrira avec
-  [Un projet déclare ses métriques, et une métrique en compose d'autres](20261212140709935_couche-projet-composition-metriques.md),
+  [Un projet déclare ses métriques, et une métrique en compose d'autres](../20261212140709935_couche-projet-composition-metriques.md),
   avec ses premières métriques : un dossier lisible de plus se confine au moment où il sert.
 - **Hors périmètre.** L'historique des relevés : la page montre le dernier, comme `ezk mesure show`.
   Les preuves d'une valeur (`preuves[]`). Modifier une promesse depuis l'écran : une promesse change

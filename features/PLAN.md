@@ -28,7 +28,7 @@ mission control dit d'un sprint en cours.
 - ~~`20261212140709101` — une métrique se déclare, et sa sonde se prouve par un cas rouge · build~~ — shipped
 - ~~`20261212140709207` — une promesse de rétro porte sa métrique, et le mesureur rend son verdict · build~~ — shipped
 - ~~`20261212140709314` — la clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche · build~~ — shipped
-- `20261212140709423` — mission control montre les promesses et les métriques en place · build (maquette validée le 2026-12-12)
+- ~~`20261212140709423` — mission control montre les promesses et les métriques en place · build (maquette validée le 2026-12-12)~~ — shipped
 - `20261212140709528` — les pages Rétro et Règle montrent le verdict à côté de la mesure · build (maquette validée le 2026-12-12)
 - `20261201130451017` — ezk now dit « sprint ouvert : non » en plein sprint : il ne lit pas le journal de la branche · build
 

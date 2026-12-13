@@ -73,7 +73,7 @@ reprendre l'id d'une règle globale pour la durcir. Une métrique, jamais : l'AD
 de redéfinir une métrique de la méthode. Le relevé marque `couche: projet` dans `metriques[].couche`,
 là où la fiche des promesses écrit `methode`. Mission control doit aussi pouvoir ouvrir ces fichiers :
 la lecture gardée de la fiche
-[Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md)
+[Mission control montre les promesses et les métriques en place](done/20261212140709423_mission-control-page-mesures.md)
 ne s'ouvre qu'à `products/mega-city/metrics/`. Cette fiche l'ouvre à `.vectorz/metrics/` ; sans cela,
 la ligne d'une métrique de projet mène à un refus.
 

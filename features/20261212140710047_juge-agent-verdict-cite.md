@@ -91,7 +91,7 @@ sous contrôle. Les mots nouveaux sont définis dans le glossaire, en bas.
    tenue, ratée, et les autres. Il porte le juge (`agent`), le nom de l'agent, la date du jugement et
    les références des citations. `ezk mesure show` l'écrit « jugé par un agent ». Mission control lit ce
    champ ; il ne le déduit pas. Deux fiches l'affichent :
-   [Mission control montre les promesses et les métriques en place](20261212140709423_mission-control-page-mesures.md)
+   [Mission control montre les promesses et les métriques en place](done/20261212140709423_mission-control-page-mesures.md)
    et [Les pages Rétro et Règle montrent le verdict à côté de la mesure](20261212140709528_verdict-a-cote-de-la-mesure.md).
 5. **Qui juge, et quand.** Un agent qui n'a pas produit le travail jugé : ni le développeur, ni le
    pilote du run. Recommandé : `ezk-reviewer`. Il tourne sur un autre modèle que le développeur, et il
