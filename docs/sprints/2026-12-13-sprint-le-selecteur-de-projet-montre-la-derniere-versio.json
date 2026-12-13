@@ -1,0 +1,57 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "le-selecteur-de-projet-montre-la-derniere-versio",
+    "product": "mega-city",
+    "numero": 117,
+    "but": "Le sélecteur de projet montre la dernière version étiquetée, et elle seule",
+    "branche": "claude/sprint-selecteur-versions-95e917"
+  },
+  "generatedAt": "2026-12-13T20:38:40.863Z",
+  "window": {
+    "startTs": "2026-12-13T20:21:34.000Z",
+    "endTs": "2026-12-13T20:38:40.863Z"
+  },
+  "duration": {
+    "ms": 1026863,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "sprint",
+    "inputTokens": 176,
+    "outputTokens": 37508,
+    "cacheRead": 18020238,
+    "cacheCreation": 216816,
+    "totalTokens": 18274738,
+    "note": "aucun point de passage de supervision pour ce sprint — durée datée par son ouverture, jetons lus dans les transcripts",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 0,
+      "ids": []
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261213181623703",
+        "result": "shipped",
+        "title": "Mission control : le sélecteur de projet montre la dernière version étiquetée, et elle seule (local de85d1b6)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
