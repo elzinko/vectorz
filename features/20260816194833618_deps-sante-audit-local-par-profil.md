@@ -6,7 +6,7 @@ priority: P2
 product: mega-city
 version:
 labels: [dette, securite]
-milestone: parked
+milestone:
 epic:
 status: idea
 pr:
@@ -38,6 +38,13 @@ et sauts majeurs risqués, et **redescendent** parfois une version déjà monté
 critiques, 4 hautes, 6 modérées). Vu à la main, hors de tout rituel : rien dans le process ne dit
 **quand** on les traite ni **qui** décide. (Voisin déjà vécu : montée vitest 4 vulnérable,
 `features/pr-local/20261004175528673_dependances-vulnerables-vitest-4.md`.)
+
+**Troisième vague (2026-12-13).** Le push de `main` du sprint 113 (commit `04ad1d45`) a levé
+**75 alertes** Dependabot : 4 critiques, 22 hautes, 41 modérées, 8 basses. Encore découvertes au
+push, à la main. Le tri montre que l'étiquette « critique » trompe : aucune faille n'est atteignable.
+52 alertes viennent du transport HTTP du SDK MCP, que vectorz n'utilise pas ; 21 touchent des outils
+de dev ; le verrou de mega-city double chaque alerte. Un `pnpm audit` local avant le push les aurait
+vues avant GitHub. Correction : [Rafraîchir les deux verrous](20261213110612324_rafraichir-les-deux-verrous-75-alertes.md).
 
 **Le vrai trou.** Le besoin n'est pas qu'« un outil ». C'est **où** la sécurité des deps vit dans le
 process : aujourd'hui, nulle part de façon déterministe.
@@ -98,4 +105,7 @@ ezk release vX.Y --root "$(git rev-parse --show-toplevel)"   # NO-GO si un criti
 - **Voisines** : [[20260812134515706]] (`ezk-ci harden`/`apply`) · [[0177]] (capacités portables) ·
   [[0170]] / [[0087]] (extension + distribution plugin) · [[0174]] (`ezk-issues`) · les profils
   `products/mega-city/profiles/`.
+- **Sortie du parking le 2026-12-13**, décision du PO après la troisième vague (75 alertes) : « Oui,
+  au backlog ». `milestone: parked` retiré, statut `idea`, priorité P2 inchangée. Le drapeau
+  `blocked: oversized` reste : la fiche est toujours à découper au grooming.
 - 2026-10-27 : raison `blocked:` passée à `oversized` ; contexte d'origine (parké hors version par auto-groom le 2026-10-17) déplacé de la valeur vers ces notes.

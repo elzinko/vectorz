@@ -100,5 +100,34 @@ gh api 'repos/elzinko/vectorz/dependabot/alerts?state=open' --jq length   # apr�
   75 le 2026-12-13. Chaque fois, on les découvre au push.
 - Voisine, sans doublon : [Santé des dépendances : audit local activable](20260816194833618_deps-sante-audit-local-par-profil.md),
   parquée. Elle porte l'outillage qui verrait ces alertes avant le push, pas la correction d'aujourd'hui.
-- Question ouverte au PO : mega-city s'installe-t-il encore seul, hors de vectorz ? Sinon, supprimer
-  `products/mega-city/pnpm-lock.yaml` diviserait les alertes par deux.
+
+## Le verrou de mega-city : plus personne ne le lit (enquête du 2026-12-13)
+
+**En clair.** `products/mega-city/pnpm-lock.yaml` ne sert plus à rien. Toute installation passe par
+le verrou de la racine. Seul Dependabot le lit encore, et il double chaque alerte.
+
+Le PO a répondu « Je ne sais pas » à la question « mega-city s'installe-t-il encore seul ? ». Voici
+ce que l'enquête a trouvé.
+
+- **L'installation dans `products/mega-city` utilise le verrou racine.** mega-city fait partie de
+  l'espace de travail pnpm (`pnpm-workspace.yaml`). Un `pnpm install` lancé dans ce dossier remonte à
+  la racine et lit `pnpm-lock.yaml` de la racine. Aucun `.npmrc` ne coupe ce partage.
+- **L'`ezk` installé sur le poste ne l'utilise pas.** `~/.local/bin/ezk` est un lien vers
+  `products/mega-city/bin/ezk.mjs` du checkout principal. Ses dépendances
+  (`products/mega-city/node_modules`) sont des liens vers le magasin de la racine.
+- **La CI ne l'utilise pas.** Les trois `pnpm install --frozen-lockfile` de `.github/workflows/`
+  tournent à la racine, sans `working-directory`.
+- **Aucun script ni aucune doc ne l'utilise.** Aucune occurrence de `--ignore-workspace`, ni du chemin
+  de ce verrou, dans les scripts, les skills ou le README de mega-city. Les messages « lance pnpm
+  install » des scripts retombent sur le verrou racine.
+- **Le dépôt mega-city autonome est gelé.** Les ADR-025 et ADR-027 l'ont figé à l'import dans
+  vectorz. Ce verrou est un reste de cet import du 2026-07-14. Il n'a été touché qu'une fois depuis,
+  par la purge du 2026-09-03.
+
+Le seul usage possible serait un `pnpm install --ignore-workspace` lancé à la main, ou une copie de
+mega-city hors de vectorz. Rien n'en garde la trace.
+
+**Recommandation.** Supprimer ce verrou dans cette fiche plutôt que le rafraîchir. Les alertes
+passeraient de 75 à 37, et les prochaines vagues seraient deux fois moins bruyantes. C'est
+réversible : git garde le fichier. Rien n'est supprimé tant que le PO n'a pas tranché ; d'ici là, les
+critères ci-dessus restent valables avec les deux verrous.
