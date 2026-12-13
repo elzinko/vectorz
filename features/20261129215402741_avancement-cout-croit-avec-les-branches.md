@@ -36,6 +36,13 @@ livrées et de leurs branches, elle prend 3,1 secondes et la gate repasse au ver
 
 Le même test avait déjà dépassé son délai cinq fois dans la journée. On avait cru à la charge de la machine.
 
+**Le cas revient le 13 décembre.** Une session de recette a joué la gate complète sur le main `04ad1d45`.
+Aucune autre gate ni aucun test ne tournait. Le même test a échoué : délai de 60 secondes dépassé. Les 3 087
+autres tests étaient verts. Rejoué seul, le fichier passe : 9 tests sur 9, en 9,7 secondes. Le dépôt portait
+41 branches locales, dont 21 non fusionnées, et 18 dossiers de travail. Seule, `avancement --json` prenait
+3,8 à 4 secondes. Le ménage du 29 novembre n'a donc tenu que deux semaines : les sprints suivants ont refait
+le stock de branches.
+
 ## Proposition
 
 1. Mesurer d'abord : le temps de `avancement --json` avec 5, 25 et 50 branches non fusionnées, sur un dépôt
@@ -65,3 +72,6 @@ Le même test avait déjà dépassé son délai cinq fois dans la journée. On a
 
 - 2026-11-29 — Fiche née de la clôture du sprint 35. Huit dossiers de travail d'agents restent verrouillés par
   l'outil de l'app : le pilote ne les a pas retirés de force.
+- 2026-12-13 — Cas ajouté par la recette de la milestone `promesses-mesurees`, à la demande du PO. Le défaut
+  revient deux semaines après un ménage : un ménage à la main ne suffit pas. La fiche mérite d'être groomée.
+  Priorité inchangée.
