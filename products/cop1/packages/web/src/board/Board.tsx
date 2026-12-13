@@ -262,7 +262,6 @@ export function Board(): JSX.Element {
   if (source.kind !== 'live') return <SourceMessage kind={source.kind} />;
   const base: BoardData = source.data;
   const project = base[projectName] ?? base[DEFAULT_PROJECT] ?? Object.values(base)[0];
-  const currentVer = project.versions.current?.ver ?? '—';
 
   /** Ouvre la page d'une fiche, en quittant le fichier ou la revue ouverts. */
   function openFiche(id: string): void {
@@ -504,11 +503,8 @@ export function Board(): JSX.Element {
           aria-haspopup="dialog"
         >
           {project.live && <span className="live" aria-hidden="true" />}
-          {project.name} <span className="cv">{currentVer}</span> <span className="ch" aria-hidden="true">▾</span>
+          {project.name} <span className="cv">{latestTaggedVersion(project)}</span> <span className="ch" aria-hidden="true">▾</span>
         </button>
-        <span className="bv" title="Dernière version étiquetée du projet">
-          {latestTaggedVersion(project)}
-        </span>
         <label className="search">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
@@ -713,7 +709,7 @@ export function Board(): JSX.Element {
                     {p.live && <span className="live" aria-hidden="true" />}
                     {p.name}
                   </span>
-                  <span className="pv">{p.versions.current?.ver ?? '—'}</span>
+                  <span className="pv">{latestTaggedVersion(p)}</span>
                   {/* Sans plan, pas de compteurs : des zéros passeraient pour de vrais chiffres. */}
                   {planMessage(p.plan) ? (
                     <span className="prow">{planMessage(p.plan)}</span>

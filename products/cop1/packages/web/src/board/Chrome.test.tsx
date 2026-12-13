@@ -34,9 +34,9 @@ describe('latestTaggedVersion', () => {
   it('sans page Versions, prend la version passée la plus récente', () => {
     expect(latestTaggedVersion({ ...muti, versionsPage: undefined })).toBe('v1.7.0');
   });
-  it('dit « aucune version » sans version étiquetée', () => {
+  it('dit « pas encore de version » sans version étiquetée', () => {
     const none = { ...muti, versionsPage: undefined, versions: { ...muti.versions, past: [] } };
-    expect(latestTaggedVersion(none)).toBe('aucune version');
+    expect(latestTaggedVersion(none)).toBe('pas encore de version');
   });
   it('dit « non publié » quand le plan n’est pas arrivé', () => {
     expect(latestTaggedVersion({ ...muti, plan: { state: 'loading' } })).toBe('non publié');
@@ -44,15 +44,15 @@ describe('latestTaggedVersion', () => {
 });
 
 describe('Board — l’habillage commun (fiche 20261126170000101)', () => {
-  it('l’en-tête dit « Mission control » et la pastille suit le projet, jamais v0.17.0', async () => {
+  it('l’en-tête dit « Mission control » et le bouton du projet suit sa dernière étiquette, jamais v0.17.0', async () => {
     await renderBoardOn(WITH_LOTS);
     const top = document.querySelector('.top') as HTMLElement;
     expect(top.textContent).toContain('Mission control');
-    expect(top.querySelector('.bv')?.textContent).toBe('v0.23.0');
+    expect(top.querySelector('.projbtn .cv')?.textContent).toBe('v0.23.0');
     expect(screen.queryByText('v0.17.0')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /vectorz/ }));
     await userEvent.click(screen.getByRole('button', { name: /muti/ }));
-    expect(document.querySelector('.top .bv')?.textContent).toBe('v1.7.0');
+    expect(document.querySelector('.top .projbtn .cv')?.textContent).toBe('v1.7.0');
   });
 
   it('pose un fil d’Ariane dont les maillons mènent aux bonnes pages', async () => {

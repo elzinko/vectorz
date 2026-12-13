@@ -95,11 +95,11 @@ version ».
 
 ## Critères d'acceptation
 
-- [ ] Le bouton du projet et sa carte dans « Choisir un projet » affichent le même numéro : la
+- [x] Le bouton du projet et sa carte dans « Choisir un projet » affichent le même numéro : la
       dernière version étiquetée publiée par la méthode.
-- [ ] Aucune pastille de version ne reste à côté du bouton.
-- [ ] Un projet sans aucune étiquette affiche « pas encore de version », jamais « – » seul.
-- [ ] `Board.test.tsx` couvre deux cas : un projet avec une étiquette et un lot `courante` d'une
+- [x] Aucune pastille de version ne reste à côté du bouton.
+- [x] Un projet sans aucune étiquette affiche « pas encore de version », jamais « – » seul.
+- [x] `Board.test.tsx` couvre deux cas : un projet avec une étiquette et un lot `courante` d'une
       autre version (seule l'étiquette s'affiche), et un projet sans étiquette.
 
 ## Comment vérifier
@@ -121,6 +121,15 @@ Attendu le 2026-12-13 : vectorz `v0.23.0`, samplerz `v0.9.5`, muti `v1.7.0`.
 Preuve avant / après : capture du bouton et de la fenêtre « Choisir un projet », pour vectorz et
 samplerz.
 
+**Avant / après** (règle `development/pr-before-after-media`), pris le 2026-12-13 sur une instance de la
+branche (ports 5383 et 4453) :
+
+| Vue | Avant | Après |
+|---|---|---|
+| vectorz | ![vectorz avant : bouton « vectorz – », pastille v0.23.0 à côté](../../docs/pr-evidence/20261213181623703/vectorz-before.png) | ![vectorz après : bouton « vectorz v0.23.0 », plus de pastille](../../docs/pr-evidence/20261213181623703/vectorz-after.png) |
+| Choisir un projet | ![avant : vectorz « – », samplerz v1.0.0](../../docs/pr-evidence/20261213181623703/selecteur-before.png) | ![après : vectorz v0.23.0, samplerz v0.9.5, muti v1.7.0](../../docs/pr-evidence/20261213181623703/selecteur-after.png) |
+| samplerz | ![samplerz avant : bouton v1.0.0, pastille v0.9.5](../../docs/pr-evidence/20261213181623703/samplerz-before.png) | ![samplerz après : bouton v0.9.5 seul](../../docs/pr-evidence/20261213181623703/samplerz-after.png) |
+
 ## Données affichées et leur source
 
 | donnée affichée | commande et champ publiés | statut |
@@ -140,4 +149,8 @@ samplerz.
 - Pour muti, `git tag --sort=-v:refname` classe `v1.7.0-rc.6` avant `v1.7.0`. La méthode publie
   bien `v1.7.0` : c'est la bonne valeur.
 
+- Effet assumé hors du sélecteur : le libellé d'un projet sans étiquette passe de « aucune version »
+  à « pas encore de version » partout où `latestTaggedVersion` sert, donc aussi dans la puce de
+  version de la carte projet (vue d'ensemble, page Projets). Même donnée, même mot partout. Relevé par
+  la revue adverse du 2026-12-13.
 - Passée « prête » le 2026-12-13, sur la réponse du PO relayée par le pilote : « Oui, prête ».

@@ -327,3 +327,58 @@ describe('Board — les tuiles de la carte ouvrent la page de leur objet (fiche 
     expect(screen.getByRole('button', { name: 'Process' }).getAttribute('aria-current')).toBe('page');
   });
 });
+
+describe('Board — le sélecteur de projet montre la dernière version étiquetée, et elle seule (fiche 20261213181623703)', () => {
+  function withVersions(etiquette: string | null, courante: string | null): BoardData {
+    return {
+      ...BOARD_DATA,
+      vectorz: {
+        ...vectorz,
+        plan: { state: 'ok' },
+        versions: {
+          ...vectorz.versions,
+          current: courante ? { ver: courante, name: 'Lot en préparation', done: 0, wip: 0, ready: 1, idea: 0, total: 1 } : null,
+          past: [],
+        },
+        versionsPage: {
+          lots: [],
+          prochaineCoupe: { derniereEtiquette: etiquette, livrees: [], nombre: null, gate: null, numeroPropose: null },
+        },
+      },
+    };
+  }
+
+  function projectButton(): HTMLElement {
+    const btn = document.querySelector<HTMLElement>('.projbtn');
+    if (!btn) throw new Error('bouton du projet absent');
+    return btn;
+  }
+
+  async function vectorzCard(): Promise<HTMLElement> {
+    await userEvent.click(projectButton());
+    const dialog = screen.getByRole('dialog', { name: 'Choisir un projet' });
+    return within(dialog).getByRole('button', { name: /^vectorz/ });
+  }
+
+  it('affiche l’étiquette, jamais le lot en préparation, dans le bouton et dans sa carte', async () => {
+    await renderBoardOn(withVersions('v0.23.0', 'v9.9.9'));
+    expect(projectButton().textContent).toContain('v0.23.0');
+    expect(projectButton().textContent).not.toContain('v9.9.9');
+    // Aucune pastille de version ne reste à côté du bouton.
+    expect(document.querySelector('.bv')).toBeNull();
+    const top = document.querySelector('.top') as HTMLElement;
+    expect(within(top).getAllByText('v0.23.0')).toHaveLength(1);
+    const card = await vectorzCard();
+    expect(card.textContent).toContain('v0.23.0');
+    expect(card.textContent).not.toContain('v9.9.9');
+  });
+
+  it('écrit « pas encore de version » pour un projet sans étiquette, jamais un tiret seul', async () => {
+    await renderBoardOn(withVersions(null, null));
+    expect(projectButton().textContent).toContain('pas encore de version');
+    expect(projectButton().textContent).not.toMatch(/[–—]/);
+    const card = await vectorzCard();
+    expect(card.textContent).toContain('pas encore de version');
+    expect(card.textContent).not.toMatch(/[–—]/);
+  });
+});

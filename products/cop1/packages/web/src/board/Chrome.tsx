@@ -1,11 +1,12 @@
 /**
  * L'habillage commun de mission control (fiche 20261126170000101) : titre de page avec son « i »,
- * fil d'Ariane, pied de page, et la pastille de version de l'en-tête.
+ * fil d'Ariane, pied de page, et la dernière version étiquetée du sélecteur de projet
+ * (fiche 20261213181623703 : la seule version que le sélecteur affiche).
  */
 import type { ReactNode } from 'react';
 import type { BoardProject } from './types.js';
 
-const NO_VERSION = 'aucune version';
+const NO_VERSION = 'pas encore de version';
 const NOT_PUBLISHED = 'non publié';
 
 /** La dernière version étiquetée du projet : jamais la version du paquet web. */
