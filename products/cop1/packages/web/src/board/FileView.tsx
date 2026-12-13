@@ -61,8 +61,14 @@ export function useFile(projet: string, path: string, base: FileBase): FileState
   return state;
 }
 
-/** Le fichier lu et rendu dans sa carte ; un fichier qui ne se lit pas donne une phrase, jamais une carte vide. */
-export function FileCard({ state, hideMeta = false }: { state: FileState; hideMeta?: boolean }): JSX.Element {
+/** Un fichier YAML (la déclaration d'une métrique, fiche 20261212140709423) se montre tel quel, jamais lu comme du Markdown. */
+export const isYamlPath = (path: string): boolean => /\.ya?ml$/i.test(path);
+
+/**
+ * Le fichier lu et rendu dans sa carte ; un fichier qui ne se lit pas donne une phrase, jamais une carte vide.
+ * `asCode` : le texte en bloc de code, à chasse fixe, sans mise en forme.
+ */
+export function FileCard({ state, hideMeta = false, asCode = false }: { state: FileState; hideMeta?: boolean; asCode?: boolean }): JSX.Element {
   return (
     <section className="card md-doc" aria-label="Contenu du fichier">
       {state.kind === 'loading' && (
@@ -80,6 +86,10 @@ export function FileCard({ state, hideMeta = false }: { state: FileState; hideMe
           <span className="meta" role="status">
             Ce fichier est vide.
           </span>
+        ) : asCode ? (
+          <pre aria-label="Texte du fichier">
+            <code>{state.text}</code>
+          </pre>
         ) : (
           markdownDocument(state.text, { hideMeta })
         ))}
@@ -104,9 +114,11 @@ export function FileView({
 }): JSX.Element {
   const state = useFile(projet, path, base);
   const name = state.kind === 'ok' ? state.name : (path.split('/').pop() ?? path);
+  const asCode = isYamlPath(path);
+  const rendu = asCode ? 'montré tel quel' : 'rendu en Markdown';
   return (
     <>
-      <PageHead title={name} info="Le fichier tel que le dépôt le porte, rendu en Markdown. Mission control le lit, il ne l'écrit jamais.">
+      <PageHead title={name} info={`Le fichier tel que le dépôt le porte, ${rendu}. Mission control le lit, il ne l'écrit jamais.`}>
         <div className="sp">
           <button type="button" className="btn ghost sm" title={`Revenir à la page ${backLabel}`} onClick={onBack}>
             ← {backLabel}
@@ -117,7 +129,7 @@ export function FileView({
         <code>{path}</code>
         <CommandHint label="Ouvrir dans l’éditeur" command={editorCommand(path)} />
       </div>
-      <FileCard state={state} />
+      <FileCard state={state} asCode={asCode} />
     </>
   );
 }

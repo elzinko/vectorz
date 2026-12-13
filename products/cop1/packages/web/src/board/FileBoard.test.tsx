@@ -72,6 +72,27 @@ const HELP = {
   agents: [{ id: 'ezk-dev', description: 'Dev TDD', fichier: 'products/mega-city/agents/ezk-dev.md', etage: 'x', famille: null, modele: 'm', effort: 'high' }],
 };
 
+const METRIC_FILE = 'products/mega-city/metrics/tuyau-sans-pipefail.yml';
+const MESURES = {
+  releve: { date: '2026-12-13T15:12:01+01:00', contexte: 'cloture' },
+  promesses: [],
+  metriques: [
+    {
+      id: 'tuyau-sans-pipefail',
+      en_clair: 'Les commandes en tuyau sans pipefail.',
+      sonde: 'transcripts',
+      couche: 'methode',
+      fichier: METRIC_FILE,
+      promesses: [],
+      fenetre: { depuis: '2026-12-12', jusqu_a: '2026-12-13' },
+      valeur: 2,
+      sans_donnee: null,
+    },
+  ],
+  a_outiller: [],
+  captures_illisibles: [],
+};
+
 /** Un daemon simulé : le board, les rétros, l'annuaire, la loi, et la lecture d'un fichier. */
 function serve(files: Record<string, { status: number; body: unknown }> = {}) {
   const calls: string[] = [];
@@ -82,6 +103,7 @@ function serve(files: Record<string, { status: number; body: unknown }> = {}) {
     if (url.startsWith('/api/retros/')) return json(200, { state: 'ok', retros: RETRO });
     if (url.startsWith('/api/help/')) return json(200, { state: 'ok', help: HELP });
     if (url.startsWith('/api/law/')) return json(200, { state: 'unavailable', reason: 'pas de loi' });
+    if (url.startsWith('/api/mesures/')) return json(200, { state: 'ok', mesures: MESURES });
     if (url.startsWith('/api/file/')) {
       const path = new URL(url, 'http://x').searchParams.get('path') ?? '';
       return json(files[path]?.status ?? 404, files[path]?.body ?? { error: 'introuvable', message: 'Ce fichier n’existe pas.' });
@@ -194,5 +216,22 @@ describe('un fichier qui ne se lit pas', () => {
     await userEvent.click(await screen.findByLabelText('Ouvrir le-sprint'));
     await userEvent.click(screen.getByRole('button', { name: 'Afficher' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Ce fichier n’existe pas.');
+  });
+});
+
+describe('Une métrique depuis la page Mesures (fiche 20261212140709423)', () => {
+  it('ouvre sa déclaration YAML en bloc de code ; le fil d’Ariane dit Projets › vectorz › Mesures › le fichier', async () => {
+    const calls = serve({ [METRIC_FILE]: doc('tuyau-sans-pipefail.yml', 'id: tuyau-sans-pipefail\nsonde: transcripts\n') });
+    await openBoard();
+    await userEvent.click(screen.getByRole('button', { name: 'Mesures' }));
+    await userEvent.click(await screen.findByLabelText('Ouvrir la déclaration de tuyau-sans-pipefail'));
+    expect((await screen.findByLabelText('Texte du fichier')).textContent).toBe('id: tuyau-sans-pipefail\nsonde: transcripts\n');
+    expect(calls).toContain(`/api/file/vectorz?path=${encodeURIComponent(METRIC_FILE)}&base=methode`);
+    expect([...crumb().querySelectorAll('.crumb-item')].map((c) => c.textContent?.replace(/›/g, '').trim())).toEqual([
+      'Projets',
+      'vectorz',
+      'Mesures',
+      'tuyau-sans-pipefail.yml',
+    ]);
   });
 });

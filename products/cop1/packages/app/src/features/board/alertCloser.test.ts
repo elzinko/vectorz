@@ -53,6 +53,17 @@ describe('closeAlertThroughEzk — la fermeture passe par la méthode', () => {
     ]);
   });
 
+  it('une promesse ratée ou à juger (`<capture>#<rang>`, fiche 20261212140709423) se ferme aussi', async () => {
+    const d = deps({ code: 0 });
+    const id = 'docs/captures/2026-12-09-retro-run-process-et-regles.md#1';
+    await closeAlertThroughEzk({ projet: 'vectorz', type: 'promesse-ratee', id }, d.deps);
+    await closeAlertThroughEzk({ projet: 'vectorz', type: 'promesse-a-juger', id }, d.deps);
+    expect(d.run.mock.calls.map((c) => c[0].slice(-2))).toEqual([
+      ['promesse-ratee', id],
+      ['promesse-a-juger', id],
+    ]);
+  });
+
   it('les identifiants que publie la méthode (fiche 20261129175151232) passent : version depuis une étiquette, sprint, proposition', async () => {
     const d = deps({ code: 0 });
     const ids = [
@@ -94,6 +105,8 @@ describe('closeAlertThroughEzk — la fermeture passe par la méthode', () => {
     ['une proposition de rétro au chemin qui remonte', 'proposition-retro', '../x.md#1'],
     ['une proposition de rétro au rang piégé', 'proposition-retro', 'docs/x.md#1;ls'],
     ['un « # » hors d’une proposition de rétro', 'fiche-bloquee', 'docs/x.md#1'],
+    ['une promesse sans rang', 'promesse-ratee', 'docs/captures/x.md'],
+    ['une promesse au chemin qui remonte', 'promesse-a-juger', '../x.md#1'],
   ])('refuse en 400, sans rien lancer : %s', async (_what, type, id) => {
     const d = deps({ code: 0 });
     const res = await closeAlertThroughEzk({ projet: 'vectorz', type, id }, d.deps);

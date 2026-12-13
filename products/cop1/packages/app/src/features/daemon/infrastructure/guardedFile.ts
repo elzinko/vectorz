@@ -8,8 +8,9 @@
  * chemins réels des deux côtés : un lien qui pointe dehors, une remontée par `..` ou un chemin absolu
  * étranger sont refusés avant toute lecture. Le module n'écrit jamais.
  */
-import { realpath, stat } from 'node:fs/promises';
-import { extname, isAbsolute, relative, resolve } from 'node:path';
+import { constants as fsConstants } from 'node:fs';
+import { open, realpath, stat } from 'node:fs/promises';
+import { basename, extname, isAbsolute, relative, resolve } from 'node:path';
 
 /** Les dossiers où un chemin se lit : la racine du projet demandé, et celle de la méthode si connue. */
 export interface MarkdownRoots {
@@ -45,13 +46,13 @@ export const refuse = (status: number, error: string, message: string): Markdown
   body: { error, message },
 });
 
-const isInside = (root: string, candidate: string): boolean => {
+export const isInside = (root: string, candidate: string): boolean => {
   const rel = relative(root, candidate);
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 };
 
 /** Le chemin réel d'un fichier ou d'un dossier, ou `null` s'il n'existe pas. */
-async function realOrNull(path: string): Promise<string | null> {
+export async function realOrNull(path: string): Promise<string | null> {
   try {
     return await realpath(path);
   } catch {
@@ -128,4 +129,42 @@ export async function confineFile(
   }
   if (info.size > kind.maxBytes) return refuse(413, 'trop_gros', kind.tooBig);
   return { real };
+}
+
+/**
+ * Lit en texte un fichier déjà confiné (Markdown, déclaration de métrique) ; une lecture qui échoue ou un
+ * contenu binaire donne un refus lisible. Rend `{ path, name, text }`, la réponse de `/api/file`.
+ */
+export async function readConfinedText(
+  real: string,
+  requested: string,
+  maxBytes: number,
+): Promise<MarkdownReading> {
+  try {
+    // O_NOFOLLOW : si le chemin réel est remplacé par un lien entre le contrôle et l'ouverture, on refuse.
+    const handle = await open(real, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
+    try {
+      const opened = await handle.stat();
+      if (!opened.isFile() || opened.size > maxBytes) {
+        return refuse(
+          413,
+          'trop_gros',
+          'Ce fichier a changé pendant la lecture : il ne s’affiche pas.',
+        );
+      }
+      const text = await handle.readFile({ encoding: 'utf8' });
+      if (text.includes('\u0000')) {
+        return refuse(
+          415,
+          'pas_du_texte',
+          'Ce fichier contient des octets qui ne sont pas du texte.',
+        );
+      }
+      return { status: 200, body: { path: requested, name: basename(real), text } };
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return refuse(500, 'illisible', 'Ce fichier n’a pas pu être lu.');
+  }
 }

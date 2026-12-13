@@ -43,7 +43,7 @@ describe('Board — la coque', () => {
     expect(overviewNav.getAttribute('aria-current')).toBe('page');
   });
 
-  it('le menu : Global ne garde que Projets, puis Projet jusqu’à Recettes (fiches 20261128093846641 et 20261201120000302)', async () => {
+  it('le menu : Global ne garde que Projets, puis Projet jusqu’à Recettes (fiches 20261128093846641, 20261201120000302 et 20261212140709423)', async () => {
     await renderBoardOn();
     const nav = screen.getByRole('navigation', { name: 'Navigation du board' });
     expect([...nav.querySelectorAll('.grp')].map((g) => g.textContent)).toEqual(['Global', 'Projet · vectorz']);
@@ -56,6 +56,7 @@ describe('Board — la coque', () => {
       'Sprints',
       'Sessions',
       'Rétros',
+      'Mesures',
       'Versions',
       'Process',
       'Règles',

@@ -50,6 +50,13 @@ screens:
         title: Ouvrir la page d'une rétro, et revenir par le fil d'Ariane
       - id: voir-precedente
         title: Passer à la rétro précédente depuis la page d'une rétro
+  - id: mesures
+    title: Mesures — le verdict de chaque promesse de rétro, et les métriques en place
+    actions:
+      - id: ouvrir-retro-promesse
+        title: Ouvrir la rétro d'une promesse, ou d'une mesure à outiller, depuis sa ligne
+      - id: ouvrir-declaration-metrique
+        title: Ouvrir la déclaration YAML d'une métrique dans la page Fichier
   - id: versions
     title: Versions — à versionner, en construction, étiquetées, puis la page d'une version
     actions:

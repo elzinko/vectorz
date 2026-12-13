@@ -14,7 +14,9 @@ export type NowAlertType =
   | 'question-session'
   | 'version-a-poser'
   | 'sprint-sans-retro'
-  | 'retro-demandee';
+  | 'retro-demandee'
+  | 'promesse-ratee'
+  | 'promesse-a-juger';
 
 /**
  * Une demande de rétro ne se ferme pas depuis la cloche : c'est un travail en attente, la méthode le refuse.
@@ -50,6 +52,8 @@ export const ALERT_WORD: Record<NowAlertType, string> = {
   'version-a-poser': 'version à poser',
   'sprint-sans-retro': 'sprint sans rétro',
   'retro-demandee': 'rétro demandée',
+  'promesse-ratee': 'promesse ratée',
+  'promesse-a-juger': 'promesse à juger',
 };
 
 const isNow = (value: unknown): boolean => Array.isArray((value as Partial<NowContract> | null | undefined)?.alertes);
@@ -73,6 +77,9 @@ const GROUPS: ReadonlyArray<{ type: NowAlertType; title: string }> = [
   { type: 'retro-demandee', title: 'Rétros demandées' },
   { type: 'question-session', title: 'Questions de session' },
   { type: 'proposition-retro', title: 'Propositions à trancher' },
+  // Des suites de rétro aussi (fiche 20261212140709423) : une promesse ratée ou à juger se relit en rétro.
+  { type: 'promesse-ratee', title: 'Promesses ratées' },
+  { type: 'promesse-a-juger', title: 'Promesses à juger' },
   { type: 'fiche-bloquee', title: 'Fiches bloquées' },
   { type: 'idee-a-groomer', title: 'Idées à groomer' },
 ];
@@ -118,7 +125,9 @@ export function alertTarget(alert: NowAlert, project: BoardProject, captures: Re
       return { kind: 'page', view: 'versions' };
     case 'sprint-sans-retro':
       return project.lastSprints?.some((s) => s.slug === alert.id) ? { kind: 'sprint', slug: alert.id } : undefined;
-    case 'proposition-retro': {
+    case 'proposition-retro':
+    case 'promesse-ratee':
+    case 'promesse-a-juger': {
       const capture = captures?.captures.find((c) => c.file === alert.fichier);
       return capture ? { kind: 'retro', file: capture.file, title: capture.theme } : undefined;
     }

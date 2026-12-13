@@ -11,6 +11,7 @@ export const VIEW_IDS = [
   'sprints',
   'sessions',
   'retros',
+  'mesures',
   'versions',
   'config',
   'process',

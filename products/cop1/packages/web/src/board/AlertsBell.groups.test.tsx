@@ -259,6 +259,44 @@ describe('AlertsBell — la ligne ouvre la page de son objet', () => {
   });
 });
 
+describe('AlertsBell — les promesses de rétro (fiche 20261212140709423)', () => {
+  const PROMESSES: NowContract = {
+    alertes: [
+      alert('promesse-a-juger', `${CAPTURE.file}#2`, { titre: 'Promesse B', fichier: CAPTURE.file, raison: 'à juger par un agent : la charge compte' }),
+      alert('proposition-retro', `${CAPTURE.file}#3`, { titre: 'Proposition C', fichier: CAPTURE.file }),
+      alert('promesse-ratee', `${CAPTURE.file}#1`, { titre: 'Promesse A', fichier: CAPTURE.file, raison: '1 pour un maximum de 0' }),
+    ],
+    nonMesure: [],
+  };
+
+  it('chacune sous son intertitre, juste après « Propositions à trancher », avec son mot et sa croix', async () => {
+    serve(PROMESSES);
+    render(<AlertsBell project={project} onOpenFiche={noop} onOpenTarget={noop} />);
+    const panel = await openPanel();
+    expect(within(panel).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Propositions à trancher · 1',
+      'Promesses ratées · 1',
+      'Promesses à juger · 1',
+    ]);
+    const ratee = within(panel).getByRole('region', { name: 'Promesses ratées' });
+    expect(ratee.textContent).toContain('promesse ratée');
+    expect(ratee.textContent).toContain('1 pour un maximum de 0');
+    expect(within(ratee).getByRole('button', { name: /^Fermer/ })).toBeTruthy();
+    const ajuger = within(panel).getByRole('region', { name: 'Promesses à juger' });
+    expect(ajuger.textContent).toContain('promesse à juger');
+    expect(within(ajuger).getByRole('button', { name: /^Fermer/ })).toBeTruthy();
+  });
+
+  it('une promesse ouvre la page de sa rétro, par le fichier de sa capture', async () => {
+    serve(PROMESSES);
+    const onOpenTarget = vi.fn();
+    render(<AlertsBell project={project} onOpenFiche={noop} onOpenTarget={onOpenTarget} />);
+    const panel = await openPanel();
+    await userEvent.click(await within(panel).findByRole('button', { name: /^(?!Fermer).*Promesse A/ }));
+    expect(onOpenTarget).toHaveBeenCalledWith({ kind: 'retro', file: CAPTURE.file, title: 'Rétro des sprints 29-30' });
+  });
+});
+
 describe('AlertsBell — Échap', () => {
   it('ferme le panneau quand aucune confirmation n’est ouverte', async () => {
     serve(MIXED);

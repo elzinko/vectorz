@@ -37,6 +37,16 @@ describe('FileView', () => {
     expect(screen.queryByText(/# Chef/)).toBeNull();
   });
 
+  it('la déclaration YAML d’une métrique se montre telle quelle, en bloc de code, jamais lue comme du Markdown', async () => {
+    const yaml = '# commentaire\nid: tuyau-sans-pipefail\nsonde: transcripts\n';
+    answer(200, { name: 'tuyau-sans-pipefail.yml', path: 'products/mega-city/metrics/tuyau-sans-pipefail.yml', text: yaml });
+    render(<FileView projet="vectorz" path="products/mega-city/metrics/tuyau-sans-pipefail.yml" base="methode" backLabel="Mesures" onBack={() => {}} />);
+    const bloc = await screen.findByLabelText('Texte du fichier');
+    expect(bloc.tagName).toBe('PRE');
+    expect(bloc.textContent).toBe(yaml);
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  });
+
   it('« Ouvrir dans l’éditeur » montre la commande sans rien lancer', async () => {
     const fetchMock = answer(200, { name: 'a.md', path: 'docs/a.md', text: 'x' });
     render(<FileView projet="vectorz" path="docs/a.md" base="projet" backLabel="Sprints" onBack={() => {}} />);

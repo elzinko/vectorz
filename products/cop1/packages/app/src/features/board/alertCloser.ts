@@ -28,7 +28,16 @@ const ALERT_TYPES = [
   'question-session',
   'version-a-poser',
   'sprint-sans-retro',
+  'promesse-ratee',
+  'promesse-a-juger',
 ] as const;
+
+/** Les types dont l'identifiant est `<capture>#<rang>` : une proposition de rétro, ou sa promesse (fiche 20261212140709423). */
+const CAPTURE_RANK_TYPES: readonly string[] = [
+  'proposition-retro',
+  'promesse-ratee',
+  'promesse-a-juger',
+];
 
 /** Le rang d'une proposition de rétro dans sa capture. */
 const RANK = /^\d{1,4}$/;
@@ -39,12 +48,12 @@ const refuse = (status: 400 | 404 | 502, error: string): VerdictResponse => ({
 });
 
 /**
- * L'identifiant d'une alerte, vérifié. Celui d'une proposition de rétro est `<capture>#<rang>` : le
- * chemin de la capture passe par `validateIdentifier`, le rang est un petit nombre. Tout autre type a un
- * identifiant que `validateIdentifier` accepte tel quel.
+ * L'identifiant d'une alerte, vérifié. Celui d'une proposition de rétro, ou d'une promesse, est
+ * `<capture>#<rang>` : le chemin de la capture passe par `validateIdentifier`, le rang est un petit nombre.
+ * Tout autre type a un identifiant que `validateIdentifier` accepte tel quel.
  */
 function checkAlertId(type: string, id: string): string | null {
-  if (type !== 'proposition-retro') {
+  if (!CAPTURE_RANK_TYPES.includes(type)) {
     const check = validateIdentifier(id);
     return check.ok ? null : check.message;
   }
@@ -52,7 +61,7 @@ function checkAlertId(type: string, id: string): string | null {
   const file = validateIdentifier(at < 0 ? null : id.slice(0, at));
   return file.ok && RANK.test(id.slice(at + 1))
     ? null
-    : 'Identifiant refusé : <capture>#<rang> attendu pour une proposition de rétro.';
+    : 'Identifiant refusé : <capture>#<rang> attendu pour une proposition de rétro ou sa promesse.';
 }
 
 /** Contrôle le corps `{ projet, type, id }`, lance la commande de la méthode, rend sa réponse. */

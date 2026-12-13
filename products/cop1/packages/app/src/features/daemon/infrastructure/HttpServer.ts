@@ -131,6 +131,7 @@ export class HttpServer {
   private processShowHandler: ProjectReadHandler | null = null;
   private graphHandler: ProjectReadHandler | null = null;
   private retrosHandler: ProjectReadHandler | null = null;
+  private mesuresHandler: ProjectReadHandler | null = null;
   private helpHandler: ProjectReadHandler | null = null;
   private glossaireHandler: ProjectReadHandler | null = null;
   private nowHandler: ProjectReadHandler | null = null;
@@ -235,6 +236,11 @@ export class HttpServer {
     this.retrosHandler = handler;
   }
 
+  /** fiche 20261212140709423 — GET /api/mesures/<projet> : le dernier relevé du mesureur (`ezk mesure show --json`). */
+  setMesuresHandler(handler: ProjectReadHandler): void {
+    this.mesuresHandler = handler;
+  }
+
   /** fiche 20261126170000113 — POST /api/now/close : ferme une alerte de la cloche (`ezk now close`). */
   setAlertCloseHandler(handler: AlertCloseHandler): void {
     this.alertCloseHandler = handler;
@@ -245,7 +251,7 @@ export class HttpServer {
     this.nowHandler = handler;
   }
 
-  /** fiche 20261128093846710 — GET /api/file/<projet>?path=…&base=… : un fichier Markdown, lecture gardée. */
+  /** fiches 20261128093846710 et 20261212140709423 — GET /api/file/<projet>?path=…&base=… : un fichier Markdown, ou la déclaration d'une métrique, lecture gardée. */
   setFileHandler(handler: ProjectFileHandler): void {
     this.fileHandler = handler;
   }
@@ -499,6 +505,18 @@ export class HttpServer {
         '/api/retros/',
         'retros_unavailable',
         this.retrosHandler,
+        req.url,
+        res,
+      );
+      return;
+    }
+
+    // fiche 20261212140709423 — les mesures, servies depuis la mémoire du daemon
+    if (req.method === 'GET' && req.url?.startsWith('/api/mesures/')) {
+      this.handleProjectRead(
+        '/api/mesures/',
+        'mesures_unavailable',
+        this.mesuresHandler,
         req.url,
         res,
       );

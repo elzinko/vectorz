@@ -10,7 +10,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HttpServer } from '../infrastructure/HttpServer.js';
-import { readMarkdownFile } from '../infrastructure/markdownFileReader.js';
+import { METRICS_DIR } from '../infrastructure/metricFileReader.js';
+import { readTextFile } from '../infrastructure/textFileReader.js';
 
 const PORT = 14272; // un port à lui : les autres tests du daemon prennent 14242 à 14271
 
@@ -46,7 +47,11 @@ describe('GET /api/file/<projet>', () => {
     sandbox = realpathSync(mkdtempSync(join(tmpdir(), 'cop1-file-route-')));
     const project = join(sandbox, 'projet');
     const outside = join(sandbox, 'dehors');
+    const method = join(sandbox, 'methode');
     mkdirSync(join(project, 'docs'), { recursive: true });
+    mkdirSync(join(method, METRICS_DIR), { recursive: true });
+    writeFileSync(join(method, METRICS_DIR, 'tuyau.yml'), 'id: tuyau\n');
+    writeFileSync(join(project, 'config.yml'), 'token: secret\n');
     mkdirSync(outside);
     writeFileSync(join(project, 'docs', 'sprint.md'), '# Sprint\n');
     writeFileSync(join(outside, 'secret.md'), '# Secret\n');
@@ -55,7 +60,7 @@ describe('GET /api/file/<projet>', () => {
     server.setFileHandler({
       read: (projet, path, base) =>
         projet === 'vectorz'
-          ? readMarkdownFile({ projectRoot: project, methodRoot: null }, { path, base })
+          ? readTextFile({ projectRoot: project, methodRoot: method }, { path, base })
           : Promise.resolve({
               status: 404,
               body: { error: 'projet_inconnu', message: `projet inconnu : ${projet}` },
@@ -73,6 +78,20 @@ describe('GET /api/file/<projet>', () => {
     const res = await get('/api/file/vectorz?path=docs%2Fsprint.md');
     expect(res.status).toBe(200);
     expect(JSON.parse(res.body)).toMatchObject({ name: 'sprint.md', text: '# Sprint\n' });
+  });
+
+  it('la déclaration YAML d’une métrique de la méthode : son texte, tel quel', async () => {
+    const res = await get(
+      `/api/file/vectorz?path=${encodeURIComponent(`${METRICS_DIR}/tuyau.yml`)}&base=methode`,
+    );
+    expect(res.status).toBe(200);
+    expect(JSON.parse(res.body)).toMatchObject({ name: 'tuyau.yml', text: 'id: tuyau\n' });
+  });
+
+  it('un YAML du projet qui n’est pas une métrique : 403, sans le contenu', async () => {
+    const res = await get('/api/file/vectorz?path=config.yml&base=projet');
+    expect(res.status).toBe(403);
+    expect(res.body).not.toContain('secret');
   });
 
   it('un lien symbolique qui pointe dehors : 403, sans le contenu', async () => {

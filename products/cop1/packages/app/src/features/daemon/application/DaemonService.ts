@@ -10,6 +10,7 @@ import { EzkGlossaireSource } from '../../board/ezkGlossaireSource.js';
 import { EzkGraphSource } from '../../board/ezkGraphSource.js';
 import { EzkHelpSource } from '../../board/ezkHelpSource.js';
 import { EzkLawSource } from '../../board/ezkLawSource.js';
+import { EzkMesureShowSource } from '../../board/ezkMesureShowSource.js';
 import { EzkNowSource } from '../../board/ezkNowSource.js';
 import { readDor, readFiche, readLawObject } from '../../board/ezkObjectRelay.js';
 import { EzkPlanSource } from '../../board/ezkPlanSource.js';
@@ -40,8 +41,8 @@ import { checkAuth } from '../infrastructure/AuthChecker.js';
 import { HttpServer, type SupervisionProjectDto } from '../infrastructure/HttpServer.js';
 import { PidFileManager } from '../infrastructure/PidFileManager.js';
 import { readImageFile } from '../infrastructure/imageFileReader.js';
-import { readMarkdownFile } from '../infrastructure/markdownFileReader.js';
 import { locateMethodRoot } from '../infrastructure/methodRoot.js';
+import { readTextFile } from '../infrastructure/textFileReader.js';
 
 export interface DaemonOptions {
   port?: number;
@@ -73,6 +74,7 @@ export class DaemonService {
   private ezkRecipeShowSource: EzkRecipeShowSource | null = null;
   private ezkProcessShowSource: EzkProcessShowSource | null = null;
   private ezkRetroCapturesSource: EzkRetroCapturesSource | null = null;
+  private ezkMesureShowSource: EzkMesureShowSource | null = null;
   private ezkGraphSource: EzkGraphSource | null = null;
   private ezkNowSource: EzkNowSource | null = null;
 
@@ -247,6 +249,19 @@ export class DaemonService {
         return { status: 200, body: { state: 'loading' } };
       },
     });
+    // fiche 20261212140709423 — les mesures (`ezk mesure show --json`) : servies depuis la mémoire, relues en arrière-plan.
+    this.httpServer.setMesuresHandler({
+      read: (projet) => {
+        const root = this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
+        if (!root) return { status: 404, body: { error: `projet inconnu : ${projet}` } };
+        const snap = this.mesureShowSource().get(root);
+        if (snap.state === 'ok')
+          return { status: 200, body: { state: 'ok', mesures: snap.mesures } };
+        if (snap.state === 'unavailable')
+          return { status: 200, body: { state: 'unavailable', reason: snap.reason } };
+        return { status: 200, body: { state: 'loading' } };
+      },
+    });
     // fiche 20261126170000112 — les alertes de la cloche : servies depuis la mémoire, relues en arrière-plan.
     this.httpServer.setNowHandler({
       read: (projet) => {
@@ -271,7 +286,8 @@ export class DaemonService {
           },
         }),
     });
-    // fiche 20261128093846710 — un fichier Markdown du projet ou de la méthode : lecture gardée.
+    // fiches 20261128093846710 et 20261212140709423 — un fichier Markdown du projet ou de la méthode, ou la
+    // déclaration YAML d'une métrique de la méthode : lecture gardée, le lecteur choisi par l'extension.
     this.httpServer.setFileHandler({
       read: async (projet, path, base) => {
         const root = this.boardProjects(projectPath).find((p) => p.name === projet)?.root;
@@ -281,7 +297,7 @@ export class DaemonService {
             body: { error: 'projet_inconnu', message: `projet inconnu : ${projet}` },
           };
         const methodRoot = locateMethodRoot(this.ezkCommand, process.env.PATH ?? '');
-        return readMarkdownFile({ projectRoot: root, methodRoot }, { path, base });
+        return readTextFile({ projectRoot: root, methodRoot }, { path, base });
       },
     });
     // fiche 20261129163317060 — une image de preuve d'écran du projet : lecture gardée, projet seul.
@@ -486,6 +502,12 @@ export class DaemonService {
   private nowSource(): EzkNowSource {
     this.ezkNowSource ??= new EzkNowSource({ command: this.ezkCommand });
     return this.ezkNowSource;
+  }
+
+  /** La source des mesures (`ezk mesure show --json`), créée au premier besoin. */
+  private mesureShowSource(): EzkMesureShowSource {
+    this.ezkMesureShowSource ??= new EzkMesureShowSource({ command: this.ezkCommand });
+    return this.ezkMesureShowSource;
   }
 
   /** La source des rétros capturées (`ezk retro captures --json`), créée au premier besoin. */

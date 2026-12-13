@@ -29,6 +29,7 @@ import { RecipesView } from './RecipesView.js';
 import { GraphMap } from './GraphMap.js';
 import { type ProcessTab, ProcessView } from './ProcessView.js';
 import { RunDetailView } from './RunDetailView.js';
+import { MesuresView } from './MesuresView.js';
 import { RetrosView, type RetroFocus } from './RetrosView.js';
 import { ObjetView } from './ObjetView.js';
 import type { ObjetRef } from './objetModel.js';
@@ -57,6 +58,7 @@ const PROJECT_NAV: NavItem[] = [
   { id: 'sprints', label: 'Sprints' },
   { id: 'sessions', label: 'Sessions' },
   { id: 'retros', label: 'Rétros' },
+  { id: 'mesures', label: 'Mesures' },
   { id: 'versions', label: 'Versions' },
   { id: 'process', label: 'Process' },
   { id: 'law', label: 'Règles' },
@@ -614,6 +616,8 @@ export function Board(): JSX.Element {
                 setView('sprints');
               }}
             />
+          ) : view === 'mesures' ? (
+            <MesuresView project={project} onOpenRetro={openRetro} onOpenFile={showFile} />
           ) : view === 'fiches' ? (
             <FichesView key={fichesOpen ? JSON.stringify(fichesOpen) : 'liste'} project={project} onOpenFiche={openFiche} query={query} initialFilters={fichesOpen?.filters} initialScope={fichesOpen?.scope} />
           ) : view === 'config' && pluginOpen && project.config ? (

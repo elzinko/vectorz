@@ -106,25 +106,25 @@ de ses pages ne montre un verdict.
 
 ## Critères d'acceptation
 
-- [ ] **Une page « Mesures », une seule source.** Le menu du projet gagne « Mesures », juste après
+- [x] **Une page « Mesures », une seule source.** Le menu du projet gagne « Mesures », juste après
   « Rétros ». La page lit `ezk mesure show --json`, relayé par le daemon sur `/api/mesures/<projet>`,
   et n'en déduit rien. Le daemon refuse une sortie d'une autre version de contrat, et le dit.
-- [ ] **Les promesses.** Chaque promesse montre sa proposition en clair, le badge de son verdict, sa
+- [x] **Les promesses.** Chaque promesse montre sa proposition en clair, le badge de son verdict, sa
   valeur face au seuil, l'avancement de sa fenêtre (« 3 sur 5 clôtures »), son départ et l'étiquette
   de son juge : « mesuré », « jugé par un agent » ou « jugé par le PO ». Les six verdicts ont chacun
   leur mot et leur couleur. La liste « À outiller » montre chaque action que la méthode publie avec
   sa seule phrase de mesure.
-- [ ] **Les métriques.** Chaque métrique montre son id, sa phrase en clair, sa sonde, sa couche, sa
+- [x] **Les métriques.** Chaque métrique montre son id, sa phrase en clair, sa sonde, sa couche, sa
   dernière valeur avec la fenêtre où elle a été comptée, et le nombre de promesses qui l'utilisent.
-- [ ] **Une ligne, une seule cible.** Une ligne de promesse ou d'« à outiller » ouvre la page de sa
+- [x] **Une ligne, une seule cible.** Une ligne de promesse ou d'« à outiller » ouvre la page de sa
   rétro. Une ligne de métrique ouvre la page Fichier de sa déclaration, qui montre le YAML en bloc de
   code. Le daemon ne lit un `.yml` que sous le dossier des métriques de la méthode. Dans la cloche, une
   alerte « promesse ratée » ou « promesse à juger » porte son mot et sa croix, et mène à sa rétro.
-- [ ] **Les états se disent en mots.** Sans relevé, la page dit que le mesureur n'a pas encore tourné,
+- [x] **Les états se disent en mots.** Sans relevé, la page dit que le mesureur n'a pas encore tourné,
   et ne montre aucune liste. Si la méthode ne répond pas, la page dit « indisponible », avec la raison.
   Une liste vide le dit en une phrase. Une capture que le mesureur n'a pas pu lire est nommée. Jamais
   un zéro ni un verdict inventé.
-- [ ] **Preuve avant/après.** Avant : le menu du projet vectorz, sans « Mesures ». Après : la page et
+- [x] **Preuve avant/après.** Avant : le menu du projet vectorz, sans « Mesures ». Après : la page et
   ses deux sections sur le vrai dépôt, puis la page Fichier d'une métrique. Les tests de la vue, du
   daemon, de la lecture gardée, de la cloche et du carnet de tests passent.
 
@@ -138,8 +138,10 @@ pnpm build
 ezk mesure show --json | jq '{releve, promesses: (.promesses | length), metriques: (.metriques | length), a_outiller: (.a_outiller | length)}'
 
 # 2. Les tests du serveur, puis ceux de l'écran.
-pnpm --dir products/cop1/packages/app test -- ezkMesureShowSource HttpServerMesures metricFileReader HttpServerFile alertCloser
-pnpm --dir products/cop1/packages/web test -- Mesures FileView cartoTree AlertsBell
+# (les tests du serveur se lancent depuis la racine : sa config vitest les inclut, celle du paquet non ;
+#  `pnpm test -- <noms>` ignorerait les noms et lancerait toute la suite)
+pnpm exec vitest run ezkMesureShowSource HttpServerMesures metricFileReader HttpServerFile alertCloser
+pnpm --dir products/cop1/packages/web exec vitest run Mesures FileView FileBoard cartoTree AlertsBell Board.test
 pnpm --dir products/cop1/packages/web typecheck
 
 # 3. Le daemon relaie la même chose. Mission control est lancé par `pnpm cop1:dev` (daemon sur 4343).
@@ -155,6 +157,11 @@ Puis, dans mission control : projet vectorz, menu « Mesures ». Les deux sectio
 une promesse ouvre sa rétro ; un clic sur une métrique ouvre son YAML. Prends les captures avant et
 après, puis arrête l'instance (règle du projet « arrêter l'instance de preuve »). La cloche se prouve
 par ses tests : sur vectorz, il se peut qu'aucune promesse ne soit encore ratée ni à juger.
+
+- Captures avant / après dans `docs/pr-evidence/20261212140709423/` (projet vectorz, 2026-12-13) :
+  - [avant : le menu du projet, sans « Mesures »](../docs/pr-evidence/20261212140709423/menu-before.png)
+  - [après : la page Mesures, ses promesses, sa liste « À outiller » et ses métriques](../docs/pr-evidence/20261212140709423/mesures-after.png)
+  - [après : la page Fichier d'une métrique, son YAML en bloc de code](../docs/pr-evidence/20261212140709423/fichier-metrique-after.png)
 
 ## Données affichées et leur source
 
