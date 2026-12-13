@@ -1,0 +1,63 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "la-cloture-de-sprint-lance-le-mesureur-et-une-pr",
+    "product": "mega-city",
+    "numero": 114,
+    "but": "La clôture de sprint lance le mesureur et une promesse ratée sonne la cloche",
+    "branche": "claude/sprint-3-promesses-mesurees-0c4cc0"
+  },
+  "generatedAt": "2026-12-13T12:40:35.319Z",
+  "window": {
+    "startTs": "2026-12-13T11:24:49.832Z",
+    "endTs": "2026-12-13T12:40:28.228Z"
+  },
+  "duration": {
+    "ms": 4538396,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "sprint",
+    "inputTokens": 348,
+    "outputTokens": 102878,
+    "cacheRead": 47445569,
+    "cacheCreation": 616222,
+    "totalTokens": 48165017,
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 1,
+      "ids": [
+        "20261212140709314"
+      ]
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    },
+    "integrations": {
+      "local": 1,
+      "github": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261212140709314",
+        "result": "shipped",
+        "title": "La clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche (local 59113b1f)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
