@@ -18,12 +18,19 @@ l'ordre de marche du 2026-12-01. Elles relèvent de l'objectif « Les promesses 
 mesurent » (milestone `promesses-mesurees`). Les fiches d'écran attendaient leur planche dans la
 maquette (`blocked: design`). Le PO a validé leurs planches le 2026-12-12 : la réserve est retirée.
 
+**Ajusté le 2026-12-13 par le PO.** Deux fiches P1 entrent dans la tranche 1. Les verrous Dependabot
+passent en tête : c'est un petit chore de sécurité, qui ferme 75 alertes sans toucher au code. Le bug
+de `ezk now` suit la vue : il était prêt mais hors plan, donc jamais tiré, et il fausse ce que
+mission control dit d'un sprint en cours.
+
 **Tranche 1 — le mesureur, la cloche et la vue :**
+- `20261213110612324` — rafraîchir le verrou racine et retirer celui de mega-city : fermer les 75 alertes Dependabot · groom
 - ~~`20261212140709101` — une métrique se déclare, et sa sonde se prouve par un cas rouge · build~~ — shipped
 - ~~`20261212140709207` — une promesse de rétro porte sa métrique, et le mesureur rend son verdict · build~~ — shipped
 - ~~`20261212140709314` — la clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche · build~~ — shipped
 - `20261212140709423` — mission control montre les promesses et les métriques en place · build (maquette validée le 2026-12-12)
 - `20261212140709528` — les pages Rétro et Règle montrent le verdict à côté de la mesure · build (maquette validée le 2026-12-12)
+- `20261201130451017` — ezk now dit « sprint ouvert : non » en plein sprint : il ne lit pas le journal de la branche · build
 
 **Tranche 2 — les sondes lisent le travail des agents :**
 - `20261212140709636` — la sonde transcripts compte les commandes vraiment lancées par les agents · build
