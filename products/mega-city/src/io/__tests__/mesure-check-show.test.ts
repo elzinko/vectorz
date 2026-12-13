@@ -174,6 +174,53 @@ describe('ezk mesure check', () => {
     expect(releves()).toEqual(['2026-12-01-100000-manuel.json']);
   });
 
+  it('--out range le relevé dans un autre dossier, et rien dans docs/mesures (fiche 20261212140709314)', () => {
+    const ailleurs = mkdtempSync(join(tmpdir(), 'mesure-out-'));
+    dossiers.push(ailleurs);
+    const r = lancer('check', ['--write', '--contexte', 'cloture-x', '--out', ailleurs]);
+    expect(r.code).toBe(0);
+    expect(readdirSync(ailleurs)).toEqual(['2026-12-12-150405-cloture-x.json']);
+    expect(releves()).toEqual([]);
+    expect(r.out).toContain(join(ailleurs, '2026-12-12-150405-cloture-x.json'));
+    expect(ReleveSchema.safeParse(JSON.parse(readFileSync(join(ailleurs, '2026-12-12-150405-cloture-x.json'), 'utf8'))).success).toBe(true);
+  });
+
+  it('--compte-rendu compte un compte rendu pas encore rangé comme la dernière clôture', () => {
+    ecrire(
+      'docs/captures/2026-12-09-retro-x.md',
+      CAPTURE.replace('depart: { livraison: "20990101000000001" }', 'depart: decision'),
+    );
+    const sans = lancer('check', ['--write', '--contexte', 'sans']);
+    expect(sans.code).toBe(0);
+    const lu = (nom: string) => JSON.parse(readFileSync(join(root, 'docs/mesures', nom), 'utf8'));
+    expect(lu('2026-12-12-150405-sans.json').promesses[0].fenetre.ecoule).toBe(0);
+    const enCours = join(mkdtempSync(join(tmpdir(), 'mesure-cr-')), '2026-12-12-sprint-x.json');
+    dossiers.push(dirname(enCours));
+    writeFileSync(enCours, '{ "generatedAt": "2026-12-12T14:00:00.000Z" }\n');
+    const avec = lancer('check', ['--write', '--contexte', 'avec', '--compte-rendu', enCours]);
+    expect(avec.code).toBe(0);
+    expect(lu('2026-12-12-150405-avec.json').promesses[0].fenetre.ecoule).toBe(1);
+  });
+
+  it('--out sans --write : code 2, l’usage le dit', () => {
+    const r = lancer('check', ['--out', root]);
+    expect(r.code).toBe(2);
+    expect(r.err).toMatch(/--out ne sert qu’avec --write/);
+  });
+
+  it('--compte-rendu illisible ou sans generatedAt : code 1, le fichier est nommé, rien n’est écrit', () => {
+    const cassé = join(root, 'cr-casse.json');
+    writeFileSync(cassé, '{ cassé');
+    const sansDate = join(root, 'cr-sans-date.json');
+    writeFileSync(sansDate, '{}');
+    for (const fichier of [cassé, sansDate]) {
+      const r = lancer('check', ['--write', '--compte-rendu', fichier]);
+      expect(r.code).toBe(1);
+      expect(r.err).toContain(fichier);
+    }
+    expect(releves()).toEqual([]);
+  });
+
   it.each([
     [['--contexte']],
     [['--contexte', '']],
@@ -181,6 +228,9 @@ describe('ezk mesure check', () => {
     [['--bruit']],
     [['quelque-chose']],
     [['--json']],
+    [['--out']],
+    [['--compte-rendu']],
+    [['--compte-rendu', '--write']],
   ])('une erreur d’usage (%j) : code 2, rien d’écrit', (args) => {
     const r = lancer('check', [...args, '--write']);
     expect(r.code).toBe(2);

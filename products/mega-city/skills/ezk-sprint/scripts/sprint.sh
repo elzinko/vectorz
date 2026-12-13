@@ -435,8 +435,37 @@ next_report_numero() { # $1 = dépôt principal
   echo $(( ${count:-0} + 1 ))
 }
 
+# Le relevé du mesureur, pris à la clôture (fiche 20261212140709314, ADR-091 point 5) : `ezk mesure check
+# --write`, appelé directement comme `sprint-report.ts`, borné à 20 s, écrit dans le dossier temporaire
+# (jamais dans le checkout principal, qui serait alors sale). `--compte-rendu` compte la clôture en cours,
+# pas encore rangée. Imprime le chemin du relevé sur stdout ; une panne imprime une ligne `MESURE: …` sur
+# stderr et rien sur stdout : le compte rendu part alors sans relevé, le sprint reste scellé.
+# EZK_SPRINT_MESURE (le mesureur) et EZK_SPRINT_MESURE_DELAI (le délai) ne servent qu'aux tests.
+take_releve() { # $1 tsx · $2 run-bounded.sh · $3 checkout principal · $4 dossier temporaire · $5 slug · $6 compte rendu JSON
+  local tsx="$1" bounded="$2" repo_main="$3" tmp="$4" slug="$5" report_json="$6" mesureur delai rc out releve
+  local -a cr_args=()
+  mesureur="${EZK_SPRINT_MESURE:-$MC/bin/ezk-mesure.ts}"
+  delai="${EZK_SPRINT_MESURE_DELAI:-20}"
+  if [[ ! -f "$mesureur" || ! -f "$bounded" ]]; then
+    echo "MESURE: sautée (mesureur absent du catalogue) — compte rendu sans relevé, sprint scellé" >&2; return 0
+  fi
+  [[ -f "$report_json" ]] && cr_args=(--compte-rendu "$report_json")
+  out="$tmp/mesures"
+  bash "$bounded" "$delai" "$tsx" "$mesureur" check --write --root "$repo_main" --out "$out" \
+    --contexte "cloture-$slug" ${cr_args[@]+"${cr_args[@]}"} >/dev/null 2>"$tmp/mesure.err"
+  rc=$?
+  if (( rc == 124 )); then
+    echo "MESURE: mesureur borné à ${delai} s puis interrompu — compte rendu sans relevé, sprint scellé" >&2; return 0
+  elif (( rc != 0 )); then
+    echo "MESURE: le mesureur a échoué (code $rc : $(head -1 "$tmp/mesure.err" 2>/dev/null)) — compte rendu sans relevé, sprint scellé" >&2; return 0
+  fi
+  releve="$(ls "$out"/*.json 2>/dev/null | head -1)"
+  [[ -n "$releve" ]] || { echo "MESURE: le mesureur n'a produit aucun relevé — compte rendu sans relevé, sprint scellé" >&2; return 0; }
+  printf '%s\n' "$releve"
+}
+
 emit_sprint_report() { # $1 = numéro du journal de branche (repli du slug) · $2 = objectif · $3 = raison d'abandon (vide si sceau normal)
-  local n="$1" obj="$2" reason="$3" root repo_main slug tmp report_md report_json day dest_rel helper tsx bounded rc numero opened
+  local n="$1" obj="$2" reason="$3" root repo_main slug tmp report_md report_json day dest_rel helper tsx bounded rc numero opened releve
   local -a header_args=() also_args=()
   # On appelle le bin DIRECTEMENT (pas `ezk sprint report`, dont le wrapper refuse hors dépôt de méthode).
   # tsx + le bin vivent dans le catalogue ($MC) ; absents (install en copie) → on dégrade proprement.
@@ -478,6 +507,9 @@ emit_sprint_report() { # $1 = numéro du journal de branche (repli du slug) · $
   [[ -f "$report_json" ]] && also_args=(--also-file "$report_json" --also-dest-rel "docs/sprints/$(basename "$report_json")")
   helper="$MC/bin/commit-doc-via-worktree.sh"
   bounded="$MC/bin/run-bounded.sh"
+  # Le relevé du mesureur part dans le MÊME commit (fiche 20261212140709314, ADR-091) ; jamais bloquant.
+  releve="$(take_releve "$tsx" "$bounded" "$repo_main" "$tmp" "$slug" "$report_json")"
+  [[ -n "$releve" ]] && also_args+=(--also-file "$releve" --also-dest-rel "docs/mesures/$(basename "$releve")")
   if [[ -f "$helper" ]]; then
     # BORNÉ (fiche 20261016203544694) : en worktree, le helper compose `ship-merge.sh --local`, dont
     # le `git fetch --prune` réseau peut pendre sans fin. On plafonne à 20 s (< le seuil de 30 s de la

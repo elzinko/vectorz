@@ -10,6 +10,7 @@ import {
   isClosable,
   type NowShowInput,
 } from '../core/now-contract.js';
+import type { PromesseReleve } from '../core/mesure-contract.js';
 import type { RetroCapture } from '../core/retro-capture.js';
 
 const active = (over: Partial<NowShowInput['actives'][number]> & { id: string }): NowShowInput['actives'][number] => ({
@@ -44,6 +45,7 @@ const input = (over: Partial<NowShowInput> = {}): NowShowInput => ({
   sprints: [],
   coupe: { derniereEtiquette: null, nombre: null },
   suites: [],
+  promesses: [],
   ...over,
 });
 
@@ -279,5 +281,127 @@ describe('buildNowShow — version à poser depuis la dernière étiquette', () 
 
   it('chacun des trois nouveaux types se ferme', () => {
     for (const type of ['version-a-poser', 'proposition-retro', 'sprint-sans-retro']) expect(isClosable(type)).toBe(true);
+  });
+});
+
+describe('buildNowShow — les promesses de rétro sonnent la cloche (fiche 20261212140709314)', () => {
+  const CAPTURE = 'docs/captures/2026-12-01-retro-essai.md';
+  const promesse = (over: Partial<PromesseReleve> = {}): PromesseReleve => ({
+    id: `${CAPTURE}#1`,
+    capture: CAPTURE,
+    rang: 1,
+    proposition: 'Le compte rendu sort formaté',
+    mesure: '0 commit de formatage du compte rendu sur 30 jours',
+    metrique: 'formatage-json-compte-rendu',
+    seuil: { max: 0 },
+    fenetre: { n: 30, horloge: 'jours', ecoule: 30 },
+    depart: 'decision',
+    depart_date: '2026-12-01',
+    juge: 'sonde',
+    raison_juge: null,
+    verdict: 'ratee',
+    valeur: 2,
+    preuves: ['1ba78c14', '7b3ea961'],
+    sans_donnee: null,
+    tombe_le: '2026-12-05',
+    ...over,
+  });
+  const aJuger = promesse({
+    id: `${CAPTURE}#2`,
+    rang: 2,
+    mesure: 'La page se lit sans aide',
+    metrique: null,
+    seuil: null,
+    juge: 'po',
+    raison_juge: 'Seul le PO voit si la page est claire.',
+    verdict: 'a-juger',
+    valeur: null,
+    preuves: [],
+  });
+
+  it('une promesse ratée : sa mesure, sa valeur face au seuil, la décision attendue, sa capture et le jour du verdict', () => {
+    const out = buildNowShow(input({ promesses: [promesse()] }));
+    expect(out.alertes).toEqual([
+      {
+        type: 'promesse-ratee',
+        id: `${CAPTURE}#1`,
+        titre: '0 commit de formatage du compte rendu sur 30 jours',
+        raison: '2 pour un maximum de 0',
+        decision: 'relire la promesse dans une rétro : retirer, ajuster ou outiller (/ezk-retro run)',
+        fichier: CAPTURE,
+        date: '2026-12-05',
+      },
+    ]);
+    expect(NowShowSchema.safeParse(out).success).toBe(true);
+  });
+
+  it('un seuil minimum se dit « pour un minimum de »', () => {
+    const out = buildNowShow(input({ promesses: [promesse({ seuil: { min: 5 }, valeur: 3 })] }));
+    expect(out.alertes[0]?.raison).toBe('3 pour un minimum de 5');
+  });
+
+  it('une promesse à juger : qui doit juger et pourquoi aucune sonde ne le fait', () => {
+    const out = buildNowShow(input({ promesses: [aJuger] }));
+    expect(out.alertes).toEqual([
+      {
+        type: 'promesse-a-juger',
+        id: `${CAPTURE}#2`,
+        titre: 'La page se lit sans aide',
+        raison: 'à juger par le PO : Seul le PO voit si la page est claire.',
+        decision: 'juger la promesse dans une rétro : tenue ou ratée (/ezk-retro run)',
+        fichier: CAPTURE,
+        date: '2026-12-05',
+      },
+    ]);
+  });
+
+  it('les autres verdicts ne sonnent pas', () => {
+    const autres = (['pas-commencee', 'en-cours', 'tenue', 'sans-donnee'] as const).map((verdict, i) =>
+      promesse({ id: `${CAPTURE}#${i + 3}`, verdict, tombe_le: verdict === 'tenue' ? '2026-12-05' : null }),
+    );
+    expect(buildNowShow(input({ promesses: autres })).alertes).toEqual([]);
+  });
+
+  it('se tait dès qu’une capture de rétro est datée du jour du verdict ou d’après', () => {
+    const veille = capture({ file: 'docs/captures/2026-12-04-retro-b.md', date: '2026-12-04', actions: [] });
+    const jour = capture({ file: 'docs/captures/2026-12-05-retro-b.md', date: '2026-12-05', actions: [] });
+    expect(buildNowShow(input({ promesses: [promesse(), aJuger], captures: [veille] })).alertes).toHaveLength(2);
+    expect(buildNowShow(input({ promesses: [promesse(), aJuger], captures: [jour] })).alertes).toEqual([]);
+  });
+
+  it('le PO la ferme comme les autres alertes, et la fermeture est comptée', () => {
+    expect(isClosable('promesse-ratee')).toBe(true);
+    expect(isClosable('promesse-a-juger')).toBe(true);
+    const out = buildNowShow(input({ promesses: [promesse(), aJuger], fermees: new Set([alertKey('promesse-ratee', `${CAPTURE}#1`)]) }));
+    expect(out.alertes.map((a) => a.type)).toEqual(['promesse-a-juger']);
+    expect(out.fermees.total).toBe(1);
+  });
+
+  it('sans relevé, aucune alerte de ces types, et non_mesure le dit en mots', () => {
+    const out = buildNowShow(input({ promesses: null }));
+    expect(out.alertes).toEqual([]);
+    expect(out.non_mesure.join(' ')).toMatch(/aucun relevé du mesureur/);
+    expect(buildNowShow(input()).non_mesure.join(' ')).not.toMatch(/aucun relevé/);
+  });
+
+  it('un relevé illisible est dit en mots, et ne publie rien', () => {
+    const out = buildNowShow(input({ promesses: [promesse()], releveIllisible: 'docs/mesures/2026-12-05-100000-cloture.json' }));
+    expect(out.alertes).toEqual([]);
+    expect(out.non_mesure.join(' ')).toContain('docs/mesures/2026-12-05-100000-cloture.json est illisible');
+  });
+
+  it('un relevé retouché : sans valeur ni seuil, « promesse ratée » ; sans date de verdict, l’alerte sonne sans date ; sans raison du juge, la phrase de repli', () => {
+    const sansValeur = promesse({ valeur: null, seuil: null, tombe_le: null });
+    const sansRaison = { ...aJuger, juge: 'agent' as const, raison_juge: null, tombe_le: null };
+    const apres = capture({ file: 'docs/captures/2026-12-20-retro-c.md', date: '2026-12-20', actions: [] });
+    const out = buildNowShow(input({ promesses: [sansValeur, sansRaison], captures: [apres] }));
+    expect(out.alertes.map((a) => [a.type, a.raison, a.date])).toEqual([
+      ['promesse-ratee', 'promesse ratée', ''],
+      ['promesse-a-juger', 'à juger par un agent : aucune sonde ne la mesure', ''],
+    ]);
+  });
+
+  it('schema_version reste 1 : un type ajouté n’enlève rien', () => {
+    expect(NOW_SCHEMA_VERSION).toBe(1);
   });
 });

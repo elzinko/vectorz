@@ -90,6 +90,8 @@ d'une clôture se voit juste après elle. `ezk mesure check` rend le verdict de 
 
 ## 1 · Les faits de départ
 Une ligne par symptôme observé, vérifiable dans l'historique.
+D'abord les verdicts du mesureur (`ezk mesure show`) : une ligne par promesse, avec son verdict
+et la date du relevé.
 
 ## 2 · Tour 1 — chaque lentille propose
 Qui a proposé quoi, par lentille.
@@ -105,7 +107,16 @@ Pour chaque proposition : le fait vécu, la proposition, la mesure.
 Pour une règle, sa portée en mots : « ce projet seulement », « tous tes projets »…
 
 ## 6 · Suivi des décisions de la rétro précédente
-Pour chaque décision de la rétro d'avant : a-t-elle tenu, faut-il la retirer, est-ce trop tôt ?
+Part des verdicts du mesureur (`ezk mesure show`), jamais d'un souvenir. Une ligne par promesse :
+| verdict, ou liste du relevé | ce que fait la rétro |
+|---|---|
+| ratée | Propose, en attente ⏳, l'une des trois suites : retirer la règle ; ajuster, par une nouvelle action avec une nouvelle promesse ; outiller, car une règle de discipline qui ne tient pas devient une feature. Le PO tranche par `ezk retro decide`. Rien n'est retiré tout seul. |
+| à juger | Demande son verdict au PO, et l'écrit ici. |
+| tenue | Peut proposer de retirer la règle : elle a fait son travail. |
+| en cours, pas commencée | Écrit « trop tôt », avec l'avancement de la fenêtre. |
+| sans donnée | Dit quelle source manque. |
+| à outiller | Cite la mesure. Sa conversion passe par une proposition, jamais en silence. |
+Une décision sans promesse ne se déclare jamais « a tenu » sans un verdict du mesureur.
 (Première rétro : « sans objet ».)
 
 ## 7 · Décisions du PO

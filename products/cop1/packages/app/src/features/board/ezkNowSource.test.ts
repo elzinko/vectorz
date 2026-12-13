@@ -67,6 +67,27 @@ describe('translateNow', () => {
   });
 });
 
+describe('translateNow — les promesses de rétro (fiche 20261212140709314)', () => {
+  it('relaie une promesse ratée et une promesse à juger, sans refuser le contrat', () => {
+    const ratee = alerte({
+      type: 'promesse-ratee',
+      id: 'docs/captures/2026-12-01-retro-essai.md#1',
+      titre: '0 commit de formatage du compte rendu sur 30 jours',
+      raison: '1 pour un maximum de 0',
+      decision: 'relire la promesse dans une rétro : retirer, ajuster ou outiller (/ezk-retro run)',
+      fichier: 'docs/captures/2026-12-01-retro-essai.md',
+      date: '2026-12-05',
+    });
+    const aJuger = alerte({
+      type: 'promesse-a-juger',
+      id: 'docs/captures/2026-12-01-retro-essai.md#2',
+    });
+    const now = translateNow(contrat({ alertes: [ratee, aJuger] }));
+    expect(now.alertes.map((a) => a.type)).toEqual(['promesse-ratee', 'promesse-a-juger']);
+    expect(now.alertes[0]).toEqual(ratee);
+  });
+});
+
 describe('translateNow — la rétro demandée (fiche 20261114131617010)', () => {
   it('garde les sprints d’une alerte retro-demandee, et n’en invente pas aux autres', () => {
     const demandee = alerte({ type: 'retro-demandee', id: 'd1', fichier: '', sprints: ['a', 'b'] });

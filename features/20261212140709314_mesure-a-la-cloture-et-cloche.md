@@ -151,25 +151,25 @@ que la méthode publie, dans le groupe « Autres alertes », sans croix de ferme
 
 ## Critères d'acceptation
 
-- [ ] **La clôture range un relevé avec son compte rendu.** Dans le test de cycle de vie du sprint,
+- [x] **La clôture range un relevé avec son compte rendu.** Dans le test de cycle de vie du sprint,
   `close` produit un seul commit de trois fichiers : le compte rendu `.md`, son `.json`, et
   `docs/mesures/<date>-<heure>-cloture-<slug>.json`. Le relevé compte la clôture en cours. Le checkout
   principal reste propre.
-- [ ] **Le helper range plusieurs documents.** `commit-doc-via-worktree.sh` accepte plusieurs paires
+- [x] **Le helper range plusieurs documents.** `commit-doc-via-worktree.sh` accepte plusieurs paires
   `--also-file` et `--also-dest-rel`, chacune gardée comme la première. Son test couvre trois fichiers
   dans un commit, et une seconde paire qui s'échappe par `..` : code 2, rien de committé.
-- [ ] **Une panne du mesureur ne bloque jamais le sceau.** Mesureur absent, en erreur ou hors délai :
+- [x] **Une panne du mesureur ne bloque jamais le sceau.** Mesureur absent, en erreur ou hors délai :
   `close` imprime `MESURE: …`, scelle le sprint, et committe le compte rendu sans relevé. Le test de
   cycle de vie le montre.
-- [ ] **La rétro part des verdicts.** L'étape 1 d'`ezk-retro` lit `ezk mesure show` d'abord, avec le
+- [x] **La rétro part des verdicts.** L'étape 1 d'`ezk-retro` lit `ezk mesure show` d'abord, avec le
   repli sur `check`. La section 6 du gabarit suit le tableau ci-dessus. Pour une promesse ratée, la
   rétro propose de retirer, d'ajuster ou d'outiller, en attente, et ne retire rien elle-même.
   `ezk-retro-capture-contract.test.ts` vérifie ces mots.
-- [ ] **La cloche sonne pour une promesse ratée ou à juger.** `ezk now --json` publie
+- [x] **La cloche sonne pour une promesse ratée ou à juger.** `ezk now --json` publie
   `promesse-ratee` et `promesse-a-juger` depuis le dernier relevé, avec les champs du tableau. L'alerte
   se tait dès qu'une capture est datée du jour du verdict ou d'après, ou quand le PO la ferme. Sans
   relevé, `non_mesure` le dit. `schema_version` reste 1, et le contrat régénéré est à jour.
-- [ ] **Mission control lit les deux types.** Le daemon les accepte, et son test le montre. Aucun
+- [x] **Mission control lit les deux types.** Le daemon les accepte, et son test le montre. Aucun
   fichier de l'écran ne change, hors tests. La preuve avant/après montre la nouvelle ligne de la
   cloche, sur un projet jetable.
 
@@ -240,6 +240,14 @@ COP1_DAEMON_PORT=4344 COP1_WEB_PORT=5274 pnpm cop1:dev
 # Puis arrête l'instance, et rends le registre :
 git checkout -- supervision.registry.yaml
 ```
+
+**Avant / après** (règle `development/pr-before-after-media`), pris le 2026-12-13 sur le projet jetable
+« essai » ci-dessus. Avant : mission control lancé depuis `main`, la cloche est vide. Après : la même
+cloche, depuis la branche de la story, montre la ligne `promesse-ratee` sous « Autres alertes ».
+
+| Vue | Avant | Après |
+|---|---|---|
+| cloche | ![cloche avant](../docs/pr-evidence/20261212140709314/cloche-before.png) | ![cloche après](../docs/pr-evidence/20261212140709314/cloche-after.png) |
 
 ## Données affichées et leur source
 

@@ -13,6 +13,7 @@ import { suggestNow } from '../core/now.js';
 import { readField } from '../loaders/fiches.js';
 import { closedKeys } from './alertes-fermees.js';
 import { boardShowData } from './board-show.js';
+import { dernierReleve } from './mesure-releves.js';
 import { nowState } from './now-state.js';
 import { pendingDemandes } from './retro-demandes-load.js';
 import { readCaptures } from './retro-sprints-load.js';
@@ -36,6 +37,7 @@ export function nowShowData(root: string, options: { includeClosed?: boolean } =
   const closed = options.includeClosed ? undefined : closedKeys(root);
   const dates = createdDates(root, new Map(board.actives.map((f) => [f.id, f.file])));
   const { captures, illisibles } = readCaptures(root);
+  const releve = dernierReleve(root);
   return buildNowShow({
     actives: board.actives,
     lots: board.versions.lots,
@@ -47,6 +49,7 @@ export function nowShowData(root: string, options: { includeClosed?: boolean } =
     ...(closed && 'keys' in closed ? { fermees: closed.keys } : {}),
     ...(closed && 'illisible' in closed ? { fermeesIllisible: closed.illisible } : {}),
     demandes: pendingDemandes(root),
+    ...(releve.ok ? { promesses: releve.releve?.promesses ?? null } : { releveIllisible: releve.fichier }),
     suites: suggestNow(nowState(root)),
   });
 }

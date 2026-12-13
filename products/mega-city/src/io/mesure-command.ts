@@ -2,11 +2,14 @@
  * `ezk mesure run` — la commande, sans le processus (fiche 20261212140709101, ADR-091).
  *
  *   ezk mesure run <metrique> [--depuis AAAA-MM-JJ] [--jusqu-a AAAA-MM-JJ] [--json] [--root <projet>]
- *   ezk mesure check [--write] [--contexte <mot>] [--root <projet>]   (fiche 20261212140709207)
+ *   ezk mesure check [--write] [--contexte <mot>] [--out <dossier>] [--compte-rendu <fichier.json>] [--root <projet>]
+ *                                                                     (fiches 20261212140709207, 20261212140709314)
  *   ezk mesure show [--json] [--root <projet>]
  *
  * `check` calcule le verdict de chaque promesse de rétro ; avec `--write`, il range un relevé
  * `docs/mesures/<date>-<heure>-<contexte>.json`, jamais réécrit. `show` relit le dernier relevé.
+ * La clôture de sprint passe `--out` (le relevé part dans un dossier temporaire, puis dans le commit du
+ * compte rendu) et `--compte-rendu` (le compte rendu JSON pas encore rangé compte comme la dernière clôture).
  *
  * `run` : avant de mesurer, la commande joue les deux cas de la métrique : une sonde qui ne voit pas son cas
  * rouge, ou qui voit quelque chose dans son cas vert, est refusée. Puis elle lit la source du projet
@@ -15,6 +18,8 @@
  * Codes : 0 quand la commande répond (« sans donnée » compris, et quels que soient les verdicts) ; 1 pour une
  * métrique inconnue ou refusée, un calcul ou une écriture impossible ; 2 pour une erreur d'usage. Jamais de `process.exit`, jamais de `console` directe.
  */
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { type Fenetre, JOUR, jourLocal, mesurer, prouverMetrique } from '../core/mesure.js';
 import { ReleveSchema } from '../core/mesure-contract.js';
 import { construireReleve, releveVide } from '../core/mesure-releve.js';
@@ -43,7 +48,7 @@ export interface MesureRun {
 }
 
 const USAGE_RUN = 'usage : ezk mesure run <metrique> [--depuis AAAA-MM-JJ] [--jusqu-a AAAA-MM-JJ] [--json] [--root <projet>]';
-const USAGE_CHECK = 'usage : ezk mesure check [--write] [--contexte <mot>] [--root <projet>]';
+const USAGE_CHECK = 'usage : ezk mesure check [--write] [--contexte <mot>] [--out <dossier>] [--compte-rendu <fichier.json>] [--root <projet>]';
 const USAGE_SHOW = 'usage : ezk mesure show [--json] [--root <projet>]';
 const USAGE = `${USAGE_RUN}\n       ${USAGE_CHECK.slice('usage : '.length)}\n       ${USAGE_SHOW.slice('usage : '.length)}`;
 
@@ -133,15 +138,23 @@ function runRun(run: MesureRun): number {
   return 0;
 }
 
-type OptionsCheck = { write: boolean; contexte: string };
+type OptionsCheck = { write: boolean; contexte: string; out: string | null; compteRendu: string | null };
 
 function lireOptionsCheck(args: string[]): OptionsCheck | { erreur: string } {
   let write = false;
   let contexte = 'manuel';
+  let out: string | null = null;
+  let compteRendu: string | null = null;
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i] as string;
     if (a === '--write') {
       write = true;
+    } else if (a === '--out' || a === '--compte-rendu') {
+      const valeur = args[i + 1];
+      i += 1;
+      if (valeur === undefined || valeur === '' || valeur.startsWith('-')) return { erreur: `${a} attend un chemin, reçu : ${valeur === undefined ? 'rien' : `« ${valeur} »`}` };
+      if (a === '--out') out = resolve(valeur);
+      else compteRendu = resolve(valeur);
     } else if (a === '--contexte') {
       const brut = args[i + 1];
       i += 1;
@@ -152,7 +165,20 @@ function lireOptionsCheck(args: string[]): OptionsCheck | { erreur: string } {
       return { erreur: a.startsWith('-') ? `option inconnue : ${a}` : `argument inattendu : ${a}` };
     }
   }
-  return { write, contexte };
+  if (out !== null && !write) return { erreur: '--out ne sert qu’avec --write' };
+  return { write, contexte, out, compteRendu };
+}
+
+/** L'instant d'un compte rendu JSON pas encore rangé : son champ `generatedAt`. Illisible : la raison, en mots. */
+function instantDuCompteRendu(fichier: string): Date | { erreur: string } {
+  let genere: unknown;
+  try {
+    genere = (JSON.parse(readFileSync(fichier, 'utf8')) as { generatedAt?: unknown }).generatedAt;
+  } catch (error) {
+    return { erreur: `${fichier} : compte rendu illisible (${error instanceof Error ? error.message : String(error)})` };
+  }
+  const instant = typeof genere === 'string' ? new Date(genere) : null;
+  return instant === null || Number.isNaN(instant.getTime()) ? { erreur: `${fichier} : le compte rendu n’a pas de champ generatedAt valide` } : instant;
 }
 
 function runCheck(run: MesureRun): number {
@@ -160,6 +186,11 @@ function runCheck(run: MesureRun): number {
   if ('erreur' in options) {
     run.err(`${options.erreur}\n${USAGE_CHECK}\n`);
     return 2;
+  }
+  const enCours = options.compteRendu === null ? null : instantDuCompteRendu(options.compteRendu);
+  if (enCours !== null && !(enCours instanceof Date)) {
+    run.err(`Calcul impossible : ${enCours.erreur}\n`);
+    return 1;
   }
   const precedent = dernierReleve(run.root);
   if (!precedent.ok) {
@@ -170,9 +201,11 @@ function runCheck(run: MesureRun): number {
   let releve;
   try {
     const { captures, illisibles } = readCaptures(run.root);
-    const clotures = cloturesDuProjet(run.root, (fichier) =>
+    const rangees = cloturesDuProjet(run.root, (fichier) =>
       run.err(`Clôture ignorée : docs/sprints/${fichier} est illisible (JSON invalide) ; les fenêtres en clôtures la comptent comme absente.\n`),
     );
+    // La clôture en cours n'est pas encore rangée dans docs/sprints/ : sans elle, le relevé ne verrait pas la clôture qui le produit.
+    const clotures = enCours === null || rangees.some((d) => d.getTime() === enCours.getTime()) ? rangees : [...rangees, enCours].sort((a, b) => a.getTime() - b.getTime());
     const sonde = sondeDuProjet(run.root, { ...(run.catalogue !== undefined ? { catalogue: run.catalogue } : {}), ...(run.lire !== undefined ? { lire: run.lire } : {}) });
     releve = construireReleve({
       maintenant,
@@ -197,16 +230,17 @@ function runCheck(run: MesureRun): number {
   const nom = nomDeReleve(maintenant, options.contexte);
   let ecriture: ReturnType<typeof ecrireReleve>;
   try {
-    ecriture = ecrireReleve(run.root, nom, releve);
+    ecriture = ecrireReleve(options.out ?? join(run.root, MESURES_DIR), nom, releve);
   } catch (error) {
     run.err(`écriture impossible : ${error instanceof Error ? error.message : String(error)}\n`);
     return 1;
   }
+  const ecrit = options.out === null ? `${MESURES_DIR}/${nom}` : join(options.out, nom);
   if (ecriture === 'existe') {
-    run.err(`Rien n'est écrit : ${MESURES_DIR}/${nom} existe déjà, et un relevé ne se réécrit jamais.\n`);
+    run.err(`Rien n'est écrit : ${ecrit} existe déjà, et un relevé ne se réécrit jamais.\n`);
     return 1;
   }
-  run.out(`\nRelevé écrit : ${MESURES_DIR}/${nom}\n`);
+  run.out(`\nRelevé écrit : ${ecrit}\n`);
   return 0;
 }
 

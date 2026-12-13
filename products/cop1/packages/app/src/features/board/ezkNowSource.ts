@@ -18,6 +18,8 @@ const ALERT_TYPES = [
   'version-a-poser',
   'sprint-sans-retro',
   'retro-demandee',
+  'promesse-ratee',
+  'promesse-a-juger',
 ] as const;
 
 export type AlertTypeView = (typeof ALERT_TYPES)[number];

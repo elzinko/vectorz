@@ -14,6 +14,7 @@
 import { z } from 'zod';
 import { blockedLibelle } from '../backlog/run-eligibility.js';
 import type { BoardContract } from './board-contract.js';
+import type { PromesseReleve } from './mesure-contract.js';
 import type { NowSuggestion } from './now.js';
 import type { RetroCapture } from './retro-capture.js';
 import type { RetroDemande } from './retro-demandes.js';
@@ -28,6 +29,8 @@ export const ALERT_TYPES = [
   'version-a-poser',
   'sprint-sans-retro',
   'retro-demandee',
+  'promesse-ratee',
+  'promesse-a-juger',
 ] as const;
 
 /**
@@ -120,6 +123,13 @@ export interface NowShowInput {
   fermees?: ReadonlySet<string>;
   /** Le fichier des fermetures quand il est illisible : dit en mots, aucune alerte n'est alors masquée. */
   fermeesIllisible?: string;
+  /**
+   * Les promesses du dernier relevé du mesureur (`ezk mesure show --json` : `promesses`), lues au bord.
+   * `null` ou absent : aucun relevé, ce que `non_mesure` dit en mots (fiche 20261212140709314).
+   */
+  promesses?: readonly PromesseReleve[] | null;
+  /** Le dernier relevé quand il est illisible : dit en mots, aucune alerte de promesse n'est publiée. */
+  releveIllisible?: string;
 }
 
 /** La clé d'une alerte : son type et son identifiant (un même id peut servir à deux types). */
@@ -211,6 +221,41 @@ function sprintAlerts(input: NowShowInput): NowAlert[] {
     }));
 }
 
+/** La valeur face au seuil, en mots : « 2 pour un maximum de 0 ». */
+function valeurFaceAuSeuil(p: PromesseReleve): string {
+  if (p.valeur === null || p.seuil === null) return 'promesse ratée';
+  return 'max' in p.seuil ? `${p.valeur} pour un maximum de ${p.seuil.max}` : `${p.valeur} pour un minimum de ${p.seuil.min}`;
+}
+
+const JUGE_EN_MOTS = { po: 'le PO', agent: 'un agent', sonde: 'une sonde' } as const;
+
+/**
+ * Une alerte par promesse ratée ou à juger du dernier relevé (ADR-091, point 5). Elle sonne tant
+ * qu'aucune capture de rétro n'est datée du jour du verdict ou d'après : la règle de `sprint-sans-retro`.
+ */
+function promesseAlerts(promesses: readonly PromesseReleve[], captures: readonly RetroCapture[]): NowAlert[] {
+  const newest = newestCaptureDate(captures);
+  return promesses.flatMap((p): NowAlert[] => {
+    if (p.verdict !== 'ratee' && p.verdict !== 'a-juger') return [];
+    const date = p.tombe_le ?? '';
+    if (newest !== null && date !== '' && newest >= date) return [];
+    const commun = { id: p.id, titre: p.mesure, fichier: p.capture, date };
+    return p.verdict === 'ratee'
+      ? [{ type: 'promesse-ratee', ...commun, raison: valeurFaceAuSeuil(p), decision: 'relire la promesse dans une rétro : retirer, ajuster ou outiller (/ezk-retro run)' }]
+      : [
+          {
+            type: 'promesse-a-juger',
+            ...commun,
+            raison: `à juger par ${JUGE_EN_MOTS[p.juge]} : ${p.raison_juge ?? 'aucune sonde ne la mesure'}`,
+            decision: 'juger la promesse dans une rétro : tenue ou ratée (/ezk-retro run)',
+          },
+        ];
+  });
+}
+
+const SANS_RELEVE =
+  'Promesses de rétro (`promesse-ratee`, `promesse-a-juger`) : aucun relevé du mesureur, aucune alerte de ces types n’est publiée. Un relevé se prend à la clôture de sprint, ou par `ezk mesure check --write`.';
+
 /** « Version à poser » depuis la dernière étiquette : son id la porte, donc fermée elle reste fermée jusqu'à l'étiquette suivante. */
 function coupeAlert({ derniereEtiquette, nombre }: NowShowInput['coupe']): NowAlert[] {
   if (derniereEtiquette === null || nombre === null || nombre < VERSION_SEUIL_FICHES) return [];
@@ -254,6 +299,7 @@ export function buildNowShow(input: NowShowInput): NowShow {
     ...retro.alerts,
     ...demandeAlerts(input.demandes ?? []),
     ...sprintAlerts(input),
+    ...(input.releveIllisible === undefined ? promesseAlerts(input.promesses ?? [], input.captures) : []),
     ...versions,
     ...coupeAlert(input.coupe),
   ];
@@ -267,6 +313,11 @@ export function buildNowShow(input: NowShowInput): NowShow {
     non_mesure: [
       ...NON_MESURE,
       ...(retro.olderPending === 0 ? [] : [olderPendingSentence(retro.olderPending)]),
+      ...(input.releveIllisible !== undefined
+        ? [`Promesses de rétro (\`promesse-ratee\`, \`promesse-a-juger\`) : le relevé ${input.releveIllisible} est illisible, aucune alerte de ces types n’est publiée.`]
+        : input.promesses == null
+          ? [SANS_RELEVE]
+          : []),
       ...(input.fermeesIllisible === undefined
         ? []
         : [`Alertes fermées : le fichier ${input.fermeesIllisible} est illisible, aucune alerte n’est masquée.`]),

@@ -250,3 +250,31 @@ describe('retro:captures --check --lens — la lentille de lisibilité (fiche 20
     expect(r.stderr).toMatch(/usage/);
   });
 })
+
+describe('ezk-retro — la rétro part des verdicts du mesureur (fiche 20261212140709314)', () => {
+  const template = readFileSync(templatePath, 'utf8');
+  const etape1 = skill.slice(skill.indexOf('### 1. Cadrer & rassembler les signaux'), skill.indexOf('### 2.'));
+  const section6 = template.slice(template.indexOf('## 6 · Suivi des décisions'), template.indexOf('## 7 · Décisions du PO'));
+
+  it('l’étape 1 lit `ezk mesure show` d’abord, avec le repli sur `check` sans `--write`', () => {
+    expect(etape1.indexOf('mesure show')).toBeGreaterThan(-1);
+    expect(etape1.indexOf('mesure show')).toBeLessThan(etape1.indexOf('Fixe le **périmètre**'));
+    expect(etape1).toContain('aucun relevé');
+    expect(etape1).toMatch(/mesure check`,\s+\*\*sans `--write`\*\*/);
+  });
+
+  it('pour une promesse ratée : retirer, ajuster ou outiller, en attente, et rien n’est retiré tout seul', () => {
+    for (const mot of ['**retirer**', '**ajuster**', '**outiller**', '⏳', 'ezk retro decide', 'Tu ne retires jamais rien toi-même']) {
+      expect(etape1, mot).toContain(mot);
+    }
+  });
+
+  it('la section 6 du gabarit part des verdicts, une ligne par verdict du tableau', () => {
+    expect(section6).toContain('ezk mesure show');
+    for (const verdict of ['| ratée |', '| à juger |', '| tenue |', '| en cours, pas commencée |', '| sans donnée |', '| à outiller |']) {
+      expect(section6, verdict).toContain(verdict);
+    }
+    expect(section6).toContain('Rien n\'est retiré tout seul.');
+    expect(section6).toMatch(/jamais « a tenu » sans un verdict du mesureur/);
+  });
+});

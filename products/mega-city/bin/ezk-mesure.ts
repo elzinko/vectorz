@@ -3,7 +3,7 @@
  * ezk mesure — le mesureur de la méthode (fiche 20261212140709101, ADR-091).
  *
  *   ezk mesure run <metrique> [--depuis AAAA-MM-JJ] [--jusqu-a AAAA-MM-JJ] [--json] [--root <projet>]
- *   ezk mesure check [--write] [--contexte <mot>] [--root <projet>]
+ *   ezk mesure check [--write] [--contexte <mot>] [--out <dossier>] [--compte-rendu <fichier.json>] [--root <projet>]
  *   ezk mesure show [--json] [--root <projet>]
  *
  * Le catalogue est celui de la méthode (`metrics/`) ; la source lue est le dépôt du projet visé :

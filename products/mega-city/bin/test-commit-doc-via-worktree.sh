@@ -60,6 +60,50 @@ ok "un --also-dest-rel qui s'échappe est refusé (exit 2), les deux sources res
 bash "$HELPER" --repo "$P" --file "$SRC" --dest-rel "docs/sprints/duo3.md" --also-file "$ALSO" --branch-base docs/doc-m --subject "docs: duo" >/dev/null 2>&1; rc=$?
 ok "--also-file sans --also-dest-rel : exit 2" "[ \"$rc\" -eq 2 ]"
 
+echo "T — trois documents dans le MÊME commit (deux paires --also-file) : compte rendu, JSON et relevé (fiche 20261212140709314) :"
+printf 'contenu du document\n' > "$SRC"; printf '{"numero":2}\n' > "$ALSO"
+RELEVE="$ROOT/releve.json"; printf '{"schema_version":1}\n' > "$RELEVE"
+bash "$HELPER" --repo "$P" --file "$SRC" --dest-rel "docs/sprints/trio.md" \
+  --also-file "$ALSO" --also-dest-rel "docs/sprints/trio.json" \
+  --also-file "$RELEVE" --also-dest-rel "docs/mesures/trio.json" \
+  --branch-base docs/doc-t --subject "docs: trio" >/dev/null 2>&1; rc=$?
+ok "exit 0" "[ \"$rc\" -eq 0 ]"
+ok "les trois documents sont dans UN seul commit" "[ \"\$(git -C \"$P\" show --name-only --format= docs/doc-t | grep -cE '^docs/(sprints/trio\\.(md|json)|mesures/trio\\.json)$')\" -eq 3 ]"
+ok "le relevé est sous son chemin" "git -C \"$P\" show 'docs/doc-t:docs/mesures/trio.json' 2>/dev/null | grep -q schema_version"
+ok "les trois sources sont retirées après le commit réussi" "[ ! -f \"$SRC\" ] && [ ! -f \"$ALSO\" ] && [ ! -f \"$RELEVE\" ]"
+printf 'contenu du document\n' > "$SRC"; printf 'x\n' > "$ALSO"; printf 'y\n' > "$RELEVE"
+avant="$(git -C "$P" rev-list --all --count)"
+bash "$HELPER" --repo "$P" --file "$SRC" --dest-rel "docs/sprints/trio2.md" \
+  --also-file "$ALSO" --also-dest-rel "docs/sprints/trio2.json" \
+  --also-file "$RELEVE" --also-dest-rel "docs/../../escape.json" \
+  --branch-base docs/doc-u --subject "docs: trio" >/dev/null 2>&1; rc=$?
+ok "une seconde paire qui s'échappe par « .. » : exit 2" "[ \"$rc\" -eq 2 ]"
+ok "rien n'est committé, les trois sources restent" "[ \"\$(git -C \"$P\" rev-list --all --count)\" -eq \"$avant\" ] && [ -f \"$SRC\" ] && [ -f \"$ALSO\" ] && [ -f \"$RELEVE\" ]"
+bash "$HELPER" --repo "$P" --file "$SRC" --dest-rel "docs/sprints/trio3.md" \
+  --also-file "$ALSO" --also-dest-rel "docs/sprints/trio3.json" --also-file "$RELEVE" \
+  --branch-base docs/doc-w --subject "docs: trio" >/dev/null 2>&1; rc=$?
+ok "deux --also-file pour un seul --also-dest-rel : exit 2" "[ \"$rc\" -eq 2 ]"
+bash "$HELPER" --repo "$P" --file "$SRC" --dest-rel "docs/sprints/trio4.md" \
+  --also-file "$ALSO" --also-dest-rel "../escape-first.json" \
+  --also-file "$RELEVE" --also-dest-rel "docs/mesures/trio4.json" \
+  --branch-base docs/doc-x1 --subject "docs: trio" >/dev/null 2>&1; rc=$?
+ok "une PREMIÈRE paire qui s'échappe (la seconde saine) : exit 2, rien committé" "[ \"$rc\" -eq 2 ] && [ \"\$(git -C \"$P\" rev-list --all --count)\" -eq \"$avant\" ]"
+bash "$HELPER" --repo "$P" --file "$SRC" --dest-rel "docs/sprints/meme.md" \
+  --also-file "$ALSO" --also-dest-rel "docs/sprints/meme.md" \
+  --branch-base docs/doc-x2 --subject "docs: doublon" >/dev/null 2>&1; rc=$?
+ok "deux documents vers le même chemin : exit 2, rien committé, les sources restent" "[ \"$rc\" -eq 2 ] && [ \"\$(git -C \"$P\" rev-list --all --count)\" -eq \"$avant\" ] && [ -f \"$SRC\" ] && [ -f \"$ALSO\" ]"
+bash "$HELPER" --repo "$P" --file "$SRC" --dest-rel "docs/sprints/trio5.md" \
+  --also-file "$ALSO" --also-dest-rel "docs/sprints/a.json" --also-file "$RELEVE" --also-dest-rel "docs/sprints/a.json" \
+  --branch-base docs/doc-x3 --subject "docs: doublon" >/dev/null 2>&1; rc=$?
+ok "deux paires --also vers le même chemin : exit 2" "[ \"$rc\" -eq 2 ]"
+for opt in --also-file --also-dest-rel --subject; do
+  ( bash "$HELPER" --repo "$P" --file "$SRC" --dest-rel "docs/sprints/x.md" --branch-base docs/doc-x4 --subject "docs: x" "$opt" >/dev/null 2>&1 & pid=$!
+    for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+    if kill -0 "$pid" 2>/dev/null; then kill -9 "$pid"; exit 99; fi
+    wait "$pid" ); rc=$?
+  ok "« $opt » en dernier, sans valeur : exit 2 sans boucler" "[ \"$rc\" -eq 2 ]"
+done
+
 echo
 if (( FAIL )); then echo "test-commit-doc-via-worktree: ÉCHECS"; exit 1; fi
 echo "test-commit-doc-via-worktree: TOUT VERT"

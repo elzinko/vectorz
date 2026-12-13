@@ -15,7 +15,9 @@
 #   - les ids des stories reportées ou restées ouvertes survivent au prochain `start` (journal de session) ;
 #   - LE JOURNAL VIT HORS DU WORKTREE, un fichier par BRANCHE (dossier git commun) : un worktree neuf sur
 #     une branche neuve ouvre « Sprint 1 » sans héritage, le journal survit à `git worktree remove`, et un
-#     SPRINT.md étranger resté à la racine est signalé, jamais repris en silence (fiche 20261004181110201).
+#     SPRINT.md étranger resté à la racine est signalé, jamais repris en silence (fiche 20261004181110201) ;
+#   - la clôture prend un relevé du mesureur et le range dans le commit du compte rendu ; une panne du
+#     mesureur (absent, en erreur, hors délai) ne bloque jamais le sceau (fiche 20261212140709314).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -578,6 +580,77 @@ ok "close, sans supervision, donne au compte rendu sa durée (2 h) au lieu de «
 ok "le JSON porte la durée de 2 h et l'heure d'ouverture comme début de fenêtre" 'J28J="$(git -C "$TMP/date" show "$SHA28" -- "docs/sprints/*.json")" && grep -qE "\"ms\": 72[0-9]{5}" <<< "$J28J" && grep -qF "\"startTs\": \"${OPENED28%Z}" <<< "$J28J"'
 ok "les jetons sont dits non mesurés, sans faux zéro" 'grep -q "jetons non mesurés" <<< "$MD28" && ! grep -q "\*\*0 tokens\*\*" <<< "$MD28"'
 ok "fiches, blocages et PR sont dits non mesurés : aucun faux zéro malgré une story [x]" '! grep -q "livré \*\*0 fiche" <<< "$MD28" && ! grep -q "mergé \*\*0 PR\*\*" <<< "$MD28" && grep -q "pas mesurés" <<< "$MD28"'
+
+echo "S29 — la clôture prend un relevé du mesureur et le range dans le commit du compte rendu (fiche 20261212140709314)"
+# Une promesse comptée en clôtures, décidée avant ce sprint : le relevé doit compter LA clôture en cours.
+mk_mesure_repo() { # $1 = dossier
+  git init -q -b main "$1"
+  (
+    cd "$1"
+    git config user.email test@test && git config user.name test && git config commit.gpgsign false
+    mkdir -p features docs/captures && mkfiche "$A" "Alpha" alpha
+    cat > docs/captures/2026-12-01-retro-essai.md <<'CAPTURE'
+---
+type: retro
+date: 2026-12-01
+theme: "essai"
+scope: "essai"
+actions:
+  - proposition: "Le compte rendu sort formaté"
+    kind: action
+    by: [qualite]
+    mesure: "Sur les 5 prochaines clôtures, 0 commit de formatage."
+    promesse: { metrique: formatage-json-compte-rendu, seuil: { max: 0 }, fenetre: { n: 5, horloge: clotures }, depart: decision, juge: sonde }
+    status: ✅
+    decision: "Retenue"
+    date: 2026-12-01
+---
+
+**En clair :** essai.
+CAPTURE
+    echo node_modules/ > .gitignore
+    git add . && git commit -qm base
+  )
+}
+close_mesure_repo() { # $1 = dossier · $2 = objectif · reste = variables d'environnement
+  local dir="$1" obj="$2"; shift 2
+  (
+    cd "$dir"
+    bash "$SPRINT" start --lot "$A" --objective "$obj" >/dev/null
+    sed -i.bak -e "s/^- \[ \] $A — Alpha\$/- [x] $A — Alpha (PR #70)/" "$(journal_of)" && rm -f "$(journal_of).bak"
+    env "$@" bash "$SPRINT" close > "$dir.out" 2> "$dir.err"
+  )
+}
+mk_mesure_repo "$TMP/mesure"
+close_mesure_repo "$TMP/mesure" "Sprint mesuré" EZK_SPRINT_TEST=1
+SHA29="$(git -C "$TMP/mesure" log -1 --all --format=%H --grep="compte rendu du sprint")"
+ok "close scelle comme avant" 'grep -qx "CLOSE: SEALED sprint=1 done=1 deferred=0" "$TMP/mesure.out"'
+ok "un seul commit range trois fichiers : le compte rendu .md, son .json et le relevé" '[ "$(git -C "$TMP/mesure" show --name-only --format= "$SHA29" | grep -cE "^docs/(sprints/[0-9-]+-sprint-sprint-mesure\.(md|json)|mesures/[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}-cloture-sprint-mesure\.json)$")" = 3 ]'
+REL29="$(git -C "$TMP/mesure" show --name-only --format= "$SHA29" | grep '^docs/mesures/')"
+ok "le relevé compte la clôture en cours (1 clôture écoulée sur 5)" 'git -C "$TMP/mesure" show "$SHA29:$REL29" | tr -d " \n" | grep -qF "\"fenetre\":{\"n\":5,\"horloge\":\"clotures\",\"ecoule\":1}"'
+ok "le checkout principal reste propre : aucun relevé laissé dans docs/mesures" '[ -z "$(git -C "$TMP/mesure" status --porcelain)" ] && [ ! -e "$TMP/mesure/docs/mesures" ]'
+ok "aucune ligne MESURE: quand le mesureur répond" '! grep -q "^MESURE:" "$TMP/mesure.err"'
+
+echo "S30 — une panne du mesureur ne bloque jamais le sceau : absent, en erreur, hors délai ou muet"
+printf 'process.exitCode = 3;\nprocess.stderr.write("panne simulée\\n");\n' > "$TMP/mesureur-erreur.ts"
+printf 'setTimeout(() => {}, 30000);\n' > "$TMP/mesureur-lent.ts"
+printf 'process.exitCode = 0;\n' > "$TMP/mesureur-muet.ts"
+for cas in absent erreur lent muet; do
+  mk_mesure_repo "$TMP/panne-$cas"
+  case "$cas" in
+    absent) close_mesure_repo "$TMP/panne-$cas" "Panne $cas" EZK_SPRINT_MESURE="$TMP/introuvable.ts" ;;
+    erreur) close_mesure_repo "$TMP/panne-$cas" "Panne $cas" EZK_SPRINT_MESURE="$TMP/mesureur-erreur.ts" ;;
+    lent) close_mesure_repo "$TMP/panne-$cas" "Panne $cas" EZK_SPRINT_MESURE="$TMP/mesureur-lent.ts" EZK_SPRINT_MESURE_DELAI=2 ;;
+    muet) close_mesure_repo "$TMP/panne-$cas" "Panne $cas" EZK_SPRINT_MESURE="$TMP/mesureur-muet.ts" ;;
+  esac
+  SHA30="$(git -C "$TMP/panne-$cas" log -1 --all --format=%H --grep="compte rendu du sprint")"
+  ok "$cas : le sprint est scellé" 'grep -qx "CLOSE: SEALED sprint=1 done=1 deferred=0" "$TMP/panne-$cas.out"'
+  ok "$cas : une ligne MESURE: le dit" 'grep -q "^MESURE: .*compte rendu sans relevé, sprint scellé" "$TMP/panne-$cas.err"'
+  ok "$cas : le compte rendu est committé, sans relevé" '[ -n "$SHA30" ] && [ "$(git -C "$TMP/panne-$cas" show --name-only --format= "$SHA30" | grep -c "^docs/sprints/")" = 2 ] && ! git -C "$TMP/panne-$cas" show --name-only --format= "$SHA30" | grep -q "^docs/mesures/"'
+done
+ok "erreur : la ligne cite le code et la première ligne d'erreur" 'grep -q "^MESURE: le mesureur a échoué (code 3 : panne simulée)" "$TMP/panne-erreur.err"'
+ok "hors délai : la ligne dit le délai" 'grep -q "^MESURE: mesureur borné à 2 s puis interrompu" "$TMP/panne-lent.err"'
+ok "muet (code 0, aucun fichier) : la ligne dit qu'aucun relevé n'est produit" 'grep -q "^MESURE: le mesureur n.a produit aucun relevé" "$TMP/panne-muet.err"'
 
 if (( FAIL )); then
   echo "FAIL"

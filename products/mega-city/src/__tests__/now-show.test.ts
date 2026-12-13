@@ -33,6 +33,17 @@ const run = (...args: string[]) =>
   spawnSync(process.execPath, [tsxCli, join(megaCity, 'bin', 'ezk-now.ts'), ...args, '--root', fixture], { encoding: 'utf8' });
 const stored = (rel: string) => readFileSync(join(megaCity, rel), 'utf8');
 
+describe('ezk now --json — les promesses du dernier relevé (fiche 20261212140709314)', () => {
+  it('publie la promesse ratée et la promesse à juger du relevé de la fixture, pas les autres verdicts', () => {
+    const { alertes } = nowShowData(fixture);
+    const promesses = alertes.filter((a) => a.type === 'promesse-ratee' || a.type === 'promesse-a-juger');
+    expect(promesses.map((a) => [a.type, a.id, a.raison, a.date])).toEqual([
+      ['promesse-ratee', 'docs/captures/2026-12-09-retro-exemple.md#4', '2 pour un maximum de 0', '2026-12-12'],
+      ['promesse-a-juger', 'docs/captures/2026-12-09-retro-exemple.md#6', 'à juger par le PO : Seul le PO voit si la page est claire.', '2026-12-12'],
+    ]);
+  });
+});
+
 describe('ezk now --json — sur la fixture', () => {
   it('sort schema_version 1, respecte le schéma et dit les deux types non mesurés', () => {
     const data = nowShowData(fixture);

@@ -60,11 +60,11 @@ export function dernierReleve(root: string): LectureReleve {
 export const texteDeReleve = (releve: Releve): string => `${JSON.stringify(releve, null, 1)}\n`;
 
 /**
- * Écrit le relevé sans jamais en écraser un (`wx`). `'existe'` : un relevé de ce nom est déjà là, rien
- * n'a été écrit.
+ * Écrit le relevé dans `dossier` sans jamais en écraser un (`wx`). `'existe'` : un relevé de ce nom est
+ * déjà là, rien n'a été écrit. Le dossier vaut `<projet>/docs/mesures`, ou celui de `check --out`.
  */
-export function ecrireReleve(root: string, nom: string, releve: Releve): 'ecrit' | 'existe' {
-  const fichier = join(root, MESURES_DIR, nom);
+export function ecrireReleve(dossier: string, nom: string, releve: Releve): 'ecrit' | 'existe' {
+  const fichier = join(dossier, nom);
   mkdirSync(dirname(fichier), { recursive: true });
   try {
     writeFileSync(fichier, texteDeReleve(releve), { flag: 'wx' });

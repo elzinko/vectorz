@@ -68,6 +68,17 @@ Déroule **toujours** ces 5 temps. Les 3 premiers sont les **3 soudures** de la 
 (déclencheur → propositions → juge) ; les 2 derniers rangent sous contrôle PO.
 
 ### 1. Cadrer & rassembler les signaux
+- **Lis d'abord les verdicts des promesses** (fiche 20261212140709314, ADR-091 point 5) :
+  `ezk --root "$(git rev-parse --show-toplevel)" mesure show`. Chaque clôture de sprint range un
+  relevé dans `docs/mesures/`. Si la commande dit « aucun relevé », ou si son relevé est plus ancien
+  que le dernier compte rendu de `docs/sprints/`, lance `ezk --root "$(git rev-parse --show-toplevel)" mesure check`,
+  **sans `--write`**, et dis-le : la rétro ne committe pas de relevé, même si `mesure show` propose
+  `check --write`. Les verdicts entrent dans la
+  section « 1 · Les faits de départ » de la capture, et la section « 6 · Suivi des décisions de la
+  rétro précédente » part d'eux, selon le tableau du gabarit. Pour une promesse **ratée**, propose en
+  attente `⏳` l'une des trois suites : **retirer** la règle, **ajuster** par une nouvelle action avec
+  une nouvelle promesse, ou **outiller** (une règle de discipline qui ne tient pas devient une
+  feature). Le PO tranche par `ezk retro decide`. **Tu ne retires jamais rien toi-même.**
 - Fixe le **périmètre** (PR, sprint, friction, méthode en général).
 - Rassemble les **symptômes observés** : frictions vécues, échecs, retouches manuelles de
   PR, leçons ré-expliquées, points de douleur.

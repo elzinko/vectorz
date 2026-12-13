@@ -59,6 +59,24 @@
    ]
   },
   {
+   "type": "promesse-ratee",
+   "id": "docs/captures/2026-12-09-retro-exemple.md#4",
+   "titre": "Sur les 5 prochaines clôtures, 0 lint rouge.",
+   "fichier": "docs/captures/2026-12-09-retro-exemple.md",
+   "date": "2026-12-12",
+   "raison": "2 pour un maximum de 0",
+   "decision": "relire la promesse dans une rétro : retirer, ajuster ou outiller (/ezk-retro run)"
+  },
+  {
+   "type": "promesse-a-juger",
+   "id": "docs/captures/2026-12-09-retro-exemple.md#6",
+   "titre": "Sur les 5 prochaines clôtures, 0 lint rouge.",
+   "fichier": "docs/captures/2026-12-09-retro-exemple.md",
+   "date": "2026-12-12",
+   "raison": "à juger par le PO : Seul le PO voit si la page est claire.",
+   "decision": "juger la promesse dans une rétro : tenue ou ratée (/ezk-retro run)"
+  },
+  {
    "type": "version-a-poser",
    "id": "v1.5.0",
    "titre": "v1.5.0",
