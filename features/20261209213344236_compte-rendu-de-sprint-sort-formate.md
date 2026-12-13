@@ -2,7 +2,7 @@
 id: "20261209213344236"
 title: "Le compte rendu JSON d'une clôture de sprint sort déjà formaté pour le lint"
 type: bug
-priority: P2
+priority: P1
 product: mega-city
 milestone: qualite
 version:
@@ -64,3 +64,6 @@ pnpm lint
   mesureur). Le PO a demandé une fiche pour cette cause ; celle-ci existait déjà, elle est enrichie au
   lieu d'être doublée. Priorité inchangée. À noter pour le PO : le défaut frappe désormais à **chaque**
   clôture, ce qui plaide pour une remontée.
+- 2026-12-13 : à la question « On crée une fiche pour corriger la clôture ? », relayée par la session
+  pilote, le PO a répondu « Oui, P1 (Recommandé) ». L'anti-doublon a retrouvé cette fiche : elle passe
+  en P1 au lieu d'être doublée. Statut inchangé (idée).
