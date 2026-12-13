@@ -7,8 +7,8 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, versions]
-status: ready
-pr:
+status: shipped
+pr: "local (de85d1b6)"
 evidence: before-after
 created: 2026-12-13
 ---
@@ -141,11 +141,11 @@ branche (ports 5383 et 4453) :
 
 - Captures du PO jointes au message du 2026-12-13 (pas versionnées dans le dépôt).
 - Fiches voisines déjà livrées, sans doublon : la page Versions
-  ([20261124111115783](done/20261124111115783_page-versions-et-page-d-une-version.md)) et les
+  ([20261124111115783](20261124111115783_page-versions-et-page-d-une-version.md)) et les
   versions publiées comme coupes
-  ([20261114131612759](done/20261114131612759_versions-publiees-comme-coupes.md)).
-- Le modèle : [ADR-0083](../products/mega-city/docs/adr/0083-version-etiquette-milestone-unite-de-preparation.md),
-  amendé par [ADR-0088](../products/mega-city/docs/adr/0088-deux-plans-milestone-unite-du-lancement-version-coupe.md).
+  ([20261114131612759](20261114131612759_versions-publiees-comme-coupes.md)).
+- Le modèle : [ADR-0083](../../products/mega-city/docs/adr/0083-version-etiquette-milestone-unite-de-preparation.md),
+  amendé par [ADR-0088](../../products/mega-city/docs/adr/0088-deux-plans-milestone-unite-du-lancement-version-coupe.md).
 - Pour muti, `git tag --sort=-v:refname` classe `v1.7.0-rc.6` avant `v1.7.0`. La méthode publie
   bien `v1.7.0` : c'est la bonne valeur.
 

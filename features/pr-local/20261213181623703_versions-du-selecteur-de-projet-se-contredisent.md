@@ -1,4 +1,4 @@
-> 🗎 Rendu de la fiche [features/20261213181623703_versions-du-selecteur-de-projet-se-contredisent.md](../20261213181623703_versions-du-selecteur-de-projet-se-contredisent.md)
+> 🗎 Rendu de la fiche [features/20261213181623703_versions-du-selecteur-de-projet-se-contredisent.md](../done/20261213181623703_versions-du-selecteur-de-projet-se-contredisent.md)
 
 # 20261213181623703 — Mission control : le sélecteur de projet montre la dernière version étiquetée, et elle seule
 
