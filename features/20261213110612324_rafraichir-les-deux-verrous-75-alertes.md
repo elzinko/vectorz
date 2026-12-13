@@ -1,6 +1,6 @@
 ---
 id: "20261213110612324"
-title: "Rafraîchir les deux verrous : fermer les 75 alertes Dependabot du 13 décembre"
+title: "Rafraîchir le verrou racine et retirer celui de mega-city : fermer les 75 alertes Dependabot du 13 décembre"
 type: chore
 priority: P1
 product: mega-city
@@ -13,11 +13,12 @@ evidence: none # fichiers de verrouillage seulement, pas d'écran
 created: 2026-12-13
 ---
 
-# 20261213110612324 — Rafraîchir les deux verrous : fermer les 75 alertes du 13 décembre
+# 20261213110612324 — Rafraîchir le verrou racine et retirer celui de mega-city : fermer les 75 alertes du 13 décembre
 
 **En clair.** Le push du 13 décembre a levé 75 alertes Dependabot sur vectorz, dont 4 critiques.
-Elles ne cachent que 7 problèmes, chacun compté deux fois, et aucun ne touche du code exposé. Une
-mise à jour des deux fichiers de verrouillage, sans changer de version majeure, les ferme toutes.
+Elles ne cachent que 7 problèmes, chacun compté deux fois, et aucun ne touche du code exposé. On
+retire le verrou de mega-city, que plus personne ne lit, et on rafraîchit celui de la racine, sans
+changer de version majeure. Les 75 alertes se ferment.
 
 **Si tu arrives frais.** *Dependabot* est le robot de GitHub qui signale les failles connues dans
 les dépendances. Un *fichier de verrouillage* (`pnpm-lock.yaml`) fige la version exacte de chaque
@@ -63,19 +64,22 @@ Chaque version corrigée existe sur npm et reste dans les bornes déjà déclar�
 
 ## Proposition
 
-1. Rafraîchir les deux verrous dans les bornes, comme la purge du 3 septembre (PR #206) : à la racine,
-   puis dans `products/mega-city`.
-2. Relever deux planchers dans `products/mega-city/package.json`, pour qu'un futur verrouillage ne
+1. Supprimer `products/mega-city/pnpm-lock.yaml`. Plus personne ne le lit (voir l'enquête plus bas).
+   Ce geste ferme à lui seul les 38 alertes de ce verrou.
+2. Rafraîchir le verrou racine dans les bornes, comme la purge du 3 septembre (PR #206).
+3. Relever deux planchers dans `products/mega-city/package.json`, pour qu'un futur verrouillage ne
    redescende pas sous la version corrigée : `@modelcontextprotocol/sdk` à `^1.32.0` et `zod` à
    `^4.6.6`.
-3. Ne toucher à aucun code. Aucune montée majeure n'est nécessaire.
-4. Jouer la gate complète quand aucun autre run ne construit sur le dépôt (règle
+4. Ne toucher à aucun code. Aucune montée majeure n'est nécessaire.
+5. Jouer la gate complète quand aucun autre run ne construit sur le dépôt (règle
    `un-seul-run-construit-a-la-fois`).
 
 ## Critères d'acceptation
 
-- [ ] `pnpm audit` ne signale plus aucune vulnérabilité, à la racine comme dans `products/mega-city`.
-- [ ] Les deux verrous portent le SDK MCP en 1.32.0 ou plus, et zod en 4.6.6 ou plus.
+- [ ] `products/mega-city/pnpm-lock.yaml` n'existe plus, et `pnpm install --frozen-lockfile` passe
+      à la racine.
+- [ ] `pnpm audit` ne signale plus aucune vulnérabilité à la racine.
+- [ ] Le verrou racine porte le SDK MCP en 1.32.0 ou plus, et zod en 4.6.6 ou plus.
 - [ ] `products/mega-city/package.json` déclare `@modelcontextprotocol/sdk` `^1.32.0` et zod `^4.6.6`.
 - [ ] La gate locale est verte : lint, build, tests racine, tests web, tests mega-city, `test:scripts`.
 
@@ -85,8 +89,9 @@ Chaque version corrigée existe sur npm et reste dans les bornes déjà déclar�
 ## Comment vérifier
 
 ```bash
+test ! -f products/mega-city/pnpm-lock.yaml && echo "verrou mega-city retiré"
+pnpm install --frozen-lockfile
 pnpm audit
-pnpm --dir products/mega-city audit --ignore-workspace
 pnpm build && pnpm test && pnpm lint
 pnpm --dir products/mega-city test && pnpm --dir products/mega-city test:scripts
 gh api 'repos/elzinko/vectorz/dependabot/alerts?state=open' --jq length   # après le push : 0
@@ -129,5 +134,8 @@ mega-city hors de vectorz. Rien n'en garde la trace.
 
 **Recommandation.** Supprimer ce verrou dans cette fiche plutôt que le rafraîchir. Les alertes
 passeraient de 75 à 37, et les prochaines vagues seraient deux fois moins bruyantes. C'est
-réversible : git garde le fichier. Rien n'est supprimé tant que le PO n'a pas tranché ; d'ici là, les
-critères ci-dessus restent valables avec les deux verrous.
+réversible : git garde le fichier.
+
+**Décision du PO, 2026-12-13.** À la question « On ajoute la suppression du verrou de mega-city à
+cette fiche ? », le PO a répondu : « oui, ajoute la suppression du verrou ». La proposition et les
+critères ci-dessus en tiennent compte.
