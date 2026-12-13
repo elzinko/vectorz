@@ -7,7 +7,7 @@ product: cop1
 milestone: board
 version:
 labels: [theme:mission-control, versions]
-status: idea
+status: ready
 pr:
 evidence: before-after
 created: 2026-12-13
@@ -139,3 +139,5 @@ samplerz.
   amendé par [ADR-0088](../products/mega-city/docs/adr/0088-deux-plans-milestone-unite-du-lancement-version-coupe.md).
 - Pour muti, `git tag --sort=-v:refname` classe `v1.7.0-rc.6` avant `v1.7.0`. La méthode publie
   bien `v1.7.0` : c'est la bonne valeur.
+
+- Passée « prête » le 2026-12-13, sur la réponse du PO relayée par le pilote : « Oui, prête ».
