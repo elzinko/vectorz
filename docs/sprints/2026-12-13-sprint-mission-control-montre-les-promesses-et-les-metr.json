@@ -1,0 +1,57 @@
+{
+  "schema": "sprint-report@0.1",
+  "sprint": {
+    "slug": "mission-control-montre-les-promesses-et-les-metr",
+    "product": "mega-city",
+    "numero": 116,
+    "but": "Mission control montre les promesses et les métriques en place",
+    "branche": "claude/awesome-lichterman-3a233f"
+  },
+  "generatedAt": "2026-12-13T17:46:27.401Z",
+  "window": {
+    "startTs": "2026-12-13T14:34:11.000Z",
+    "endTs": "2026-12-13T17:46:27.401Z"
+  },
+  "duration": {
+    "ms": 11536401,
+    "grain": "sprint"
+  },
+  "tokens": {
+    "grain": "sprint",
+    "inputTokens": 374,
+    "outputTokens": 115362,
+    "cacheRead": 46173679,
+    "cacheCreation": 995095,
+    "totalTokens": 47284510,
+    "note": "aucun point de passage de supervision pour ce sprint — durée datée par son ouverture, jetons lus dans les transcripts",
+    "mode": "local"
+  },
+  "kpi": {
+    "shippedFeatures": {
+      "count": 0,
+      "ids": []
+    },
+    "blockages": {
+      "count": 0,
+      "events": []
+    },
+    "prRetouches": {
+      "total": 0,
+      "sansRetouche": 0,
+      "indetermine": 0
+    }
+  },
+  "lot": {
+    "entries": [
+      {
+        "id": "20261212140709423",
+        "result": "shipped",
+        "title": "Mission control montre les promesses et les métriques en place (local 4fd3feaa)"
+      }
+    ]
+  },
+  "steps": {
+    "ventilated": false,
+    "note": "Un seul gate_reached par sprint dans le journal — pas de ventilation par étape (BDD/archi/TDD/gate/revue/PR) dans ce MVP : total du sprint seulement."
+  }
+}
