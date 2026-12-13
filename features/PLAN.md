@@ -24,7 +24,7 @@ de `ezk now` suit la vue : il était prêt mais hors plan, donc jamais tiré, et
 mission control dit d'un sprint en cours.
 
 **Tranche 1 — le mesureur, la cloche et la vue :**
-- `20261213110612324` — rafraîchir le verrou racine et retirer celui de mega-city : fermer les 75 alertes Dependabot · groom
+- ~~`20261213110612324` — rafraîchir le verrou racine et retirer celui de mega-city : fermer les 75 alertes Dependabot · groom~~ — shipped
 - ~~`20261212140709101` — une métrique se déclare, et sa sonde se prouve par un cas rouge · build~~ — shipped
 - ~~`20261212140709207` — une promesse de rétro porte sa métrique, et le mesureur rend son verdict · build~~ — shipped
 - ~~`20261212140709314` — la clôture de sprint lance le mesureur, et une promesse ratée sonne la cloche · build~~ — shipped

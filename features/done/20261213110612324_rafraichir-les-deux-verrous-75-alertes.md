@@ -7,8 +7,8 @@ product: mega-city
 milestone:
 version:
 labels: [dependances, securite]
-status: ready
-pr:
+status: shipped
+pr: "local (caf93080)"
 evidence: none # fichiers de verrouillage seulement, pas d'écran
 created: 2026-12-13
 ---
@@ -121,9 +121,9 @@ gh api 'repos/elzinko/vectorz/dependabot/alerts?state=open' --jq length   # apr�
 
 - Création demandée par le PO le 2026-12-13, après le tri des alertes. Priorité P1 proposée.
 - C'est la troisième vague : 48 alertes le 2026-09-03 (PR #206), 20 le 2026-10-04
-  ([Corriger les 20 dépendances vulnérables de vectorz](done/20261004175528673_dependances-vulnerables-vitest-4.md)),
+  ([Corriger les 20 dépendances vulnérables de vectorz](20261004175528673_dependances-vulnerables-vitest-4.md)),
   75 le 2026-12-13. Chaque fois, on les découvre au push.
-- Voisine, sans doublon : [Santé des dépendances : audit local activable](20260816194833618_deps-sante-audit-local-par-profil.md),
+- Voisine, sans doublon : [Santé des dépendances : audit local activable](../20260816194833618_deps-sante-audit-local-par-profil.md),
   parquée. Elle porte l'outillage qui verrait ces alertes avant le push, pas la correction d'aujourd'hui.
 
 ## Le verrou de mega-city : plus personne ne le lit (enquête du 2026-12-13)

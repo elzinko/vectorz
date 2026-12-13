@@ -44,7 +44,7 @@ critiques, 4 hautes, 6 modérées). Vu à la main, hors de tout rituel : rien da
 push, à la main. Le tri montre que l'étiquette « critique » trompe : aucune faille n'est atteignable.
 52 alertes viennent du transport HTTP du SDK MCP, que vectorz n'utilise pas ; 21 touchent des outils
 de dev ; le verrou de mega-city double chaque alerte. Un `pnpm audit` local avant le push les aurait
-vues avant GitHub. Correction : [Rafraîchir les deux verrous](20261213110612324_rafraichir-les-deux-verrous-75-alertes.md).
+vues avant GitHub. Correction : [Rafraîchir les deux verrous](done/20261213110612324_rafraichir-les-deux-verrous-75-alertes.md).
 
 **Le vrai trou.** Le besoin n'est pas qu'« un outil ». C'est **où** la sécurité des deps vit dans le
 process : aujourd'hui, nulle part de façon déterministe.
