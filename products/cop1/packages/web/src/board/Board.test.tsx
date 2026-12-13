@@ -360,13 +360,22 @@ describe('Board — le sélecteur de projet montre la dernière version étiquet
     return within(dialog).getByRole('button', { name: /^vectorz/ });
   }
 
-  it('affiche l’étiquette, jamais le lot en préparation, dans le bouton et dans sa carte', async () => {
+  /** La version vit à droite du bouton, hors de lui (retour du PO du 2026-12-13). */
+  function versionBesideButton(): HTMLElement {
+    const ver = document.querySelector<HTMLElement>('.top .bv');
+    if (!ver) throw new Error('version absente à côté du bouton');
+    expect(projectButton().contains(ver)).toBe(false);
+    expect(projectButton().nextElementSibling).toBe(ver);
+    return ver;
+  }
+
+  it('affiche l’étiquette à droite du bouton, hors de lui, et dans sa carte ; jamais le lot en préparation', async () => {
     await renderBoardOn(withVersions('v0.23.0', 'v9.9.9'));
-    expect(projectButton().textContent).toContain('v0.23.0');
-    expect(projectButton().textContent).not.toContain('v9.9.9');
-    // Aucune pastille de version ne reste à côté du bouton.
-    expect(document.querySelector('.bv')).toBeNull();
+    expect(versionBesideButton().textContent).toBe('v0.23.0');
+    expect(projectButton().textContent).not.toContain('v0.23.0');
     const top = document.querySelector('.top') as HTMLElement;
+    expect(top.textContent).not.toContain('v9.9.9');
+    // Un seul numéro en haut : pas de doublon dans le bouton.
     expect(within(top).getAllByText('v0.23.0')).toHaveLength(1);
     const card = await vectorzCard();
     expect(card.textContent).toContain('v0.23.0');
@@ -375,8 +384,8 @@ describe('Board — le sélecteur de projet montre la dernière version étiquet
 
   it('écrit « pas encore de version » pour un projet sans étiquette, jamais un tiret seul', async () => {
     await renderBoardOn(withVersions(null, null));
-    expect(projectButton().textContent).toContain('pas encore de version');
-    expect(projectButton().textContent).not.toMatch(/[–—]/);
+    expect(versionBesideButton().textContent).toBe('pas encore de version');
+    expect(projectButton().textContent).not.toMatch(/[–—]|version/);
     const card = await vectorzCard();
     expect(card.textContent).toContain('pas encore de version');
     expect(card.textContent).not.toMatch(/[–—]/);

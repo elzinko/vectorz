@@ -503,8 +503,11 @@ export function Board(): JSX.Element {
           aria-haspopup="dialog"
         >
           {project.live && <span className="live" aria-hidden="true" />}
-          {project.name} <span className="cv">{latestTaggedVersion(project)}</span> <span className="ch" aria-hidden="true">▾</span>
+          {project.name} <span className="ch" aria-hidden="true">▾</span>
         </button>
+        <span className="bv" title="Dernière version étiquetée du projet">
+          {latestTaggedVersion(project)}
+        </span>
         <label className="search">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <circle cx="11" cy="11" r="7" />

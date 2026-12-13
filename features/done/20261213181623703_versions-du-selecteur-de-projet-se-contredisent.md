@@ -153,4 +153,11 @@ branche (ports 5383 et 4453) :
   à « pas encore de version » partout où `latestTaggedVersion` sert, donc aussi dans la puce de
   version de la carte projet (vue d'ensemble, page Projets). Même donnée, même mot partout. Relevé par
   la revue adverse du 2026-12-13.
+- Retour du PO après test sur main, le 2026-12-13, relayé par le pilote : « ok ca me va, mais je
+  prefererais positionner la version en dehors de la liste qui contient le nom du projet , à droite
+  comme avant ». Correctif : la version sort du bouton déroulant et revient à droite de lui, à la
+  place de l'ancienne pastille, avec la nouvelle donnée (dernière version étiquetée, ou « pas encore
+  de version »). La carte de « Choisir un projet » ne change pas. Le critère « aucune pastille à côté
+  du bouton » visait le doublon : il n'y a toujours qu'un seul numéro en haut de l'écran. Capture sur samplerz (le plan de vectorz dépassait le délai sous la charge de la machine) :
+  [après correctif](../../docs/pr-evidence/20261213181623703/version-a-droite-after.png).
 - Passée « prête » le 2026-12-13, sur la réponse du PO relayée par le pilote : « Oui, prête ».
