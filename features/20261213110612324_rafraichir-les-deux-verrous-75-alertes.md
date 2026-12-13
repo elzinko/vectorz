@@ -82,14 +82,14 @@ milieu de celles-ci. Retirer le verrou mort divise aussi par deux le bruit des p
 
 ## Critères d'acceptation
 
-- [ ] `products/mega-city/pnpm-lock.yaml` n'existe plus, et `pnpm install --frozen-lockfile` passe
+- [x] `products/mega-city/pnpm-lock.yaml` n'existe plus, et `pnpm install --frozen-lockfile` passe
       à la racine.
-- [ ] `pnpm audit` ne signale plus aucune vulnérabilité à la racine : il affiche « No known
+- [x] `pnpm audit` ne signale plus aucune vulnérabilité à la racine : il affiche « No known
       vulnerabilities found » et rend le code 0. Point de départ mesuré le 2026-12-13 : 48
       vulnérabilités (2 critiques, 15 hautes, 26 moyennes, 5 basses).
-- [ ] Le verrou racine porte le SDK MCP en 1.32.0 ou plus, et zod en 4.6.6 ou plus.
-- [ ] `products/mega-city/package.json` déclare `@modelcontextprotocol/sdk` `^1.32.0` et zod `^4.6.6`.
-- [ ] La gate locale est verte : lint, build, tests racine, tests web, tests mega-city, `test:scripts`.
+- [x] Le verrou racine porte le SDK MCP en 1.32.0 ou plus, et zod en 4.6.6 ou plus.
+- [x] `products/mega-city/package.json` déclare `@modelcontextprotocol/sdk` `^1.32.0` et zod `^4.6.6`.
+- [x] La gate locale est verte : lint, build, tests racine, tests web, tests mega-city, `test:scripts`.
 
 **Mesure de suivi** — après le push de `main`, la page Dependabot du dépôt n'affiche plus aucune des
 75 alertes. Dependabot les ferme seul : aucune n'est à fermer à la main.
